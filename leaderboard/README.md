@@ -10,7 +10,7 @@ evaluation protocol.
 | `battery-fastcharge-v1` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 | `loon-balloon-v0` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 | `rocket-landing-v0` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
-| `adaptive-optics-modal14-v1` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
+| `adaptive-optics-v1` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 | `tokamak-v2` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 <!-- leaderboard:end -->
 

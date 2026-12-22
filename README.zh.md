@@ -115,7 +115,7 @@ for _ in range(100):                                       # gradient ascent thr
 | `toy-tank-v1` | 可用，仅供教学，未做物理验证 | [toy_tank](docs/envs/toy_tank.md) |
 | `loon-balloon-v0`：平流层气球靠选风层驻留 | 即将上线 | |
 | `rocket-landing-v0`：火箭一级降落在晃动的甲板上 | 即将上线 | |
-| `adaptive-optics-modal14-v1`：用变形镜压平湍流波前 | 即将上线 | |
+| `adaptive-optics-v1`：用变形镜压平湍流波前 | 即将上线 | |
 | `battery-fastcharge-v1`：锂电池快充，不析锂 | 即将上线 | |
 | `tokamak-v2`：控制聚变等离子体的形状和位置 | 即将上线 | |
 | `CartPole-v1`、`Pendulum-v1`、`Acrobot-v1`、`MountainCar-v0`、`MountainCarContinuous-v0` | 可用，练习用；常数与 Gymnasium 同名任务相同，前两个带孪生 | [api](docs/api.md) |
@@ -162,7 +162,7 @@ for _ in range(100):                                       # gradient ascent thr
 | `battery-fastcharge-v1` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 | `loon-balloon-v0` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 | `rocket-landing-v0` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
-| `adaptive-optics-modal14-v1` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
+| `adaptive-optics-v1` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 | `tokamak-v2` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 <!-- leaderboard:end -->
 

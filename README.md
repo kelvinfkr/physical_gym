@@ -122,7 +122,7 @@ one seed):
 | `toy-tank-v1` | available, tutorial only, not validated | [toy_tank](docs/envs/toy_tank.md) |
 | `loon-balloon-v0`: keep a stratospheric balloon on station by choosing winds | coming next | |
 | `rocket-landing-v0`: land a booster on a moving deck | coming next | |
-| `adaptive-optics-modal14-v1`: flatten a turbulent wavefront with a deformable mirror | coming next | |
+| `adaptive-optics-v1`: flatten a turbulent wavefront with a deformable mirror | coming next | |
 | `battery-fastcharge-v1`: charge a lithium-ion cell fast without plating | coming next | |
 | `tokamak-v2`: hold the shape and position of a fusion plasma | coming next | |
 | `CartPole-v1`, `Pendulum-v1`, `Acrobot-v1`, `MountainCar-v0`, `MountainCarContinuous-v0` | available, practice; same constants as Gymnasium's tasks; the first two have a twin | [api](docs/api.md) |
@@ -167,7 +167,7 @@ End-to-end training speed has not been measured yet.
 | `battery-fastcharge-v1` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 | `loon-balloon-v0` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 | `rocket-landing-v0` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
-| `adaptive-optics-modal14-v1` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
+| `adaptive-optics-v1` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 | `tokamak-v2` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 <!-- leaderboard:end -->
 

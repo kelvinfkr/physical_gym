@@ -12,7 +12,7 @@ RESULTS = ROOT / "leaderboard/LEADERBOARD.json"
 TARGETS = ("README.md", "README.zh.md", "leaderboard/README.md")
 BEGIN, END = "<!-- leaderboard:begin -->", "<!-- leaderboard:end -->"
 SCHEMA, PROTOCOL = "physical_gym.leaderboard.summary/1", 3
-ENVS = ("battery-fastcharge-v1", "loon-balloon-v0", "rocket-landing-v0", "adaptive-optics-modal14-v1", "tokamak-v2")
+ENVS = ("battery-fastcharge-v1", "loon-balloon-v0", "rocket-landing-v0", "adaptive-optics-v1", "tokamak-v2")
 METHODS = {"random": "random", "rule": "tuned rule", "twin_mpc": "MPC on the twin", "ppo": "PPO", "sac": "SAC", "shac": "SHAC",
            "mbpo": "MBPO", "tdmpc2": "TD-MPC2", "dreamer": "DreamerV3", "oracle_mpc": "knows the true state (not ranked)"}
 """The short table of the README files. LEADERBOARD.json has every method."""

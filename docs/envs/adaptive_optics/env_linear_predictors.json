@@ -1,0 +1,224 @@
+{
+ "what": "Linear predictors beside the environment's own controllers, 512 development episodes (seed 52014), adaptive-optics v1. 36 settings and 128 episodes per search; 24 settings were fixed before the first run, 12 were drawn around the best five of those.",
+ "estimator_settings": "v1",
+ "full": {
+  "rule": {
+   "episode_return": [
+    -410.2013854980469,
+    -422.43495483398436,
+    -398.80828552246095
+   ],
+   "return_minus_rule_paired": null,
+   "wfe_nm": 224.25460815429688,
+   "base_plant_steps": null
+  },
+  "twin_mpc": {
+   "episode_return": [
+    -376.2274475097656,
+    -387.5124801635742,
+    -365.67909927368163
+   ],
+   "return_minus_rule_paired": [
+    33.97394561767578,
+    32.890558052062985,
+    35.12732906341553
+   ],
+   "wfe_nm": 214.76724243164062,
+   "base_plant_steps": null
+  },
+  "wiener tuned on twin": {
+   "episode_return": [
+    -394.92498779296875,
+    -406.54764556884766,
+    -384.06335906982423
+   ],
+   "return_minus_rule_paired": [
+    15.276395797729492,
+    14.074975371360779,
+    16.502652072906493
+   ],
+   "wfe_nm": 220.0392303466797,
+   "base_plant_steps": 0
+  },
+  "wiener tuned on plant": {
+   "episode_return": [
+    -386.33355712890625,
+    -397.7960548400879,
+    -375.68161544799807
+   ],
+   "return_minus_rule_paired": [
+    23.867834091186523,
+    22.78596410751343,
+    25.00140357017517
+   ],
+   "wfe_nm": 217.63262939453125,
+   "base_plant_steps": 4608000
+  },
+  "lqg tuned on twin": {
+   "episode_return": [
+    -396.922119140625,
+    -408.48547821044923,
+    -386.09300765991213
+   ],
+   "return_minus_rule_paired": [
+    13.279287338256836,
+    11.935567021369934,
+    14.697501826286317
+   ],
+   "wfe_nm": 220.59487915039062,
+   "base_plant_steps": 0
+  },
+  "lqg tuned on plant": {
+   "episode_return": [
+    -392.26873779296875,
+    -404.04602508544923,
+    -381.36576690673826
+   ],
+   "return_minus_rule_paired": [
+    17.93267059326172,
+    17.25142946243286,
+    18.643191242218016
+   ],
+   "wfe_nm": 219.29798889160156,
+   "base_plant_steps": 4608000
+  },
+  "LQG, true parameters": {
+   "episode_return": [
+    -355.0307922363281,
+    -365.82643814086913,
+    -344.9271125793457
+   ],
+   "return_minus_rule_paired": [
+    55.170589447021484,
+    53.633025074005126,
+    56.76767539978027
+   ],
+   "wfe_nm": 208.62954711914062,
+   "base_plant_steps": null
+  },
+  "next wavefront known": {
+   "episode_return": [
+    -314.7550048828125,
+    -324.711075592041,
+    -305.3947166442871
+   ],
+   "return_minus_rule_paired": [
+    95.44635772705078,
+    93.04525566101074,
+    97.93067169189453
+   ],
+   "wfe_nm": 196.4396514892578,
+   "base_plant_steps": null
+  }
+ },
+ "modal14": {
+  "rule": {
+   "episode_return": [
+    -910.921875,
+    -939.0327514648437,
+    -884.4073181152344
+   ],
+   "return_minus_rule_paired": null,
+   "wfe_nm": 334.1822509765625,
+   "base_plant_steps": null
+  },
+  "twin_mpc": {
+   "episode_return": [
+    -907.8565673828125,
+    -935.8662139892579,
+    -881.3960250854492
+   ],
+   "return_minus_rule_paired": [
+    3.0652265548706055,
+    2.881281501054764,
+    3.2519071578979495
+   ],
+   "wfe_nm": 333.6195068359375,
+   "base_plant_steps": null
+  },
+  "wiener tuned on twin": {
+   "episode_return": [
+    -910.6608276367188,
+    -938.6667999267578,
+    -884.1391860961915
+   ],
+   "return_minus_rule_paired": [
+    0.26105839014053345,
+    0.008429509401321426,
+    0.51273802369833
+   ],
+   "wfe_nm": 334.13433837890625,
+   "base_plant_steps": 0
+  },
+  "wiener tuned on plant": {
+   "episode_return": [
+    -908.3013916015625,
+    -936.3507080078125,
+    -881.8278991699219
+   ],
+   "return_minus_rule_paired": [
+    2.6204586029052734,
+    2.499737226963043,
+    2.7398649871349336
+   ],
+   "wfe_nm": 333.70123291015625,
+   "base_plant_steps": 4608000
+  },
+  "lqg tuned on twin": {
+   "episode_return": [
+    -914.5750732421875,
+    -942.6872573852539,
+    -887.9571350097656
+   ],
+   "return_minus_rule_paired": [
+    -3.653177261352539,
+    -4.174719595909119,
+    -3.114811646938324
+   ],
+   "wfe_nm": 334.8516845703125,
+   "base_plant_steps": 0
+  },
+  "lqg tuned on plant": {
+   "episode_return": [
+    -911.056640625,
+    -939.1009628295899,
+    -884.5438186645508
+   ],
+   "return_minus_rule_paired": [
+    -0.1348082423210144,
+    -0.22211647480726243,
+    -0.04574045687913894
+   ],
+   "wfe_nm": 334.20697021484375,
+   "base_plant_steps": 4608000
+  },
+  "LQG, true parameters": {
+   "episode_return": [
+    -901.967529296875,
+    -929.956494140625,
+    -875.6182739257813
+   ],
+   "return_minus_rule_paired": [
+    8.954298973083496,
+    8.544833111763001,
+    9.345891070365905
+   ],
+   "wfe_nm": 332.5356750488281,
+   "base_plant_steps": null
+  },
+  "next wavefront known": {
+   "episode_return": [
+    -882.5797729492188,
+    -910.2448547363281,
+    -856.6597793579101
+   ],
+   "return_minus_rule_paired": [
+    28.342077255249023,
+    27.527771854400633,
+    29.15134310722351
+   ],
+   "wfe_nm": 328.9423522949219,
+   "base_plant_steps": null
+  }
+ }
+}

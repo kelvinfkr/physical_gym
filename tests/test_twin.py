@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 import math
 
 import jax
@@ -5,10 +7,10 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from physical_gym_gallery.core import (ControlLog, EnsembleKalman, ObservationRecord, ReplaySource,
+from physical_gym.core import (ControlLog, EnsembleKalman, ObservationRecord, ReplaySource,
                                empty_obs_batch, ensemble_step, pack_records, visible)
-from physical_gym_gallery.core.twin import batch_to_records, split_time
-from physical_gym_gallery.envs.toy_tank.plant import TankEnv
+from physical_gym.core.twin import batch_to_records, split_time
+from physical_gym.envs.toy_tank.plant import TankEnv
 
 K = jax.random.PRNGKey
 A = {"valve": jnp.float32(0.4), "measure": jnp.int32(0)}
@@ -202,7 +204,7 @@ def test_pack_records_validation_and_dedup_modes():
 
 
 def test_enkf_ignores_invalid_and_nan_records():
-    from physical_gym_gallery.core.twin import ObsBatch
+    from physical_gym.core.twin import ObsBatch
     env, p, est = _setup(E=16)
     b = est.init(K(0), p)._replace(t=jnp.float32(120.0))
     bad = ObsBatch(
@@ -224,7 +226,7 @@ def test_enkf_ignores_invalid_and_nan_records():
 def test_pack_records_unknown_sensor_ids_and_pre_dedup_validation():
     """Reject negative, out-of-range, float, bool sensor_ids
     without crashing; validate/convert units before dedup so invalid duplicate doesn't overwrite valid."""
-    from physical_gym_gallery.core.twin import SensorInfo, SensorRegistry
+    from physical_gym.core.twin import SensorInfo, SensorRegistry
 
     reg = SensorRegistry([
         SensorInfo(0, "flow", "m3/h", default_error=0.5),
@@ -249,7 +251,7 @@ def test_pack_records_unknown_sensor_ids_and_pre_dedup_validation():
 def test_pack_records_cross_unit_error_scaling_and_enkf_invariance():
     """Explicit observation_error scales by |df/dx| for affine conversions (including offset
     units like °C -> K), default_error stays in registry unit, and EnKF posterior matches identically."""
-    from physical_gym_gallery.core.twin import SensorInfo, SensorRegistry
+    from physical_gym.core.twin import SensorInfo, SensorRegistry
 
     # 1. Scale unit (cm -> m) + identical EnKF posterior on TankEnv
     env, p, est = _setup(E=24)
@@ -288,7 +290,7 @@ def test_pack_records_cross_unit_error_scaling_and_enkf_invariance():
 def test_pack_records_unix_timestamp_precision_and_f32_overflow():
     """Unix timestamps (1.8e9 s) must not leak +30s arrivals in visible();
     value=1e39 overflowing float32 must be rejected and counted as invalid_value."""
-    from physical_gym_gallery.core.twin import SensorInfo, SensorRegistry
+    from physical_gym.core.twin import SensorInfo, SensorRegistry
 
     reg = SensorRegistry([SensorInfo(0, "p", "m")])
     t = 1800000000
@@ -309,7 +311,7 @@ def test_pack_records_unix_timestamp_precision_and_f32_overflow():
 
 def test_unix_epoch_predict_update_and_jit_visible():
     """Unix timestamps through predict -> jax.jit(update) and jax.jit(visible)."""
-    from physical_gym_gallery.core.twin import _split_time_f32
+    from physical_gym.core.twin import _split_time_f32
 
     env, p, est = _setup(E=16)
     reg = env.sensor_registry()
@@ -342,7 +344,7 @@ def test_unix_epoch_predict_update_and_jit_visible():
 def test_enkf_masks_variance_overflow_and_nan_channel_padding():
     """(1) observation_error=1e20 overflows sd**2 in f32 -> must be masked, never NaN;
     (2) sensor 0 returning NaN with valid sensor 1 across capacity=1,2,4 -> n_used=1, finite posterior."""
-    from physical_gym_gallery.core.twin import EnsembleKalman, SensorInfo, SensorRegistry
+    from physical_gym.core.twin import EnsembleKalman, SensorInfo, SensorRegistry
 
     env, p, est = _setup(E=16)
     reg = env.sensor_registry()
@@ -466,7 +468,7 @@ def test_host_clocks_reject_nonfinite_decisions_and_controls(bad_time):
 
 @pytest.mark.parametrize("dtype", [np.int32, np.uint32])
 def test_jit_integer_clock_preserves_seconds_and_nearest_high_word(dtype):
-    from physical_gym_gallery.core.twin import _split_time_f32
+    from physical_gym.core.twin import _split_time_f32
 
     limits = np.iinfo(dtype)
     times = [limits.min, limits.max, 0, 5, 255, 256, 2**24 - 1, 2**24 + 1,

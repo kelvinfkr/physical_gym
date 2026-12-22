@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 """Adapters: Gymnasium's own checker, its wrappers, and its vector semantics."""
 import warnings
 
@@ -12,8 +14,8 @@ from gymnasium.utils.env_checker import check_env  # noqa: E402
 from gymnasium.vector import SyncVectorEnv  # noqa: E402
 from gymnasium.wrappers import vector as gvec  # noqa: E402
 
-from physical_gym_gallery import compat  # noqa: E402
-from physical_gym_gallery.compat import GymnasiumEnv, GymnasiumVectorEnv, make, make_vec, register_gymnasium  # noqa: E402
+from physical_gym import compat  # noqa: E402
+from physical_gym.compat import GymnasiumEnv, GymnasiumVectorEnv, make, make_vec, register_gymnasium  # noqa: E402
 
 IDS = ["CartPole-v1", "Pendulum-v1", "Acrobot-v1", "MountainCar-v0", "MountainCarContinuous-v0",
        "Pendulum-twin-v1", "toy-tank-v1"]
@@ -28,7 +30,7 @@ def test_official_check_env(id):
 
 
 def test_official_check_env_with_belief_observation():
-    pytest.importorskip("physical_gym_gallery.assim")
+    pytest.importorskip("physical_gym.assim")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         check_env(GymnasiumEnv("toy-tank-v1", obs="belief"))
@@ -36,7 +38,7 @@ def test_official_check_env_with_belief_observation():
 
 def test_gymnasium_make_and_seeding():
     register_gymnasium(["Pendulum-v1"])
-    env = gym.make("physical_gym_gallery/Pendulum-v1")
+    env = gym.make("physical_gym/Pendulum-v1")
     obs, info = env.reset(seed=7)
     f, params = make("Pendulum-v1")
     np.testing.assert_allclose(obs, f.reset(jax.random.PRNGKey(7), params)[0], atol=1e-6)
@@ -45,7 +47,7 @@ def test_gymnasium_make_and_seeding():
     assert trunc and not term and isinstance(r, float)
     a, b = env.reset()[0], env.reset()[0]
     assert not np.allclose(a, b)
-    envs = gym.make_vec("physical_gym_gallery/Pendulum-v1", num_envs=3)
+    envs = gym.make_vec("physical_gym/Pendulum-v1", num_envs=3)
     assert isinstance(envs.unwrapped, GymnasiumVectorEnv) and envs.reset(seed=1)[0].shape == (3, 3)
 
 

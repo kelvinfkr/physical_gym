@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 """Every generic estimator against the exact posterior of a linear-Gaussian problem with delayed,
 out-of-order and missing records."""
 import jax
@@ -5,10 +7,10 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from physical_gym_gallery.assim import linear_gaussian as lg
-from physical_gym_gallery.assim.ekf import EKF
-from physical_gym_gallery.assim.enkf import EnKF
-from physical_gym_gallery.assim.variational import Variational
+from physical_gym.assim import linear_gaussian as lg
+from physical_gym.assim.ekf import EKF
+from physical_gym.assim.enkf import EnKF
+from physical_gym.assim.variational import Variational
 
 T = 40
 

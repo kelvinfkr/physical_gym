@@ -1,10 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 """Autoreset (terminal observations), time limits, episode statistics, normalisation, actions."""
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from physical_gym_gallery.compat import (Autoreset, ClipAction, NormalizeObservation, NormalizeReward,
+from physical_gym.compat import (Autoreset, ClipAction, NormalizeObservation, NormalizeReward,
                                  RecordEpisodeStatistics, RescaleAction, TimeLimit, make, make_vec)
 
 KEY = jax.random.PRNGKey(0)

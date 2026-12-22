@@ -1,0 +1,62 @@
+{
+ "what": "Prior strengths, memory and ridge of env.estimator() from the twin alone.  No plant episode is generated or read here.",
+ "device": "NVIDIA L40S",
+ "prior": {
+  "share": [
+   0.0,
+   0.1203,
+   0.1931,
+   0.2592,
+   0.1447,
+   0.1663,
+   0.0319,
+   0.0386,
+   0.0458,
+   0.0529
+  ],
+  "noise": 1.3339,
+  "slow": 1.1233
+ },
+ "full": {
+  "as chosen": 109.8275868392743,
+  "r0 of the prior 20 % smaller": 109.819861414989,
+  "r0 of the prior 20 % larger": 109.8321913068039,
+  "outer scale x 0.7": 110.12081479244982,
+  "outer scale x 1.4": 109.71856228299816,
+  "wind speeds of the bank x 0.7": 110.05618643645383,
+  "wind speeds of the bank x 1.4": 110.60078927106836,
+  "read noise x 0.5": 110.02190900034911,
+  "read noise x 2": 109.73640745383642,
+  "slow error x 0.5": 109.88866724662078,
+  "slow error x 2": 112.41296441272715,
+  "slow rate x 0.5": 110.33780088109235,
+  "slow rate x 2": 109.98012263562481,
+  "decorrelation x 0.5": 109.84827151020579,
+  "decorrelation x 2": 109.8406196110196,
+  "covariance lags halved": 109.93158971943404,
+  "covariance lags doubled": 110.0320240704243,
+  "refits at 50 only": 112.05493273000421,
+  "refits at 50 and 400": 110.47004988956353
+ },
+ "modal": {
+  "as chosen": 81.28078649994437,
+  "r0 of the prior 20 % smaller": 81.40490602200254,
+  "r0 of the prior 20 % larger": 81.45403437945592,
+  "outer scale x 0.7": 81.32794005018417,
+  "outer scale x 1.4": 81.29475843994511,
+  "wind speeds of the bank x 0.7": 82.11493764558357,
+  "wind speeds of the bank x 1.4": 81.6513700121945,
+  "read noise x 0.5": 81.99064918936008,
+  "read noise x 2": 82.24073127127005,
+  "slow error x 0.5": 81.84147351734116,
+  "slow error x 2": 85.91595021899043,
+  "slow rate x 0.5": 81.42061247768258,
+  "slow rate x 2": 81.51844935197586,
+  "decorrelation x 0.5": 81.28166590360179,
+  "decorrelation x 2": 81.28028807149707,
+  "covariance lags halved": 81.28059457670872,
+  "covariance lags doubled": 81.2809898807891,
+  "refits at 50 only": 81.28274867418884,
+  "refits at 50 and 400": 81.28223879988914
+ }
+}

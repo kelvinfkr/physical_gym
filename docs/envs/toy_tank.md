@@ -28,7 +28,17 @@ anything and is not on the leaderboard.
 | `valve_last` | 1 | last valve opening |
 | `time` | 1 | fraction of the episode |
 
-Hidden: the true level, the inflow (a random process) and the leak of this tank (drawn at reset).
+Hidden: the true level, the inflow (a random process), and what is drawn for each episode:
+
+| Drawn at every reset | Range |
+|---|---|
+| Valve capacity, mean inflow | see [Plant and twin](#plant-and-twin) |
+| Leak coefficient | uniform from 0 to its largest value, see [Plant and twin](#plant-and-twin) |
+| Level at the start | 0.8 to 1.2 m, the same in the twin |
+| Inflow at the start | from its stationary distribution, the same in the twin |
+
+`pg.evaluate`, `pg.learn` and `pg.make(..., randomize=True)` draw valve capacity and mean inflow; plain `pg.make` keeps both at the middle of
+their range. The other quantities are drawn in every case.
 
 ## Reward
 
@@ -36,8 +46,8 @@ Minus the sum of
 
 | Term | Meaning |
 |---|---|
-| `tracking` | ((level − 1 m) / 2 m)² per step |
-| `spill` | 10 per metre of overflow |
+| `tracking` | ((level − 1 m) / 2 m)² per step; the true level at the end of the step, not the gauge reading |
+| `spill` | 10 per metre by which the true level would pass the rim, at 2 m |
 | `measurement` | 0.05 per extra reading |
 | `early_end` | 0.25 (the largest tracking cost) for every step left after an overflow, so ending early never pays |
 
@@ -46,7 +56,7 @@ An overflow ends the episode and is reported in `info["violations"]`. With an un
 ## Physics
 
 `area · d(level)/dt = inflow − flow(valve) · max_outflow − leak · √level`, with an area of 3 m². The logarithm of the inflow is a
-stationary AR(1) process.
+stationary AR(1) process: standard deviation 0.5, factor 0.95 from one step to the next. "Mean inflow" below is its median.
 
 ## Plant and twin
 
@@ -62,7 +72,7 @@ These numbers are illustrative and have no external source.
 
 ## State reconstruction
 
-`pgg.make("toy-tank-v1", obs="belief")` adds the estimate of an ensemble Kalman filter with 128 copies of the twin, which reads the gauge and
+`pg.make("toy-tank-v1", obs="belief")` adds the estimate of an ensemble Kalman filter with 128 copies of the twin, which reads the gauge and
 the valve position only. Error and interval coverage on 512 plant episodes with random actions, and with the rule:
 
 | Quantity | RMSE, random actions | Without the filter | Inside the 90 % interval | RMSE, rule | Without the filter | Inside the 90 % interval |
@@ -77,8 +87,8 @@ believes in smaller leaks than the plant has. To repeat it:
 
 ```python
 import jax, jax.numpy as jnp
-from physical_gym_gallery import assim, core
-from physical_gym_gallery.assim.toy_tank import tank_estimator, tank_truth
+from physical_gym import assim, core
+from physical_gym.assim.toy_tank import tank_estimator, tank_truth
 
 env = core.make("toy-tank-v1")
 last = lambda o: jnp.stack([jnp.where(o["level_valid"] > 0.5, o["level"], jnp.nan), jnp.nan, jnp.nan, jnp.nan])

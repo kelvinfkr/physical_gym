@@ -2,24 +2,24 @@
 
 ## Using an environment
 
-`import physical_gym_gallery as pgg`. The names and meanings follow Gymnasium; the difference is that everything is a pure function.
+`import physical_gym as pg`. The names and meanings follow Gymnasium; the difference is that everything is a pure function.
 
 | Call | Returns |
 |---|---|
-| `pgg.make(id, role="plant", obs=None, randomize=False, max_episode_steps=None, **kw)` | `(env, params)`; `role="twin"` gives the model of the same task |
-| `pgg.make_vec(id, num_envs, autoreset_mode="same_step", ...)` | `(envs, params)`; also `"next_step"` and `"disabled"` |
+| `pg.make(id, role="plant", obs=None, randomize=False, max_episode_steps=None, **kw)` | `(env, params)`; `role="twin"` gives the model of the same task |
+| `pg.make_vec(id, num_envs, autoreset_mode="same_step", ...)` | `(envs, params)`; also `"next_step"` and `"disabled"` |
 | `env.reset(key, params)` | `(obs, state)` |
 | `env.step(key, state, action, params)` | `(obs, state, reward, terminated, truncated, info)` |
 | `env.observation_space(params)`, `env.action_space(params)`, `env.sample_action(key, params)` | spaces with units, a random action |
-| `pgg.model_state(model, obs, mparams)` | the model state behind an observation; fully observed tasks only |
-| `pgg.rollout(model, state, actions, mparams)` | open-loop prediction of an action sequence, differentiable |
-| `pgg.rollout_return(...)`, `pgg.rollout_value_and_grad(...)` | its return, and the gradient with respect to the actions |
+| `pg.model_state(model, obs, mparams)` | the model state behind an observation; fully observed tasks only |
+| `pg.rollout(model, state, actions, mparams)` | open-loop prediction of an action sequence, differentiable |
+| `pg.rollout_return(...)`, `pg.rollout_value_and_grad(...)` | its return, and the gradient with respect to the actions |
 
 With `same_step` resets, `obs` after an episode's last step belongs to the next episode and `info["final_obs"]` holds the last
 observation of the old one. Bootstrap from it when `truncated` is true, and use no bootstrap when `terminated` is true.
 
 `make(id)` runs the nominal instance. `make(id, randomize=True)` draws a new instance at every reset, which is also what
-`pgg.learn` and `pgg.evaluate` do.
+`pg.learn` and `pg.evaluate` do.
 
 Wrappers: `Autoreset`, `ClipAction`, `FlattenObservation`, `NormalizeObservation`, `NormalizeReward`, `RecordEpisodeStatistics`,
 `RescaleAction`, `TimeLimit`.
@@ -32,32 +32,29 @@ Gymnasium tasks of the same id. In 64 bit, single steps agree with Gymnasium 1.4
 compare average returns, not single episodes. `make("CartPole-v1", continuous=True)` has a continuous force. CartPole and Pendulum have twins with
 wrong masses, lengths and force.
 
-As a guide to speed: a compiled loop over 65,536 CartPoles on one NVIDIA L40S is about 100 times faster than Gymnasium's vectorised NumPy
-CartPole on an Intel Xeon Platinum 8480+.
-
 ### NumPy adapters
 
 With `pip install gymnasium`, environments can be used from any Gymnasium library:
 
 ```python
-import gymnasium, physical_gym_gallery as pgg
+import gymnasium, physical_gym as pg
 
-env = pgg.GymnasiumEnv("toy-tank-v1", obs="belief")            # passes gymnasium.utils.env_checker.check_env
-envs = pgg.GymnasiumVectorEnv("Pendulum-v1", num_envs=1024)
-pgg.register_gymnasium()
-env = gymnasium.make("physical_gym_gallery/Pendulum-v1")
+env = pg.GymnasiumEnv("toy-tank-v1", obs="belief")            # passes gymnasium.utils.env_checker.check_env
+envs = pg.GymnasiumVectorEnv("Pendulum-v1", num_envs=1024)
+pg.register_gymnasium()
+env = gymnasium.make("physical_gym/Pendulum-v1")
 ```
 
 They copy data to the host at every step, which costs most of the speed.
 
 ## Writing an environment
 
-An environment implements the lower-level contract in `physical_gym_gallery.core`; `pgg.make` wraps it into the interface above.
+An environment implements the lower-level contract in `physical_gym.core`; `pg.make` wraps it into the interface above.
 It is a set of pure functions. The result depends only on the arguments, so `jit`, `vmap`, `lax.scan` and (where the
 environment says so) `grad` work on it directly.
 
 ```python
-class MyEnv(pgg.Env):                 # note the order: state first, key third
+class MyEnv(pg.Env):                 # note the order: state first, key third
     name = "my-env-v0"
     role = "plant"                    # or "twin"
     dt_s = 60.0                       # control interval in seconds
@@ -71,7 +68,7 @@ class MyEnv(pgg.Env):                 # note the order: state first, key third
     def observation_space(self, params), action_space(self, params) -> Space
     def observe(self, state, params, key) -> obs                # the sensor model; reset and step call it
     def privileged(self, state, params)                         # true hidden quantities, for offline scoring only
-    def log_likelihood(self, obs, state, params) -> scalar      # optional; needed by pgg.twin_mpc
+    def log_likelihood(self, obs, state, params) -> scalar      # optional; needed by pg.twin_mpc
 ```
 
 ### Rules
@@ -88,27 +85,27 @@ class MyEnv(pgg.Env):                 # note the order: state first, key third
 
 ## Observation levels
 
-Choose with `pgg.make(id, obs=...)`; practice tasks have only `full`.
+Choose with `pg.make(id, obs=...)`; practice tasks have only `full`.
 
 | Level | Contents |
 |---|---|
 | `sensors` (default) | what the instruments report, with noise, delay and missing readings |
 | `sensors_ideal` | the same instruments without noise |
 | `belief` | the readings plus the state a filter reconstructs from them with the twin, and its uncertainty; see [state_reconstruction.md](state_reconstruction.md) |
-| `full` | the simulator state; an upper reference, not a fair setting |
+| `full` | the simulator state; reference (sees the true state), not ranked |
 
 ## Plant and twin
 
-Every environment is registered twice.
+Every environment except Acrobot and the two MountainCars is registered twice.
 
 | | Plant `<name>-v<k>` | Twin `<name>-twin-v<k>` |
 |---|---|---|
 | Meaning | stands for the real system | an engineer's model of it |
 | Spaces, reward, episode length | the same | the same |
-| Physics and parameters | the reference | different; listed in `pgg.mismatch(name)` |
+| Physics and parameters | the reference | different; listed in `pg.mismatch(name)` |
 | A policy may read | observations, reward, `done` | everything, including state and gradients |
 
-`pgg.baselines(name)` returns the policies `random`, `rule` and `twin_mpc`; practice tasks have only `random`.
+`pg.baselines(name)` returns a dictionary with at least the policies `random`, `rule` and `twin_mpc`; practice tasks have only `random`.
 
 The learning functions get the plant through a sealed handle (`mbrl.make_pair(name).plant`): every reset draws a new instance, and
 reading its state or parameters raises an error.
@@ -119,17 +116,19 @@ reading its state or parameters raises an error.
 |---|---|
 | `core.make`, `core.VecEnv`, `AutoReset`, `EpisodeStats`, `FreezeDone`, `History` | the same at the level of the contract |
 | `core.rollout(env, params, policy, key, num_steps, num_envs)` | one compiled `scan`; every leaf is `[time, env, ...]` |
-| `pgg.evaluate(env, policy, seed, episodes)` | whole-episode statistics with paired seeds |
-| `pgg.Policy(apply, init_carry)` | `apply(theta, carry, obs, done, key) -> (action, carry)`; recurrent policies are first-class |
-| `pgg.twin_mpc(twin)` | particle filter for the state and the parameters of the episode, plus cross-entropy planning inside the twin |
-| `pgg.shooting_mpc(twin, config)` | CEM, iCEM or MPPI for fully observed tasks |
-| `pgg.learn(name, algo, steps=...)` | train with `"ppo"` or `"shac"`; returns a policy and a log with the plant and twin step counts |
+| `pg.evaluate(env, policy, seed, episodes)` | whole-episode statistics with paired seeds; `obs="belief"` for a policy that was trained on it |
+| `pg.Policy(apply, init_carry)` | `apply(theta, carry, obs, done, key) -> (action, carry)`; recurrent policies are first-class |
+| `pg.twin_mpc(twin)` | particle filter for the state and the parameters of the episode, plus cross-entropy planning inside the twin |
+| `pg.shooting_mpc(twin, config)` | CEM, iCEM or MPPI for fully observed tasks |
+| `pg.learn(name, algo, steps=...)` | train with `"ppo"`, `"ppo_recurrent"`, `"sac"`, `"td3"`, `"mbpo"`, `"pets"`, `"tdmpc2"`, `"dreamer"`, `"shac"` or `"ppo_twin"` (PPO in the randomised twin); `"cem"` (iCEM) and `"mppi"` plan in the twin and take no `steps`: iCEM applies the first action of the best candidate of its last iteration, MPPI the first action of the weighted mean of its plans; returns a policy and a log with the plant, twin and model step counts. `obs="belief"` trains on the readings plus the reconstructed state |
+| `pg.learn(..., on="rule", scale=0.2, stack=4)` | the same methods as a correction: the learned action, at most `scale` of the action range, is added to that of a controller from `pg.baselines(name)`, which the learner sees. `stack` frames of readings instead of one. The policy that comes back contains the controller and is scored like any other. Building blocks: `correction.wrap`, `correction.plain` |
 | `log["nonfinite_updates"]`, for PPO `log["nonfinite_update_fraction"]` | updates skipped because the gradient was NaN or infinite, `{"skipped", "total"}`; above 1 % (`max_nonfinite_fraction`) training stops with `NonFiniteGradientError` |
-| `python -m physical_gym_gallery.mbrl.train --help` | the same from the command line, with a plant-step budget and a JSON report; `--algo mpc --budget 0` plans in the twin from the state the environment's own estimator reconstructs |
-| `physical_gym_gallery.train.train_ppo(env, cfg=PPOConfig(...))` | the PPO trainer itself, feed-forward or recurrent |
-| `physical_gym_gallery.mbrl.shac` | the SHAC trainer itself |
-| `physical_gym_gallery.core.twin` | sensor records and an ensemble Kalman filter |
-| `pgg.assim` | estimators (`EnKF`, `EKF`, `Variational`), `evaluate_reconstruction`, `assert_isolated` |
+| `python -m physical_gym.mbrl.train --help` | the same from the command line, with a plant-step budget and a JSON report; `--algo mpc --budget 0` plans in the twin from the state the environment's own estimator reconstructs |
+| `physical_gym.train.train_ppo(env, cfg=PPOConfig(...))` | the PPO trainer itself, feed-forward or recurrent |
+| `physical_gym.mbrl.shac` | the SHAC trainer itself |
+| `physical_gym.core.twin` | sensor records and an ensemble Kalman filter |
+| `python scripts/measure_speed.py --env ... [--obs belief]` | steps per second of an environment on your machine. `python -m physical_gym.compat.bench` times the classic tasks, with `--gymnasium` those of Gymnasium |
+| `pg.assim` | estimators (`EnKF`, `EKF`, `Variational`), `evaluate_reconstruction`, `assert_isolated` |
 
 On NVIDIA GPUs with TF32 (Ampere and later), set `jax.config.update("jax_default_matmul_precision", "float32")`. The default
 single-precision matrix product there is less accurate, which matters for some of the physics.

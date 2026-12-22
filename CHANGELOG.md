@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.2.0 (2026-12-23)
+
+- **New name.** The package and its repository are now called Physical Gym: `import physical_gym as pg`, https://github.com/kelvinfkr/physical_gym. Up to 0.1.1
+  (commit 981c697) the name was `physical_gym_gallery`. There is no alias for the old import; replace the name in your code. The environment ids are unchanged. A clone
+  made from the old address must be pointed to the new one: `git remote set-url origin https://github.com/kelvinfkr/physical_gym`.
+- **New licence.** From this version on: [Physical Gym Academic and Research License 1.0](LICENSE). Source-available, free for non-commercial research and teaching at universities and research
+  institutions; everyone else needs written permission first. Versions up to 0.1.1 stay under the MIT licence.
+- `THIRD_PARTY_NOTICES.md` is complete now. It names the two files adapted from the authors' code (DreamerV3 and TD-MPC2, both MIT) and says for the rest what was rewritten.
+- Removed because nothing used them: `VecEnv.sample_actions` of the core and `register_terminal_cost` of the planners.
+- SciPy is listed as a dependency; JAX has always installed it.
+- New environment `adaptive-optics-v1`: hold the image of a star sharp with 60 electrodes, 500 times a second; and `adaptive-optics-modal14-v1`, a small
+  version for debugging. Each has a twin, a state estimator, tuned controllers (leaky integrator, minimum-variance rule, LQG, predictive control in the
+  twin) and a validation card. PPO has been tuned on the small version only and does not reach the rule there. The official
+  evaluation of the learning methods follows in the next version.
+- `docs/state_reconstruction.md` marks the two code blocks that are sketches and do not run on their own.
+- New learners: recurrent PPO, SAC, TD3 (model-free); MBPO, PETS, TD-MPC2, DreamerV3 (model learned from plant data). All through `pg.learn` and
+  `python -m physical_gym.mbrl.train --algo`.
+- `pg.learn(..., on="rule", scale=...)`: every learner can also learn a correction on top of a finished controller; `stack=` shows it several frames.
+- **Withdrawn: the statement in `docs/api.md` of 0.1.1 and earlier that CartPole runs "about 100 times faster" than Gymnasium's NumPy version.** Its timing runs were
+  too short to be trusted and no script for them was published.
+- `scripts/measure_speed.py` measures the speed of any environment, so that every speed we state can be measured again.
+- Training runs with full 32-bit matrix products on every GPU unless you choose a precision. Before, JAX shortened them on recent NVIDIA cards.
+- Documentation corrected: `step` returns six values (Gymnasium's five and the state); only physics environments have a validation card, and Acrobot and the MountainCars have no
+  twin; the page of the tank lists everything that is drawn per episode and says that the reward uses the true level; the number of evaluation episodes per environment.
+- Policies that see the true state are now called "reference (sees the true state)" everywhere.
+
 ## 0.1.1 (2026-12-23)
 
 - **Fixed: PPO was scored with its exploration noise.** The policy returned by `pgg.learn(..., "ppo")` and by `train_ppo`, and `--eval-steps` of

@@ -1,10 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 """The JAX-native Gymnasium-style interface: make, reset, step, vectorisation, twins, rollouts."""
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from physical_gym_gallery.compat import (Autoreset, FlattenObservation, make, make_vec, model_state, rollout,
+from physical_gym.compat import (Autoreset, FlattenObservation, make, make_vec, model_state, rollout,
                                  rollout_return, rollout_value_and_grad)
 
 KEY = jax.random.PRNGKey(0)
@@ -146,7 +148,7 @@ def test_rollout_freezes_after_the_episode_ends():
 @pytest.mark.parametrize("id,kw", CONTINUOUS)
 def test_gradient_matches_finite_differences(id, kw):
     """In float64: relative error of d return / d actions against central differences."""
-    from physical_gym_gallery.envs.classic.parity import x64
+    from physical_gym.envs.classic.parity import x64
     cost = lambda o, a, r: -(jnp.sum(jnp.square(o)) + 0.01 * jnp.sum(jnp.square(a)))
     fn = None if id.startswith("Pendulum") else cost
     with x64(True):
@@ -201,7 +203,7 @@ def test_works_without_gymnasium():
     import subprocess
     import sys
     code = ("import sys; sys.modules['gymnasium'] = None\n"
-            "import physical_gym_gallery.compat as c, jax\n"
+            "import physical_gym.compat as c, jax\n"
             "e, p = c.make('Pendulum-v1'); e.reset(jax.random.PRNGKey(0), p)\n")
     subprocess.run([sys.executable, "-c", code], check=True, timeout=120)
 
@@ -219,7 +221,7 @@ def test_observation_choice():
 
 def test_belief_observation():
     """The estimator's belief joins the readings; the plant underneath is unchanged; resets restart it."""
-    pytest.importorskip("physical_gym_gallery.assim")
+    pytest.importorskip("physical_gym.assim")
     n = 3
     venv, params = make_vec("toy-tank-v1", n, obs="belief", max_episode_steps=6)
     raw, _ = make_vec("toy-tank-v1", n, obs="sensors", max_episode_steps=6)

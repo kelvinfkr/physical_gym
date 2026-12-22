@@ -1,13 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 """Contract checks applied to every physics environment (the practice tasks have their own tests)."""
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
 
-import physical_gym_gallery as pgg
-from physical_gym_gallery.core import make, random_policy, rollout
-from physical_gym_gallery.core.registry import registered
-from physical_gym_gallery.envs import FULLY_OBSERVED, PLANTS, RENAMED, twin_name
+import physical_gym as pg
+from physical_gym.core import make, random_policy, rollout
+from physical_gym.core.registry import registered
+from physical_gym.envs import FULLY_OBSERVED, PLANTS, RENAMED, twin_name
 
 NAMES = [n for p in PLANTS for n in (p, twin_name(p))]
 K = jax.random.PRNGKey
@@ -31,7 +33,7 @@ def test_twin_has_the_same_interface_and_different_physics(name):
     assert plant.observation_space(pp).to_dict() == twin.observation_space(tp).to_dict()
     assert plant.action_space(pp).to_dict() == twin.action_space(tp).to_dict()
     assert plant.dt_s == twin.dt_s and int(pp.horizon) == int(tp.horizon)
-    assert pgg.mismatch(name)
+    assert pg.mismatch(name)
     a, b = _run(plant, 0, 20, 4)[0], _run(twin, 0, 20, 4)[0]
     assert _shapes(a) == _shapes(b)
     assert not np.allclose(a.reward, b.reward)
@@ -92,11 +94,11 @@ def test_action_gradient_matches_finite_differences(name):
 def test_an_environment_calls_itself_by_its_registered_name(name):
     now = {**RENAMED, **{twin_name(a): twin_name(b) for a, b in RENAMED.items()}}.get(name, name)      # an earlier name leads to the present one
     assert make(name).name == now
-    env, _ = pgg.make(name)
+    env, _ = pg.make(name)
     assert env.id == now and make(env.id).name == now
 
 
 @pytest.mark.parametrize("name", [*PLANTS, *FULLY_OBSERVED])
 def test_learn_accepts_the_name_an_environment_reports(name):
-    _, log = pgg.learn(make(name).name, "ppo", steps=8, num_envs=2, num_steps=4, num_minibatches=1, num_epochs=1)
+    _, log = pg.learn(make(name).name, "ppo", steps=8, num_envs=2, num_steps=4, num_minibatches=1, num_epochs=1)
     assert log["env"] == name and log["plant_steps"] == 8

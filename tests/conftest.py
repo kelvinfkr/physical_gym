@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 from typing import NamedTuple
 
 import jax
@@ -9,9 +11,9 @@ import pytest
 # depending on which test happened to set the flag first; set it once for every test.
 jax.config.update("jax_default_matmul_precision", "highest")
 
-from physical_gym_gallery.core import spaces as S  # noqa: E402
-from physical_gym_gallery.core.batch import compact_apply  # noqa: E402
-from physical_gym_gallery.core.env import Env  # noqa: E402
+from physical_gym.core import spaces as S  # noqa: E402
+from physical_gym.core.batch import compact_apply  # noqa: E402
+from physical_gym.core.env import Env  # noqa: E402
 
 
 class CounterParams(NamedTuple):

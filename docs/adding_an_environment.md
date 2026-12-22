@@ -1,14 +1,14 @@
 # Adding an environment
 
-1. **Create `physical_gym_gallery/envs/<name>/`** with a module-level
+1. **Create `physical_gym/envs/<name>/`** with a module-level
    - `make_env(role="plant", obs_level="sensors")`; give the environment an `estimator()` if `obs="belief"` should work
      ([state_reconstruction.md](state_reconstruction.md)),
    - `MISMATCH`: a dict, one entry per difference between plant and twin, with both values, the unit and the source,
    - `baselines()`: `{"random": Policy, "rule": Policy, "twin_mpc": Policy}`.
 
-   [`envs/toy_tank`](../physical_gym_gallery/envs/toy_tank/__init__.py) is the smallest complete example, and
+   [`envs/toy_tank`](../physical_gym/envs/toy_tank/__init__.py) is the smallest complete example, and
    [api.md](api.md) lists the methods.
-2. **Register the pair** with one `_register_pair(...)` line in `physical_gym_gallery/envs/__init__.py`.
+2. **Register the pair** with one `_register_pair(...)` line in `physical_gym/envs/__init__.py`.
 3. **Run `pytest`.** `tests/test_envs.py` picks up every environment registered this way and checks that plant and twin have the same
    spaces and different physics, that rollouts are finite and stay inside the spaces, that the reward equals minus the cost terms,
    that seeds reproduce and batching changes nothing, and that gradients agree with finite differences where

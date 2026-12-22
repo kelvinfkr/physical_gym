@@ -1,11 +1,13 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from physical_gym_gallery.core import (AutoReset, SensorSpec, WithPrivileged, sensor_init, sensor_read,
+from physical_gym.core import (AutoReset, SensorSpec, WithPrivileged, sensor_init, sensor_read,
                                sensor_update)
-from physical_gym_gallery.envs.toy_tank.plant import TankEnv
+from physical_gym.envs.toy_tank.plant import TankEnv
 
 K = jax.random.PRNGKey
 

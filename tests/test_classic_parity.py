@@ -1,9 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 """The classic tasks against Gymnasium's own implementation (skipped when it is not installed)."""
 import pytest
 
 pytest.importorskip("gymnasium")
 
-from physical_gym_gallery.envs.classic import parity  # noqa: E402
+from physical_gym.envs.classic import parity  # noqa: E402
 
 IDS = list(parity.START)
 
@@ -43,7 +45,7 @@ def test_spaces_limits_and_reset_range(id):
     import jax
     import numpy as np
 
-    from physical_gym_gallery.compat import make
+    from physical_gym.compat import make
     g = gymnasium.make(id)
     env, params = make(id)
     sp, asp = env.observation_space(params), env.action_space(params)

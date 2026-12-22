@@ -1,15 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 """Log probabilities of squashed Gaussian actions, for policies that sit next to a bound of the action."""
 import math
+import os
 
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from physical_gym_gallery.core import spaces as S
-from physical_gym_gallery.train.spaces_util import ActionAdapter, DistParams
+from physical_gym.core import spaces as S
+from physical_gym.train.spaces_util import ActionAdapter, DistParams
 
 KEY = jax.random.PRNGKey(0)
+slow = pytest.mark.skipif(not os.environ.get("RUN_SLOW"), reason="slow: set RUN_SLOW=1")
 
 
 def analytic(u, mean, std, half):
@@ -52,12 +56,12 @@ def test_structured_spaces_agree_with_the_action_route():
     np.testing.assert_allclose(lp, ad.log_prob(dp, a), atol=2e-3)
 
 
-@pytest.mark.parametrize("recurrent", [False, True])
+@pytest.mark.parametrize("recurrent", [False, pytest.param(True, marks=slow)])
 def test_ppo_updates_a_saturated_policy_correctly(recurrent):
     """A policy whose mean is 9 before squashing. Four epochs of small steps hardly move it, so the ratio of new to old
     probability has to stay near one; computed from the action instead of the sample, it does not."""
-    from physical_gym_gallery.mbrl import make_pair
-    from physical_gym_gallery.train import ppo as P
+    from physical_gym.mbrl import make_pair
+    from physical_gym.train import ppo as P
     env = make_pair("Pendulum-v1").plant
     cfg = P.PPOConfig(num_envs=8, num_steps=32, num_minibatches=1, num_epochs=4, total_timesteps=256, recurrent=recurrent, init_log_std=-2.0)
     init = P.ActorCritic.init
@@ -69,6 +73,5 @@ def test_ppo_updates_a_saturated_policy_correctly(recurrent):
         mp.setattr(P.ActorCritic, "init", shifted)
         prog = P.make_ppo(env, (), cfg)
         params, m = jax.jit(prog.train)((), KEY)
-    print("approx_kl", float(m.approx_kl[0]), "clip_frac", float(m.clip_frac[0]))
     assert abs(float(m.approx_kl[0])) < 0.02 and float(m.clip_frac[0]) < 0.1
     assert all(np.isfinite(x).all() for x in jax.tree.leaves(params)) and float(m.skipped_fraction[0]) == 0.0

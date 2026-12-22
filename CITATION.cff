@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below, together with the sources listed on the page of the environment you used."
-title: "physical_gym_gallery: physics environments in pure JAX for model-based and model-free reinforcement learning"
+title: "Physical Gym: physics environments in pure JAX for model-based and model-free reinforcement learning"
 type: software
 authors:
   - family-names: Feng
     given-names: Kairui
-version: 0.1.1
-license: MIT
-repository-code: "https://github.com/kelvinfkr/physical_gym_gallery"
+version: 0.2.0
+license-url: "https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE"
+repository-code: "https://github.com/kelvinfkr/physical_gym"

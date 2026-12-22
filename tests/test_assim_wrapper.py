@@ -1,18 +1,20 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 """obs="belief": same plant as obs="sensors", belief restarts with episodes, single = batch."""
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from physical_gym_gallery import core as pg
-from physical_gym_gallery import assim
-from physical_gym_gallery.core.rollout import random_policy, rollout
-from physical_gym_gallery.core.wrappers import AutoReset, VecEnv
+from physical_gym import core
+from physical_gym import assim
+from physical_gym.core.rollout import random_policy, rollout
+from physical_gym.core.wrappers import AutoReset, VecEnv
 
 
 @pytest.fixture(scope="module")
 def envs():
-    s = pg.make("toy-tank-v1")
+    s = core.make("toy-tank-v1")
     b = assim.make("toy-tank-v1", obs="belief", estimator_options={"members": 16}, outputs=("mean", "std", "ensemble"))
     return s, b, s.default_params()._replace(horizon=jnp.int32(12))
 
@@ -78,6 +80,6 @@ def test_policy_form_tracks_like_the_wrapper(envs):
 
 
 def test_full_state_is_refused():
-    e = pg.make("toy-tank-v1", obs_level="full")
+    e = core.make("toy-tank-v1", obs_level="full")
     with pytest.raises(ValueError):
-        assim.BeliefEnv(e, assim.get_estimator(pg.make("toy-tank-v1")))
+        assim.BeliefEnv(e, assim.get_estimator(core.make("toy-tank-v1")))

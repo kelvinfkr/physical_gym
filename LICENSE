@@ -1,21 +1,180 @@
-MIT License
+Physical Gym Academic and Research License
+Version 1.0, 23 December 2026
 
-Copyright (c) 2026 Kairui Feng and the physical_gym_gallery contributors
+Copyright (c) 2026 Kairui Feng. All rights reserved except as granted below.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This is a source-available licence, not an open source licence. In short:
+universities, schools and non-profit or public research institutions may use
+the Software free of charge for non-commercial research and teaching.
+Everyone else, and every commercial use, needs written permission first.
+This summary is for convenience; the terms below decide.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+
+1. Definitions
+
+"Licensor" means the copyright holder named above.
+
+"Software" means the source code, documentation, configuration, data and other
+files that the Licensor distributes with this licence, except Third-Party
+Material.
+
+"Eligible Institution" means (a) a university, college, school or other
+accredited teaching institution, or (b) a research institution that is a
+public body or is organised not for profit. A company, and a laboratory or
+other unit controlled by a company, is not an Eligible Institution, even if
+it does research.
+
+"You" means an Eligible Institution, and a member of its staff, a student or a
+visiting researcher who uses the Software in that role.
+
+"Permitted Purpose" means non-commercial scientific research and non-commercial
+teaching and study, including preparing theses and scholarly publications.
+
+"Commercial Use" means any use that is intended for, or directed toward,
+commercial advantage or payment. It includes, whether or not money changes
+hands: use by or on behalf of a company; use in a product or service, or in
+developing one; use in operating a plant, facility, vehicle or device other
+than a research experiment; paid consulting; contract work for a company,
+except research that meets the last paragraph of Section 4; and providing the
+Software to others as a service.
+
+"Derivative" means a work based on the Software, including a modified or
+translated version and code copied from it.
+
+"Trained Model" means parameters, policies or models obtained by training on,
+or optimising with, the Software, and data sets generated with the Software for
+the purpose of training models.
+
+"Third-Party Material" means files, data and code portions that come from
+others, or are adapted from the work of others, and are listed as such with
+their own terms in THIRD_PARTY_NOTICES.md or DATA_LICENSES.md. In a file that
+the Licensor adapted from the work of others, the parts that come from others
+stay under their original terms. A file that the Licensor made alone is under
+this licence, unless one of those two lists states other terms for it; if so,
+those terms apply to that file.
+
+
+2. What You may do
+
+Subject to this licence, the Licensor grants You a worldwide, free,
+non-exclusive, non-transferable licence, without the right to sublicense, to
+download, run, copy, study and modify the Software for a Permitted Purpose.
+
+You may publish the results of Your research, including figures, tables and
+the data that support them, in any journal, conference, thesis, preprint or
+data repository, on the terms the publisher asks for and without asking the
+Licensor. This paragraph does not cover the Software, Derivatives or Trained
+Models; Section 3 applies to them.
+
+
+3. Sharing
+
+You may share the Software, Derivatives and Trained Models for a Permitted
+Purpose only, and only if You
+
+(a) include this licence and keep all copyright, attribution and licence
+    notices;
+(b) say clearly which files You changed and when;
+(c) place Derivatives under this same licence, with no terms added that widen
+    or remove its restrictions; and
+(d) tell recipients of a Trained Model that it may be used for a Permitted
+    Purpose only.
+
+Each recipient receives rights directly from the Licensor, under this licence,
+and only if the recipient is itself entitled to them under Section 1.
+
+
+4. What is not allowed
+
+Without prior written permission from the Licensor, no one may
+
+(a) make Commercial Use of the Software, a Derivative or a Trained Model;
+(b) sell, rent, lease or sublicense the Software or a Derivative;
+(c) use the Software in work with a company if the company receives the
+    Software, a Derivative or a Trained Model, or rights to use them;
+(d) remove or change notices, or present the Software as their own work; or
+(e) use the names of the Licensor, the project or its contributors to endorse
+    anything, beyond the citation that Section 5 asks for.
+
+Research that an Eligible Institution carries out with funding from a company,
+or under contract with one, is not Commercial Use if point (c) is respected and
+the results may be published openly.
+
+
+5. Citation
+
+A publication that uses the Software must cite it as described in CITATION.cff
+and state the version used. If the Software was modified, the publication must
+say so.
+
+
+6. Commercial and other permission
+
+Anyone who is not covered by Section 2 may ask for a separate written licence
+by opening an issue in the project's repository. Silence is not permission.
+
+
+7. Earlier versions and third-party material
+
+Versions 0.1.1 (commit 981c697) and earlier were released under the MIT License.
+They stay under that licence, and this licence takes away no right that anyone
+has received under it.
+
+Third-Party Material stays under its own terms. Nothing in this licence
+restricts rights that those terms give You.
+
+Viewing and forking this repository on GitHub, as GitHub's terms of service
+allow for public repositories, is not a breach of this licence. A fork gives
+no right to use the Software beyond Section 2.
+
+
+8. Contributions
+
+Anyone who submits a change for inclusion in the Software (a "Contributor"),
+whether or not they belong to an Eligible Institution, confirms that they have
+the right to do so and grants the Licensor a perpetual, worldwide, free,
+irrevocable right to use, modify, sublicense and distribute the change, under
+this licence or any other terms. The Contributor keeps the copyright in it.
+
+
+9. Patents and other rights
+
+No patent, trademark or other right is granted, by implication or otherwise,
+except that the Licensor will not assert its own patents against use that
+Section 2 allows. All rights not expressly granted are reserved.
+
+
+10. Termination
+
+Your rights end automatically if You breach this licence. They are restored if
+You correct a first breach within 30 days after You learn of it. When Your
+rights end, You must stop using the Software and delete Your copies, including
+Derivatives. Results already published are not affected. Sections 4, 5, 7, 8, 9,
+11, 12 and 13 continue to apply.
+
+
+11. No warranty
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE, ACCURACY AND NON-INFRINGEMENT. It is a research simulation. It has not
+been validated for operating real equipment and must not be relied on for
+safety.
+
+
+12. Limitation of liability
+
+TO THE EXTENT THE LAW ALLOWS, THE LICENSOR AND CONTRIBUTORS ARE NOT LIABLE FOR
+ANY CLAIM, DAMAGE OR OTHER LIABILITY ARISING FROM THE SOFTWARE, ITS USE OR THIS
+LICENCE, WHETHER IN CONTRACT, TORT OR OTHERWISE.
+
+
+13. General
+
+If part of this licence cannot be enforced, the rest stays in force. A failure
+to enforce a term is not a waiver. A later version of the Software may carry
+different terms; they apply to that version only. The Chinese text in
+LICENSE.zh.md is a translation for convenience. If the two differ, this English
+text decides.
+
+SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0

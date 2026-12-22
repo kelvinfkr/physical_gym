@@ -1,10 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 import json
 
 import jax
 import jax.numpy as jnp
 import numpy as np
 
-from physical_gym_gallery.core import spaces as S
+from physical_gym.core import spaces as S
 
 
 def test_box_sample_contains_and_bounds():

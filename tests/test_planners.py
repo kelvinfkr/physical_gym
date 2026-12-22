@@ -1,12 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 """Known-answer checks of the planners on the linear-quadratic problem."""
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from physical_gym_gallery.mbrl import VecPlant, make_pair
-from physical_gym_gallery.mbrl.lq import LQState, riccati
-from physical_gym_gallery.mbrl.planners import (CEMConfig, ICEMConfig, MPPIConfig, _smoother, colored_noise, make_mpc,
+from physical_gym.mbrl import VecPlant, make_pair
+from physical_gym.mbrl.lq import LQState, riccati
+from physical_gym.mbrl.planners import (CEMConfig, ICEMConfig, MPPIConfig, _smoother, colored_noise, make_mpc,
                                         make_planner, twin_objective)
 
 E = 64
@@ -139,8 +141,8 @@ def test_smoother_keeps_polynomials():
 def tank_scores(cfg, seed, episodes=64, **pair_options):
     """-> (summary of the twin MPC, {constant opening: summary}) on the same plant episodes. An overflow is
     charged the largest tracking cost for every step that is left, so that ending early never pays."""
-    from physical_gym_gallery.mbrl.evaluate import make_evaluator, summarize
-    from physical_gym_gallery.mbrl.planners import make_act, train
+    from physical_gym.mbrl.evaluate import make_evaluator, summarize
+    from physical_gym.mbrl.planners import make_act, train
     pair = make_pair("toy-tank-v1", **pair_options)
     pp, _, _, usage = train(pair, cfg, jax.random.PRNGKey(0), 0)
     assert usage["real_steps"] == 0
@@ -153,7 +155,7 @@ def tank_scores(cfg, seed, episodes=64, **pair_options):
 
 def test_mpc_from_the_belief_beats_a_constant_valve():
     """Tank: hidden level and inflow, wrong twin; the controller starts from draws of the ensemble filter."""
-    from physical_gym_gallery.mbrl.planners import Config
+    from physical_gym.mbrl.planners import Config
     mpc, const = tank_scores(Config(horizon=30, samples=128, elites=12, iterations=4), seed=7)
     best = max(c["eval_mean_return"] for c in const.values())
     print(f"tank: mpc {mpc['eval_mean_return']:.2f} (overflow rate {mpc['eval_violation_rate']:.2f}), "
@@ -162,8 +164,8 @@ def test_mpc_from_the_belief_beats_a_constant_valve():
 
 
 def test_flat_observation_round_trip_and_action_encoding():
-    from physical_gym_gallery.mbrl.planners import encode_action, unflatten_obs
-    from physical_gym_gallery.train.spaces_util import ObsFlattener
+    from physical_gym.mbrl.planners import encode_action, unflatten_obs
+    from physical_gym.train.spaces_util import ObsFlattener
     pair = make_pair("toy-tank-v1")
     _, obs = pair.plant.reset(jax.random.PRNGKey(0))
     space = pair.plant.observation_space()
@@ -176,7 +178,7 @@ def test_flat_observation_round_trip_and_action_encoding():
 
 def test_policy_and_referee_forms_agree():
     """The batched Policy and the per-environment form give the same first action."""
-    from physical_gym_gallery.mbrl.planners import Config, mpc_policy
+    from physical_gym.mbrl.planners import Config, mpc_policy
     pair = make_pair("toy-tank-v1")
     pol = mpc_policy(pair, Config(horizon=5, samples=30, elites=5, iterations=2, hold=2))
     s, obs = jax.vmap(pair.plant.reset)(jax.random.split(jax.random.PRNGKey(0), 3))
@@ -188,7 +190,7 @@ def test_policy_and_referee_forms_agree():
 
 def test_plan_over_progress_repeats_its_knots_until_replanning():
     """Tank with the clock as progress: the applied action follows the knots of the plan in force."""
-    from physical_gym_gallery.mbrl import planners as P
+    from physical_gym.mbrl import planners as P
     pair = make_pair("toy-tank-v1")
     name = pair.twin.env.name
     P.register_progress(name, lambda env, s, p: s.t / p.horizon)
@@ -209,7 +211,7 @@ def test_plan_over_progress_repeats_its_knots_until_replanning():
 def test_limit_margin_is_measured_in_the_twin_and_keeps_the_distance():
     """Tank with a level limit below the rim. The margin comes from twin episodes only; with it the plan prices
     the approach to the limit, and fewer twin episodes exceed it than without the limit price."""
-    from physical_gym_gallery.mbrl import planners as P
+    from physical_gym.mbrl import planners as P
     pair = make_pair("toy-tank-v1")
     name = pair.twin.env.name
     assert name not in P._LIMITS
@@ -230,7 +232,7 @@ def test_limit_margin_is_measured_in_the_twin_and_keeps_the_distance():
 def test_margin_does_not_count_the_belief_twice_nor_steps_far_from_the_limit():
     """Records with a known miss of 0.05 near the limit, belief draws scattered by 0.3 and a large miss far away from the limit at the
     start: only the first belongs into the margin."""
-    from physical_gym_gallery.mbrl.planners import margin_from_records
+    from physical_gym.mbrl.planners import margin_from_records
     rng, T, E, M, h = np.random.default_rng(0), 100, 32, 16, 10
     truth = np.where(np.arange(T) < 20, -3.0, -0.1)[:, None, None]
     pred = truth[:, :, None] + 0.3 * rng.standard_normal((T, E, M, 1))

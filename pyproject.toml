@@ -1,28 +1,40 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "physical_gym_gallery"
-version = "0.1.1"
-description = "Physics environments in pure JAX for model-based and model-free reinforcement learning"
+name = "physical_gym"
+version = "0.2.0"
+description = "Physical reinforcement-learning environments in JAX, each with a twin for state estimation, planning and training"
 readme = "README.md"
-license = { text = "MIT" }
+license = "LicenseRef-Physical-Gym-Academic-1.0"
+license-files = ["LICENSE", "LICENSE.zh.md", "THIRD_PARTY_NOTICES.md", "DATA_LICENSES.md"]
 requires-python = ">=3.10"
-dependencies = ["jax>=0.5.0", "numpy>=1.26"]
+dependencies = ["jax>=0.5.0", "numpy>=1.26", "scipy>=1.11"]
 
 [project.optional-dependencies]
 test = ["pytest", "gymnasium>=1.1"]
 gymnasium = ["gymnasium>=1.1"]
 
 [project.urls]
-Repository = "https://github.com/kelvinfkr/physical_gym_gallery"
+Repository = "https://github.com/kelvinfkr/physical_gym"
 
 [tool.setuptools.packages.find]
-include = ["physical_gym_gallery*"]
+include = ["physical_gym*"]
 
 [tool.setuptools.package-data]
-physical_gym_gallery = ["envs/*/data/*"]
+physical_gym = ["envs/*/data/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 240
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "W6"]
+ignore = ["E731", "E741"]             # short lambdas and `l` for layers are fine in formulas
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["E402", "F401", "F403"]
+"tests/*.py" = ["E702"]

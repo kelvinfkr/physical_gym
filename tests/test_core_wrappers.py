@@ -1,10 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
 from conftest import Counter, CounterBatch, CounterParams
 
-from physical_gym_gallery.core import (AutoReset, EpisodeStats, FreezeDone, History, VecEnv, WithPrivileged,
+from physical_gym.core import (AutoReset, EpisodeStats, FreezeDone, History, VecEnv, WithPrivileged,
                                ensemble_step, index_tree, stack_trees, tile_params)
 
 K = jax.random.PRNGKey
@@ -55,7 +57,7 @@ def test_freeze_done(counter):
     assert all(float(v) == 0.0 for v in jax.tree.leaves(info["costs"]))
 
     # Also verify on TankEnv that post-done measurement actions do not leak costs or event flags
-    from physical_gym_gallery.envs.toy_tank.plant import TankEnv
+    from physical_gym.envs.toy_tank.plant import TankEnv
     tank = FreezeDone(TankEnv("sensors"))
     tp = tank.default_params()._replace(horizon=jnp.int32(2))
     ts, _ = tank.reset(K(0), tp)

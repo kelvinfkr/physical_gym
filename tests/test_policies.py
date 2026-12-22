@@ -1,30 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 """PPO, the twin planner and the evaluation helper."""
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
 
-import physical_gym_gallery as pgg
-from physical_gym_gallery.core.env import Wrapper
-from physical_gym_gallery.envs import PLANTS
-from physical_gym_gallery.mbrl import PrivilegedAccessError, make_pair
-from physical_gym_gallery.mbrl.common import NonFiniteGradientError, policy_act
-from physical_gym_gallery.mbrl.lq import riccati
-from physical_gym_gallery.mbrl.plant import ContinuousAction
-from physical_gym_gallery.mbrl.planners import CEMConfig, ICEMConfig, MPPIConfig
-from physical_gym_gallery.mbrl.shac import SHACConfig, train_shac
-from physical_gym_gallery.train import PPOConfig, compute_gae
-from physical_gym_gallery.train.ppo import _ret_norm_init, _ret_norm_update
+import physical_gym as pg
+from physical_gym.core.env import Wrapper
+from physical_gym.envs import PLANTS
+from physical_gym.mbrl import PrivilegedAccessError, make_pair
+from physical_gym.mbrl.common import NonFiniteGradientError, policy_act
+from physical_gym.mbrl.lq import riccati
+from physical_gym.mbrl.plant import ContinuousAction
+from physical_gym.mbrl.planners import CEMConfig, ICEMConfig, MPPIConfig
+from physical_gym.mbrl.shac import SHACConfig, train_shac
+from physical_gym.train import PPOConfig, compute_gae
+from physical_gym.train.ppo import _ret_norm_init, _ret_norm_update
 
 ENV = "toy-tank-v1"
 
 
 def test_the_earlier_name_of_the_tank_still_works():
-    (old, p), (new, q) = pgg.make("toy-tank-v0"), pgg.make(ENV)
+    old, new = pg.make("toy-tank-v0")[0], pg.make(ENV)[0]
     assert type(old.core) is type(new.core) and old.id == ENV
-    rule = pgg.baselines("toy-tank-v0")["rule"]
-    assert pgg.evaluate("toy-tank-v0", rule, seed=1, episodes=4)["return_mean"] == pgg.evaluate(ENV, rule, seed=1, episodes=4)["return_mean"]
-    assert make_pair("toy-tank-v0").name == ENV and pgg.make("toy-tank-v0", role="twin")[0].core.role == "twin"
+    rule = pg.baselines("toy-tank-v0")["rule"]
+    assert pg.evaluate("toy-tank-v0", rule, seed=1, episodes=4)["return_mean"] == pg.evaluate(ENV, rule, seed=1, episodes=4)["return_mean"]
+    assert make_pair("toy-tank-v0").name == ENV and pg.make("toy-tank-v0", role="twin")[0].core.role == "twin"
 
 
 def test_gae_bootstraps_at_truncation_only():
@@ -52,33 +54,33 @@ def test_ppo_trains_on_the_objective_of_the_task():
 
 
 def test_ppo_improves_on_random():
-    policy, log = pgg.learn(ENV, "ppo", steps=100_000, num_envs=32, num_steps=64)
-    rand = pgg.evaluate(ENV, pgg.baselines(ENV)["random"], seed=1, episodes=32)
-    assert pgg.evaluate(ENV, policy, seed=1, episodes=32)["return_mean"] > rand["return_mean"]
+    policy, log = pg.learn(ENV, "ppo", steps=100_000, num_envs=32, num_steps=64)
+    rand = pg.evaluate(ENV, pg.baselines(ENV)["random"], seed=1, episodes=32)
+    assert pg.evaluate(ENV, policy, seed=1, episodes=32)["return_mean"] > rand["return_mean"]
     assert 0 < log["plant_steps"] <= 100_000 and log["twin_steps"] == 0
 
 
 def test_shac_learns_in_the_twin_without_plant_steps():
-    policy, log = pgg.learn(ENV, "shac", steps=100_000)
+    policy, log = pg.learn(ENV, "shac", steps=100_000)
     assert log["nonfinite_updates"]["skipped"] == 0 < log["nonfinite_updates"]["total"]
-    rand = pgg.evaluate(ENV, pgg.baselines(ENV)["random"], seed=1, episodes=32)
-    assert pgg.evaluate(ENV, policy, seed=1, episodes=32)["return_mean"] > rand["return_mean"]
+    rand = pg.evaluate(ENV, pg.baselines(ENV)["random"], seed=1, episodes=32)
+    assert pg.evaluate(ENV, policy, seed=1, episodes=32)["return_mean"] > rand["return_mean"]
     assert log["plant_steps"] == 0 and 0 < log["twin_steps"] <= 100_000
 
 
 @pytest.mark.parametrize("algo, config", [("ppo", dict(steps=2048, num_envs=8, num_steps=32, num_minibatches=1, num_epochs=1)), ("shac", dict(steps=10_000))])
 def test_learned_policies_act_without_exploration_noise(algo, config):
     """Learners are compared by the mean action: the key given to the policy must not matter."""
-    policy, _ = pgg.learn(ENV, algo, **config)
-    env = pgg.core.make(ENV)
+    policy, _ = pg.learn(ENV, algo, **config)
+    env = pg.core.make(ENV)
     _, obs = jax.vmap(env.reset, (0, None))(jax.random.split(jax.random.PRNGKey(0), 4), env.default_params())
     a, b = (policy.apply(None, policy.init_carry(4), obs, jnp.zeros(4, bool), jax.random.PRNGKey(k))[0] for k in (1, 2))
     jax.tree.map(np.testing.assert_array_equal, a, b)
 
 
 def test_ppo_trainer_returns_the_mean_action_unless_told_otherwise():
-    from physical_gym_gallery.train import train_ppo
-    env = pgg.core.make("Pendulum-v1")
+    from physical_gym.train import train_ppo
+    env = pg.core.make("Pendulum-v1")
     _, obs = jax.vmap(env.reset, (0, None))(jax.random.split(jax.random.PRNGKey(0), 4), env.default_params())
     cfg = PPOConfig(num_envs=4, num_steps=16, total_timesteps=128, num_minibatches=1, num_epochs=1, hidden_dim=16)
     actions, weights = {}, {}
@@ -118,20 +120,20 @@ def test_non_finite_gradients_are_counted_and_stop_the_run():
 
 
 def test_learn_reports_and_refuses_non_finite_gradients(monkeypatch):
-    """The same through `pgg.learn`: the count is in the log, a broken twin raises."""
-    import physical_gym_gallery.mbrl as mbrl
+    """The same through `pg.learn`: the count is in the log, a broken twin raises."""
+    import physical_gym.mbrl as mbrl
     pair = make_pair(ENV)
     broken = pair._replace(twin=ContinuousAction(TwinShaping(pair.twin.env, lambda s, ns: jnp.sqrt(ns.level * 0.0))))
     monkeypatch.setattr(mbrl, "make_pair", lambda name: broken)
     with pytest.raises(NonFiniteGradientError):
-        pgg.learn(ENV, "shac", steps=10_000)
-    _, log = pgg.learn(ENV, "shac", steps=10_000, max_nonfinite_fraction=1.0)
+        pg.learn(ENV, "shac", steps=10_000)
+    _, log = pg.learn(ENV, "shac", steps=10_000, max_nonfinite_fraction=1.0)
     assert log["nonfinite_updates"]["skipped"] == log["nonfinite_updates"]["total"] > 0
 
 
 @pytest.mark.parametrize("env", PLANTS)
 def test_command_line_ppo(env, tmp_path):
-    from physical_gym_gallery.train.ppo import main
+    from physical_gym.train.ppo import main
     main(["--env", env, "--num-envs", "8", "--num-steps", "16", "--total-timesteps", "256", "--num-minibatches", "2", "--hidden-dim", "16",
           "--out-dir", str(tmp_path)])
     assert (tmp_path / "metrics.json").exists()
@@ -139,7 +141,7 @@ def test_command_line_ppo(env, tmp_path):
 
 @pytest.mark.parametrize("algo, budget", [("shac", 0), ("ppo", 2000), ("mpc", 0)])
 def test_command_line_mbrl(algo, budget, tmp_path):
-    from physical_gym_gallery.mbrl.train import main
+    from physical_gym.mbrl.train import main
     out = main(["--env", ENV, "--algo", algo, "--budget", str(budget), "--seed", "0", "--out-dir", str(tmp_path)]
                + (["--twin-steps", "20000"] if algo == "shac" else []))
     assert out["ledger"]["real_steps"] <= budget
@@ -181,17 +183,17 @@ def test_shac_approaches_the_riccati_solution():
 
 
 def test_twin_mpc_beats_random():
-    plant, twin = pgg.make(ENV)[0], pgg.make(ENV, role="twin")[0]
-    policy = pgg.twin_mpc(twin, horizon=8, particles=64, candidates=32, scenarios=4)
-    mpc = pgg.evaluate(plant, policy, seed=1, episodes=8, max_steps=60)
-    rand = pgg.evaluate(plant, pgg.baselines(ENV)["random"], seed=1, episodes=8, max_steps=60)
+    plant, twin = pg.make(ENV)[0], pg.make(ENV, role="twin")[0]
+    policy = pg.twin_mpc(twin, horizon=8, particles=64, candidates=32, scenarios=4)
+    mpc = pg.evaluate(plant, policy, seed=1, episodes=8, max_steps=60)
+    rand = pg.evaluate(plant, pg.baselines(ENV)["random"], seed=1, episodes=8, max_steps=60)
     assert mpc["return_mean"] > rand["return_mean"]
 
 
 def test_evaluate_is_paired_and_reproducible():
-    env, _ = pgg.make(ENV)
-    rule = pgg.baselines(ENV)["rule"]
-    a, b = (pgg.evaluate(env, rule, seed=3, episodes=8) for _ in range(2))
+    env, _ = pg.make(ENV)
+    rule = pg.baselines(ENV)["rule"]
+    a, b = (pg.evaluate(env, rule, seed=3, episodes=8) for _ in range(2))
     np.testing.assert_array_equal(a["returns"], b["returns"])
     assert a["worst_5pct"] <= a["return_mean"]
 
@@ -201,7 +203,7 @@ def test_evaluate_is_paired_and_reproducible():
                                     MPPIConfig(horizon=15, samples=128, temperature=5.0)],
                          ids=["cem", "icem", "mppi"])
 def test_planning_through_the_wrong_twin_beats_random_on_the_pendulum(config):
-    twin, _ = pgg.make("Pendulum-v1", role="twin")
-    mpc = pgg.evaluate("Pendulum-v1", pgg.shooting_mpc(twin, config), seed=1, episodes=8)
-    rand = pgg.evaluate("Pendulum-v1", pgg.baselines("Pendulum-v1")["random"], seed=1, episodes=8)
+    twin, _ = pg.make("Pendulum-v1", role="twin")
+    mpc = pg.evaluate("Pendulum-v1", pg.shooting_mpc(twin, config), seed=1, episodes=8)
+    rand = pg.evaluate("Pendulum-v1", pg.baselines("Pendulum-v1")["random"], seed=1, episodes=8)
     assert mpc["return_mean"] > rand["return_mean"] + 200

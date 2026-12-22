@@ -1,0 +1,204 @@
+{
+ "what": "environment (float32 physics) against the original simulator (float64), tuning seeds, 4 s of closed loop after 0.6 s",
+ "device": "NVIDIA L40S",
+ "rows": [
+  {
+   "seed": 2000,
+   "controller": "integrator",
+   "wfe_nm_original": 215.63275760600575,
+   "wfe_nm_env": 215.79446377422767,
+   "strehl_original": 0.6856661491087699,
+   "strehl_env": 0.6852173712348825,
+   "action_max_after_start": 0.967039148270272,
+   "action_max": 1.2071273511626175
+  },
+  {
+   "seed": 2000,
+   "controller": "polc",
+   "wfe_nm_original": 205.38791432404904,
+   "wfe_nm_env": 205.73336223741018,
+   "strehl_original": 0.7098051492810914,
+   "strehl_env": 0.7090508793107224,
+   "action_max_after_start": 1.0479161573495865,
+   "action_max": 1.304338004558932
+  },
+  {
+   "seed": 2000,
+   "controller": "mpc",
+   "wfe_nm_original": 194.0290271458004,
+   "wfe_nm_env": 194.0111992783236,
+   "strehl_original": 0.7363292649951477,
+   "strehl_env": 0.736409041777409,
+   "action_max_after_start": 0.5571529233550878,
+   "action_max": 0.5571529233550878
+  },
+  {
+   "seed": 2001,
+   "controller": "integrator",
+   "wfe_nm_original": 240.02579697557027,
+   "wfe_nm_env": 239.96588625515923,
+   "strehl_original": 0.6273453766117648,
+   "strehl_env": 0.627448545201158,
+   "action_max_after_start": 0.637282359963143,
+   "action_max": 1.2186472719780825
+  },
+  {
+   "seed": 2001,
+   "controller": "polc",
+   "wfe_nm_original": 225.69616866674318,
+   "wfe_nm_env": 225.70686578605938,
+   "strehl_original": 0.6622490499249473,
+   "strehl_env": 0.662294397687512,
+   "action_max_after_start": 0.8178895778974761,
+   "action_max": 1.5908703053350937
+  },
+  {
+   "seed": 2001,
+   "controller": "mpc",
+   "wfe_nm_original": 216.22854985156468,
+   "wfe_nm_env": 216.25011111932872,
+   "strehl_original": 0.6841814989572098,
+   "strehl_env": 0.6841520401879562,
+   "action_max_after_start": 0.3673487170863886,
+   "action_max": 0.4918976617439791
+  },
+  {
+   "seed": 2002,
+   "controller": "integrator",
+   "wfe_nm_original": 182.0649154464561,
+   "wfe_nm_env": 182.02885210948574,
+   "strehl_original": 0.7640636018146658,
+   "strehl_env": 0.7641900345312391,
+   "action_max_after_start": 0.5088340100035003,
+   "action_max": 1.0671533335482102
+  },
+  {
+   "seed": 2002,
+   "controller": "polc",
+   "wfe_nm_original": 172.197545072675,
+   "wfe_nm_env": 172.19351910528582,
+   "strehl_original": 0.7857353585374417,
+   "strehl_env": 0.7857775284153647,
+   "action_max_after_start": 0.7599280930233955,
+   "action_max": 0.9458162524091557
+  },
+  {
+   "seed": 2002,
+   "controller": "mpc",
+   "wfe_nm_original": 163.07730098521955,
+   "wfe_nm_env": 162.96975398589902,
+   "strehl_original": 0.8054204901828975,
+   "strehl_env": 0.8056528840095071,
+   "action_max_after_start": 0.4350066792199622,
+   "action_max": 0.4350066792199622
+  },
+  {
+   "seed": 2003,
+   "controller": "integrator",
+   "wfe_nm_original": 243.22597186244553,
+   "wfe_nm_env": 243.2444878284445,
+   "strehl_original": 0.6197037825173998,
+   "strehl_env": 0.6194995042764679,
+   "action_max_after_start": 0.9953601434138883,
+   "action_max": 1.5489948131582099
+  },
+  {
+   "seed": 2003,
+   "controller": "polc",
+   "wfe_nm_original": 236.8324283814691,
+   "wfe_nm_env": 236.371938701855,
+   "strehl_original": 0.6382882290838832,
+   "strehl_env": 0.6382784056431274,
+   "action_max_after_start": 1.1616340059302281,
+   "action_max": 1.579037164583652
+  },
+  {
+   "seed": 2003,
+   "controller": "mpc",
+   "wfe_nm_original": 218.69254484676162,
+   "wfe_nm_env": 218.7105486168884,
+   "strehl_original": 0.6779871463346361,
+   "strehl_env": 0.6779495733736205,
+   "action_max_after_start": 0.5140618671947056,
+   "action_max": 0.5140618671947056
+  },
+  {
+   "seed": 2004,
+   "controller": "integrator",
+   "wfe_nm_original": 202.3017491123102,
+   "wfe_nm_env": 202.34054295204433,
+   "strehl_original": 0.717454965626062,
+   "strehl_env": 0.7173292850658475,
+   "action_max_after_start": 0.8242149145014055,
+   "action_max": 0.9661982715773825
+  },
+  {
+   "seed": 2004,
+   "controller": "polc",
+   "wfe_nm_original": 192.57140664529317,
+   "wfe_nm_env": 192.65474910483502,
+   "strehl_original": 0.739976294804944,
+   "strehl_env": 0.7397410671736457,
+   "action_max_after_start": 0.907059381059697,
+   "action_max": 1.0568306620886765
+  },
+  {
+   "seed": 2004,
+   "controller": "mpc",
+   "wfe_nm_original": 178.8550486900027,
+   "wfe_nm_env": 178.5686349622785,
+   "strehl_original": 0.7710148784118972,
+   "strehl_env": 0.7716278542527787,
+   "action_max_after_start": 0.6777193765472402,
+   "action_max": 0.6777193765472402
+  },
+  {
+   "seed": 2005,
+   "controller": "integrator",
+   "wfe_nm_original": 194.8895043239896,
+   "wfe_nm_env": 195.1328775229729,
+   "strehl_original": 0.7345238191517973,
+   "strehl_env": 0.7338942691033403,
+   "action_max_after_start": 0.7780765519553146,
+   "action_max": 1.2348957050438552
+  },
+  {
+   "seed": 2005,
+   "controller": "polc",
+   "wfe_nm_original": 186.0487706247345,
+   "wfe_nm_env": 186.40449737944857,
+   "strehl_original": 0.7547145535717348,
+   "strehl_env": 0.7538295672510933,
+   "action_max_after_start": 1.0506883465790515,
+   "action_max": 1.6116792744167896
+  },
+  {
+   "seed": 2005,
+   "controller": "mpc",
+   "wfe_nm_original": 174.99273132224994,
+   "wfe_nm_env": 175.34901685403648,
+   "strehl_original": 0.7795074743050606,
+   "strehl_env": 0.7786826038255509,
+   "action_max_after_start": 0.35484810828063484,
+   "action_max": 0.35484810828063484
+  }
+ ],
+ "mpc": {
+  "wfe_nm_original": 190.9792004735998,
+  "wfe_nm_env": 190.9765441361258,
+  "max_abs_diff_nm": 0.3562855317865399,
+  "max_abs_diff_strehl": 0.0008248704795097428
+ },
+ "polc": {
+  "wfe_nm_original": 203.1223722858273,
+  "wfe_nm_env": 203.177488719149,
+  "max_abs_diff_nm": 0.46048967961411336,
+  "max_abs_diff_strehl": 0.0008849863206414899
+ },
+ "integrator": {
+  "wfe_nm_original": 213.02344922112957,
+  "wfe_nm_env": 213.08451840705575,
+  "max_abs_diff_nm": 0.24337319898330634,
+  "max_abs_diff_strehl": 0.0006295500484569949
+ }
+}

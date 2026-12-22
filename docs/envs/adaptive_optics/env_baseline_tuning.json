@@ -1,0 +1,655 @@
+{
+ "what": "tuning key 2000, 128 plant episodes of 1000 frames, 180 settings per controller; not an evaluation",
+ "device": "NVIDIA L40S",
+ "full": {
+  "integrator": {
+   "best": {
+    "setting": [
+     55,
+     0.5,
+     0.995
+    ],
+    "wavefront_rad2": 0.44486063718795776,
+    "wfe_nm": 233.53651886178284,
+    "strehl": 0.6505129337310791,
+    "stroke_violation": 0.0198671875
+   },
+   "top": [
+    {
+     "setting": [
+      55,
+      0.5,
+      0.995
+     ],
+     "wavefront_rad2": 0.44486063718795776,
+     "wfe_nm": 233.53651886178284,
+     "strehl": 0.6505129337310791,
+     "stroke_violation": 0.0198671875
+    },
+    {
+     "setting": [
+      55,
+      0.5,
+      0.999
+     ],
+     "wavefront_rad2": 0.44512319564819336,
+     "wfe_nm": 233.6054257721322,
+     "strehl": 0.6503873467445374,
+     "stroke_violation": 0.0223671875
+    },
+    {
+     "setting": [
+      55,
+      0.4,
+      0.995
+     ],
+     "wavefront_rad2": 0.44530999660491943,
+     "wfe_nm": 233.6544382030198,
+     "strehl": 0.6504824161529541,
+     "stroke_violation": 0.0186875
+    },
+    {
+     "setting": [
+      55,
+      0.5,
+      0.9999
+     ],
+     "wavefront_rad2": 0.4453173577785492,
+     "wfe_nm": 233.65636940127965,
+     "strehl": 0.6502858996391296,
+     "stroke_violation": 0.023390625
+    },
+    {
+     "setting": [
+      55,
+      0.5,
+      0.99
+     ],
+     "wavefront_rad2": 0.4453270137310028,
+     "wfe_nm": 233.65890260880434,
+     "strehl": 0.650205135345459,
+     "stroke_violation": 0.0180390625
+    },
+    {
+     "setting": [
+      55,
+      0.4,
+      0.999
+     ],
+     "wavefront_rad2": 0.4455369710922241,
+     "wfe_nm": 233.71397744606182,
+     "strehl": 0.6503884792327881,
+     "stroke_violation": 0.021046875
+    },
+    {
+     "setting": [
+      55,
+      0.4,
+      0.9999
+     ],
+     "wavefront_rad2": 0.4457508325576782,
+     "wfe_nm": 233.770063046586,
+     "strehl": 0.6502771973609924,
+     "stroke_violation": 0.0220546875
+    },
+    {
+     "setting": [
+      55,
+      0.4,
+      0.99
+     ],
+     "wavefront_rad2": 0.446183979511261,
+     "wfe_nm": 233.88361550322156,
+     "strehl": 0.6499177813529968,
+     "stroke_violation": 0.0165625
+    }
+   ],
+   "worst_wfe_nm": 267.0180751601529,
+   "settings": 180,
+   "chosen": {
+    "setting": [
+     55,
+     0.5,
+     0.99
+    ],
+    "wavefront_rad2": 0.4453270137310028,
+    "wfe_nm": 233.65890260880434,
+    "strehl": 0.650205135345459,
+    "stroke_violation": 0.0180390625
+   }
+  },
+  "polc": {
+   "best": {
+    "setting": [
+     0.003,
+     1.0,
+     0.5
+    ],
+    "wavefront_rad2": 0.4027335047721863,
+    "wfe_nm": 222.20390822191555,
+    "strehl": 0.6759629249572754,
+    "stroke_violation": 0.0019765625
+   },
+   "top": [
+    {
+     "setting": [
+      0.003,
+      1.0,
+      0.5
+     ],
+     "wavefront_rad2": 0.4027335047721863,
+     "wfe_nm": 222.20390822191555,
+     "strehl": 0.6759629249572754,
+     "stroke_violation": 0.0019765625
+    },
+    {
+     "setting": [
+      0.003,
+      1.0,
+      0.4
+     ],
+     "wavefront_rad2": 0.4027906060218811,
+     "wfe_nm": 222.2196601657994,
+     "strehl": 0.676198422908783,
+     "stroke_violation": 0.00178125
+    },
+    {
+     "setting": [
+      0.003,
+      0.3,
+      0.4
+     ],
+     "wavefront_rad2": 0.4039861261844635,
+     "wfe_nm": 222.549200180347,
+     "strehl": 0.6753564476966858,
+     "stroke_violation": 0.002421875
+    },
+    {
+     "setting": [
+      0.001,
+      3.0,
+      0.5
+     ],
+     "wavefront_rad2": 0.4040693938732147,
+     "wfe_nm": 222.57213438716917,
+     "strehl": 0.6775603294372559,
+     "stroke_violation": 0.0454921875
+    },
+    {
+     "setting": [
+      0.001,
+      3.0,
+      0.4
+     ],
+     "wavefront_rad2": 0.40417009592056274,
+     "wfe_nm": 222.5998673380679,
+     "strehl": 0.6776282787322998,
+     "stroke_violation": 0.0429296875
+    },
+    {
+     "setting": [
+      0.003,
+      3.0,
+      0.5
+     ],
+     "wavefront_rad2": 0.4046744704246521,
+     "wfe_nm": 222.7387181503184,
+     "strehl": 0.6747678518295288,
+     "stroke_violation": 0.0012421875
+    },
+    {
+     "setting": [
+      0.003,
+      0.3,
+      0.5
+     ],
+     "wavefront_rad2": 0.4053231477737427,
+     "wfe_nm": 222.91716739405538,
+     "strehl": 0.6742235422134399,
+     "stroke_violation": 0.002671875
+    },
+    {
+     "setting": [
+      0.003,
+      3.0,
+      0.4
+     ],
+     "wavefront_rad2": 0.40567097067832947,
+     "wfe_nm": 223.01279364947203,
+     "strehl": 0.6744004487991333,
+     "stroke_violation": 0.0011015625
+    }
+   ],
+   "worst_wfe_nm": 346.21294501742915,
+   "settings": 180,
+   "chosen": {
+    "setting": [
+     0.003,
+     1.0,
+     0.4
+    ],
+    "wavefront_rad2": 0.4027906060218811,
+    "wfe_nm": 222.2196601657994,
+    "strehl": 0.676198422908783,
+    "stroke_violation": 0.00178125
+   }
+  },
+  "twin_mpc": {
+   "best": {
+    "setting": [
+     0.0003,
+     0.02
+    ],
+    "wavefront_rad2": 0.3814072608947754,
+    "wfe_nm": 216.24062638552704,
+    "strehl": 0.6896119117736816,
+    "stroke_violation": 0.11965625
+   },
+   "top": [
+    {
+     "setting": [
+      0.0003,
+      0.02
+     ],
+     "wavefront_rad2": 0.3814072608947754,
+     "wfe_nm": 216.24062638552704,
+     "strehl": 0.6896119117736816,
+     "stroke_violation": 0.11965625
+    },
+    {
+     "setting": [
+      0.001,
+      0.01
+     ],
+     "wavefront_rad2": 0.3816530704498291,
+     "wfe_nm": 216.31029659920992,
+     "strehl": 0.6894292831420898,
+     "stroke_violation": 0.0398984375
+    },
+    {
+     "setting": [
+      0.0003,
+      0.01
+     ],
+     "wavefront_rad2": 0.38166624307632446,
+     "wfe_nm": 216.31402950532143,
+     "strehl": 0.68980872631073,
+     "stroke_violation": 0.164265625
+    },
+    {
+     "setting": [
+      0.0001,
+      0.02
+     ],
+     "wavefront_rad2": 0.38237714767456055,
+     "wfe_nm": 216.5153927373355,
+     "strehl": 0.689078152179718,
+     "stroke_violation": 0.1901640625
+    },
+    {
+     "setting": [
+      0.001,
+      0.02
+     ],
+     "wavefront_rad2": 0.3825124502182007,
+     "wfe_nm": 216.5536958793063,
+     "strehl": 0.6887345314025879,
+     "stroke_violation": 0.0301875
+    },
+    {
+     "setting": [
+      0.0003,
+      0.03
+     ],
+     "wavefront_rad2": 0.3830370604991913,
+     "wfe_nm": 216.70214512523492,
+     "strehl": 0.6884522438049316,
+     "stroke_violation": 0.0924921875
+    },
+    {
+     "setting": [
+      1e-05,
+      0.02
+     ],
+     "wavefront_rad2": 0.3833966553211212,
+     "wfe_nm": 216.80384114492944,
+     "strehl": 0.6884739398956299,
+     "stroke_violation": 0.2460703125
+    },
+    {
+     "setting": [
+      0.0001,
+      0.03
+     ],
+     "wavefront_rad2": 0.38362041115760803,
+     "wfe_nm": 216.86709684665735,
+     "strehl": 0.6881242394447327,
+     "stroke_violation": 0.1454765625
+    }
+   ],
+   "worst_wfe_nm": 402.9605167209352,
+   "settings": 180,
+   "chosen": {
+    "setting": [
+     0.001,
+     0.01
+    ],
+    "wavefront_rad2": 0.3816530704498291,
+    "wfe_nm": 216.31029659920992,
+    "strehl": 0.6894292831420898,
+    "stroke_violation": 0.0398984375
+   }
+  }
+ },
+ "modal": {
+  "integrator": {
+   "best": {
+    "setting": [
+     0.45,
+     0.998
+    ],
+    "wavefront_rad2": 0.9082114696502686,
+    "wfe_nm": 333.68470737215387,
+    "strehl": 0.42479994893074036,
+    "stroke_violation": 0.0
+   },
+   "top": [
+    {
+     "setting": [
+      0.45,
+      0.998
+     ],
+     "wavefront_rad2": 0.9082114696502686,
+     "wfe_nm": 333.68470737215387,
+     "strehl": 0.42479994893074036,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.45,
+      0.999
+     ],
+     "wavefront_rad2": 0.9082399606704712,
+     "wfe_nm": 333.68994125407346,
+     "strehl": 0.4247949719429016,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.45,
+      0.9999
+     ],
+     "wavefront_rad2": 0.9082934856414795,
+     "wfe_nm": 333.6997737224009,
+     "strehl": 0.4247798025608063,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.45,
+      0.995
+     ],
+     "wavefront_rad2": 0.9083176255226135,
+     "wfe_nm": 333.7042080927213,
+     "strehl": 0.42474132776260376,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.5,
+      0.998
+     ],
+     "wavefront_rad2": 0.9085147976875305,
+     "wfe_nm": 333.7404253855358,
+     "strehl": 0.42462676763534546,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.5,
+      0.999
+     ],
+     "wavefront_rad2": 0.9085433483123779,
+     "wfe_nm": 333.7456693413015,
+     "strehl": 0.4246211051940918,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.4,
+      0.998
+     ],
+     "wavefront_rad2": 0.9085752964019775,
+     "wfe_nm": 333.75153721917127,
+     "strehl": 0.4247277081012726,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.5,
+      0.995
+     ],
+     "wavefront_rad2": 0.9085850119590759,
+     "wfe_nm": 333.7533216466486,
+     "strehl": 0.42458397150039673,
+     "stroke_violation": 0.0
+    }
+   ],
+   "worst_wfe_nm": 461.9118662125149,
+   "settings": 180,
+   "chosen": {
+    "setting": [
+     0.45,
+     0.998
+    ],
+    "wavefront_rad2": 0.9082114696502686,
+    "wfe_nm": 333.68470737215387,
+    "strehl": 0.42479994893074036,
+    "stroke_violation": 0.0
+   }
+  },
+  "polc": {
+   "best": {
+    "setting": [
+     0.4488
+    ],
+    "wavefront_rad2": 0.9082835912704468,
+    "wfe_nm": 333.69795616099657,
+    "strehl": 0.4247829020023346,
+    "stroke_violation": 0.0
+   },
+   "top": [
+    {
+     "setting": [
+      0.4488
+     ],
+     "wavefront_rad2": 0.9082835912704468,
+     "wfe_nm": 333.69795616099657,
+     "strehl": 0.4247829020023346,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.4554
+     ],
+     "wavefront_rad2": 0.9082868099212646,
+     "wfe_nm": 333.6985474169976,
+     "strehl": 0.4247734844684601,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.4421
+     ],
+     "wavefront_rad2": 0.9082919955253601,
+     "wfe_nm": 333.6994999939069,
+     "strehl": 0.42478811740875244,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.4621
+     ],
+     "wavefront_rad2": 0.9083014726638794,
+     "wfe_nm": 333.7012409033014,
+     "strehl": 0.42475971579551697,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.4355
+     ],
+     "wavefront_rad2": 0.9083123207092285,
+     "wfe_nm": 333.7032336312088,
+     "strehl": 0.4247888922691345,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.4687
+     ],
+     "wavefront_rad2": 0.9083263874053955,
+     "wfe_nm": 333.7058175903364,
+     "strehl": 0.4247422516345978,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.4288
+     ],
+     "wavefront_rad2": 0.9083462357521057,
+     "wfe_nm": 333.7094635664279,
+     "strehl": 0.4247848689556122,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.4754
+     ],
+     "wavefront_rad2": 0.9083628058433533,
+     "wfe_nm": 333.7125073237675,
+     "strehl": 0.4247204661369324,
+     "stroke_violation": 0.0
+    }
+   ],
+   "worst_wfe_nm": 519.2562533401301,
+   "settings": 180,
+   "chosen": {
+    "setting": [
+     0.4488
+    ],
+    "wavefront_rad2": 0.9082835912704468,
+    "wfe_nm": 333.69795616099657,
+    "strehl": 0.4247829020023346,
+    "stroke_violation": 0.0
+   }
+  },
+  "twin_mpc": {
+   "best": {
+    "setting": [
+     1e-05,
+     0.3
+    ],
+    "wavefront_rad2": 0.9094560742378235,
+    "wfe_nm": 333.91326831096876,
+    "strehl": 0.4241359829902649,
+    "stroke_violation": 0.0
+   },
+   "top": [
+    {
+     "setting": [
+      1e-05,
+      0.3
+     ],
+     "wavefront_rad2": 0.9094560742378235,
+     "wfe_nm": 333.91326831096876,
+     "strehl": 0.4241359829902649,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.0001,
+      0.3
+     ],
+     "wavefront_rad2": 0.9094569087028503,
+     "wfe_nm": 333.91342150081954,
+     "strehl": 0.42413565516471863,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.0003,
+      0.3
+     ],
+     "wavefront_rad2": 0.9094650745391846,
+     "wfe_nm": 333.9149205692213,
+     "strehl": 0.4241321384906769,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.001,
+      0.3
+     ],
+     "wavefront_rad2": 0.9094997644424438,
+     "wfe_nm": 333.92128879938207,
+     "strehl": 0.4241173565387726,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      1e-05,
+      0.5
+     ],
+     "wavefront_rad2": 0.909515380859375,
+     "wfe_nm": 333.92415555750995,
+     "strehl": 0.42413952946662903,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.0003,
+      0.5
+     ],
+     "wavefront_rad2": 0.9095200896263123,
+     "wfe_nm": 333.925019956849,
+     "strehl": 0.4241373836994171,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      0.0001,
+      0.5
+     ],
+     "wavefront_rad2": 0.909520149230957,
+     "wfe_nm": 333.9250308985984,
+     "strehl": 0.4241373836994171,
+     "stroke_violation": 0.0
+    },
+    {
+     "setting": [
+      1e-05,
+      0.2
+     ],
+     "wavefront_rad2": 0.9095408320426941,
+     "wfe_nm": 333.92882766400845,
+     "strehl": 0.4240909516811371,
+     "stroke_violation": 0.0
+    }
+   ],
+   "worst_wfe_nm": 339.66278312045523,
+   "settings": 180,
+   "chosen": {
+    "setting": [
+     1e-05,
+     0.3
+    ],
+    "wavefront_rad2": 0.9094560742378235,
+    "wfe_nm": 333.91326831096876,
+    "strehl": 0.4241359829902649,
+    "stroke_violation": 0.0
+   }
+  }
+ },
+ "rule_of_choice": "lowest mean cost; among the eight best settings within 0.2 % of it, the one with the fewest stroke violations"
+}

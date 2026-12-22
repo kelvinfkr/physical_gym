@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Kairui Feng
+# SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 import json
 
 import jax
@@ -6,9 +8,9 @@ import numpy as np
 import pytest
 from conftest import Counter, CounterParams
 
-from physical_gym_gallery.core import (EnsembleKalman, Policy, export_rollout, load_rollout,
+from physical_gym.core import (EnsembleKalman, Policy, export_rollout, load_rollout,
                                random_policy, rollout)
-from physical_gym_gallery.envs.toy_tank.plant import TankEnv
+from physical_gym.envs.toy_tank.plant import TankEnv
 
 K = jax.random.PRNGKey
 
@@ -127,7 +129,7 @@ def test_export_with_estimator(tmp_path):
 
 def test_rollout_jit_false_matches_jit_true():
     import importlib
-    rollout_mod = importlib.import_module("physical_gym_gallery.core.rollout")
+    rollout_mod = importlib.import_module("physical_gym.core.rollout")
     env = Counter()
     p = CounterParams(jnp.int32(5), jnp.float32(1.0))
     traces = []

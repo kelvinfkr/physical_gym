@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "physical_gym_gallery"
+version = "0.0.1"
+description = "Physics environments in pure JAX for model-based and model-free reinforcement learning"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["jax>=0.4.30", "numpy>=1.26"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/kelvinfkr/physical_gym_gallery"
+
+[tool.setuptools.packages.find]
+include = ["physical_gym_gallery*"]
+
+[tool.setuptools.package-data]
+physical_gym_gallery = ["envs/*/data/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -199,6 +199,9 @@ pip install -e ".[test]" && pytest
 They cover the interface, reproducibility, batching, gradients against finite differences, the sealed plant, SHAC and the planners
 against the exact solution of a linear-quadratic problem, the estimators against the exact posterior of a linear problem, and the practice tasks step by step against Gymnasium.
 
+Known deviation: `Pendulum-v1` against Gymnasium 1.4.0, whole episodes in 64 bit: on a CPU the state differs by up to 1.2e-9 and the reward by up to 4.3e-9, rounding that accumulates
+over 200 steps; single steps agree to rounding. The limit of the test for this task is 1e-7 (1e-9 for CartPole and Acrobot), as in 0.1.0, and it passes.
+
 ## Licence and citation
 
 [Physical Gym Academic and Research License 1.0](LICENSE), with a [Chinese translation](LICENSE.zh.md); the English text decides. Data files, where they come from and

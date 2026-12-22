@@ -180,6 +180,14 @@ for _ in range(100):                                       # gradient ascent thr
 
 方括号里是按回合计算的 95% 区间。14 个镜面模态的小环境上有一份 PPO 的开发成绩：[没有追上规则](docs/envs/adaptive_optics.md#baselines)（英文）。评测规则见 [leaderboard/README.md](leaderboard/README.md)（英文）。
 
+## 测试
+
+```bash
+pip install -e ".[test]" && pytest
+```
+
+已知偏差：`Pendulum-v1` 与 Gymnasium 1.4.0 做 64 位整段轨迹对照，在 CPU 上状态最多差 1.2e-9，奖励最多差 4.3e-9，来自 200 步的舍入累积；单步结果只差舍入误差。这个任务的测试限值是 1e-7（CartPole 和 Acrobot 是 1e-9），与 0.1.0 相同，测试通过。
+
 ## 许可与引用
 
 [Physical Gym 学术与研究许可协议 1.0](LICENSE.zh.md)（以[英文版](LICENSE)为准）。数据的来源和条款见 [DATA_LICENSES.md](DATA_LICENSES.md)；第三方声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)；引用见 [CITATION.cff](CITATION.cff)。

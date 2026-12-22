@@ -29,7 +29,7 @@ licence such as BSD for parameter sets).
 | `docs/envs/toy_tank/baselines.json` | our simulations | this repository | own computation |
 | `docs/envs/toy_tank/baselines_ppo.json` | our simulations | this repository | own computation |
 | `docs/envs/toy_tank/readme_table.json` | our simulations | this repository | own computation |
-| `docs/media/adaptive_optics.gif` | our simulation, `scripts/render_adaptive_optics.py`; mirror shapes from the interaction matrix below | CC BY 4.0 | own computation |
+| `docs/media/adaptive_optics.gif` | our simulation, `scripts/render_adaptive_optics.py`; mirror shapes from the interaction matrix above | CC BY 4.0 | own computation |
 | `docs/envs/classic/parity.json` | our comparison with Gymnasium 1.4.0 | this repository | own computation |
 
 The recordings behind the fitted parameters are not included. For CC BY 4.0 rows, what we changed is in the last column; you may use, change and share these files, commercially too, if you

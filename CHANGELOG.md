@@ -9,7 +9,9 @@
   institutions; everyone else needs written permission first. Versions up to 0.1.1 stay under the MIT licence.
 - `THIRD_PARTY_NOTICES.md` is complete now. It names the two files adapted from the authors' code (DreamerV3 and TD-MPC2, both MIT) and says for the rest what was rewritten.
 - Removed because nothing used them: `VecEnv.sample_actions` of the core and `register_terminal_cost` of the planners.
-- SciPy is listed as a dependency; JAX has always installed it.
+- SciPy is listed as a dependency. The LQG controller needs it, and recent versions of JAX no longer install it (0.12.2 does not, 0.5.0 did).
+- Known deviation: `Pendulum-v1` against Gymnasium 1.4.0, whole episodes in 64 bit: on a CPU the state differs by up to 1.2e-9 and the reward by up to 4.3e-9, rounding that accumulates
+  over 200 steps; single steps agree to rounding. The limit of the test for this task is 1e-7 (1e-9 for CartPole and Acrobot), as in 0.1.0, and it passes.
 - New environment `adaptive-optics-v1`: hold the image of a star sharp with 60 electrodes, 500 times a second; and `adaptive-optics-modal14-v1`, a small
   version for debugging. Each has a twin, a state estimator, tuned controllers (leaky integrator, minimum-variance rule, LQG, predictive control in the
   twin) and a validation card. PPO has been tuned on the small version only and does not reach the rule there. The official

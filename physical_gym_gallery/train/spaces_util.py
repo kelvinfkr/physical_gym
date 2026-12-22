@@ -203,19 +203,28 @@ class _BoxLeaf:
         return jnp.where(self.active, u, 0.0)
 
     def sample(self, dp: DistParams, key: jax.Array) -> jax.Array:
+        return self._u_to_action(self.sample_latent(dp, key))
+
+    def sample_latent(self, dp: DistParams, key: jax.Array) -> jax.Array:
+        """The Gaussian sample ``u`` [..., size] before it is squashed into the bounds."""
         mean, log_std = self._slice(dp)
-        std = jnp.exp(log_std)
-        u = mean + std * jax.random.normal(key, mean.shape, jnp.float32)
-        return self._u_to_action(u)
+        return mean + jnp.exp(log_std) * jax.random.normal(key, mean.shape, jnp.float32)
+
+    from_latent = _u_to_action
 
     def mode(self, dp: DistParams) -> jax.Array:
         mean, _ = self._slice(dp)
         return self._u_to_action(mean)
 
     def log_prob(self, dp: DistParams, action: jax.Array) -> jax.Array:
+        """From the action itself. Near a bound the inverse of the squashing loses all digits (it is cut at
+        ``|u|`` of about 7), so an algorithm that has drawn the action should keep ``u`` and call ``latent_log_prob``."""
+        return self.latent_log_prob(dp, self._action_to_u(action))
+
+    def latent_log_prob(self, dp: DistParams, u: jax.Array) -> jax.Array:
+        """Log density of the squashed action, computed from the sample before squashing."""
         mean, log_std = self._slice(dp)
         std = jnp.exp(log_std)
-        u = self._action_to_u(action)
         # Base Gaussian log density
         lp_gauss = -0.5 * jnp.square((u - mean) / std) - log_std - 0.5 * _LOG_2PI
         # Stable tanh Jacobian: log(1 - tanh(u)^2) = 2 * (log 2 - u - softplus(-2u))
@@ -506,8 +515,47 @@ class ActionAdapter:
 
         return _rec(self._tree)
 
+    # A "latent" has the structure of the action, but holds for every continuous part the Gaussian sample before
+    # squashing ([..., size]). Discrete parts are the action itself.
+    def _map(self, fn, *trees) -> Any:
+        def _rec(node, xs):
+            kind, payload = node
+            if kind == "leaf":
+                return fn(payload, *xs)
+            if kind == "dict":
+                xs = [x if hasattr(x, "keys") else x._asdict() for x in xs]
+                return {name: _rec(child, [x[name] for x in xs]) for name, child in payload}
+            return tuple(_rec(child, [x[i] for x in xs]) for i, child in enumerate(payload))
+
+        return _rec(self._tree, trees)
+
+    def _keys(self, key: jax.Array) -> Any:
+        """The key of every leaf, split as in ``sample``."""
+        def _rec(node, k):
+            kind, payload = node
+            if kind == "leaf":
+                return k
+            ks = jax.random.split(k, len(payload))
+            if kind == "dict":
+                return {name: _rec(child, ki) for (name, child), ki in zip(payload, ks)}
+            return tuple(_rec(child, ki) for child, ki in zip(payload, ks))
+
+        return _rec(self._tree, key)
+
+    def sample_latent(self, dp: DistParams, key: jax.Array) -> Any:
+        """The same draw as ``sample`` with the same key, before squashing."""
+        return self._map(lambda f, k: f.sample_latent(dp, k) if isinstance(f, _BoxLeaf) else f.sample(dp, k), self._keys(key))
+
+    def from_latent(self, latent: Any) -> Any:
+        return self._map(lambda f, u: f.from_latent(u) if isinstance(f, _BoxLeaf) else u, latent)
+
+    def latent_log_prob(self, dp: DistParams, latent: Any) -> jax.Array:
+        """Log probability of the action ``from_latent(latent)``; exact for policies close to a bound as well."""
+        parts: list[jax.Array] = []
+        self._map(lambda f, u: parts.append(f.latent_log_prob(dp, u) if isinstance(f, _BoxLeaf) else f.log_prob(dp, u)), latent)
+        return sum(parts, jnp.zeros(dp.head.shape[:-1], jnp.float32))
+
     def sample_and_log_prob(self, dp: DistParams, key: jax.Array) -> tuple[Any, jax.Array]:
         """Sample an action and return its exact log probability."""
-        action = self.sample(dp, key)
-        lp = self.log_prob(dp, action)
-        return action, lp
+        latent = self.sample_latent(dp, key)
+        return self.from_latent(latent), self.latent_log_prob(dp, latent)

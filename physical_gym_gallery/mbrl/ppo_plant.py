@@ -1,0 +1,43 @@
+"""Model-free reference (tier T0): the repository's PPO trained directly on the plant, through the
+same sealed wrapper and the same flat action interface as the model-based learners."""
+from __future__ import annotations
+
+import dataclasses
+
+import jax
+
+from ..train.ppo import PPOConfig, build_agent_spec, train_ppo
+
+__all__ = ["PPOConfig", "train", "make_act"]
+
+
+def _fit(cfg: PPOConfig, pair, budget: int) -> PPOConfig:
+    """Shrink the rollout so that at least one update fits into the budget."""
+    cfg = dataclasses.replace(cfg, total_timesteps=int(budget), gamma=pair.gamma)
+    while cfg.num_envs * cfg.num_steps > budget and cfg.num_steps > 8:
+        cfg = dataclasses.replace(cfg, num_steps=cfg.num_steps // 2)
+    while cfg.num_envs * cfg.num_steps > budget and cfg.num_envs > 1:
+        cfg = dataclasses.replace(cfg, num_envs=cfg.num_envs // 2)
+    if cfg.num_envs * cfg.num_steps > budget:
+        raise ValueError("budget too small for one PPO update")
+    return cfg
+
+
+def train(pair, cfg: PPOConfig, key, budget: int):
+    """``key`` is unused: PPO seeds itself from ``cfg.seed`` (set by the command line)."""
+    cfg = _fit(cfg, pair, budget)
+    trained, _, hist = train_ppo(pair.plant, (), cfg)
+    real = int(hist["config"]["actual_timesteps"])
+    metrics = {k: v for k, v in hist["curves"].items()}
+    usage = {"real_steps": real, "num_checkpoints": 1, "checkpoint_real_steps": [real], "config": cfg}
+    return trained, jax.tree.map(lambda x: x[None], trained), metrics, usage
+
+
+def make_act(pair, cfg: PPOConfig):
+    ac, _ = build_agent_spec(pair.plant, (), cfg)
+
+    def act(pp, obs, key):
+        dp, _ = ac.actor_step(pp.actor, pp.obs_rms, (), ac.obs_flattener(obs), False)
+        return ac.action_adapter.mode(dp)
+
+    return act, None

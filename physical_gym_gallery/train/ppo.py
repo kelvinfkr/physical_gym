@@ -6,7 +6,7 @@ and exact time-limit truncation bootstrapping in GAE.
 
 CLI example::
 
-    python -m physical_gym_gallery.train.ppo --env toy-tank-v0 --obs-level sensors \\
+    python -m physical_gym_gallery.train.ppo --env toy-tank-v1 --obs-level sensors \\
         --recurrent --asymmetric --num-envs 16 --num-steps 64 --total-timesteps 32768 \\
         --out-dir /tmp/ppo_tank
 """
@@ -25,7 +25,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-import physical_gym_gallery as pg
+from physical_gym_gallery.core import make
 from physical_gym_gallery.core.env import Env
 from physical_gym_gallery.core.rollout import Policy, rollout as pg_rollout
 from physical_gym_gallery.core.wrappers import AutoReset, EpisodeStats, VecEnv, WithPrivileged
@@ -62,6 +62,7 @@ class PPOConfig:
     vf_coef: float = 0.5
     ent_coef: float = 0.01
     max_grad_norm: float = 0.5
+    max_nonfinite_fraction: float = 0.01   # more skipped (non-finite gradient) updates than this stops the run
     hidden_dim: int = 64
     recurrent: bool = False
     asymmetric: bool = False
@@ -217,7 +218,7 @@ def _ret_norm_update(
 class _RolloutBatch(NamedTuple):
     obs_flat: jax.Array        # [T, N, obs_dim]
     priv_flat: jax.Array       # [T, N, priv_dim]
-    action: Any                # pytree [T, N, ...]
+    latent: Any                # pytree [T, N, ...]: Gaussian samples before squashing; discrete actions as they are
     log_prob: jax.Array        # [T, N]
     value: jax.Array           # [T, N]
     reward: jax.Array          # [T, N]
@@ -256,6 +257,7 @@ class _UpdateMetrics(NamedTuple):
     approx_kl: jax.Array
     clip_frac: jax.Array
     grad_norm: jax.Array
+    skipped_fraction: jax.Array   # share of this update's minibatch steps whose gradient was not finite
     lr: jax.Array
 
 
@@ -293,31 +295,22 @@ def build_agent_spec(env: Env, params: Any, cfg: PPOConfig) -> tuple[ActorCritic
     return ac, priv_dim
 
 
-def train_ppo(
-    env: Env,
-    params: Any = None,
-    cfg: PPOConfig | None = None,
-) -> tuple[AgentParams, Policy, dict[str, Any]]:
-    """Train a PPO agent end-to-end inside a single ``jax.jit`` + ``jax.lax.scan`` loop.
+class PPOProgram(NamedTuple):
+    """The traceable part of :func:`train_ppo` and the static numbers that go with it."""
+    train: Any              # (env_params, key) -> (AgentParams, _UpdateMetrics); jit and vmap it freely
+    agent: ActorCritic
+    priv_dim: int
+    steps_per_update: int
+    num_updates: int
+    effective_minibatches: int
 
-    Args:
-        env: any ``physical_gym_gallery.core.Env`` instance.
-        params: environment params pytree (defaults to ``env.default_params()``).
-        cfg: :class:`PPOConfig` hyperparameters (defaults to ``PPOConfig()``).
 
-    Returns:
-        ``(trained_params, policy, history)`` where ``policy`` is a
-        ``physical_gym_gallery.core.Policy(apply, init_carry)`` ready for ``rollout()`` and
-        ``export_rollout()``, and ``history`` is a JSON-serializable dict with config,
-        summary, and per-update learning curves.
+def make_ppo(env: Env, params: Any, cfg: PPOConfig) -> PPOProgram:
+    """Build the training function without compiling it.
+
+    The float fields of ``cfg`` that only enter the update (``lr``, ``gamma``, ``gae_lambda``,
+    ``ent_coef``, ``vf_coef``) may be tracers, so runs with different values can share one ``vmap``.
     """
-    cfg = PPOConfig() if cfg is None else cfg
-    if params is None:
-        params = env.default_params()
-        if cfg.batched_params:
-            from physical_gym_gallery.core.env import tile_params
-            params = tile_params(params, cfg.num_envs)
-
     ac, priv_dim = build_agent_spec(env, params, cfg)
 
     # Build wrapper stack: WithPrivileged INSIDE AutoReset so info["privileged"] holds the
@@ -338,7 +331,6 @@ def train_ppo(
 
     steps_per_update = cfg.num_envs * cfg.num_steps
     num_updates = max(1, int(cfg.total_timesteps) // steps_per_update)
-    actual_timesteps = num_updates * steps_per_update
 
     if cfg.recurrent:
         eff_mb = _effective_minibatches(cfg.num_envs, cfg.num_minibatches)
@@ -352,8 +344,7 @@ def train_ppo(
             return dummy_priv_batch
         return sanitize_array(vmap_priv(env_state, env_params))
 
-    @jax.jit
-    def _train_jitted(env_params, root_key):
+    def _train(env_params, root_key):
         k_init, k_reset, k_loop = jax.random.split(root_key, 3)
         agent_params = ac.init(k_init)
         opt_state = adam_init((agent_params.actor, agent_params.critic))
@@ -391,7 +382,10 @@ def train_ppo(
                 k_act, k_env = jax.random.split(step_key)
 
                 dp, next_a_carry = ac.actor_step(ts.params.actor, obs_rms, a_carry, o_flat, fst)
-                action, log_prob = ac.action_adapter.sample_and_log_prob(dp, k_act)
+                # the rollout keeps the sample before squashing: the log probability of a policy close to a bound
+                # cannot be recovered from the action
+                latent = ac.action_adapter.sample_latent(dp, k_act)
+                action, log_prob = ac.action_adapter.from_latent(latent), ac.action_adapter.latent_log_prob(dp, latent)
                 val, next_c_carry = ac.critic_step(
                     ts.params.critic, obs_rms, priv_rms, c_carry, o_flat, p_flat, fst
                 )
@@ -435,7 +429,7 @@ def train_ppo(
                 batch_step = _RolloutBatch(
                     obs_flat=o_flat,
                     priv_flat=p_flat,
-                    action=action,
+                    latent=latent,
                     log_prob=log_prob.astype(jnp.float32),
                     value=val.astype(jnp.float32),
                     reward=reward.astype(jnp.float32),
@@ -499,7 +493,7 @@ def train_ppo(
             cur_lr = jnp.float32(cfg.lr) * frac if cfg.anneal_lr else jnp.float32(cfg.lr)
 
             def _ppo_loss_core(dp, new_val, mb_act, mb_old_lp, mb_old_val, mb_adv, mb_ret):
-                new_lp = ac.action_adapter.log_prob(dp, mb_act)
+                new_lp = ac.action_adapter.latent_log_prob(dp, mb_act)
                 ent = ac.action_adapter.entropy(dp)
 
                 adv_norm = (mb_adv - jnp.mean(mb_adv)) / (jnp.std(mb_adv) + jnp.float32(1e-8))
@@ -550,7 +544,7 @@ def train_ppo(
                     mb_data = (
                         _split_env_seq(traj.obs_flat),
                         _split_env_seq(traj.priv_flat),
-                        jax.tree.map(_split_env_seq, traj.action),
+                        jax.tree.map(_split_env_seq, traj.latent),
                         _split_env_seq(traj.log_prob),
                         _split_env_seq(traj.value),
                         _split_env_seq(traj.first),
@@ -574,7 +568,10 @@ def train_ppo(
                         np_next, os_next, gnorm = adam_update(
                             np_cur, grads, os_cur, cur_lr, max_grad_norm=cfg.max_grad_norm
                         )
-                        return (np_next, os_next), (*aux, gnorm)
+                        # a non-finite gradient skips the update and is counted, never applied silently
+                        ok = jnp.all(jnp.asarray([jnp.all(jnp.isfinite(g)) for g in jax.tree.leaves(grads)]))
+                        np_next, os_next = jax.tree.map(lambda n, o: jnp.where(ok, n, o), (np_next, os_next), (np_cur, os_cur))
+                        return (np_next, os_next), (*aux, jnp.where(ok, gnorm, 0.0), 1.0 - ok)
 
                     (net_params, opt_s), mb_stats = jax.lax.scan(mb_fn, (net_params, opt_s), mb_data)
                 else:
@@ -590,7 +587,7 @@ def train_ppo(
                     mb_data = (
                         _split_flat(traj.obs_flat),
                         _split_flat(traj.priv_flat),
-                        jax.tree.map(_split_flat, traj.action),
+                        jax.tree.map(_split_flat, traj.latent),
                         _split_flat(traj.log_prob),
                         _split_flat(traj.value),
                         _split_flat(advantages),
@@ -612,7 +609,10 @@ def train_ppo(
                         np_next, os_next, gnorm = adam_update(
                             np_cur, grads, os_cur, cur_lr, max_grad_norm=cfg.max_grad_norm
                         )
-                        return (np_next, os_next), (*aux, gnorm)
+                        # a non-finite gradient skips the update and is counted, never applied silently
+                        ok = jnp.all(jnp.asarray([jnp.all(jnp.isfinite(g)) for g in jax.tree.leaves(grads)]))
+                        np_next, os_next = jax.tree.map(lambda n, o: jnp.where(ok, n, o), (np_next, os_next), (np_cur, os_cur))
+                        return (np_next, os_next), (*aux, jnp.where(ok, gnorm, 0.0), 1.0 - ok)
 
                     (net_params, opt_s), mb_stats = jax.lax.scan(mb_fn, (net_params, opt_s), mb_data)
 
@@ -623,7 +623,7 @@ def train_ppo(
                 ((ts.params.actor, ts.params.critic), ts.opt_state),
                 jax.random.split(k_upd, cfg.num_epochs),
             )
-            pg_l, vf_l, ent_m, kl_m, clip_m, gn_m = jax.tree.map(jnp.mean, ep_stats)
+            pg_l, vf_l, ent_m, kl_m, clip_m, gn_m, skip_m = jax.tree.map(jnp.mean, ep_stats)
 
             # ---- 4. Update running normalizers AFTER PPO epochs ----
             new_obs_rms = rms_update(obs_rms, traj.obs_flat) if cfg.norm_obs else obs_rms
@@ -664,6 +664,7 @@ def train_ppo(
                 approx_kl=kl_m,
                 clip_frac=clip_m,
                 grad_norm=gn_m,
+                skipped_fraction=skip_m,
                 lr=cur_lr,
             )
 
@@ -683,6 +684,38 @@ def train_ppo(
 
         final_ts, metrics_seq = jax.lax.scan(update_step, init_ts, jnp.arange(num_updates))
         return final_ts.params, metrics_seq
+
+    return PPOProgram(_train, ac, priv_dim, steps_per_update, num_updates, eff_mb)
+
+
+def train_ppo(
+    env: Env,
+    params: Any = None,
+    cfg: PPOConfig | None = None,
+) -> tuple[AgentParams, Policy, dict[str, Any]]:
+    """Train a PPO agent end-to-end inside a single ``jax.jit`` + ``jax.lax.scan`` loop.
+
+    Args:
+        env: any ``physical_gym_gallery.core.Env`` instance.
+        params: environment params pytree (defaults to ``env.default_params()``).
+        cfg: :class:`PPOConfig` hyperparameters (defaults to ``PPOConfig()``).
+
+    Returns:
+        ``(trained_params, policy, history)`` where ``policy`` is a
+        ``physical_gym_gallery.core.Policy(apply, init_carry)`` ready for ``rollout()`` and
+        ``export_rollout()``, and ``history`` is a JSON-serializable dict with config,
+        summary, and per-update learning curves.
+    """
+    cfg = PPOConfig() if cfg is None else cfg
+    if params is None:
+        params = env.default_params()
+        if cfg.batched_params:
+            from physical_gym_gallery.core.env import tile_params
+            params = tile_params(params, cfg.num_envs)
+
+    train, ac, priv_dim, steps_per_update, num_updates, eff_mb = make_ppo(env, params, cfg)
+    actual_timesteps = num_updates * steps_per_update
+    _train_jitted = jax.jit(train)
 
     t0 = time.perf_counter()
     trained_params, metrics_seq = _train_jitted(params, jax.random.PRNGKey(cfg.seed))
@@ -709,12 +742,19 @@ def train_ppo(
         "approx_kl": _to_list(metrics_seq.approx_kl),
         "clip_frac": _to_list(metrics_seq.clip_frac),
         "grad_norm": _to_list(metrics_seq.grad_norm),
+        "skipped_fraction": _to_list(metrics_seq.skipped_fraction),
         "lr": _to_list(metrics_seq.lr),
     }
 
     valid_rets = [v for v in curves["mean_return"] if v is not None]
     valid_trunc = [v for v in curves["truncation_rate"] if v is not None]
     dev = jax.devices()[0]
+    _nonfinite = float(np.mean(np.asarray(metrics_seq.skipped_fraction)))
+    if _nonfinite > cfg.max_nonfinite_fraction:
+        raise FloatingPointError(
+            f"PPO: {100.0 * _nonfinite:.1f} % of the gradient steps were not finite and were skipped "
+            f"(more than the {100.0 * cfg.max_nonfinite_fraction:.1f} % allowed). The usual cause is an environment or "
+            "an observation that returns NaN or infinity. To train anyway, raise max_nonfinite_fraction.")
     history = {
         "config": {
             **dataclasses.asdict(cfg),
@@ -731,6 +771,7 @@ def train_ppo(
             "device_kind": getattr(dev, "device_kind", str(dev)),
         },
         "summary": {
+            "nonfinite_update_fraction": _nonfinite,
             "initial_return": valid_rets[0] if valid_rets else None,
             "final_return": valid_rets[-1] if valid_rets else None,
             "best_return": max(valid_rets) if valid_rets else None,
@@ -853,7 +894,7 @@ def _configure_device(device: str) -> None:
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="PureJaxRL-style PPO trainer for physical_gym_gallery")
-    p.add_argument("--env", type=str, default="toy-tank-v0",
+    p.add_argument("--env", type=str, default="toy-tank-v1",
                    help="Registered env name")
     p.add_argument("--obs-level", type=str, default=None,
                    help="Observation track (full, sensors, sensors_ideal)")
@@ -908,7 +949,7 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     env_kw = json.loads(args.env_kwargs)
     if args.obs_level is not None:
         env_kw["obs_level"] = args.obs_level
-    env = pg.make(args.env, **env_kw)
+    env = make(args.env, **env_kw)
     params = env.default_params()
 
     cfg = PPOConfig(

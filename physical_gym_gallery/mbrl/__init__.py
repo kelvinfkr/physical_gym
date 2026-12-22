@@ -7,7 +7,7 @@ a referee (``evaluate``), and learners per tier:
   T0  no model              ``ppo``   (``physical_gym_gallery.train.ppo``)
 
 Depends on jax and numpy only (plus ``physical_gym_gallery.core`` and ``physical_gym_gallery.train``).
-Command line: ``python -m physical_gym_gallery.mbrl.train --env toy-tank-v0 --algo shac --budget 0 --seed 0``.
+Command line: ``python -m physical_gym_gallery.mbrl.train --env toy-tank-v1 --algo shac --budget 0 --seed 0``.
 """
 from .plant import (PUBLIC_INFO_KEYS, ContinuousAction, Plant, PrivilegedAccessError, ReplayVecPlant,
                     Sealed, TapedVecPlant, VecPlant)

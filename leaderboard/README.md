@@ -1,45 +1,55 @@
 # Leaderboard
 
-Mean episode return on the plant, with a 95% interval. Higher is better. Returns of different environments cannot be compared.
+Mean episode return on the plant with a 95% interval, for policies that see raw sensors only and train on at most 100,000 plant steps. A second
+table has the results at 1,000,000. Higher is better. Returns of different environments cannot be compared. The rules below are version 3 of the
+evaluation protocol.
 
 <!-- leaderboard:begin -->
-| Environment | random | tuned rule | twin MPC | PPO (model-free) | model-based RL |
-|---|---|---|---|---|---|
-| `battery-fastcharge-v0` | not run | not run | not run | not run | not run |
-| `loon-balloon-v0` | not run | not run | not run | not run | not run |
-| `rocket-landing-v0` | not run | not run | not run | not run | not run |
-| `adaptive-optics-v0` | not run | not run | not run | not run | not run |
-| `tokamak-shape-v0` | not run | not run | not run | not run | not run |
+| Environment | random | tuned rule | MPC on the twin | PPO | SAC | SHAC | MBPO | TD-MPC2 | DreamerV3 | knows the true state (not ranked) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `battery-fastcharge-v1` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
+| `loon-balloon-v0` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
+| `rocket-landing-v0` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
+| `adaptive-optics-modal14-v1` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
+| `tokamak-v2` | not run | not run | not run | not run | not run | not run | not run | not run | not run | not run |
 <!-- leaderboard:end -->
 
 ## Rules
 
-1. **Scored on the plant only.** A method may use observations, rewards and `done` from the plant. `state`, `params` and
-   `privileged()` of the plant are off limits. The twin may be used in any way, including its state and gradients.
-2. **Every plant step counts**, including tuning, warm-up and checkpoint selection. Twin steps are reported separately.
-3. **Tuning seeds and evaluation seeds are different.** Evaluation runs once.
-4. **Learned methods use at least 5 training seeds.** The interval resamples training seeds and episodes.
-5. The mean of the worst 5% of episodes and the constraint-violation rate are reported next to the return.
-6. A method that loses to the rule or to twin MPC stays in the table.
+1. **The plant is expensive, the twin is free.** Every plant step counts: tuning, random warm-up, checkpoint selection. Steps in the twin
+   and in learned models are reported in columns of their own. The budgets of a training run are 1,000, 10,000, 100,000 and 1,000,000 plant steps;
+   the main table is the one at 100,000. Methods that train in the twin alone get 4,000,000 twin steps and appear at every budget.
+2. **Nothing hidden reaches a policy or a learner.** From the plant a learner gets the observation, the reward, the end of the episode, the cost
+   terms and the constraint flags. `state`, `params` and `privileged()` of the plant are off limits. The twin may be used in any way.
+3. **The same ceiling on tuning for all.** Settings are searched before the official run, on tuning seeds: at most 36 settings and 96 training
+   runs per method, kind of observation and table, each no longer than the budget of the table (100,000 steps are always allowed) and scored on
+   128 episodes. The best 8 are trained again with 5 new seeds and scored on 512 fresh instances. Among those that violate the constraints no more
+   often than the rule, the one with the highest return is taken. All plant steps of this, failed searches included, are listed beside the
+   result and are not part of the budget. A method that used more than the ceiling is marked. Rules that come with an environment declare their
+   cost in the same column.
+4. **Tuning, training and evaluation use different seeds.** All policies are scored on the same evaluation instances, 1,024 for the battery and
+   128 for the others. An instance is the hidden parameters, the initial state and all noise. The set follows from the environment id with its
+   version, so a new version starts with fresh instances. It is used once per result. A repeated run needs a reason, and the reason stays in the
+   result file.
+5. **The discount belongs to the task.** The environment declares it with one alternative and a reason. No others are tried.
+6. **Ten training seeds.** The 95% intervals resample training seeds and instances independently (Owen, arXiv:0712.1111). Differences to the
+   rule are paired on instances. Methods whose paired difference to the best one has an interval that contains zero share the first place. A
+   training seed has failed if its policy completes the task in fewer than half of the episodes; failed seeds are counted, not left out.
+7. **The mean return is not enough.** The mean of the worst 5% of episodes, the share of episodes with a constraint violation and the
+   success rate stand next to it.
+8. **Failing must not pay.** Before each run, the constant action that ends episodes soonest is compared with random actions. If the quick
+   failure scores higher, the environment is refused.
+9. **One column ranks.** The order and the comparison with the rule use the policy on `sensors`. The policy on `belief` has columns of its own.
+   Policies on `full` are upper bounds and are not ranked.
+10. **Losing to the rule or to the MPC stays in the table.** A cell that has not been run reads "not run".
 
 ## Submitting a result
 
-Add one file `leaderboard/results/<env>__<method>.json` and run `python leaderboard/render.py`:
+The evaluation program is not in this repository yet; it comes with the first official results. Until then nothing can be submitted. To
+compare your own policies, use `pgg.evaluate` with one seed for all of them, and do not call the numbers leaderboard results.
 
-```json
-{
-  "env": "battery-fastcharge-v0",
-  "method": "rule",
-  "return_mean": 0.0,
-  "return_ci95": [0.0, 0.0],
-  "worst_5pct": 0.0,
-  "violation_rate": 0.0,
-  "plant_steps": 0,
-  "train_seeds": 1,
-  "eval_seeds": "first-last",
-  "command": "the exact command",
-  "version": "package version"
-}
-```
-
-The numbers above are placeholders for the format. The table is always generated from the files; do not edit it by hand.
+The program writes one file per environment, method, observation and budget: return, worst 5%, violations and success with intervals, the
+returns of all episodes, the plant, twin and model steps of tuning and training, the registered settings, the training seeds, the hashes of
+protocol and evaluation set, the device and the JAX version. It collects them in `leaderboard/LEADERBOARD.json`
+(schema `physical_gym.leaderboard.summary/1`), and `python leaderboard/render.py` writes the table above from that file. Do not edit the
+table by hand.

@@ -16,9 +16,17 @@ import numpy as np
 from ..train.spaces_util import ObsFlattener
 
 
-def make_evaluator(pair, act_fn: Callable, episodes: int = 256, flat_obs: bool = True):
-    """``act_fn(policy_params, obs, key) -> flat action [-1, 1]^d`` for one environment (``obs`` is
-    the flat observation vector, or the raw observation pytree with ``flat_obs=False``).
+def make_evaluator(pair, act_fn: Callable, episodes: int = 256, flat_obs: bool = True, init_carry=None):
+    """Build the referee for one policy class.
+
+    Stateless policy (default): ``act_fn(policy_params, obs, key) -> action``.
+    Policy with memory (``init_carry`` given, a pytree for ONE environment, or a callable
+    ``init_carry(policy_params) -> pytree``): ``act_fn(policy_params, carry, obs, first, key) ->
+    (action, carry)``; ``first`` is True on the first step of an episode. Warm-started planners and
+    recurrent policies use this form.
+
+    ``action`` is the flat action in ``[-1, 1]^d`` of one environment; ``obs`` is the flat
+    observation vector, or the raw observation pytree with ``flat_obs=False``.
     Returns jit-compiled ``evaluate(policy_params, key) -> dict`` of per-episode arrays."""
     plant = pair.plant
     flatten = ObsFlattener(plant.observation_space())
@@ -30,9 +38,12 @@ def make_evaluator(pair, act_fn: Callable, episodes: int = 256, flat_obs: bool =
         s, o = plant.reset(k_reset)
 
         def step(c, k):
-            s, o, active, ret, length, viol, costs = c
+            s, o, active, ret, length, viol, costs, mem = c
             k_a, k_e = jax.random.split(k)
-            u = act_fn(pp, prep(o), k_a)
+            if init_carry is None:
+                u = act_fn(pp, prep(o), k_a)
+            else:
+                u, mem = act_fn(pp, mem, prep(o), length == 0, k_a)
             s2, o2, r, d, info = plant.scored_step(s, u, k_e)
             a = active.astype(jnp.float32)
             ret = ret + a * r
@@ -41,15 +52,16 @@ def make_evaluator(pair, act_fn: Callable, episodes: int = 256, flat_obs: bool =
             viol = {n: viol[n] | (active & jnp.asarray(v[n], jnp.bool_)) for n in viol}
             costs = {n: costs[n] + a * info["costs"][n] for n in costs}
             keep = lambda new, old: jax.tree.map(lambda x, y: jnp.where(active, x, y), new, old)
-            return (keep(s2, s), keep(o2, o), active & ~d, ret, length, viol, costs), None
+            return (keep(s2, s), keep(o2, o), active & ~d, ret, length, viol, costs, mem), None
 
         z = jnp.float32(0.0)
         proto = jax.eval_shape(lambda: plant.scored_step(s, jnp.zeros((plant.act_dim,)), key)[4])
         viol0 = {n: jnp.bool_(False) for n in pair.violations(proto)}
         costs0 = {n: z for n in proto["costs"]}
-        c, _ = jax.lax.scan(step, (s, o, jnp.bool_(True), z, jnp.int32(0), viol0, costs0),
+        mem0 = init_carry(pp) if callable(init_carry) else init_carry
+        c, _ = jax.lax.scan(step, (s, o, jnp.bool_(True), z, jnp.int32(0), viol0, costs0, mem0),
                             jax.random.split(k_run, T))
-        _, _, _, ret, length, viol, costs = c
+        _, _, _, ret, length, viol, costs, _ = c
         return {"return": ret, "length": length, "violations": viol, "costs": costs}
 
     @jax.jit

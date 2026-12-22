@@ -4,6 +4,11 @@ import jax
 import jax.numpy as jnp
 import pytest
 
+# Ampere and later NVIDIA cards round float32 matrix products to about three digits unless asked not to.
+# Tests that compare two ways of computing the same thing (scan against a step loop) then fail or pass
+# depending on which test happened to set the flag first; set it once for every test.
+jax.config.update("jax_default_matmul_precision", "highest")
+
 from physical_gym_gallery.core import spaces as S  # noqa: E402
 from physical_gym_gallery.core.batch import compact_apply  # noqa: E402
 from physical_gym_gallery.core.env import Env  # noqa: E402

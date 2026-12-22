@@ -28,12 +28,14 @@ def learn(env: str, algo: str, *, steps: int, seed: int = 0, **config) -> tuple[
     config overrides fields of `train.PPOConfig` or `mbrl.shac.SHACConfig`.
 
     The plant is sealed during training: a new instance is drawn at every reset, and its state and
-    parameters cannot be read. `log` holds the step counts, the wall time and the learning curves. SHAC skips an
-    update whose gradient is NaN or infinite: `log["nonfinite_updates"]` counts them, and more than
-    `max_nonfinite_fraction` (1 %) of them raise `mbrl.common.NonFiniteGradientError`.
+    parameters cannot be read. `log` holds the step counts, the wall time and the learning curves. Updates with a NaN or
+    infinite gradient are skipped and counted (`log["nonfinite_updates"]` for SHAC, `log["nonfinite_update_fraction"]` for
+    PPO); more than `max_nonfinite_fraction` (1 %) of them raise a `FloatingPointError`.
     """
     from .mbrl import make_pair
+    from .envs import learner_defaults
     pair = make_pair(env)
+    config = {**learner_defaults(env, algo), **config}
     t0 = time.perf_counter()
     if algo == "ppo":
         from .train import PPOConfig, train_ppo
@@ -41,7 +43,8 @@ def learn(env: str, algo: str, *, steps: int, seed: int = 0, **config) -> tuple[
                            "seed": seed, "total_timesteps": steps, **config})
         theta, inner, history = train_ppo(pair.plant, (), cfg)
         policy = Policy(_native(pair, lambda o, c, d, k: inner.apply(theta, c, o, d, k)), inner.init_carry)
-        used = {"plant_steps": history["config"]["actual_timesteps"], "twin_steps": 0}
+        used = {"plant_steps": history["config"]["actual_timesteps"], "twin_steps": 0,
+                "nonfinite_update_fraction": history["summary"]["nonfinite_update_fraction"]}
         curves = history["curves"]
     elif algo == "shac":
         from .mbrl.common import ObsFlattener, policy_act

@@ -33,7 +33,7 @@ class Env:
     `step`, `observation_space`, `action_space`; the rest is optional.
 
     Class attributes:
-      name        registry-style id, e.g. "toy-tank-v0"
+      name        registry-style id, e.g. "toy-tank-v1"
       obs_levels  observation tracks this env supports (subset of OBS_LEVELS)
       dt_s        control interval in seconds (metadata; used by exporter and age fields)
       step_batch  None, or a method step_batch(states, actions, keys, params, batched_params)

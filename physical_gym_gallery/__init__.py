@@ -2,20 +2,33 @@
 
     import physical_gym_gallery as pgg
 
-    plant = pgg.make("toy-tank-v0")        # the system a policy is scored on
-    twin  = pgg.make("toy-tank-twin-v0")   # a model of it with registered errors, free to use
+    env, params = pgg.make("toy-tank-v1")                    # the plant: the system a policy is scored on
+    model, mparams = pgg.make("toy-tank-v1", role="twin")    # a model of it with registered errors, free to use
+    env, params = pgg.make("toy-tank-v1", obs="belief")    # readings plus the state reconstructed from them
+    envs, params = pgg.make_vec("toy-tank-v1", num_envs=4096)
 
-See docs/api.md for the environment contract.
+    obs, state = env.reset(key, params)
+    obs, state, reward, terminated, truncated, info = env.step(key, state, action, params)
+
+See docs/api.md. The lower-level contract that environments implement is in `physical_gym_gallery.core`.
 """
-from .core import (AutoReset, Env, EpisodeStats, FreezeDone, History, Policy, VecEnv, as_policy, make,
-                   random_policy, register, registered, rollout, spaces)
-from . import envs  # noqa: F401  (registers the built-in environments)
+from . import core, envs  # noqa: F401  (envs registers the built-in environments)
+from . import assim  # noqa: E402,F401
+from .core import Env, Policy, register, registered, spaces
+from .compat import *  # noqa: F401,F403  (make, make_vec, model_state, rollout, wrappers, ...)
+from .compat import __all__ as _compat_all
 from .envs import baselines, mismatch
 from .agents import learn
 from .evaluate import evaluate
-from .planning import twin_mpc
+from .planning import shooting_mpc, twin_mpc
 
-__version__ = "0.0.2"
-__all__ = ["AutoReset", "Env", "EpisodeStats", "FreezeDone", "History", "Policy", "VecEnv", "as_policy",
-           "baselines", "envs", "evaluate", "learn", "make", "mismatch", "random_policy", "register", "registered",
-           "rollout", "spaces", "twin_mpc"]
+__version__ = "0.1.0"
+__all__ = [*_compat_all, "Env", "Policy", "assim", "baselines", "core", "envs", "evaluate", "learn", "mismatch", "register",
+           "registered", "shooting_mpc", "spaces", "twin_mpc"]
+
+
+def __getattr__(name):
+    if name in ("GymnasiumEnv", "GymnasiumVectorEnv", "register_gymnasium"):     # need the optional package `gymnasium`
+        from . import compat
+        return getattr(compat, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

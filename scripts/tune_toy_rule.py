@@ -4,7 +4,7 @@ import itertools
 import physical_gym_gallery as pgg
 from physical_gym_gallery.envs.toy_tank import rule_policy
 
-plant = pgg.make("toy-tank-v0")
+plant, _ = pgg.make("toy-tank-v1")
 grid = itertools.product((0.5, 0.55, 0.6, 0.65, 0.7), (0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0))
 rows = sorted((pgg.evaluate(plant, rule_policy(b, g), seed=1, episodes=512)["return_mean"], b, g) for b, g in grid)
 for r, b, g in rows[::-1][:5]:

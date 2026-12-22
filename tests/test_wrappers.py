@@ -1,170 +1,158 @@
+"""Autoreset (terminal observations), time limits, episode statistics, normalisation, actions."""
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
-from conftest import Counter, CounterBatch, CounterParams
 
-from physical_gym_gallery.core import (AutoReset, EpisodeStats, FreezeDone, History, VecEnv, WithPrivileged,
-                               ensemble_step, index_tree, stack_trees, tile_params)
+from physical_gym_gallery.compat import (Autoreset, ClipAction, NormalizeObservation, NormalizeReward,
+                                 RecordEpisodeStatistics, RescaleAction, TimeLimit, make, make_vec)
 
-K = jax.random.PRNGKey
-
-
-def _run(venv, params, n, key=0):
-    s, o = venv.reset(K(key), params)
-    step = jax.jit(venv.step)
-    out = []
-    for i in range(n):
-        a = jnp.zeros(venv.num_envs)
-        s, o, r, d, info = step(s, a, jax.random.fold_in(K(key + 1), i), params)
-        out.append((o, r, d, info))
-    return s, out
+KEY = jax.random.PRNGKey(0)
+N = 6
 
 
-def test_autoreset_semantics(counter):
-    p = counter.default_params()  # length 3
-    env = AutoReset(counter)
-    s, o = env.reset(K(0), p)
-    step = jax.jit(env.step)
-    rewards, dones = [], []
-    for i in range(7):
-        s, o, r, d, info = step(s, 0.5, K(10 + i), p)
-        rewards.append(float(r))
-        dones.append(bool(d))
-        if d:
-            # returned obs is the FIRST obs of the new episode; terminal obs is the old one
-            assert int(o["t"]) == 0 and int(info["terminal_obs"]["t"]) == 3
-            assert float(info["episode_return"]) == 6.0 and int(info["episode_length"]) == 3
-            assert bool(info["truncated"])
-        else:
-            assert int(info["terminal_obs"]["t"]) == int(o["t"])
-    assert rewards == [1, 2, 3, 1, 2, 3, 1]
-    assert dones == [False, False, True, False, False, True, False]
-    # the reset after done used the step's key: x restarts from a fresh uniform, not x + gain*a
-    assert 0.0 <= float(s.env_state.x) - 0.5 <= 1.0
+def run(env, params, steps, action, key=KEY):
+    """List of (state_before, step outputs) with a fixed action."""
+    obs, s = env.reset(key, params)
+    step, out = jax.jit(env.step), []
+    for t in range(steps):
+        new = step(jax.random.PRNGKey(100 + t), s, action, params)
+        out.append((obs, s) + tuple(new))
+        obs, s = new[0], new[1]
+    return out
 
 
-def test_freeze_done(counter):
-    p = counter.default_params()
-    env = FreezeDone(counter)
-    s, o = env.reset(K(0), p)
-    for i in range(5):
-        s, o, r, d, info = env.step(s, 1.0, K(i), p)
-    assert bool(d) and float(r) == 0.0 and int(o["t"]) == 3 and int(s.env_state.t) == 3
-    assert bool(info["frozen"]) and bool(info["converged"])
-    assert all(float(v) == 0.0 for v in jax.tree.leaves(info["costs"]))
-
-    # Also verify on TankEnv that post-done measurement actions do not leak costs or event flags
-    from physical_gym_gallery.envs.toy_tank.plant import TankEnv
-    tank = FreezeDone(TankEnv("sensors"))
-    tp = tank.default_params()._replace(horizon=jnp.int32(2))
-    ts, _ = tank.reset(K(0), tp)
-    a0 = {"valve": jnp.float32(0.4), "measure": jnp.int32(0)}
-    a1 = {"valve": jnp.float32(0.4), "measure": jnp.int32(1)}
-    ts, _, _, d1, _ = tank.step(ts, a0, K(1), tp)
-    ts, _, _, d2, _ = tank.step(ts, a0, K(2), tp)
-    assert not bool(d1) and bool(d2)
-    ts, _, r3, d3, i3 = tank.step(ts, a1, K(3), tp)
-    assert bool(d3) and float(r3) == 0.0 and bool(i3["frozen"]) and bool(i3["converged"])
-    assert float(i3["costs"]["measurement"]) == 0.0 and not bool(i3["measured"])
+def test_same_step_autoreset_returns_both_observations():
+    """At an episode end `obs` starts the new episode and info["final_obs"] is the true successor."""
+    env, params = make_vec("CartPole-v1", N)
+    raw, _ = make("CartPole-v1")
+    ended = 0
+    for obs, s, o1, s1, r, term, trunc, info in run(env, params, 40, jnp.ones(N, jnp.int32)):
+        true_next = jax.vmap(raw.step, (None, 0, None, None))(KEY, s.env_state, 1, params)[0]
+        np.testing.assert_allclose(info["final_obs"], true_next, atol=1e-6)
+        done = np.asarray(term | trunc)
+        np.testing.assert_array_equal(info["_final_obs"], done)
+        np.testing.assert_array_equal(np.asarray(o1)[~done], np.asarray(info["final_obs"])[~done])
+        assert (np.abs(np.asarray(o1)[done]) <= 0.05).all()                      # a fresh start state
+        assert (np.abs(np.asarray(info["final_obs"])[done, 2]) > 0.2094).all()   # the fallen pole
+        assert (np.asarray(s1.env_state.t)[done] == 0).all()
+        assert (np.asarray(r) == 1.0).all()
+        ended += done.sum()
+    assert ended >= 2 * N
 
 
-def test_episode_stats_outside_autoreset(counter):
-    p = CounterParams(jnp.int32(4), jnp.float32(1.0))
-    venv = VecEnv(EpisodeStats(AutoReset(counter)), 3)
-    s, out = _run(venv, p, 9)
-    info = out[-1][3]
-    assert np.all(np.asarray(info["num_episodes"]) == 2)
-    assert np.all(np.asarray(info["returned_episode_return"]) == 10.0)
-    assert np.all(np.asarray(info["returned_episode_length"]) == 4)
+def test_next_step_autoreset_spends_one_step_on_the_reset():
+    env, params = make_vec("CartPole-v1", N, autoreset_mode="next_step")
+    prev_done, resets = np.zeros(N, bool), 0
+    for obs, s, o1, s1, r, term, trunc, info in run(env, params, 40, jnp.ones(N, jnp.int32)):
+        done = np.asarray(term | trunc)
+        np.testing.assert_array_equal(s.needs_reset, prev_done)
+        assert not done[prev_done].any() and (np.asarray(r)[prev_done] == 0).all()
+        assert (np.asarray(r)[~prev_done] == 1).all()
+        assert (np.abs(np.asarray(o1)[prev_done]) <= 0.05).all()
+        assert (np.abs(np.asarray(o1)[done, 2]) > 0.2094).all()
+        assert "final_obs" not in info
+        resets, prev_done = resets + prev_done.sum(), done
+    assert resets >= N
 
 
-def test_vmap_equals_loop_and_reproducible(counter):
-    p = counter.default_params()
-    n = 5
-    venv = VecEnv(AutoReset(counter), n)
-    s, o = venv.reset(K(3), p)
-    a = jnp.linspace(-1, 1, n)
-    s1, o1, r1, d1, i1 = jax.jit(venv.step)(s, a, K(4), p)
-    env = AutoReset(counter)
-    keys0, keys1 = jax.random.split(K(3), n), jax.random.split(K(4), n)
-    for i in range(n):
-        si, oi = env.reset(keys0[i], p)
-        si, oi, ri, di, _ = env.step(si, a[i], keys1[i], p)
-        np.testing.assert_allclose(oi["x"], o1["x"][i])
-        np.testing.assert_allclose(oi["u"], o1["u"][i])
-        assert float(ri) == float(r1[i])
-    s2, o2, *_ = jax.jit(venv.step)(*venv.reset(K(3), p)[:1], a, K(4), p)
-    np.testing.assert_array_equal(o2["u"], o1["u"])           # same keys -> same result
-    s3, o3, *_ = venv.step(s, a, K(5), p)
-    assert not np.allclose(o3["u"], o1["u"])                   # different key -> different draws
+def test_truncation_bootstrap_target():
+    """r + gamma V(final_obs) equals the target of an episode that was never cut; V(obs) does not."""
+    env, params = make_vec("Pendulum-v1", N, max_episode_steps=5)
+    free, _ = make("Pendulum-v1")
+    value = lambda o: -o[..., 0] - 0.1 * jnp.square(o[..., 2])
+    for obs, s, o1, s1, r, term, trunc, info in run(env, params, 10, jnp.ones((N, 1))):
+        o_true = jax.vmap(free.step, (None, 0, None, None))(KEY, s.env_state.env_state, jnp.ones(1), params)[0]
+        good = r + 0.99 * (1 - term) * value(info["final_obs"])
+        np.testing.assert_allclose(good, r + 0.99 * value(o_true), rtol=1e-5)
+        if bool(trunc.all()):
+            assert float(jnp.max(jnp.abs(value(o1) - value(o_true)))) > 0.1
+    assert not bool(term.any())
 
 
-def test_per_env_params(counter):
-    n = 3
-    params = CounterParams(jnp.array([2, 3, 4], jnp.int32), jnp.array([1.0, 2.0, 3.0]))
-    venv = VecEnv(EpisodeStats(AutoReset(counter)), n, batched_params=True)
-    s, o = venv.reset(K(0), params)
-    step = jax.jit(venv.step)
-    for i in range(12):
-        s, o, r, d, info = step(s, jnp.ones(n), K(i + 1), params)
-    assert np.asarray(info["returned_episode_length"]).tolist() == [2, 3, 4]
-    assert np.asarray(info["num_episodes"]).tolist() == [6, 4, 3]
-    assert venv.default_params().length.shape == (n,)
-    tiled = tile_params(counter.default_params(), 4)
-    assert tiled.gain.shape == (4,)
+def test_time_limit_and_natural_limit():
+    env, params = make("Pendulum-v1")
+    s = env.reset(KEY, params)[1]._replace(t=jnp.int32(199))
+    _, _, _, term, trunc, _ = env.step(KEY, s, jnp.zeros(1), params)
+    assert bool(trunc) and not bool(term)
+    env = TimeLimit(env, 3)
+    flags = [bool(x[6]) for x in run(env, params, 4, jnp.zeros(1))]
+    assert flags == [False, False, True, True]
+    # terminated and truncated may both be true in the same step
+    cart, p = make("CartPole-v1")
+    s = cart.reset(KEY, p)[1]._replace(t=jnp.int32(499), theta=jnp.float32(0.3))
+    _, _, _, term, trunc, _ = cart.step(KEY, s, 1, p)
+    assert bool(term) and bool(trunc)
 
 
-def test_step_batch_used_and_equal_to_vmap(counter_batch):
-    p = counter_batch.default_params()
-    n = 6
-    CounterBatch.traced_batch = 0
-    venv = VecEnv(EpisodeStats(AutoReset(counter_batch)), n)
-    assert venv.uses_step_batch
-    ref = VecEnv(EpisodeStats(AutoReset(Counter())), n)
-    s, o = venv.reset(K(0), p)
-    sr, orr = ref.reset(K(0), p)
-    a = jnp.linspace(-1, 1, n) * 40.0
-    for i in range(4):
-        s, o, r, d, info = jax.jit(venv.step)(s, a, K(i), p)
-        sr, orr, rr, dr, infor = jax.jit(ref.step)(sr, a, K(i), p)
-        np.testing.assert_allclose(info["sqrt"], infor["sqrt"], rtol=1e-6)
-        np.testing.assert_array_equal(o["u"], orr["u"])
-        np.testing.assert_array_equal(d, dr)
-    assert CounterBatch.traced_batch >= 1
+@pytest.mark.parametrize("mode", ["same_step", "next_step"])
+@pytest.mark.parametrize("vector", [True, False])
+def test_episode_statistics(mode, vector):
+    env = make_vec("CartPole-v1", N, autoreset_mode=mode)[0] if vector else Autoreset(make("CartPole-v1")[0], mode)
+    env, params = RecordEpisodeStatistics(env), env.default_params
+    act = jnp.ones(env.batch_shape, jnp.int32)
+    length, n = np.zeros(env.batch_shape, int), 0
+    for obs, s, o1, s1, r, term, trunc, info in run(env, params, 45, act):
+        length = length + (np.asarray(r) == 1)     # reset steps have reward 0
+        done = np.asarray(term | trunc)
+        np.testing.assert_array_equal(info["_episode"], done)
+        np.testing.assert_array_equal(info["episode"]["l"], np.where(done, length, 0))
+        np.testing.assert_array_equal(info["episode"]["r"], np.where(done, length, 0))
+        length, n = np.where(done, 0, length), n + done.sum()
+    assert n >= 3
 
 
-def test_history_and_privileged(counter):
-    p = counter.default_params()
-    env = AutoReset(WithPrivileged(History(counter, 3), flatten=True))
-    s, o = env.reset(K(0), p)
-    assert o["x"].shape == (3,) and np.all(np.asarray(o["x"]) == float(o["x"][0]))
-    s, o2, r, d, info = env.step(s, 1.0, K(1), p)
-    assert float(o2["x"][-1]) == pytest.approx(float(o["x"][0]) + 1.0)
-    assert float(o2["x"][1]) == float(o["x"][0])
-    assert info["privileged"].shape == (2,)  # flattened CounterState (t, x)
-    # privileged does not alter the obs
-    plain = AutoReset(History(counter, 3))
-    sp, op = plain.reset(K(0), p)
-    _, op2, *_ = plain.step(sp, 1.0, K(1), p)
-    for k in op2:
-        np.testing.assert_array_equal(op2[k], o2[k])
-    assert "privileged" not in plain.step(sp, 1.0, K(1), p)[4]
-    assert env.observation_space(p)["x"].shape == (3,)
+def test_normalize_observation_statistics():
+    venv, params = make_vec("Pendulum-v1", N, max_episode_steps=7)
+    env = NormalizeObservation(venv)
+    seen = [np.asarray(venv.reset(KEY, params)[0])]
+    raw = run(venv, params, 20, jnp.ones((N, 1)))
+    out = run(env, params, 20, jnp.ones((N, 1)))
+    for a, b in zip(raw, out):
+        seen.append(np.asarray(a[2]))
+        allx = np.concatenate(seen).astype(np.float64)
+        rms = b[3].rms
+        np.testing.assert_allclose(rms.mean, allx.mean(0), rtol=2e-3, atol=2e-3)
+        np.testing.assert_allclose(rms.var, allx.var(0), rtol=2e-3, atol=2e-3)
+        np.testing.assert_allclose(b[2], (a[2] - rms.mean) / jnp.sqrt(rms.var + 1e-8), rtol=1e-3, atol=2e-3)
+        np.testing.assert_allclose(b[7]["final_obs"], (a[7]["final_obs"] - rms.mean) / jnp.sqrt(rms.var + 1e-8),
+                                   rtol=1e-3, atol=2e-3)
+    # evaluation with frozen training statistics
+    ev = NormalizeObservation(venv, update=False)
+    obs, s = ev.reset(KEY, params, rms=rms)
+    np.testing.assert_allclose(obs, (seen[0] - rms.mean) / jnp.sqrt(rms.var + 1e-8), rtol=1e-4, atol=1e-4)
+    assert np.array_equal(ev.step(KEY, s, jnp.ones((N, 1)), params)[1].rms.mean, rms.mean)
 
 
-def test_ensemble_step_equals_loop(counter):
-    p = counter.default_params()
-    n = 4
-    states = stack_trees([counter.reset(k, p)[0] for k in jax.random.split(K(0), n)])
-    keys = jax.random.split(K(1), n)
-    believed = CounterParams(jnp.full(n, 10, jnp.int32), jnp.array([0.5, 1.0, 1.5, 2.0]))
-    out = ensemble_step(counter, states, jnp.float32(1.0), keys, believed, batched_params=True)
-    for i in range(n):
-        si, oi, ri, di, _ = counter.step(index_tree(states, i), 1.0, keys[i], index_tree(believed, i))
-        np.testing.assert_allclose(out[0].x[i], si.x)
-        np.testing.assert_allclose(out[1]["u"][i], oi["u"])
-    # shared params path, with an env that has step_batch
-    cb = CounterBatch()
-    out2 = ensemble_step(cb, states, jnp.float32(1.0), keys, p)
-    np.testing.assert_allclose(out2[0].x, states.x + 1.0)
+def test_normalize_reward_follows_the_discounted_return():
+    venv, params = make_vec("Pendulum-v1", N, max_episode_steps=7)
+    raw = run(venv, params, 20, jnp.ones((N, 1)))
+    out = run(NormalizeReward(venv, gamma=0.9), params, 20, jnp.ones((N, 1)))
+    acc, seen = np.zeros(N), []
+    for a, b in zip(raw, out):
+        acc = acc * 0.9 + np.asarray(a[4], np.float64)
+        seen.append(acc.copy())
+        var = np.concatenate(seen).var()
+        np.testing.assert_allclose(b[4], np.asarray(a[4]) / np.sqrt(var + 1e-8), rtol=2e-3)
+        acc = np.where(np.asarray(a[6]), 0.0, acc)
+
+
+def test_wrong_order_is_refused():
+    env, _ = make("Pendulum-v1")
+    for w in (RecordEpisodeStatistics, NormalizeObservation, NormalizeReward):
+        with pytest.raises(ValueError, match="outside Autoreset"):
+            Autoreset(w(env))
+    with pytest.raises(ValueError, match="inside Autoreset"):
+        TimeLimit(Autoreset(env), 5)
+
+
+def test_action_wrappers():
+    env, params = make("Pendulum-v1")
+    _, s = env.reset(KEY, params)
+    ref = env.step(KEY, s, jnp.asarray([1.0]), params)[0]
+    np.testing.assert_allclose(RescaleAction(env).step(KEY, s, jnp.asarray([0.5]), params)[0], ref)
+    np.testing.assert_allclose(ClipAction(env).step(KEY, s, jnp.asarray([9.0]), params)[0],
+                               env.step(KEY, s, jnp.asarray([2.0]), params)[0])
+    v = RescaleAction(make_vec("Pendulum-v1", 3)[0])
+    a = v.sample_action(KEY, params)
+    assert a.shape == (3, 1) and bool(v.action_space(params).contains(a))

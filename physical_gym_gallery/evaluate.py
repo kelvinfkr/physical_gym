@@ -7,6 +7,7 @@ import numpy as np
 from .core.env import Env
 from .core.registry import make
 from .core.rollout import as_policy, rollout
+from .envs import episode_steps
 
 
 def evaluate(env: Env | str, policy, *, seed: int = 0, episodes: int = 64, params=None, policy_params=None,
@@ -19,7 +20,7 @@ def evaluate(env: Env | str, policy, *, seed: int = 0, episodes: int = 64, param
       worst_5pct      mean return of the worst 5% of the episodes
       violation_rate  share of episodes in which each limit in info["violations"] was broken
     """
-    env = make(env) if isinstance(env, str) else env
+    env = make(env) if isinstance(env, str) else getattr(env, "core", env)
     key = jax.random.PRNGKey(seed)
     nominal = env.default_params()
     batched = params is None and hasattr(env, "sample_params")
@@ -27,7 +28,7 @@ def evaluate(env: Env | str, policy, *, seed: int = 0, episodes: int = 64, param
         params = jax.vmap(env.sample_params)(jax.random.split(jax.random.fold_in(key, 1), episodes))
     elif params is None:
         params = nominal
-    traj, _ = rollout(env, params, as_policy(policy), key, int(max_steps or nominal.horizon), episodes,
+    traj, _ = rollout(env, params, as_policy(policy), key, int(max_steps or episode_steps(nominal)), episodes,
                       policy_params=policy_params, auto_reset=False, batched_params=batched)
     active = ~np.asarray(traj.info["frozen"])
     returns = (np.asarray(traj.reward, np.float64) * active).sum(0)

@@ -20,37 +20,45 @@ What differs from the paper:
   observation) at a time limit (the paper only says "special handling such as resetting the
   discount ratio");
 * the policy acts on instrument observations, so the gradient also runs through the sensor model;
+* target network rate 0.9 instead of 0.995 and no decay of the critic learning rate. With the paper's
+  values the target value moved too slowly on episodes much longer than the window: for a frozen policy
+  it was still far above the true return after 480 iterations, the value at the window cut then hardly
+  depended on the state, and the policy drifted to a myopic optimum. ``target_alpha=0.995,
+  critic_lr_decay=True`` restores the paper's setting;
 * global-norm gradient clipping (``grad_clip``) is our addition and is reported with the results.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, NamedTuple
 
 import jax
-import jax.numpy as jnp
 import numpy as np
+import jax.numpy as jnp
 
 from .common import (ObsFlattener, PolicyParams, TwinVec, adam_init, adam_update, mlp_apply, mlp_init,
-                     check_nonfinite, policy_act, policy_init, rms_normalize, rms_update, scan_with_checkpoints)
+                     check_nonfinite, policy_act, policy_init, rms_init, rms_normalize, rms_update, scan_with_checkpoints)
 
 
 @dataclass
 class SHACConfig:
     num_envs: int = 64            # N
     horizon: int = 32             # h
-    iterations: int = 500         # M ("learning episodes")
+    iterations: int = 0           # M ("learning episodes"); 0 = twin_steps // (num_envs * horizon)
+    twin_steps: int = 1_000_000   # twin-step allowance used when iterations == 0
     actor_lr: float = 2e-3
     critic_lr: float = 5e-4
     betas: tuple = (0.7, 0.95)
     lam: float = 0.95
-    target_alpha: float = 0.995
+    target_alpha: float = 0.9     # paper: 0.995, which lets the value lag far behind (see module docstring)
     critic_iters: int = 16
     critic_minibatches: int = 4
     hidden: tuple = (64, 64)
     init_log_std: float = -1.0
     grad_clip: float = 1.0        # 0 disables
     lr_decay: bool = True
+    critic_lr_decay: bool = False # paper: the critic rate decays to zero as well
+    critic_warmup: int = 0        # iterations at the start in which only the critic learns (our addition)
     num_checkpoints: int = 10
     deterministic: bool = False   # True: no action noise during training (used by gradient tests)
     max_nonfinite_fraction: float = 0.01   # more skipped (non-finite) policy updates than this stops the run
@@ -137,7 +145,7 @@ def make_shac(pair, cfg: SHACConfig):
         ts, o_last, obs_seq, r_seq, d_seq, nv_seq = jax.tree.map(jax.lax.stop_gradient, aux)
         finite = jnp.all(jnp.asarray([jnp.all(jnp.isfinite(g)) for g in jax.tree.leaves(grads)]))
         grads = jax.tree.map(lambda g: jnp.where(finite, g, 0.0), grads)
-        actor, opt_actor, gnorm = adam_update(actor, grads, st.opt_actor, cfg.actor_lr * frac,
+        actor, opt_actor, gnorm = adam_update(actor, grads, st.opt_actor, cfg.actor_lr * frac * (i >= cfg.critic_warmup),
                                               b1=cfg.betas[0], b2=cfg.betas[1], max_grad_norm=cfg.grad_clip)
 
         # critic: TD(lambda) targets (Eq. 7) from the same window, then Eq. (6)
@@ -153,7 +161,7 @@ def make_shac(pair, cfg: SHACConfig):
                 critic, opt = c
                 l, g = jax.value_and_grad(
                     lambda cp: jnp.mean((value(cp, rms, flat_o[idx]) - flat_t[idx]) ** 2))(critic)
-                critic, opt, _ = adam_update(critic, g, opt, cfg.critic_lr * frac, b1=cfg.betas[0],
+                critic, opt, _ = adam_update(critic, g, opt, cfg.critic_lr * (frac if cfg.critic_lr_decay else 1.0), b1=cfg.betas[0],
                                              b2=cfg.betas[1], max_grad_norm=cfg.grad_clip)
                 return (critic, opt), l
 
@@ -174,9 +182,18 @@ def make_shac(pair, cfg: SHACConfig):
     return init, update, window, flatten
 
 
-def train_shac(pair, cfg: SHACConfig, key):
-    """One jit-compiled training run in the twin. Returns (final policy, checkpoints[C], metrics, usage).
-    Twin steps used: iterations * num_envs * horizon. Plant steps used: 0."""
+def resolve(cfg: SHACConfig) -> SHACConfig:
+    """Fill in ``iterations`` from ``twin_steps`` and round it to a multiple of the checkpoints."""
+    it = cfg.iterations or max(cfg.num_checkpoints, cfg.twin_steps // (cfg.num_envs * cfg.horizon))
+    ck = max(1, min(cfg.num_checkpoints, it))
+    return replace(cfg, iterations=it - it % ck, num_checkpoints=ck)
+
+
+def train_shac(pair, cfg: SHACConfig, key, budget: int = 0):
+    """One jit-compiled training run in the twin: ``(policy, checkpoints[C], metrics, usage)``.
+    Twin steps used: iterations * num_envs * horizon. Plant steps used: 0 (``budget`` is not spent;
+    the policy is run on the plant zero-shot)."""
+    cfg = resolve(cfg)
     init, update, _, _ = make_shac(pair, cfg)
 
     @jax.jit
@@ -187,9 +204,18 @@ def train_shac(pair, cfg: SHACConfig, key):
         return st.policy, snaps, metrics
 
     policy, snaps, metrics = run(key)
-    usage = {"real_steps": 0, "twin_steps": cfg.iterations * cfg.num_envs * cfg.horizon}
+    per_iter = cfg.num_envs * cfg.horizon
+    per_ckpt = cfg.iterations // cfg.num_checkpoints * per_iter
+    usage = {"real_steps": 0, "twin_steps": cfg.iterations * per_iter, "num_checkpoints": cfg.num_checkpoints,
+             "checkpoint_real_steps": [0] * cfg.num_checkpoints,
+             "curves": {"twin_steps": [(c + 1) * per_ckpt for c in range(cfg.num_checkpoints)]},
+             "config": cfg}
     if not isinstance(metrics["grad_finite"], jax.core.Tracer):      # under vmap the caller checks metrics["grad_finite"]
         bad = int(np.sum(~np.asarray(metrics["grad_finite"])))
         usage["nonfinite_updates"] = check_nonfinite("SHAC policy gradient through the twin", bad, cfg.iterations,
                                                      cfg.max_nonfinite_fraction)
     return policy, snaps, metrics, usage
+
+
+def make_act(pair, cfg):
+    return (lambda pp, obs, key: policy_act(pp, obs, key, True)), None

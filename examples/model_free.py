@@ -1,7 +1,7 @@
 """Model-free RL: PPO learns from the plant itself. The twin is never used."""
 import physical_gym_gallery as pgg
 
-ENV = "toy-tank-v0"
+ENV = "toy-tank-v1"
 policy, log = pgg.learn(ENV, algo="ppo", steps=500_000, seed=0)
 
 for name, pi in {**pgg.baselines(ENV), "ppo": policy}.items():

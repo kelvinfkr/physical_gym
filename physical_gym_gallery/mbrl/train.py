@@ -1,117 +1,147 @@
 """Unified command line of the model-based benchmark.
 
-    python -m physical_gym_gallery.mbrl.train --env toy-tank-v0 --algo shac --budget 0 --seed 0
-    python -m physical_gym_gallery.mbrl.train --env toy-tank-v0 --algo ppo  --budget 100000 --seed 0
+    python -m physical_gym_gallery.mbrl.train --env toy-tank-v1 --algo shac --budget 0 --seed 0
+    python -m physical_gym_gallery.mbrl.train --env toy-tank-v1 --algo mpc  --budget 0 --seed 0
+    python -m physical_gym_gallery.mbrl.train --env toy-tank-v1 --algo ppo  --budget 100000 --seed 0
 
 ``--budget`` is the number of *plant* steps the learner may take; nothing else touches the plant
 during learning. The run writes ``metrics.json`` with the same top-level layout as
 ``physical_gym_gallery.train.ppo`` (``config``, ``summary``, ``curves``, ``eval``) plus a ``ledger``:
 
-    ledger.real_steps    plant steps actually taken by the learner (<= budget, asserted)
+    ledger.real_steps    plant steps actually taken by the learner (<= budget, enforced)
     ledger.twin_steps    steps taken in the mechanistic twin
     ledger.model_steps   steps imagined in a learned model
 
 ``curves.timesteps`` counts plant steps; ``curves.eval_mean_return`` etc. are referee scores of the
 checkpoints on a fixed set of plant episodes (seed ``--eval-seed``), which the learner never sees.
+
+Adding an algorithm: a module that defines
+
+    Config                                   a dataclass (field ``num_checkpoints`` if it checkpoints)
+    train(pair, cfg, key, budget) -> (policy, snaps, metrics, usage)
+    make_act(pair, cfg) -> (act_fn, init_carry)
+
+and one line ``register_algo("name", "T1", "package.module", config="Config", train="train")``.
+``snaps`` is the policy pytree with a leading checkpoint axis. ``metrics`` is a dict of training
+curves. ``usage`` must hold ``real_steps``, ``num_checkpoints`` and ``checkpoint_real_steps`` and
+may hold ``twin_steps``, ``model_steps``, ``plan``, ``curves`` (extra curves), ``config`` (the
+resolved config). ``act_fn(policy, obs, key) -> action`` when ``init_carry`` is None, otherwise
+``act_fn(policy, carry, obs, first, key) -> (action, carry)`` (see ``evaluate.make_evaluator``).
 """
 from __future__ import annotations
 
 import argparse
 import dataclasses
+import importlib
 import json
 import time
 from pathlib import Path
+from typing import NamedTuple
 
 import jax
-import jax.numpy as jnp
 import numpy as np
 
-from .common import policy_act
 from .evaluate import make_evaluator, summarize
 from .scenarios import available, make_pair
 
-ALGOS = ("shac", "ppo")
-TIER = {"shac": "T2", "ppo": "T0"}
+
+class AlgoSpec(NamedTuple):
+    tier: str
+    module: str
+    config: str
+    train: str
+    make_act: str
+    flat_obs: bool
+    note: str
+
+
+_ALGOS: dict[str, AlgoSpec] = {}
+
+
+def register_algo(name: str, tier: str, module: str, *, config: str = "Config", train: str = "train",
+                  make_act: str = "make_act", flat_obs: bool = True, note: str = "") -> None:
+    """Register a learner by module path; the module is imported only when the algorithm is run."""
+    _ALGOS[name] = AlgoSpec(tier, module, config, train, make_act, flat_obs, note)
+
+
+def algorithms() -> dict[str, AlgoSpec]:
+    return dict(_ALGOS)
+
+
+def load_algo(name: str):
+    """-> (spec, Config class, train fn, make_act fn). Exits with a clear message if unavailable."""
+    if name not in _ALGOS:
+        raise SystemExit(f"unknown --algo {name!r}; registered: {sorted(_ALGOS)}")
+    spec = _ALGOS[name]
+    try:
+        mod = importlib.import_module(spec.module)
+        return spec, getattr(mod, spec.config), getattr(mod, spec.train), getattr(mod, spec.make_act)
+    except (ImportError, AttributeError) as e:
+        installed = []
+        for n, s in _ALGOS.items():
+            try:
+                m = importlib.import_module(s.module)
+                if all(hasattr(m, a) for a in (s.config, s.train, s.make_act)):
+                    installed.append(n)
+            except ImportError:
+                pass
+        raise SystemExit(f"--algo {name} (tier {spec.tier}) is registered but not part of this installation "
+                         f"({type(e).__name__}: {e}). {spec.note} Available now: {sorted(installed)}") from None
+
+
+register_algo("shac", "T2", "physical_gym_gallery.mbrl.shac", config="SHACConfig", train="train_shac")
+register_algo("ppo", "T0", "physical_gym_gallery.mbrl.ppo_plant", config="PPOConfig", train="train", flat_obs=False)
+register_algo("mpc", "T2", "physical_gym_gallery.mbrl.planners", note="Sampling-based planning in the twin.")
 
 
 def _tolist(x):
     return [None if not np.isfinite(v) else float(v) for v in np.asarray(x, np.float64).ravel()]
 
 
-def _eval_checkpoints(pair, act_fn, snaps, n_ckpt, episodes, eval_seed, flat_obs=True):
-    ev = make_evaluator(pair, act_fn, episodes, flat_obs=flat_obs)
-    key = jax.random.PRNGKey(eval_seed)
-    return [summarize(ev(jax.tree.map(lambda x: x[c], snaps), key)) for c in range(n_ckpt)]
-
-
-def run(env: str, algo: str, budget: int, seed: int, *, twin_steps: int = 1_000_000,
+def run(env: str, algo: str, budget: int, seed: int, *, twin_steps: int | None = None,
         eval_episodes: int = 256, eval_seed: int = 99_999, num_checkpoints: int = 10,
         overrides: dict | None = None, env_kwargs: dict | None = None) -> dict:
     """Train one learner under a plant-step budget and score its checkpoints. Returns the metrics dict."""
-    if algo not in ALGOS:
-        raise ValueError(f"--algo must be one of {ALGOS}")
+    spec, Config, train_fn, make_act = load_algo(algo)
     pair = make_pair(env, **(env_kwargs or {}))
-    overrides = dict(overrides or {})
-    key = jax.random.PRNGKey(seed)
+    fields = {f.name for f in dataclasses.fields(Config)}
+    kw = dict(overrides or {})
+    for name, value in (("num_checkpoints", num_checkpoints), ("twin_steps", twin_steps), ("seed", seed)):
+        if name in fields and value is not None:
+            kw.setdefault(name, value)
+    cfg = Config(**kw)
     t0 = time.perf_counter()
-    ledger = {"budget": int(budget), "real_steps": 0, "twin_steps": 0, "model_steps": 0}
-    curves: dict = {}
-
-    if algo == "shac":
-        from .shac import SHACConfig, train_shac
-        cfg = SHACConfig(num_checkpoints=num_checkpoints, **overrides)
-        per_iter = cfg.num_envs * cfg.horizon
-        if "iterations" not in overrides:
-            cfg.iterations = max(num_checkpoints, twin_steps // per_iter)
-        cfg.iterations -= cfg.iterations % cfg.num_checkpoints
-        policy, snaps, m, usage = train_shac(pair, cfg, key)
-        ledger["nonfinite_updates"] = usage["nonfinite_updates"]      # skipped updates are never silent
-        jax.block_until_ready(policy)
-        n_ckpt = cfg.num_checkpoints
-        per_ckpt = cfg.iterations // n_ckpt
-        ledger["twin_steps"] = cfg.iterations * per_iter
-        curves["timesteps"] = [0] * n_ckpt     # zero-shot: no plant step is used for learning
-        curves["twin_steps"] = [(c + 1) * per_ckpt * per_iter for c in range(n_ckpt)]
-        curves["train_grad_norm"] = _tolist(m["grad_norm"])
-        curves["train_mean_step_reward_twin"] = _tolist(m["mean_step_reward"])
-        curves["train_grad_finite"] = [bool(b) for b in np.asarray(m["grad_finite"])]
-        act = lambda pp, o, k: policy_act(pp, o, k, True)
-        flat = True
-    else:  # ppo, model-free reference on the plant, same wrapper and action interface
-        from ..train.ppo import PPOConfig, train_ppo
-        cfg = PPOConfig(seed=seed, total_timesteps=int(budget), gamma=pair.gamma, **overrides)
-        while cfg.num_envs * cfg.num_steps > budget and cfg.num_steps > 8:
-            cfg.num_steps //= 2
-        while cfg.num_envs * cfg.num_steps > budget and cfg.num_envs > 1:
-            cfg.num_envs //= 2
-        if cfg.num_envs * cfg.num_steps > budget:
-            raise ValueError("budget too small for one PPO update")
-        trained, _, hist = train_ppo(pair.plant, (), cfg)
-        ledger["real_steps"] = hist["config"]["actual_timesteps"]
-        curves.update({"train_" + k: v for k, v in hist["curves"].items() if k != "timesteps"})
-        curves["train_timesteps"] = hist["curves"]["timesteps"]
-        from ..train.ppo import build_agent_spec
-        ac, _ = build_agent_spec(pair.plant, (), cfg)
-        snaps = jax.tree.map(lambda x: x[None], trained)
-        n_ckpt = 1
-        curves["timesteps"] = [ledger["real_steps"]]
-
-        def act(pp, o, k):
-            dp, _ = ac.actor_step(pp.actor, pp.obs_rms, (), ac.obs_flattener(o), False)
-            return ac.action_adapter.mode(dp)
-        flat = False
-
+    policy, snaps, metrics, usage = train_fn(pair, cfg, jax.random.PRNGKey(seed), int(budget))
+    jax.block_until_ready(snaps)
     wall = time.perf_counter() - t0
+    cfg = usage.get("config", cfg)
+    ledger = {"budget": int(budget), "real_steps": int(usage["real_steps"]),
+              "twin_steps": int(usage.get("twin_steps", 0)), "model_steps": int(usage.get("model_steps", 0))}
+    if "plan" in usage:
+        ledger["plan"] = usage["plan"]
+    for k in ("nonfinite_updates", "nonfinite_model_updates"):      # skipped updates are never silent
+        if k in usage:
+            ledger[k] = usage[k]
     if ledger["real_steps"] > budget:
         raise RuntimeError(f"learner took {ledger['real_steps']} plant steps, budget {budget}")
-    evals = _eval_checkpoints(pair, act, snaps, n_ckpt, eval_episodes, eval_seed, flat_obs=flat)
+
+    act_fn, init_carry = make_act(pair, cfg)
+    ev = make_evaluator(pair, act_fn, eval_episodes, flat_obs=spec.flat_obs, init_carry=init_carry)
+    key = jax.random.PRNGKey(eval_seed)
+    n_ckpt = int(usage["num_checkpoints"])
+    evals = [summarize(ev(jax.tree.map(lambda x: x[c], snaps), key)) for c in range(n_ckpt)]
+
+    curves = {"timesteps": [int(v) for v in usage["checkpoint_real_steps"]]}
+    curves.update(usage.get("curves", {}))
+    for k, v in metrics.items():
+        curves["train_" + k] = v if isinstance(v, list) else _tolist(v)
     for k in ("eval_mean_return", "eval_cvar5_return", "eval_violation_rate", "eval_mean_length"):
         curves[k] = [e[k] for e in evals]
     dev = jax.devices()[0]
     cfg_d = {k: (list(v) if isinstance(v, tuple) else v) for k, v in dataclasses.asdict(cfg).items()}
     total_sim = ledger["real_steps"] + ledger["twin_steps"] + ledger["model_steps"]
     return {
-        "config": {**cfg_d, "env_name": env, "algo": algo, "tier": TIER[algo], "seed": int(seed),
+        "config": {**cfg_d, "env_name": env, "algo": algo, "tier": spec.tier, "seed": int(seed),
                    "budget": int(budget), "gamma": pair.gamma, "reward_scale": pair.reward_scale,
                    "eval_seed": int(eval_seed), "episode_steps": int(pair.episode_steps),
                    "obs_level": pair.plant.obs_level, "mismatch": pair.mismatch,
@@ -129,10 +159,10 @@ def run(env: str, algo: str, budget: int, seed: int, *, twin_steps: int = 1_000_
 def main(argv=None) -> dict:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--env", required=True, help=f"one of {available()}")
-    ap.add_argument("--algo", required=True, choices=ALGOS)
+    ap.add_argument("--algo", required=True, help=f"one of {sorted(_ALGOS)}")
     ap.add_argument("--budget", type=int, required=True, help="plant steps the learner may take")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--twin-steps", type=int, default=1_000_000, help="twin steps for --algo shac")
+    ap.add_argument("--twin-steps", type=int, default=None, help="twin-step allowance (twin-based learners)")
     ap.add_argument("--eval-episodes", type=int, default=256)
     ap.add_argument("--eval-seed", type=int, default=99_999)
     ap.add_argument("--num-checkpoints", type=int, default=10)

@@ -6,15 +6,25 @@ import pytest
 
 import physical_gym_gallery as pgg
 from physical_gym_gallery.core.env import Wrapper
+from physical_gym_gallery.envs import PLANTS
 from physical_gym_gallery.mbrl import PrivilegedAccessError, make_pair
 from physical_gym_gallery.mbrl.common import NonFiniteGradientError, policy_act
 from physical_gym_gallery.mbrl.lq import riccati
 from physical_gym_gallery.mbrl.plant import ContinuousAction
+from physical_gym_gallery.mbrl.planners import CEMConfig, ICEMConfig, MPPIConfig
 from physical_gym_gallery.mbrl.shac import SHACConfig, train_shac
 from physical_gym_gallery.train import PPOConfig, compute_gae
 from physical_gym_gallery.train.ppo import _ret_norm_init, _ret_norm_update
 
-ENV = "toy-tank-v0"
+ENV = "toy-tank-v1"
+
+
+def test_the_earlier_name_of_the_tank_still_works():
+    (old, p), (new, q) = pgg.make("toy-tank-v0"), pgg.make(ENV)
+    assert type(old.core) is type(new.core) and old.id == ENV
+    rule = pgg.baselines("toy-tank-v0")["rule"]
+    assert pgg.evaluate("toy-tank-v0", rule, seed=1, episodes=4)["return_mean"] == pgg.evaluate(ENV, rule, seed=1, episodes=4)["return_mean"]
+    assert make_pair("toy-tank-v0").name == ENV and pgg.make("toy-tank-v0", role="twin")[0].core.role == "twin"
 
 
 def test_gae_bootstraps_at_truncation_only():
@@ -95,7 +105,7 @@ def test_learn_reports_and_refuses_non_finite_gradients(monkeypatch):
     assert log["nonfinite_updates"]["skipped"] == log["nonfinite_updates"]["total"] > 0
 
 
-@pytest.mark.parametrize("env", ["toy-tank-v0"])
+@pytest.mark.parametrize("env", PLANTS)
 def test_command_line_ppo(env, tmp_path):
     from physical_gym_gallery.train.ppo import main
     main(["--env", env, "--num-envs", "8", "--num-steps", "16", "--total-timesteps", "256", "--num-minibatches", "2", "--hidden-dim", "16",
@@ -103,7 +113,7 @@ def test_command_line_ppo(env, tmp_path):
     assert (tmp_path / "metrics.json").exists()
 
 
-@pytest.mark.parametrize("algo, budget", [("shac", 0), ("ppo", 2000)])
+@pytest.mark.parametrize("algo, budget", [("shac", 0), ("ppo", 2000), ("mpc", 0)])
 def test_command_line_mbrl(algo, budget, tmp_path):
     from physical_gym_gallery.mbrl.train import main
     out = main(["--env", ENV, "--algo", algo, "--budget", str(budget), "--seed", "0", "--out-dir", str(tmp_path)]
@@ -147,7 +157,7 @@ def test_shac_approaches_the_riccati_solution():
 
 
 def test_twin_mpc_beats_random():
-    plant, twin = pgg.make(ENV), pgg.make("toy-tank-twin-v0")
+    plant, twin = pgg.make(ENV)[0], pgg.make(ENV, role="twin")[0]
     policy = pgg.twin_mpc(twin, horizon=8, particles=64, candidates=32, scenarios=4)
     mpc = pgg.evaluate(plant, policy, seed=1, episodes=8, max_steps=60)
     rand = pgg.evaluate(plant, pgg.baselines(ENV)["random"], seed=1, episodes=8, max_steps=60)
@@ -155,8 +165,19 @@ def test_twin_mpc_beats_random():
 
 
 def test_evaluate_is_paired_and_reproducible():
-    env = pgg.make(ENV)
+    env, _ = pgg.make(ENV)
     rule = pgg.baselines(ENV)["rule"]
     a, b = (pgg.evaluate(env, rule, seed=3, episodes=8) for _ in range(2))
     np.testing.assert_array_equal(a["returns"], b["returns"])
     assert a["worst_5pct"] <= a["return_mean"]
+
+
+@pytest.mark.parametrize("config", [CEMConfig(horizon=15, samples=64, elites=8, iterations=3),
+                                    ICEMConfig(horizon=15, samples=64, elites=8, iterations=3),
+                                    MPPIConfig(horizon=15, samples=128, temperature=5.0)],
+                         ids=["cem", "icem", "mppi"])
+def test_planning_through_the_wrong_twin_beats_random_on_the_pendulum(config):
+    twin, _ = pgg.make("Pendulum-v1", role="twin")
+    mpc = pgg.evaluate("Pendulum-v1", pgg.shooting_mpc(twin, config), seed=1, episodes=8)
+    rand = pgg.evaluate("Pendulum-v1", pgg.baselines("Pendulum-v1")["random"], seed=1, episodes=8)
+    assert mpc["return_mean"] > rand["return_mean"] + 200

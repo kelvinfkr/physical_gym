@@ -33,10 +33,11 @@ WORST_TRACKING = 0.25   # largest possible tracking cost of one step
 class TankTwin(TankEnv):
     """The model: a linear valve. An overflow is charged the largest tracking cost for every step that is
     left, so that ending an episode early never pays."""
-    name = "toy-tank-twin-v0"
+    name = "toy-tank-twin-v1"
     role = "twin"
     differentiable = True
     gamma = 0.99
+    early_end_cost = WORST_TRACKING
 
     def _set(self, u):
         """Parameters at relative position u (in [0, 1]^2) of the per-episode ranges."""
@@ -52,14 +53,12 @@ class TankTwin(TankEnv):
 
     def step(self, state, action, key, params):
         ns, obs, reward, done, info = super().step(state, action, key, params)
-        early = WORST_TRACKING * info["overflow"] * (params.horizon - ns.t)
-        info = dict(info, costs=dict(info["costs"], early_end=early), violations={"overflow": info["overflow"]})
-        return ns, obs, reward - early, done, info
+        return ns, obs, reward, done, dict(info, violations={"overflow": info["overflow"]})
 
 
 class TankPlant(TankTwin):
     """The reference: the valve passes opening ** 1.6 of its capacity."""
-    name = "toy-tank-v0"
+    name = "toy-tank-v1"
     role = "plant"
     valve_exponent = 1.6
 

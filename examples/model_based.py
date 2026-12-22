@@ -1,7 +1,7 @@
 """Model-based RL: SHAC learns inside the twin by differentiating through its physics. Zero plant steps."""
 import physical_gym_gallery as pgg
 
-ENV = "toy-tank-v0"
+ENV = "toy-tank-v1"
 print("the twin is wrong about:", *pgg.mismatch(ENV).items(), sep="\n  ")
 policy, log = pgg.learn(ENV, algo="shac", steps=1_000_000, seed=0)
 

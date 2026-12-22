@@ -1,14 +1,18 @@
-"""Contract checks applied to every registered environment."""
+"""Contract checks applied to every physics environment (the practice tasks have their own tests)."""
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
 
 import physical_gym_gallery as pgg
+from physical_gym_gallery.core import make, random_policy, rollout
+from physical_gym_gallery.core.registry import registered
+from physical_gym_gallery.envs import FULLY_OBSERVED, PLANTS, RENAMED, twin_name
 
-NAMES = sorted(pgg.registered())
-PLANTS = [n for n in NAMES if "-twin-" not in n]
+NAMES = [n for p in PLANTS for n in (p, twin_name(p))]
 K = jax.random.PRNGKey
+# the reward is minus the sum of info["costs"], except where an environment also reports costs of rewards that can be chosen instead
+REWARD_TERMS = {"adaptive": ("wavefront_rad2",)}
 
 
 def _shapes(tree):
@@ -17,12 +21,12 @@ def _shapes(tree):
 
 def _run(env, seed, steps, n):
     p = env.default_params()
-    return pgg.rollout(env, p, pgg.random_policy(env, p), K(seed), steps, n)
+    return rollout(env, p, random_policy(env, p), K(seed), steps, n)
 
 
 @pytest.mark.parametrize("name", PLANTS)
 def test_twin_has_the_same_interface_and_different_physics(name):
-    plant, twin = pgg.make(name), pgg.make(name.replace("-v0", "-twin-v0"))
+    plant, twin = make(name), make(twin_name(name))
     pp, tp = plant.default_params(), twin.default_params()
     assert plant.observation_space(pp).to_dict() == twin.observation_space(tp).to_dict()
     assert plant.action_space(pp).to_dict() == twin.action_space(tp).to_dict()
@@ -35,19 +39,20 @@ def test_twin_has_the_same_interface_and_different_physics(name):
 
 @pytest.mark.parametrize("name", NAMES)
 def test_random_rollout_is_finite_and_inside_the_spaces(name):
-    env = pgg.make(name)
+    env = make(name)
     p = env.default_params()
     traj, _ = _run(env, 1, 50, 4)
     assert all(np.isfinite(x).all() for x in jax.tree.leaves((traj.obs, traj.reward)))
     first = lambda tree: jax.tree.map(lambda x: x[7, 2], tree)
     assert bool(env.observation_space(p).contains(first(traj.obs)))
     assert bool(env.action_space(p).contains(first(traj.action)))
-    np.testing.assert_allclose(traj.reward, -sum(traj.info["costs"].values()), rtol=1e-4, atol=1e-5)
+    terms = [v for k, v in traj.info["costs"].items() if k in REWARD_TERMS.get(name.split("-")[0], (k,))]
+    np.testing.assert_allclose(traj.reward, -sum(terms), rtol=1e-4, atol=1e-5)
 
 
 @pytest.mark.parametrize("name", NAMES)
 def test_reproducible_and_batching_does_not_change_the_result(name):
-    env = pgg.make(name)
+    env = make(name)
     p = env.default_params()
     keys = jax.random.split(K(3), 3)
     act = env.action_space(p).sample(K(4))
@@ -60,10 +65,10 @@ def test_reproducible_and_batching_does_not_change_the_result(name):
             np.testing.assert_allclose(np.asarray(x, np.float64), np.asarray(y[i], np.float64), rtol=1e-4, atol=1e-5)
 
 
-@pytest.mark.parametrize("name", [n for n in NAMES if getattr(pgg.make(n), "differentiable", False)])
+@pytest.mark.parametrize("name", [n for n in NAMES if getattr(make(n), "differentiable", False)])
 def test_action_gradient_matches_finite_differences(name):
     """d(reward over 5 steps)/d(first continuous action), away from the bounds."""
-    env = pgg.make(name)
+    env = make(name)
     p = env.default_params()
     s0, _ = env.reset(K(5), p)
     base = jax.tree.map(lambda x: x, env.action_space(p).sample(K(6)))
@@ -81,3 +86,17 @@ def test_action_gradient_matches_finite_differences(name):
     h = 0.05
     fd = (f(0.5 + h) - f(0.5 - h)) / (2 * h)
     np.testing.assert_allclose(jax.grad(f)(0.5), fd, rtol=0.05, atol=1e-4)
+
+
+@pytest.mark.parametrize("name", sorted(registered()))
+def test_an_environment_calls_itself_by_its_registered_name(name):
+    now = {**RENAMED, **{twin_name(a): twin_name(b) for a, b in RENAMED.items()}}.get(name, name)      # an earlier name leads to the present one
+    assert make(name).name == now
+    env, _ = pgg.make(name)
+    assert env.id == now and make(env.id).name == now
+
+
+@pytest.mark.parametrize("name", [*PLANTS, *FULLY_OBSERVED])
+def test_learn_accepts_the_name_an_environment_reports(name):
+    _, log = pgg.learn(make(name).name, "ppo", steps=8, num_envs=2, num_steps=4, num_minibatches=1, num_epochs=1)
+    assert log["env"] == name and log["plant_steps"] == 8

@@ -46,7 +46,8 @@ class TankState(NamedTuple):
 
 
 class TankEnv(Env):
-    name = "toy-tank-v0"
+    name = "toy-tank"
+    early_end_cost = 0.0   # charge for every step that is left after an overflow; the registered tanks set it
     obs_levels = ("full", "sensors_ideal", "sensors")
     dt_s = 60.0
 
@@ -123,8 +124,10 @@ class TankEnv(Env):
         costs = {"tracking": ((level - params.target) / params.capacity) ** 2,
                  "spill": params.spill_cost * spill,
                  "measurement": params.measure_cost * measure}
-        reward = -(costs["tracking"] + costs["spill"] + costs["measurement"])
         overflow = spill > 0
+        if self.early_end_cost:
+            costs["early_end"] = self.early_end_cost * overflow * (params.horizon - t)
+        reward = -sum(costs.values())
         truncated = (t >= params.horizon) & ~overflow
         done = overflow | truncated
         info = {"costs": costs, "truncated": truncated, "converged": jnp.bool_(True),

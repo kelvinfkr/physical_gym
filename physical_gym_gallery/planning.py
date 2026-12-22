@@ -1,6 +1,9 @@
-"""Planning with a twin: a particle filter for the hidden state, and a cross-entropy search over
-action sequences rolled out inside the twin. It needs only the environment interface: `reset`, `step`,
-`log_likelihood` and an action space made of bounded boxes and discrete choices.
+"""Planning with a twin.
+
+`twin_mpc`      hidden state: a particle filter, then a cross-entropy search over action sequences rolled out
+                inside the twin. It needs only the environment interface: `reset`, `step`, `log_likelihood` and
+                an action space made of bounded boxes and discrete choices.
+`shooting_mpc`  fully observed tasks: CEM, iCEM or MPPI (`mbrl/planners.py`) from the state the observation gives.
 
 The policy sees nothing but observations. Every simulated step is a step of the twin, not of the plant.
 """
@@ -44,37 +47,46 @@ def _resample(key, weights, particles):
     return jax.tree.map(lambda x: x[idx], particles)
 
 
-def twin_mpc(twin: Env, params=None, *, horizon: int = 15, particles: int = 256, scenarios: int = 8,
-             candidates: int = 64, elites: int = 8, iterations: int = 3, init_std: float = 0.3) -> Policy:
+def twin_mpc(twin: Env, params=None, *, horizon: int = 15, particles: int = 1024, scenarios: int = 8,
+             candidates: int = 128, elites: int = 12, iterations: int = 5, init_std: float = 0.3) -> Policy:
     """Receding-horizon control with a twin.
 
     Every control step: move `particles` twin states forward under the last action, weight them by
     `twin.log_likelihood(obs, state)`, resample, then run `iterations` rounds of the cross-entropy
     method over `candidates` action sequences, each scored by its mean return over `scenarios`
     particles for `horizon` steps. The first action of the best sequence is applied.
+
+    With `params=None` every particle also carries its own parameters, drawn from `twin.sample_params`, so the readings
+    of an episode tell the filter which parameters fit it. Give `params` to plan with one fixed set instead.
+
+    The default search was chosen on twin episodes of the toy tank, where more candidates, iterations, scenarios or a longer
+    horizon no longer change the return by more than its error (`scripts/tune_twin_mpc.py`).
     """
+    twin = getattr(twin, "core", twin)
     if twin.log_likelihood is None:
         raise ValueError(f"{twin.name} has no log_likelihood(obs, state, params); twin_mpc needs it to filter")
-    params = twin.default_params() if params is None else params
-    dim, decode = _decoder(twin.action_space(params))
-    v_step = jax.vmap(twin.step, in_axes=(0, None, 0, None))
+    draw = twin.sample_params if params is None else lambda key: params
+    dim, decode = _decoder(twin.action_space(twin.default_params() if params is None else params))
+    v_step = jax.vmap(twin.step, in_axes=(0, None, 0, 0))
 
-    def sequence_return(us, states, key):
+    def sequence_return(us, twins, key):
+        states, ps = twins
+
         def body(carry, inp):
             st, alive = carry
             u, k = inp
-            st, _, r, done, _ = v_step(st, decode(u), jax.random.split(k, scenarios), params)
+            st, _, r, done, _ = v_step(st, decode(u), jax.random.split(k, scenarios), ps)
             return (st, alive & ~done), r * alive
         _, r = jax.lax.scan(body, (states, jnp.ones(scenarios, bool)), (us, jax.random.split(key, horizon)))
         return r.sum(0).mean()
 
-    def plan(states, mean, key):
+    def plan(twins, mean, key):
         def round_(carry, k):
             mean, std, best, best_j = carry
             k_u, k_env = jax.random.split(k)
             u = jnp.clip(mean + std * jax.random.normal(k_u, (candidates, horizon, dim)), 0.0, 1.0)
             u = u.at[0].set(best)
-            j = jax.vmap(sequence_return, in_axes=(0, None, None))(u, states, k_env)
+            j = jax.vmap(sequence_return, in_axes=(0, None, None))(u, twins, k_env)
             j = jnp.where(jnp.isfinite(j), j, -jnp.inf)
             top = u[jax.lax.top_k(j, elites)[1]]
             i = jnp.argmax(j)
@@ -84,29 +96,56 @@ def twin_mpc(twin: Env, params=None, *, horizon: int = 15, particles: int = 256,
         return best
 
     def fresh(key):
-        states, _ = jax.vmap(twin.reset, in_axes=(0, None))(jax.random.split(key, particles), params)
-        return states
+        k_draw, k_reset = jax.random.split(key)
+        ps = jax.vmap(draw)(jax.random.split(k_draw, particles))
+        return jax.vmap(twin.reset)(jax.random.split(k_reset, particles), ps)[0], ps
 
     def one(carry, obs, first, key):
         k_new, k_move, k_res, k_pick, k_plan = jax.random.split(key, 5)
-        states, plan_u = carry
-        moved = v_step(states, decode(plan_u[0]), jax.random.split(k_move, particles), params)[0]
-        states = tree_where(first, fresh(k_new), moved)
-        logw = jax.vmap(twin.log_likelihood, in_axes=(None, 0, None))(obs, states, params)
+        (states, ps), plan_u = carry
+        moved = v_step(states, decode(plan_u[0]), jax.random.split(k_move, particles), ps)[0]
+        states, ps = twins = tree_where(first, fresh(k_new), (moved, ps))
+        logw = jax.vmap(twin.log_likelihood, in_axes=(None, 0, 0))(obs, states, ps)
         logw = jnp.where(jnp.isnan(logw), -jnp.inf, logw)
         w = jnp.where(jnp.any(jnp.isfinite(logw)), jax.nn.softmax(logw), 1.0 / particles)
-        states = _resample(k_res, w, states)
+        twins = _resample(k_res, w, twins)
         shifted = jnp.where(first, 0.5, jnp.concatenate([plan_u[1:], plan_u[-1:]]))
         pick = jax.random.choice(k_pick, particles, (scenarios,), replace=False)
-        best = plan(jax.tree.map(lambda x: x[pick], states), shifted, k_plan)
-        return decode(best[0]), (states, best)
+        best = plan(jax.tree.map(lambda x: x[pick], twins), shifted, k_plan)
+        return decode(best[0]), (twins, best)
 
     def apply(policy_params, carry, obs, done, key):
         return jax.vmap(one)(carry, obs, done, jax.random.split(key, done.shape[0]))
 
     def init_carry(n):
         shapes = jax.eval_shape(fresh, jax.random.PRNGKey(0))
-        states = jax.tree.map(lambda x: jnp.zeros((n, *x.shape), x.dtype), shapes)
-        return states, jnp.full((n, horizon, dim), 0.5)
+        twins = jax.tree.map(lambda x: jnp.zeros((n, *x.shape), x.dtype), shapes)
+        return twins, jnp.full((n, horizon, dim), 0.5)
 
     return Policy(apply, init_carry)
+
+
+def shooting_mpc(twin, config=None, params=None) -> Policy:
+    """Receding-horizon control of a fully observed task with a sampling planner.
+
+    twin    the model to plan in (from `make(name, role="twin")`); it must offer `state_from_obs`
+    config  `mbrl.planners.CEMConfig(...)` (default), `ICEMConfig(...)` or `MPPIConfig(...)`
+    """
+    from .mbrl.planners import CEMConfig, make_mpc, make_planner, twin_objective
+    from .mbrl.plant import ContinuousAction
+
+    twin = getattr(twin, "core", twin)
+    if not hasattr(twin, "state_from_obs"):
+        raise ValueError(f"{twin.name} has no state_from_obs; use twin_mpc, which filters the hidden state")
+    params = twin.default_params() if params is None else params
+    model = ContinuousAction(twin)
+    if not model.act_dim:
+        raise ValueError(f"{twin.name} has no continuous action")
+    mpc = make_mpc(make_planner(config or CEMConfig(), twin_objective(model), model.act_dim))
+
+    def apply(theta, plans, obs, first, key):
+        states = jax.vmap(lambda o: twin.state_from_obs(o, params))(obs)
+        u, plans, _ = mpc.act(params, states, plans, first, key)
+        return jax.vmap(model.decode)(u), plans
+
+    return Policy(apply, mpc.init)

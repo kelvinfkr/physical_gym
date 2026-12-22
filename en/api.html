@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interface · Physical Gym</title><meta name="description" content="The programming interface"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/en/api.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/api.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/api.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/api.html"><meta property="og:title" content="Interface"><meta property="og:description" content="The programming interface"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/en/api.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="en_US">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/source-serif-4-400-normal.02194deb.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-serif-4-600-normal.f2b7e1cf.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.98fe2d55.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'en';u.searchParams.delete('lang');if(w in S&&w!=='en')location.replace('../'+S[w]+'api.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class=""><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="Main"><a href="index.html">Overview</a><a href="environments/index.html">Environments</a><a href="algorithms.html">Algorithms</a><a href="leaderboard.html">Leaderboard</a><a href="protocol.html">Protocol</a><a href="api.html" aria-current="page">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../api.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/api.html" data-l="zh" lang="zh-CN">中文</a><a href="../en/api.html" data-l="en" lang="en" aria-current="true">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="Dark theme" title="Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout has-toc"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#using-an-environment">Using an environment</a></li><li class="l3"><a href="#practice-tasks">Practice tasks</a></li><li class="l3"><a href="#numpy-adapters">NumPy adapters</a></li><li class="l2"><a href="#writing-an-environment">Writing an environment</a></li><li class="l3"><a href="#rules">Rules</a></li><li class="l2"><a href="#observation-levels">Observation levels</a></li><li class="l2"><a href="#plant-and-twin">Plant and twin</a></li><li class="l2"><a href="#tools">Tools</a></li></ul></nav>
+<main id="main"><h1 id="interface">Interface <a class="anchor" href="#interface" aria-label="Link to this section">#</a></h1>
+<h2 id="using-an-environment">Using an environment <a class="anchor" href="#using-an-environment" aria-label="Link to this section">#</a></h2>
+<p><code>import physical_gym as pg</code>. The names and meanings follow Gymnasium; the difference is that everything is a pure function.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Call</th>
+<th scope="col">Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="long">pg.<wbr>make(<wbr>id, role=&quot;plant&quot;, obs=None, randomize=False, max_<wbr>episode_<wbr>steps=None, **kw)</code></td>
+<td><code>(env, params)</code>; <code>role=&quot;twin&quot;</code> gives the model of the same task</td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>make_<wbr>vec(<wbr>id, num_<wbr>envs, autoreset_<wbr>mode=&quot;same_<wbr>step&quot;, .<wbr>.<wbr>.<wbr>)</code></td>
+<td><code>(envs, params)</code>; also <code>&quot;next_step&quot;</code> and <code>&quot;disabled&quot;</code></td>
+</tr>
+<tr>
+<td><code>env.reset(key, params)</code></td>
+<td><code>(obs, state)</code></td>
+</tr>
+<tr>
+<td><code class="long">env.<wbr>step(<wbr>key, state, action, params)</code></td>
+<td><code class="long">(<wbr>obs, state, reward, terminated, truncated, info)</code></td>
+</tr>
+<tr>
+<td><code class="long">env.<wbr>observation_<wbr>space(<wbr>params)</code>, <code>env.action_space(params)</code>, <code class="long">env.<wbr>sample_<wbr>action(<wbr>key, params)</code></td>
+<td>spaces with units, a random action</td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>model_<wbr>state(<wbr>model, obs, mparams)</code></td>
+<td>the model state behind an observation; fully observed tasks only</td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>rollout(<wbr>model, state, actions, mparams)</code></td>
+<td>open-loop prediction of an action sequence, differentiable</td>
+</tr>
+<tr>
+<td><code>pg.rollout_return(...)</code>, <code class="long">pg.<wbr>rollout_<wbr>value_<wbr>and_<wbr>grad(<wbr>.<wbr>.<wbr>.<wbr>)</code></td>
+<td>its return, and the gradient with respect to the actions</td>
+</tr>
+</tbody>
+</table></div>
+<p>With <code>same_step</code> resets, <code>obs</code> after an episode's last step belongs to the next episode and <code>info[&quot;final_obs&quot;]</code> holds the last
+observation of the old one. Bootstrap from it when <code>truncated</code> is true, and use no bootstrap when <code>terminated</code> is true.</p>
+<p><code>make(id)</code> runs the nominal instance. <code>make(id, randomize=True)</code> draws a new instance at every reset, which is also what
+<code>pg.learn</code> and <code>pg.evaluate</code> do.</p>
+<p>Wrappers: <code>Autoreset</code>, <code>ClipAction</code>, <code>FlattenObservation</code>, <code>NormalizeObservation</code>, <code>NormalizeReward</code>, <code>RecordEpisodeStatistics</code>,
+<code>RescaleAction</code>, <code>TimeLimit</code>.</p>
+<h3 id="practice-tasks">Practice tasks <a class="anchor" href="#practice-tasks" aria-label="Link to this section">#</a></h3>
+<p><code>CartPole-v1</code>, <code>Pendulum-v1</code>, <code>Acrobot-v1</code>, <code>MountainCar-v0</code> and <code>MountainCarContinuous-v0</code> have the constants, limits, rewards and spaces of the
+Gymnasium tasks of the same id. In 64 bit, single steps agree with Gymnasium 1.4.0 to 4e-13 or better and every termination agrees
+(<code class="long">docs/<wbr>envs/<wbr>classic/<wbr>parity.<wbr>json</code>). In 32 bit, whole episodes of Pendulum and Acrobot can end up elsewhere, because these systems amplify rounding:
+compare average returns, not single episodes. <code class="long">make(<wbr>&quot;CartPole-v1&quot;, continuous=True)</code> has a continuous force. CartPole and Pendulum have twins with
+wrong masses, lengths and force.</p>
+<h3 id="numpy-adapters">NumPy adapters <a class="anchor" href="#numpy-adapters" aria-label="Link to this section">#</a></h3>
+<p>With <code>pip install gymnasium</code>, environments can be used from any Gymnasium library:</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> gymnasium, physical_gym <span class="k">as</span> pg
+<span class="c"># passes gymnasium.utils.env_checker.check_env</span>
+env = pg.GymnasiumEnv(<span class="s">&quot;toy-tank-v1&quot;</span>, obs=<span class="s">&quot;belief&quot;</span>)
+envs = pg.GymnasiumVectorEnv(<span class="s">&quot;Pendulum-v1&quot;</span>, num_envs=<span class="n">1024</span>)
+pg.register_gymnasium()
+env = gymnasium.make(<span class="s">&quot;physical_gym/Pendulum-v1&quot;</span>)</code></pre></div><p>They copy data to the host at every step, which costs most of the speed.</p>
+<h2 id="writing-an-environment">Writing an environment <a class="anchor" href="#writing-an-environment" aria-label="Link to this section">#</a></h2>
+<p>An environment implements the lower-level contract in <code>physical_gym.core</code>; <code>pg.make</code> wraps it into the interface above.
+It is a set of pure functions. The result depends only on the arguments, so <code>jit</code>, <code>vmap</code>, <code>lax.scan</code> and (where the
+environment says so) <code>grad</code> work on it directly.</p>
+<div class="code"><pre tabindex="0"><code><span class="k">class</span> MyEnv(pg.Env):                 <span class="c"># note the order: state first, key third</span>
+    name = <span class="s">&quot;my-env-v0&quot;</span>
+    role = <span class="s">&quot;plant&quot;</span>                    <span class="c"># or &quot;twin&quot;</span>
+    dt_s = <span class="n">60.0</span>                       <span class="c"># control interval in seconds</span>
+    obs_levels = (<span class="s">&quot;full&quot;</span>, <span class="s">&quot;sensors_ideal&quot;</span>, <span class="s">&quot;sensors&quot;</span>)
+    <span class="c"># may step be differentiated with respect to state and action?</span>
+    differentiable = <span class="k">True</span>
+    <span class="c"># NamedTuple of arrays; must have `horizon` (steps)</span>
+    <span class="k">def</span> default_params(self) -&gt; Params
+    <span class="k">def</span> sample_params(self, key) -&gt; Params                      <span class="c"># one random instance</span>
+    <span class="k">def</span> reset(self, key, params) -&gt; (state, obs)
+    <span class="k">def</span> step(self, state, action, key, params) -&gt; (state, obs, reward, done, info)
+    <span class="k">def</span> observation_space(self, params), action_space(self, params) -&gt; Space
+    <span class="c"># the sensor model; reset and step call it</span>
+    <span class="k">def</span> observe(self, state, params, key) -&gt; obs
+    <span class="c"># true hidden quantities, for offline scoring only</span>
+    <span class="k">def</span> privileged(self, state, params)
+    <span class="c"># optional; needed by pg.twin_mpc</span>
+    <span class="k">def</span> log_likelihood(self, obs, state, params) -&gt; scalar</code></pre></div><h3 id="rules">Rules <a class="anchor" href="#rules" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>Fixed shapes.</strong> <code>state</code>, <code>obs</code> and <code>info</code> have the same structure at every step.</li>
+<li><strong>Random numbers.</strong> One key per environment per step. <code>VecEnv</code> splits its key, so a batch gives the same result as single runs.
+<code>rollout</code> gives different policies the same disturbances for the same key.</li>
+<li><strong>End of an episode.</strong> <code class="long">done = terminated | truncated</code>; <code>info[&quot;truncated&quot;]</code> marks the time limit, where the value of
+<code>info[&quot;terminal_obs&quot;]</code> should be bootstrapped.</li>
+<li><strong><code>info</code> always has</strong> <code>truncated</code>, <code>converged</code> (False if an inner solver failed) and <code>costs</code>, a dict of positive terms.
+The reward is minus their sum, unless the page of the environment names the terms that count. Environments with limits also give <code>violations</code>, a dict of booleans.</li>
+<li><strong>Units</strong> are in the space metadata: <code class="long">env.<wbr>observation_<wbr>space(<wbr>params).<wbr>to_<wbr>dict(<wbr>)</code>.</li>
+<li><strong>Slow sensors.</strong> A quantity that is not measured at every step comes with its age and a validity flag.</li>
+</ul>
+<h2 id="observation-levels">Observation levels <a class="anchor" href="#observation-levels" aria-label="Link to this section">#</a></h2>
+<p>Choose with <code>pg.make(id, obs=...)</code>; practice tasks have only <code>full</code>.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Level</th>
+<th scope="col">Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sensors</code> (default)</td>
+<td>what the instruments report, with noise, delay and missing readings</td>
+</tr>
+<tr>
+<td><code>sensors_ideal</code></td>
+<td>the same instruments without noise</td>
+</tr>
+<tr>
+<td><code>belief</code></td>
+<td>the readings plus the state a filter reconstructs from them with the twin, and its uncertainty; see <a href="state-reconstruction.html">state_reconstruction.md</a></td>
+</tr>
+<tr>
+<td><code>full</code></td>
+<td>the simulator state; reference (sees the true state), not ranked</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="plant-and-twin">Plant and twin <a class="anchor" href="#plant-and-twin" aria-label="Link to this section">#</a></h2>
+<p>Every environment except Acrobot and the two MountainCars is registered twice.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Plant <code>&lt;name&gt;-v&lt;k&gt;</code></th>
+<th scope="col">Twin <code>&lt;name&gt;-twin-v&lt;k&gt;</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Meaning</td>
+<td>stands for the real system</td>
+<td>an engineer's model of it</td>
+</tr>
+<tr>
+<td>Spaces, reward, episode length</td>
+<td>the same</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>Physics and parameters</td>
+<td>the reference</td>
+<td>different; listed in <code>pg.mismatch(name)</code></td>
+</tr>
+<tr>
+<td>A policy may read</td>
+<td>observations, reward, <code>done</code></td>
+<td>everything, including state and gradients</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>pg.baselines(name)</code> returns a dictionary with at least the policies <code>random</code>, <code>rule</code> and <code>twin_mpc</code>; practice tasks have only <code>random</code>.</p>
+<p>The learning functions get the plant through a sealed handle (<code>mbrl.make_pair(name).plant</code>): every reset draws a new instance, and
+reading its state or parameters raises an error.</p>
+<h2 id="tools">Tools <a class="anchor" href="#tools" aria-label="Link to this section">#</a></h2>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Name</th>
+<th scope="col">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core.make</code>, <code>core.VecEnv</code>, <code>AutoReset</code>, <code>EpisodeStats</code>, <code>FreezeDone</code>, <code>History</code></td>
+<td>the same at the level of the contract</td>
+</tr>
+<tr>
+<td><code class="long">core.<wbr>rollout(<wbr>env, params, policy, key, num_<wbr>steps, num_<wbr>envs)</code></td>
+<td>one compiled <code>scan</code>; every leaf is <code>[time, env, ...]</code></td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>evaluate(<wbr>env, policy, seed, episodes)</code></td>
+<td>whole-episode statistics with paired seeds; <code>obs=&quot;belief&quot;</code> for a policy that was trained on it</td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>Policy(<wbr>apply, init_<wbr>carry)</code></td>
+<td><code class="long">apply(<wbr>theta, carry, obs, done, key) -&gt; (<wbr>action, carry)</code>; recurrent policies are first-class</td>
+</tr>
+<tr>
+<td><code>pg.twin_mpc(twin)</code></td>
+<td>particle filter for the state and the parameters of the episode, plus cross-entropy planning inside the twin</td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>shooting_<wbr>mpc(<wbr>twin, config)</code></td>
+<td>CEM, iCEM or MPPI for fully observed tasks</td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>learn(<wbr>name, algo, steps=.<wbr>.<wbr>.<wbr>)</code></td>
+<td>train with <code>&quot;ppo&quot;</code>, <code>&quot;ppo_recurrent&quot;</code>, <code>&quot;sac&quot;</code>, <code>&quot;td3&quot;</code>, <code>&quot;mbpo&quot;</code>, <code>&quot;pets&quot;</code>, <code>&quot;tdmpc2&quot;</code>, <code>&quot;dreamer&quot;</code>, <code>&quot;shac&quot;</code> or <code>&quot;ppo_twin&quot;</code> (PPO in the randomised twin); <code>&quot;cem&quot;</code> (iCEM) and <code>&quot;mppi&quot;</code> plan in the twin and take no <code>steps</code>: iCEM applies the first action of the best candidate of its last iteration, MPPI the first action of the weighted mean of its plans; returns a policy and a log with the plant, twin and model step counts. <code>obs=&quot;belief&quot;</code> trains on the readings plus the reconstructed state</td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>learn(<wbr>.<wbr>.<wbr>.<wbr>, on=&quot;rule&quot;, scale=0.2, stack=4)</code></td>
+<td>the same methods as a correction: the learned action, at most <code>scale</code> of the action range, is added to that of a controller from <code>pg.baselines(name)</code>, which the learner sees. <code>stack</code> frames of readings instead of one. The policy that comes back contains the controller and is scored like any other. Building blocks: <code>correction.wrap</code>, <code>correction.plain</code></td>
+</tr>
+<tr>
+<td><code>log[&quot;nonfinite_updates&quot;]</code>, for PPO <code class="long">log[&quot;nonfinite_<wbr>update_<wbr>fraction&quot;]</code></td>
+<td>updates skipped because the gradient was NaN or infinite, <code>{&quot;skipped&quot;, &quot;total&quot;}</code>; above 1 % (<code>max_nonfinite_fraction</code>) training stops with <code>NonFiniteGradientError</code></td>
+</tr>
+<tr>
+<td><code class="long">python -m physical_<wbr>gym.<wbr>mbrl.<wbr>train --help</code></td>
+<td>the same from the command line, with a plant-step budget and a JSON report; <code>--algo mpc --budget 0</code> plans in the twin from the state the environment's own estimator reconstructs</td>
+</tr>
+<tr>
+<td><code class="long">physical_<wbr>gym.<wbr>train.<wbr>train_<wbr>ppo(<wbr>env, cfg=PPOConfig(<wbr>.<wbr>.<wbr>.<wbr>))</code></td>
+<td>the PPO trainer itself, feed-forward or recurrent</td>
+</tr>
+<tr>
+<td><code>physical_gym.mbrl.shac</code></td>
+<td>the SHAC trainer itself</td>
+</tr>
+<tr>
+<td><code>physical_gym.core.twin</code></td>
+<td>sensor records and an ensemble Kalman filter</td>
+</tr>
+<tr>
+<td><code class="long">python scripts/<wbr>measure_<wbr>speed.<wbr>py --env .<wbr>.<wbr>. [--obs belief]</code></td>
+<td>steps per second of an environment on your machine. <code class="long">python -m physical_<wbr>gym.<wbr>compat.<wbr>bench</code> times the classic tasks, with <code>--gymnasium</code> those of Gymnasium</td>
+</tr>
+<tr>
+<td><code>pg.assim</code></td>
+<td>estimators (<code>EnKF</code>, <code>EKF</code>, <code>Variational</code>), <code>evaluate_reconstruction</code>, <code>assert_isolated</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>On NVIDIA GPUs with TF32 (Ampere and later), set <code class="long">jax.<wbr>config.<wbr>update(<wbr>&quot;jax_<wbr>default_<wbr>matmul_<wbr>precision&quot;, &quot;float32&quot;)</code>. The default
+single-precision matrix product there is less accurate, which matters for some of the physics.</p>
+</main></div>
+<footer><div><p>Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</p><p>Code: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>. Data: CC BY 4.0, T. Gomes et al., <a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>. <a href="licences.html">Data and third-party licences</a> · <a href="limitations.html">Limitations</a> · <a href="index.html#cite">Cite</a></p><p>Generated from the files of the repository, version 0.2.0: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/api.md">docs/api.md</a>.</p></div></footer>
+<script type="module" src="../assets/site.20e0ac66.js"></script></body></html>

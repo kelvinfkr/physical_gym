@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成绩榜 · Physical Gym</title><meta name="description" content="全部环境上的全部方法，附调参用量和违规情况"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/zh/leaderboard.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/leaderboard.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/leaderboard.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/leaderboard.html"><meta property="og:title" content="成绩榜"><meta property="og:description" content="全部环境上的全部方法，附调参用量和违规情况"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/zh/leaderboard.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="zh_CN">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.98fe2d55.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'zh';u.searchParams.delete('lang');if(w in S&&w!=='zh')location.replace('../'+S[w]+'leaderboard.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class="home wide"><a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="主导航"><a href="index.html">概览</a><a href="environments/index.html">环境</a><a href="algorithms.html">算法</a><a href="leaderboard.html" aria-current="page">成绩榜</a><a href="protocol.html">评测规程</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../leaderboard.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/leaderboard.html" data-l="zh" lang="zh-CN" aria-current="true">中文</a><a href="../en/leaderboard.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题" title="浅色或深色"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout">
+<main id="main"><h1>成绩榜</h1><p><strong>正式评测在 2026 年 12 月 23 日进行中</strong>，成绩随下一版发布。在此之前，这里只有不学习的控制器有数，来自 512 个开发用回合。<strong>这些不是正式成绩。</strong></p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"><code>adaptive-optics-v1</code></th>
+<th scope="col">回报（开发用回合，非正式）</th>
+<th scope="col">减去 <code>rule</code>，相同回合</th>
+<th scope="col">选设置用掉的装置步数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>twin_mpc</code>：在孪生里做预测控制</td>
+<td>−376.2 [−387.5, −365.7]</td>
+<td>+34.0 [+32.9, +35.1]</td>
+<td class="n">0</td>
+</tr>
+<tr>
+<td><code>lqg</code>：卡尔曼滤波加预测，设置在孪生上选</td>
+<td>−396.9 [−408.5, −386.1]</td>
+<td>+13.3 [+11.9, +14.7]</td>
+<td class="n">0</td>
+</tr>
+<tr>
+<td><code>rule</code>：最小方差控制</td>
+<td>−410.2 [−422.4, −398.8]</td>
+<td></td>
+<td class="n">4,608,000</td>
+</tr>
+<tr>
+<td>PPO、循环 PPO、SAC、TD3、SHAC、MBPO、iCEM、MPPI</td>
+<td>正式评测今天进行中</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>TD-MPC2，DreamerV3，PETS</td>
+<td>还没跑</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>方括号是对回合取的 95% 区间。PPO 在 14 个镜面模态的小版本上有一个开发成绩：<a href="environments/adaptive_optics.html#baselines">没有追上规则</a>。评测规则见 <a href="protocol.html">leaderboard/README.md</a>。</p>
+<p>第一批正式成绩出来后，这里会放所有方法的总表。怎么调参、训练和计分，见<a href="protocol.html">评测规程</a>；每种方法适合什么，见<a href="algorithms.html">算法</a>。</p></main></div>
+<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>。 <a href="licences.html">数据与第三方许可</a> · <a href="limitations.html">局限</a> · <a href="index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.2.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/leaderboard/README.md">leaderboard/README.md</a>。</p></div></footer>
+<script type="application/json" id="zh">{"Copy":"复制","Copied":"已复制"}</script>
+<script type="module" src="../assets/site.20e0ac66.js"></script></body></html>

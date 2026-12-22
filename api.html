@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en" data-lang="both"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>接口 / Interface · Physical Gym</title><meta name="description" content="编程接口 / The programming interface"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/api.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/api.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/api.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/api.html"><meta property="og:title" content="接口 / Interface"><meta property="og:description" content="编程接口 / The programming interface"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/api.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="en_US">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site.98fe2d55.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:sessionStorage.lang??localStorage.lang;u.searchParams.delete('lang');if(w in S&&w!=='both')location.replace(''+S[w]+'api.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class=""><a class="skip" href="#main"><span class="bi l"><span class="zh" lang="zh-CN">跳到正文</span><span class="sl"> / </span><span class="en" lang="en">Skip to content</span></span></a>
+<header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="主导航 / Main"><a href="index.html"><span class="bi h"><span class="zh" lang="zh-CN">概览</span><span class="sl"> / </span><span class="en" lang="en">Overview</span></span></a><a href="environments/index.html"><span class="bi h"><span class="zh" lang="zh-CN">环境</span><span class="sl"> / </span><span class="en" lang="en">Environments</span></span></a><a href="algorithms.html"><span class="bi h"><span class="zh" lang="zh-CN">算法</span><span class="sl"> / </span><span class="en" lang="en">Algorithms</span></span></a><a href="leaderboard.html"><span class="bi h"><span class="zh" lang="zh-CN">成绩榜</span><span class="sl"> / </span><span class="en" lang="en">Leaderboard</span></span></a><a href="protocol.html"><span class="bi h"><span class="zh" lang="zh-CN">评测规程</span><span class="sl"> / </span><span class="en" lang="en">Protocol</span></span></a><a href="api.html" aria-current="page">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="api.html" data-l="both" lang="zh-CN" aria-current="true">双语</a><a href="zh/api.html" data-l="zh" lang="zh-CN">中文</a><a href="en/api.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题 / Dark theme" title="浅色或深色 / Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout has-toc"><nav class="toc" aria-label="本页内容 / On this page"><p><span class="bi l"><span class="zh" lang="zh-CN">本页内容</span><span class="sl"> / </span><span class="en" lang="en">On this page</span></span></p><ul><li class="l2"><a href="#using-an-environment"><span class="bi h"><span class="zh" lang="zh-CN">使用环境</span><span class="sl"> / </span><span class="en" lang="en">Using an environment</span></span></a></li><li class="l3"><a href="#practice-tasks"><span class="bi h"><span class="zh" lang="zh-CN">练习任务</span><span class="sl"> / </span><span class="en" lang="en">Practice tasks</span></span></a></li><li class="l3"><a href="#numpy-adapters"><span class="bi h"><span class="zh" lang="zh-CN">NumPy 适配器</span><span class="sl"> / </span><span class="en" lang="en">NumPy adapters</span></span></a></li><li class="l2"><a href="#writing-an-environment"><span class="bi h"><span class="zh" lang="zh-CN">编写环境</span><span class="sl"> / </span><span class="en" lang="en">Writing an environment</span></span></a></li><li class="l3"><a href="#rules"><span class="bi h"><span class="zh" lang="zh-CN">规则</span><span class="sl"> / </span><span class="en" lang="en">Rules</span></span></a></li><li class="l2"><a href="#observation-levels"><span class="bi h"><span class="zh" lang="zh-CN">观测级别</span><span class="sl"> / </span><span class="en" lang="en">Observation levels</span></span></a></li><li class="l2"><a href="#plant-and-twin"><span class="bi h"><span class="zh" lang="zh-CN">装置与孪生</span><span class="sl"> / </span><span class="en" lang="en">Plant and twin</span></span></a></li><li class="l2"><a href="#tools"><span class="bi h"><span class="zh" lang="zh-CN">工具</span><span class="sl"> / </span><span class="en" lang="en">Tools</span></span></a></li></ul></nav>
+<main id="main"><h1 id="interface"><span class="bi h"><span class="zh" lang="zh-CN">接口</span><span class="sl"> / </span><span class="en" lang="en">Interface</span></span> <a class="anchor" href="#interface" aria-label="本节链接 / Link to this section">#</a></h1>
+<h2 id="using-an-environment"><span class="bi h"><span class="zh" lang="zh-CN">使用环境</span><span class="sl"> / </span><span class="en" lang="en">Using an environment</span></span> <a class="anchor" href="#using-an-environment" aria-label="本节链接 / Link to this section">#</a></h2>
+<p><span class="bi c"><span class="zh" lang="zh-CN"><code>import physical_gym as pg</code>。名称和含义沿用 Gymnasium，不同的是一切都是纯函数。</span><span class="sl"> / </span><span class="en" lang="en"><code>import physical_gym as pg</code>. The names and meanings follow Gymnasium; the difference is that everything is a pure function.</span></span></p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">调用</span><span class="sl"> / </span><span class="en" lang="en">Call</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">返回</span><span class="sl"> / </span><span class="en" lang="en">Returns</span></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="long">pg.<wbr>make(<wbr>id, role=&quot;plant&quot;, obs=None, randomize=False, max_<wbr>episode_<wbr>steps=None, **kw)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN"><code>(env, params)</code>；<code>role=&quot;twin&quot;</code> 给出同一任务的模型</span><span class="sl"> / </span><span class="en" lang="en"><code>(env, params)</code>; <code>role=&quot;twin&quot;</code> gives the model of the same task</span></span></td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>make_<wbr>vec(<wbr>id, num_<wbr>envs, autoreset_<wbr>mode=&quot;same_<wbr>step&quot;, .<wbr>.<wbr>.<wbr>)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN"><code>(envs, params)</code>；另有 <code>&quot;next_step&quot;</code> 和 <code>&quot;disabled&quot;</code></span><span class="sl"> / </span><span class="en" lang="en"><code>(envs, params)</code>; also <code>&quot;next_step&quot;</code> and <code>&quot;disabled&quot;</code></span></span></td>
+</tr>
+<tr>
+<td><code>env.reset(key, params)</code></td>
+<td><code>(obs, state)</code></td>
+</tr>
+<tr>
+<td><code class="long">env.<wbr>step(<wbr>key, state, action, params)</code></td>
+<td><code class="long">(<wbr>obs, state, reward, terminated, truncated, info)</code></td>
+</tr>
+<tr>
+<td><code class="long">env.<wbr>observation_<wbr>space(<wbr>params)</code>, <code>env.action_space(params)</code>, <code class="long">env.<wbr>sample_<wbr>action(<wbr>key, params)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">带单位的空间；一个随机动作</span><span class="sl"> / </span><span class="en" lang="en">spaces with units, a random action</span></span></td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>model_<wbr>state(<wbr>model, obs, mparams)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">观测对应的模型状态，仅限状态完全可见的任务</span><span class="sl"> / </span><span class="en" lang="en">the model state behind an observation; fully observed tasks only</span></span></td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>rollout(<wbr>model, state, actions, mparams)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">对一段动作序列做开环预测，可微</span><span class="sl"> / </span><span class="en" lang="en">open-loop prediction of an action sequence, differentiable</span></span></td>
+</tr>
+<tr>
+<td><code>pg.rollout_return(...)</code>, <code class="long">pg.<wbr>rollout_<wbr>value_<wbr>and_<wbr>grad(<wbr>.<wbr>.<wbr>.<wbr>)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">这段序列的回报，以及回报对动作的梯度</span><span class="sl"> / </span><span class="en" lang="en">its return, and the gradient with respect to the actions</span></span></td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="bi c"><span class="zh" lang="zh-CN">设 <code>same_step</code> 重置时，回合最后一步之后的 <code>obs</code> 已经属于下一个回合，<code>info[&quot;final_obs&quot;]</code> 里存着旧回合的最后一个观测。<code>truncated</code> 为真时用它做自举，<code>terminated</code> 为真时不要自举。</span><span class="sl"> / </span><span class="en" lang="en">With <code>same_step</code> resets, <code>obs</code> after an episode's last step belongs to the next episode and <code>info[&quot;final_obs&quot;]</code> holds the last
+observation of the old one. Bootstrap from it when <code>truncated</code> is true, and use no bootstrap when <code>terminated</code> is true.</span></span></p>
+<p><span class="bi c"><span class="zh" lang="zh-CN"><code>make(id)</code> 运行标称实例。<code>make(id, randomize=True)</code> 在每次重置时抽一个新实例，<code>pg.learn</code> 和 <code>pg.evaluate</code> 也是这样做的。</span><span class="sl"> / </span><span class="en" lang="en"><code>make(id)</code> runs the nominal instance. <code>make(id, randomize=True)</code> draws a new instance at every reset, which is also what
+<code>pg.learn</code> and <code>pg.evaluate</code> do.</span></span></p>
+<p><span class="bi c"><span class="zh" lang="zh-CN">包装器：<code>Autoreset</code>、<code>ClipAction</code>、<code>FlattenObservation</code>、<code>NormalizeObservation</code>、<code>NormalizeReward</code>、<code>RecordEpisodeStatistics</code>、<code>RescaleAction</code>、<code>TimeLimit</code>。</span><span class="sl"> / </span><span class="en" lang="en">Wrappers: <code>Autoreset</code>, <code>ClipAction</code>, <code>FlattenObservation</code>, <code>NormalizeObservation</code>, <code>NormalizeReward</code>, <code>RecordEpisodeStatistics</code>,
+<code>RescaleAction</code>, <code>TimeLimit</code>.</span></span></p>
+<h3 id="practice-tasks"><span class="bi h"><span class="zh" lang="zh-CN">练习任务</span><span class="sl"> / </span><span class="en" lang="en">Practice tasks</span></span> <a class="anchor" href="#practice-tasks" aria-label="本节链接 / Link to this section">#</a></h3>
+<p><span class="bi c"><span class="zh" lang="zh-CN"><code>CartPole-v1</code>、<code>Pendulum-v1</code>、<code>Acrobot-v1</code>、<code>MountainCar-v0</code> 和 <code>MountainCarContinuous-v0</code> 的常数、限幅、奖励和空间与 Gymnasium 同名任务相同。64 位下，单步结果与 Gymnasium 的差在 1.4.0 到 4e-13 以内，每一次终止也都一致（<code class="long">docs/<wbr>envs/<wbr>classic/<wbr>parity.<wbr>json</code>）。32 位下，Pendulum 和 Acrobot 的整个回合可能走到别处去，因为这两个系统会放大舍入误差：请比较平均回报，不要比单个回合。<code class="long">make(<wbr>&quot;CartPole-v1&quot;, continuous=True)</code> 的推力是连续的。CartPole 和 Pendulum 带有孪生，质量、长度和力都不准。</span><span class="sl"> / </span><span class="en" lang="en"><code>CartPole-v1</code>, <code>Pendulum-v1</code>, <code>Acrobot-v1</code>, <code>MountainCar-v0</code> and <code>MountainCarContinuous-v0</code> have the constants, limits, rewards and spaces of the
+Gymnasium tasks of the same id. In 64 bit, single steps agree with Gymnasium 1.4.0 to 4e-13 or better and every termination agrees
+(<code class="long">docs/<wbr>envs/<wbr>classic/<wbr>parity.<wbr>json</code>). In 32 bit, whole episodes of Pendulum and Acrobot can end up elsewhere, because these systems amplify rounding:
+compare average returns, not single episodes. <code class="long">make(<wbr>&quot;CartPole-v1&quot;, continuous=True)</code> has a continuous force. CartPole and Pendulum have twins with
+wrong masses, lengths and force.</span></span></p>
+<h3 id="numpy-adapters"><span class="bi h"><span class="zh" lang="zh-CN">NumPy 适配器</span><span class="sl"> / </span><span class="en" lang="en">NumPy adapters</span></span> <a class="anchor" href="#numpy-adapters" aria-label="本节链接 / Link to this section">#</a></h3>
+<p><span class="bi c"><span class="zh" lang="zh-CN">用 <code>pip install gymnasium</code>，任何基于 Gymnasium 的库都能使用这些环境：</span><span class="sl"> / </span><span class="en" lang="en">With <code>pip install gymnasium</code>, environments can be used from any Gymnasium library:</span></span></p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> gymnasium, physical_gym <span class="k">as</span> pg
+<span class="c"># passes gymnasium.utils.env_checker.check_env</span>
+env = pg.GymnasiumEnv(<span class="s">&quot;toy-tank-v1&quot;</span>, obs=<span class="s">&quot;belief&quot;</span>)
+envs = pg.GymnasiumVectorEnv(<span class="s">&quot;Pendulum-v1&quot;</span>, num_envs=<span class="n">1024</span>)
+pg.register_gymnasium()
+env = gymnasium.make(<span class="s">&quot;physical_gym/Pendulum-v1&quot;</span>)</code></pre></div><p><span class="bi c"><span class="zh" lang="zh-CN">适配器每一步都要把数据拷回主机，速度大部分就损失在这里。</span><span class="sl"> / </span><span class="en" lang="en">They copy data to the host at every step, which costs most of the speed.</span></span></p>
+<h2 id="writing-an-environment"><span class="bi h"><span class="zh" lang="zh-CN">编写环境</span><span class="sl"> / </span><span class="en" lang="en">Writing an environment</span></span> <a class="anchor" href="#writing-an-environment" aria-label="本节链接 / Link to this section">#</a></h2>
+<p><span class="bi c"><span class="zh" lang="zh-CN">环境实现 <code>physical_gym.core</code> 里的底层约定，<code>pg.make</code> 再把它包装成上面的接口。它是一组纯函数，结果只取决于入参，因此 <code>jit</code>、<code>vmap</code>、<code>lax.scan</code>，以及（环境声明支持时）<code>grad</code> 可以直接作用在上面。</span><span class="sl"> / </span><span class="en" lang="en">An environment implements the lower-level contract in <code>physical_gym.core</code>; <code>pg.make</code> wraps it into the interface above.
+It is a set of pure functions. The result depends only on the arguments, so <code>jit</code>, <code>vmap</code>, <code>lax.scan</code> and (where the
+environment says so) <code>grad</code> work on it directly.</span></span></p>
+<div class="code"><pre tabindex="0"><code><span class="k">class</span> MyEnv(pg.Env):                 <span class="c"># note the order: state first, key third</span>
+    name = <span class="s">&quot;my-env-v0&quot;</span>
+    role = <span class="s">&quot;plant&quot;</span>                    <span class="c"># or &quot;twin&quot;</span>
+    dt_s = <span class="n">60.0</span>                       <span class="c"># control interval in seconds</span>
+    obs_levels = (<span class="s">&quot;full&quot;</span>, <span class="s">&quot;sensors_ideal&quot;</span>, <span class="s">&quot;sensors&quot;</span>)
+    <span class="c"># may step be differentiated with respect to state and action?</span>
+    differentiable = <span class="k">True</span>
+    <span class="c"># NamedTuple of arrays; must have `horizon` (steps)</span>
+    <span class="k">def</span> default_params(self) -&gt; Params
+    <span class="k">def</span> sample_params(self, key) -&gt; Params                      <span class="c"># one random instance</span>
+    <span class="k">def</span> reset(self, key, params) -&gt; (state, obs)
+    <span class="k">def</span> step(self, state, action, key, params) -&gt; (state, obs, reward, done, info)
+    <span class="k">def</span> observation_space(self, params), action_space(self, params) -&gt; Space
+    <span class="c"># the sensor model; reset and step call it</span>
+    <span class="k">def</span> observe(self, state, params, key) -&gt; obs
+    <span class="c"># true hidden quantities, for offline scoring only</span>
+    <span class="k">def</span> privileged(self, state, params)
+    <span class="c"># optional; needed by pg.twin_mpc</span>
+    <span class="k">def</span> log_likelihood(self, obs, state, params) -&gt; scalar</code></pre></div><h3 id="rules"><span class="bi h"><span class="zh" lang="zh-CN">规则</span><span class="sl"> / </span><span class="en" lang="en">Rules</span></span> <a class="anchor" href="#rules" aria-label="本节链接 / Link to this section">#</a></h3>
+<ul>
+<li><span class="bi c"><span class="zh" lang="zh-CN"><strong>形状固定。</strong><code>state</code>、<code>obs</code> 和 <code>info</code> 每一步的结构都相同。</span><span class="sl"> / </span><span class="en" lang="en"><strong>Fixed shapes.</strong> <code>state</code>, <code>obs</code> and <code>info</code> have the same structure at every step.</span></span></li>
+<li><span class="bi c"><span class="zh" lang="zh-CN"><strong>随机数。</strong>每个环境每一步用一个 key。<code>VecEnv</code> 自己拆分 key，所以成批运行与单独运行结果相同。<code>rollout</code> 保证同一个 key 下，不同策略遇到同样的扰动。</span><span class="sl"> / </span><span class="en" lang="en"><strong>Random numbers.</strong> One key per environment per step. <code>VecEnv</code> splits its key, so a batch gives the same result as single runs.
+<code>rollout</code> gives different policies the same disturbances for the same key.</span></span></li>
+<li><span class="bi c"><span class="zh" lang="zh-CN"><strong>回合结束。</strong><code class="long">done = terminated | truncated</code>；<code>info[&quot;truncated&quot;]</code> 表示到时，这时应当用 <code>info[&quot;terminal_obs&quot;]</code> 的价值自举。</span><span class="sl"> / </span><span class="en" lang="en"><strong>End of an episode.</strong> <code class="long">done = terminated | truncated</code>; <code>info[&quot;truncated&quot;]</code> marks the time limit, where the value of
+<code>info[&quot;terminal_obs&quot;]</code> should be bootstrapped.</span></span></li>
+<li><span class="bi c"><span class="zh" lang="zh-CN"><strong><code>info</code> 里总有</strong> <code>truncated</code>、<code>converged</code>（内部求解失败时为 False）和 <code>costs</code>，后者是一组正的代价项。除非环境页写明只有哪些项计分，奖励就是它们之和取负。带约束的环境还给出 <code>violations</code>，一组布尔量。</span><span class="sl"> / </span><span class="en" lang="en"><strong><code>info</code> always has</strong> <code>truncated</code>, <code>converged</code> (False if an inner solver failed) and <code>costs</code>, a dict of positive terms.
+The reward is minus their sum, unless the page of the environment names the terms that count. Environments with limits also give <code>violations</code>, a dict of booleans.</span></span></li>
+<li><span class="bi c"><span class="zh" lang="zh-CN"><strong>单位</strong>写在空间的元数据里：<code class="long">env.<wbr>observation_<wbr>space(<wbr>params).<wbr>to_<wbr>dict(<wbr>)</code>。</span><span class="sl"> / </span><span class="en" lang="en"><strong>Units</strong> are in the space metadata: <code class="long">env.<wbr>observation_<wbr>space(<wbr>params).<wbr>to_<wbr>dict(<wbr>)</code>.</span></span></li>
+<li><span class="bi c"><span class="zh" lang="zh-CN"><strong>慢传感器。</strong>不是每步都测的量，会附上读数的年龄和有效标志。</span><span class="sl"> / </span><span class="en" lang="en"><strong>Slow sensors.</strong> A quantity that is not measured at every step comes with its age and a validity flag.</span></span></li>
+</ul>
+<h2 id="observation-levels"><span class="bi h"><span class="zh" lang="zh-CN">观测级别</span><span class="sl"> / </span><span class="en" lang="en">Observation levels</span></span> <a class="anchor" href="#observation-levels" aria-label="本节链接 / Link to this section">#</a></h2>
+<p><span class="bi c"><span class="zh" lang="zh-CN">用 <code>pg.make(id, obs=...)</code> 选择；练习任务只有 <code>full</code>。</span><span class="sl"> / </span><span class="en" lang="en">Choose with <code>pg.make(id, obs=...)</code>; practice tasks have only <code>full</code>.</span></span></p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">级别</span><span class="sl"> / </span><span class="en" lang="en">Level</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">内容</span><span class="sl"> / </span><span class="en" lang="en">Contents</span></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="bi l"><span class="zh" lang="zh-CN"><code>sensors</code>（默认）</span><span class="sl"> / </span><span class="en" lang="en"><code>sensors</code> (default)</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">仪表报出的读数，带噪声、延迟和缺测</span><span class="sl"> / </span><span class="en" lang="en">what the instruments report, with noise, delay and missing readings</span></span></td>
+</tr>
+<tr>
+<td><code>sensors_ideal</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">同样的仪表，不加噪声</span><span class="sl"> / </span><span class="en" lang="en">the same instruments without noise</span></span></td>
+</tr>
+<tr>
+<td><code>belief</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">读数，加上滤波器借助孪生由读数重建出的状态及其不确定度；见 <a href="state-reconstruction.html">state_reconstruction.md</a></span><span class="sl"> / </span><span class="en" lang="en">the readings plus the state a filter reconstructs from them with the twin, and its uncertainty; see <a href="state-reconstruction.html">state_reconstruction.md</a></span></span></td>
+</tr>
+<tr>
+<td><code>full</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">仿真器的状态；参照（能看到真实状态），不排名</span><span class="sl"> / </span><span class="en" lang="en">the simulator state; reference (sees the true state), not ranked</span></span></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="plant-and-twin"><span class="bi h"><span class="zh" lang="zh-CN">装置与孪生</span><span class="sl"> / </span><span class="en" lang="en">Plant and twin</span></span> <a class="anchor" href="#plant-and-twin" aria-label="本节链接 / Link to this section">#</a></h2>
+<p><span class="bi c"><span class="zh" lang="zh-CN">除 Acrobot 和两个 MountainCar 外，每个环境都注册两次。</span><span class="sl"> / </span><span class="en" lang="en">Every environment except Acrobot and the two MountainCars is registered twice.</span></span></p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">装置 <code>&lt;name&gt;-v&lt;k&gt;</code></span><span class="sl"> / </span><span class="en" lang="en">Plant <code>&lt;name&gt;-v&lt;k&gt;</code></span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">孪生 <code>&lt;name&gt;-twin-v&lt;k&gt;</code></span><span class="sl"> / </span><span class="en" lang="en">Twin <code>&lt;name&gt;-twin-v&lt;k&gt;</code></span></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="bi l"><span class="zh" lang="zh-CN">含义</span><span class="sl"> / </span><span class="en" lang="en">Meaning</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">代表真实系统</span><span class="sl"> / </span><span class="en" lang="en">stands for the real system</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">工程师为它建的模型</span><span class="sl"> / </span><span class="en" lang="en">an engineer's model of it</span></span></td>
+</tr>
+<tr>
+<td><span class="bi h"><span class="zh" lang="zh-CN">空间、奖励、回合长度</span><span class="sl"> / </span><span class="en" lang="en">Spaces, reward, episode length</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">相同</span><span class="sl"> / </span><span class="en" lang="en">the same</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">相同</span><span class="sl"> / </span><span class="en" lang="en">the same</span></span></td>
+</tr>
+<tr>
+<td><span class="bi l"><span class="zh" lang="zh-CN">物理与参数</span><span class="sl"> / </span><span class="en" lang="en">Physics and parameters</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">基准</span><span class="sl"> / </span><span class="en" lang="en">the reference</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">不同，差别列在 <code>pg.mismatch(name)</code></span><span class="sl"> / </span><span class="en" lang="en">different; listed in <code>pg.mismatch(name)</code></span></span></td>
+</tr>
+<tr>
+<td><span class="bi l"><span class="zh" lang="zh-CN">策略可以读</span><span class="sl"> / </span><span class="en" lang="en">A policy may read</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">观测、奖励、<code>done</code></span><span class="sl"> / </span><span class="en" lang="en">observations, reward, <code>done</code></span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">一切，包括状态和梯度</span><span class="sl"> / </span><span class="en" lang="en">everything, including state and gradients</span></span></td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="bi c"><span class="zh" lang="zh-CN"><code>pg.baselines(name)</code> 返回一个字典，至少有 <code>random</code>、<code>rule</code>、<code>twin_mpc</code> 三种策略；练习任务只有 <code>random</code>。</span><span class="sl"> / </span><span class="en" lang="en"><code>pg.baselines(name)</code> returns a dictionary with at least the policies <code>random</code>, <code>rule</code> and <code>twin_mpc</code>; practice tasks have only <code>random</code>.</span></span></p>
+<p><span class="bi c"><span class="zh" lang="zh-CN">学习函数拿到的装置是封装好的句柄（<code>mbrl.make_pair(name).plant</code>）：每次重置都抽一个新实例，读取它的状态或参数会直接报错。</span><span class="sl"> / </span><span class="en" lang="en">The learning functions get the plant through a sealed handle (<code>mbrl.make_pair(name).plant</code>): every reset draws a new instance, and
+reading its state or parameters raises an error.</span></span></p>
+<h2 id="tools"><span class="bi h"><span class="zh" lang="zh-CN">工具</span><span class="sl"> / </span><span class="en" lang="en">Tools</span></span> <a class="anchor" href="#tools" aria-label="本节链接 / Link to this section">#</a></h2>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">名称</span><span class="sl"> / </span><span class="en" lang="en">Name</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">作用</span><span class="sl"> / </span><span class="en" lang="en">What it does</span></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core.make</code>, <code>core.VecEnv</code>, <code>AutoReset</code>, <code>EpisodeStats</code>, <code>FreezeDone</code>, <code>History</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">同上，但在底层约定这一级</span><span class="sl"> / </span><span class="en" lang="en">the same at the level of the contract</span></span></td>
+</tr>
+<tr>
+<td><code class="long">core.<wbr>rollout(<wbr>env, params, policy, key, num_<wbr>steps, num_<wbr>envs)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">一个编译好的 <code>scan</code>；每个叶子数组都是 <code>[time, env, ...]</code></span><span class="sl"> / </span><span class="en" lang="en">one compiled <code>scan</code>; every leaf is <code>[time, env, ...]</code></span></span></td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>evaluate(<wbr>env, policy, seed, episodes)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">整回合统计，种子配对；策略若是用该观测训练的，加上 <code>obs=&quot;belief&quot;</code></span><span class="sl"> / </span><span class="en" lang="en">whole-episode statistics with paired seeds; <code>obs=&quot;belief&quot;</code> for a policy that was trained on it</span></span></td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>Policy(<wbr>apply, init_<wbr>carry)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN"><code class="long">apply(<wbr>theta, carry, obs, done, key) -&gt; (<wbr>action, carry)</code>；直接支持循环网络策略</span><span class="sl"> / </span><span class="en" lang="en"><code class="long">apply(<wbr>theta, carry, obs, done, key) -&gt; (<wbr>action, carry)</code>; recurrent policies are first-class</span></span></td>
+</tr>
+<tr>
+<td><code>pg.twin_mpc(twin)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">用粒子滤波估计状态和本回合的参数，再在孪生里做交叉熵规划</span><span class="sl"> / </span><span class="en" lang="en">particle filter for the state and the parameters of the episode, plus cross-entropy planning inside the twin</span></span></td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>shooting_<wbr>mpc(<wbr>twin, config)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">CEM、iCEM 或 MPPI，用于状态完全可见的任务</span><span class="sl"> / </span><span class="en" lang="en">CEM, iCEM or MPPI for fully observed tasks</span></span></td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>learn(<wbr>name, algo, steps=.<wbr>.<wbr>.<wbr>)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">用 <code>&quot;ppo&quot;</code>、<code>&quot;ppo_recurrent&quot;</code>、<code>&quot;sac&quot;</code>、<code>&quot;td3&quot;</code>、<code>&quot;mbpo&quot;</code>、<code>&quot;pets&quot;</code>、<code>&quot;tdmpc2&quot;</code>、<code>&quot;dreamer&quot;</code>、<code>&quot;shac&quot;</code> 或 <code>&quot;ppo_twin&quot;</code>（在随机化孪生里的 PPO）训练；<code>&quot;cem&quot;</code>（即 iCEM）和 <code>&quot;mppi&quot;</code> 在孪生里规划，不接受 <code>steps</code>：iCEM 执行最后一轮里最好候选的第一个动作，MPPI 执行各方案加权平均的第一个动作；返回策略和一份日志，日志记有装置、孪生和模型的步数。<code>obs=&quot;belief&quot;</code> 用读数加重建状态训练</span><span class="sl"> / </span><span class="en" lang="en">train with <code>&quot;ppo&quot;</code>, <code>&quot;ppo_recurrent&quot;</code>, <code>&quot;sac&quot;</code>, <code>&quot;td3&quot;</code>, <code>&quot;mbpo&quot;</code>, <code>&quot;pets&quot;</code>, <code>&quot;tdmpc2&quot;</code>, <code>&quot;dreamer&quot;</code>, <code>&quot;shac&quot;</code> or <code>&quot;ppo_twin&quot;</code> (PPO in the randomised twin); <code>&quot;cem&quot;</code> (iCEM) and <code>&quot;mppi&quot;</code> plan in the twin and take no <code>steps</code>: iCEM applies the first action of the best candidate of its last iteration, MPPI the first action of the weighted mean of its plans; returns a policy and a log with the plant, twin and model step counts. <code>obs=&quot;belief&quot;</code> trains on the readings plus the reconstructed state</span></span></td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>learn(<wbr>.<wbr>.<wbr>.<wbr>, on=&quot;rule&quot;, scale=0.2, stack=4)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">同样的方法，改为做修正：学出的动作最多占动作范围的 <code>scale</code>，加到 <code>pg.baselines(name)</code> 里某个控制器的动作上，学习器能看到后者。<code>stack</code> 用多帧读数代替一帧。返回的策略里包含该控制器，评分方式与其他策略相同。组成部分：<code>correction.wrap</code>、<code>correction.plain</code></span><span class="sl"> / </span><span class="en" lang="en">the same methods as a correction: the learned action, at most <code>scale</code> of the action range, is added to that of a controller from <code>pg.baselines(name)</code>, which the learner sees. <code>stack</code> frames of readings instead of one. The policy that comes back contains the controller and is scored like any other. Building blocks: <code>correction.wrap</code>, <code>correction.plain</code></span></span></td>
+</tr>
+<tr>
+<td><span class="bi h"><span class="zh" lang="zh-CN"><code>log[&quot;nonfinite_updates&quot;]</code>，PPO 为 <code class="long">log[&quot;nonfinite_<wbr>update_<wbr>fraction&quot;]</code></span><span class="sl"> / </span><span class="en" lang="en"><code>log[&quot;nonfinite_updates&quot;]</code>, for PPO <code class="long">log[&quot;nonfinite_<wbr>update_<wbr>fraction&quot;]</code></span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">因梯度为 NaN 或无穷大而跳过的更新次数，<code>{&quot;skipped&quot;, &quot;total&quot;}</code>；超过 1%（<code>max_nonfinite_fraction</code>）时训练以 <code>NonFiniteGradientError</code> 停止</span><span class="sl"> / </span><span class="en" lang="en">updates skipped because the gradient was NaN or infinite, <code>{&quot;skipped&quot;, &quot;total&quot;}</code>; above 1 % (<code>max_nonfinite_fraction</code>) training stops with <code>NonFiniteGradientError</code></span></span></td>
+</tr>
+<tr>
+<td><code class="long">python -m physical_<wbr>gym.<wbr>mbrl.<wbr>train --help</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">同样的事在命令行里做，可以限定装置步数，并输出 JSON 报告；<code>--algo mpc --budget 0</code> 从环境自带估计器重建出的状态出发，在孪生里规划</span><span class="sl"> / </span><span class="en" lang="en">the same from the command line, with a plant-step budget and a JSON report; <code>--algo mpc --budget 0</code> plans in the twin from the state the environment's own estimator reconstructs</span></span></td>
+</tr>
+<tr>
+<td><code class="long">physical_<wbr>gym.<wbr>train.<wbr>train_<wbr>ppo(<wbr>env, cfg=PPOConfig(<wbr>.<wbr>.<wbr>.<wbr>))</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">PPO 训练器本身，前馈或循环网络</span><span class="sl"> / </span><span class="en" lang="en">the PPO trainer itself, feed-forward or recurrent</span></span></td>
+</tr>
+<tr>
+<td><code>physical_gym.mbrl.shac</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">SHAC 训练器本身</span><span class="sl"> / </span><span class="en" lang="en">the SHAC trainer itself</span></span></td>
+</tr>
+<tr>
+<td><code>physical_gym.core.twin</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">传感器记录和集合卡尔曼滤波</span><span class="sl"> / </span><span class="en" lang="en">sensor records and an ensemble Kalman filter</span></span></td>
+</tr>
+<tr>
+<td><code class="long">python scripts/<wbr>measure_<wbr>speed.<wbr>py --env .<wbr>.<wbr>. [--obs belief]</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">在你的机器上测一个环境每秒能走多少步。<code class="long">python -m physical_<wbr>gym.<wbr>compat.<wbr>bench</code> 测经典任务，加 <code>--gymnasium</code> 会同时测 Gymnasium 的同名任务</span><span class="sl"> / </span><span class="en" lang="en">steps per second of an environment on your machine. <code class="long">python -m physical_<wbr>gym.<wbr>compat.<wbr>bench</code> times the classic tasks, with <code>--gymnasium</code> those of Gymnasium</span></span></td>
+</tr>
+<tr>
+<td><code>pg.assim</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">估计器（<code>EnKF</code>、<code>EKF</code>、<code>Variational</code>）、<code>evaluate_reconstruction</code>、<code>assert_isolated</code></span><span class="sl"> / </span><span class="en" lang="en">estimators (<code>EnKF</code>, <code>EKF</code>, <code>Variational</code>), <code>evaluate_reconstruction</code>, <code>assert_isolated</code></span></span></td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="bi c"><span class="zh" lang="zh-CN">在带 TF32 的 NVIDIA GPU（Ampere 及更新）上，请设置 <code class="long">jax.<wbr>config.<wbr>update(<wbr>&quot;jax_<wbr>default_<wbr>matmul_<wbr>precision&quot;, &quot;float32&quot;)</code>。那里默认的单精度矩阵乘法精度较低，对其中一部分物理有影响。</span><span class="sl"> / </span><span class="en" lang="en">On NVIDIA GPUs with TF32 (Ampere and later), set <code class="long">jax.<wbr>config.<wbr>update(<wbr>&quot;jax_<wbr>default_<wbr>matmul_<wbr>precision&quot;, &quot;float32&quot;)</code>. The default
+single-precision matrix product there is less accurate, which matters for some of the physics.</span></span></p>
+</main></div>
+<footer><div><p><span class="bi h"><span class="zh" lang="zh-CN">源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</span><span class="sl"> / </span><span class="en" lang="en">Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</span></span></p><p><span class="bi l"><span class="zh" lang="zh-CN">代码</span><span class="sl"> / </span><span class="en" lang="en">Code</span></span>：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 <span class="bi l"><span class="zh" lang="zh-CN">数据</span><span class="sl"> / </span><span class="en" lang="en">Data</span></span>：CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>。 <a href="licences.html"><span class="bi l"><span class="zh" lang="zh-CN">数据与第三方许可</span><span class="sl"> / </span><span class="en" lang="en">Data and third-party licences</span></span></a> · <a href="limitations.html"><span class="bi l"><span class="zh" lang="zh-CN">局限</span><span class="sl"> / </span><span class="en" lang="en">Limitations</span></span></a> · <a href="index.html#cite"><span class="bi l"><span class="zh" lang="zh-CN">引用</span><span class="sl"> / </span><span class="en" lang="en">Cite</span></span></a></p><p><span class="bi l"><span class="zh" lang="zh-CN">网页由仓库里的文件生成</span><span class="sl"> / </span><span class="en" lang="en">Generated from the files of the repository</span></span>，<span class="bi l"><span class="zh" lang="zh-CN">版本</span><span class="sl"> / </span><span class="en" lang="en">version</span></span> 0.2.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/api.md">docs/api.md</a>。</p></div></footer>
+<script type="application/json" id="zh">{"Copy":"复制 / Copy","Copied":"已复制 / Copied"}</script>
+<script type="module" src="assets/site.20e0ac66.js"></script></body></html>

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en" data-lang="both"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>许可与数据来源 / Licences and data sources · Physical Gym</title><meta name="description" content="代码、数据和第三方成果的许可 / Licences of code, data and third-party work"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/licences.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/licences.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/licences.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/licences.html"><meta property="og:title" content="许可与数据来源 / Licences and data sources"><meta property="og:description" content="代码、数据和第三方成果的许可 / Licences of code, data and third-party work"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/licences.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="en_US">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site.98fe2d55.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:sessionStorage.lang??localStorage.lang;u.searchParams.delete('lang');if(w in S&&w!=='both')location.replace(''+S[w]+'licences.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class=""><a class="skip" href="#main"><span class="bi l"><span class="zh" lang="zh-CN">跳到正文</span><span class="sl"> / </span><span class="en" lang="en">Skip to content</span></span></a>
+<header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="主导航 / Main"><a href="index.html"><span class="bi h"><span class="zh" lang="zh-CN">概览</span><span class="sl"> / </span><span class="en" lang="en">Overview</span></span></a><a href="environments/index.html"><span class="bi h"><span class="zh" lang="zh-CN">环境</span><span class="sl"> / </span><span class="en" lang="en">Environments</span></span></a><a href="algorithms.html"><span class="bi h"><span class="zh" lang="zh-CN">算法</span><span class="sl"> / </span><span class="en" lang="en">Algorithms</span></span></a><a href="leaderboard.html"><span class="bi h"><span class="zh" lang="zh-CN">成绩榜</span><span class="sl"> / </span><span class="en" lang="en">Leaderboard</span></span></a><a href="protocol.html"><span class="bi h"><span class="zh" lang="zh-CN">评测规程</span><span class="sl"> / </span><span class="en" lang="en">Protocol</span></span></a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="licences.html" data-l="both" lang="zh-CN" aria-current="true">双语</a><a href="zh/licences.html" data-l="zh" lang="zh-CN">中文</a><a href="en/licences.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题 / Dark theme" title="浅色或深色 / Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout has-toc"><nav class="toc" aria-label="本页内容 / On this page"><p><span class="bi l"><span class="zh" lang="zh-CN">本页内容</span><span class="sl"> / </span><span class="en" lang="en">On this page</span></span></p><ul><li class="l2"><a href="#code"><span class="bi h"><span class="zh" lang="zh-CN">代码</span><span class="sl"> / </span><span class="en" lang="en">Code</span></span></a></li><li class="l2"><a href="#data"><span class="bi h"><span class="zh" lang="zh-CN">数据</span><span class="sl"> / </span><span class="en" lang="en">Data</span></span></a></li><li class="l2"><a href="#third-party"><span class="bi h"><span class="zh" lang="zh-CN">第三方成果</span><span class="sl"> / </span><span class="en" lang="en">Third-party work</span></span></a></li><li class="l3"><a href="#dreamerv3-mit-adapted"><span class="bi h"><span class="zh" lang="zh-CN">DreamerV3（MIT）：改编</span><span class="sl"> / </span><span class="en" lang="en">DreamerV3 (MIT): adapted</span></span></a></li><li class="l3"><a href="#td-mpc2-mit-adapted"><span class="bi h"><span class="zh" lang="zh-CN">TD-MPC2（MIT）：改编</span><span class="sl"> / </span><span class="en" lang="en">TD-MPC2 (MIT): adapted</span></span></a></li><li class="l3"><a href="#rewritten-code"><span class="bi h"><span class="zh" lang="zh-CN">重写的代码</span><span class="sl"> / </span><span class="en" lang="en">Rewritten code</span></span></a></li><li class="l3"><a href="#packages-installed-separately"><span class="bi h"><span class="zh" lang="zh-CN">另行安装的软件包</span><span class="sl"> / </span><span class="en" lang="en">Packages installed separately</span></span></a></li><li class="l2"><a href="#this-website"><span class="bi h"><span class="zh" lang="zh-CN">关于本网站</span><span class="sl"> / </span><span class="en" lang="en">This website</span></span></a></li></ul></nav>
+<main id="main"><h1><span class="bi h"><span class="zh" lang="zh-CN">许可与数据来源</span><span class="sl"> / </span><span class="en" lang="en">Licences and data sources</span></span></h1><h2 id="code"><span class="bi h"><span class="zh" lang="zh-CN">代码</span><span class="sl"> / </span><span class="en" lang="en">Code</span></span> <a class="anchor" href="#code" aria-label="本节链接 / Link to this section">#</a></h2><p><span class="bi c"><span class="zh" lang="zh-CN"><strong>谁可以用。</strong>源码公开，仅限学校和研究机构的非商业使用（科研和教学）。公司，以及不在此范围内的人，要先取得书面许可，请在仓库里提 issue。0.1.1 及以前的版本按 MIT 许可发布，继续适用 MIT。</span><span class="sl"> / </span><span class="en" lang="en"><strong>Who may use it.</strong> Source-available, free for non-commercial research and teaching at universities and research institutions. Companies, and anyone else who is
+not covered, need written permission first: please open an issue. Versions up to 0.1.1 were released under the MIT licence and stay under it.</span></span></p>
+<p><span class="bi c"><span class="zh" lang="zh-CN"><a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym 学术与研究许可协议</a>，<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE.zh.md">中文译本</a>。以英文版为准。</span><span class="sl"> / </span><span class="en" lang="en"><a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>, <a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE.zh.md">Chinese translation</a>. The English text decides.</span></span></p><p><span class="bi c"><span class="zh" lang="zh-CN">用本软件得到的研究结果可以自由发表，不必事先询问。发表时要<a href="index.html#cite">引用本软件</a>并写明版本。</span><span class="sl"> / </span><span class="en" lang="en">Research results obtained with the software may be published without asking. A publication has to <a href="index.html#cite">cite the software</a> and name the version.</span></span></p><h2 id="data"><span class="bi h"><span class="zh" lang="zh-CN">数据</span><span class="sl"> / </span><span class="en" lang="en">Data</span></span> <a class="anchor" href="#data" aria-label="本节链接 / Link to this section">#</a></h2><p><span class="bi c"><span class="zh" lang="zh-CN">许可一栏写“同本仓库”的，是我们自己算出的文件，和代码一样采用 <a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym 学术与研究许可协议 1.0</a>。其余文件沿用来源的许可，我们的许可不给它们附加任何限制。仓库里的每个数据文件在这里都有一行。外来数据只收许可允许再分发的（CC BY 4.0、CC0、美国政府公有领域，或参数集常用的 BSD 等宽松软件许可）。</span><span class="sl"> / </span><span class="en" lang="en">&quot;This repository&quot; in the third column means that we computed the file ourselves and that it is under the
+<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License 1.0</a>, like the code. Everything else keeps the licence of its source, and our licence adds no restriction to it. Every data file in this repository has a row
+here. We take in outside data only if its licence allows redistribution (CC BY 4.0, CC0, US-government public domain, or a permissive software
+licence such as BSD for parameter sets).</span></span></p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">文件</span><span class="sl"> / </span><span class="en" lang="en">File</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">依据</span><span class="sl"> / </span><span class="en" lang="en">Source</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">许可</span><span class="sl"> / </span><span class="en" lang="en">Licence</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">所做改动</span><span class="sl"> / </span><span class="en" lang="en">Changes made</span></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="long">physical_<wbr>gym/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>data/<wbr>interaction_<wbr>matrix_<wbr>ut1.<wbr>npz</code></td>
+<td><span lang="en">T. Gomes, P. J. V. Garcia, C. Correia, N. Morujão, &quot;Proof-of-concept AO telemetry data using the AOT standard format&quot;, doi:10.5281/zenodo.8192742, <a href="https://zenodo.org/records/8192742">https://zenodo.org/records/8192742</a></span></td>
+<td>CC BY 4.0</td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">只取 UT1 望远镜的交互矩阵，数值未改</span><span class="sl"> / </span><span class="en" lang="en">the interaction matrix of telescope UT1 only, values unchanged</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>twin_<wbr>eval.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同一数据集</span><span class="sl"> / </span><span class="en" lang="en">same data set</span></span></td>
+<td>CC BY 4.0</td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">由我们计算的拟合参数和误差统计</span><span class="sl"> / </span><span class="en" lang="en">fitted parameters and error statistics computed by us</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>loop_<wbr>identification.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同一数据集</span><span class="sl"> / </span><span class="en" lang="en">same data set</span></span></td>
+<td>CC BY 4.0</td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">由我们计算的方差</span><span class="sl"> / </span><span class="en" lang="en">variances computed by us</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>v2_<wbr>cases.<wbr>json</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">我们与 HCIPy 比对的算例</span><span class="sl"> / </span><span class="en" lang="en">cases of our comparison with HCIPy</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>v2_<wbr>hcipy.<wbr>json</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">我们与 HCIPy 0.7.1 的比对</span><span class="sl"> / </span><span class="en" lang="en">our comparison with HCIPy 0.7.1</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>v2_<wbr>hcipy_<wbr>r2.<wbr>json</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">我们与 HCIPy 0.7.1 的比对</span><span class="sl"> / </span><span class="en" lang="en">our comparison with HCIPy 0.7.1</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>env_<wbr>baselines.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>env_<wbr>baseline_<wbr>tuning.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>env_<wbr>tuning36.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>env_<wbr>linear_<wbr>predictors.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>env_<wbr>ppo_<wbr>tuned.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">physical_<wbr>gym/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>data/<wbr>lqg_<wbr>tuning_<wbr>full.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">physical_<wbr>gym/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>data/<wbr>lqg_<wbr>tuning_<wbr>modal14.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>env_<wbr>estimator.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>env_<wbr>estimator_<wbr>choice.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>env_<wbr>estimator_<wbr>sensitivity.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>env_<wbr>gradient.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>env_<wbr>vs_<wbr>plant.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>adaptive_<wbr>optics/<wbr>wavefront_<wbr>coverage_<wbr>raw.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>toy_<wbr>tank/<wbr>baselines.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>toy_<wbr>tank/<wbr>baselines_<wbr>ppo.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>toy_<wbr>tank/<wbr>readme_<wbr>table.<wbr>json</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">我们的仿真</span><span class="sl"> / </span><span class="en" lang="en">our simulations</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>media/<wbr>adaptive_<wbr>optics.<wbr>gif</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">我们的仿真，<code class="long">scripts/<wbr>render_<wbr>adaptive_<wbr>optics.<wbr>py</code>；镜面形状来自上面的交互矩阵</span><span class="sl"> / </span><span class="en" lang="en">our simulation, <code class="long">scripts/<wbr>render_<wbr>adaptive_<wbr>optics.<wbr>py</code>; mirror shapes from the interaction matrix above</span></span></td>
+<td>CC BY 4.0</td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+<tr>
+<td><code class="long">docs/<wbr>envs/<wbr>classic/<wbr>parity.<wbr>json</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">我们与 Gymnasium 1.4.0 的比对</span><span class="sl"> / </span><span class="en" lang="en">our comparison with Gymnasium 1.4.0</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">同本仓库</span><span class="sl"> / </span><span class="en" lang="en">this repository</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自行计算</span><span class="sl"> / </span><span class="en" lang="en">own computation</span></span></td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="bi c"><span class="zh" lang="zh-CN">拟合参数所用的实测数据没有收录。CC BY 4.0 的几行，我们改了什么写在最后一栏；这些文件可以使用、修改和分享，商业用途也可以，条件是写明作者、链接到来源和许可，并说明改动。CC BY 4.0：<a href="https://creativecommons.org/licenses/by/4.0/">https://creativecommons.org/licenses/by/4.0/</a></span><span class="sl"> / </span><span class="en" lang="en">The recordings behind the fitted parameters are not included. For CC BY 4.0 rows, what we changed is in the last column; you may use, change and share these files, commercially too, if you
+name the authors, link the source and the licence, and say what was changed. CC BY 4.0: <a href="https://creativecommons.org/licenses/by/4.0/">https://creativecommons.org/licenses/by/4.0/</a></span></span></p>
+<h2 id="third-party"><span class="bi h"><span class="zh" lang="zh-CN">第三方成果</span><span class="sl"> / </span><span class="en" lang="en">Third-party work</span></span> <a class="anchor" href="#third-party" aria-label="本节链接 / Link to this section">#</a></h2><p><span class="bi c"><span class="zh" lang="zh-CN">这个软件包用到了哪些他人的成果，依据什么条款。“重写”指代码由我们依据论文写成，没有取用旁边所列实现的代码。“改编”指部分内容沿用了那个实现的结构或细节，它的许可和版权随这些部分保留，文件开头两者都写明。没有使用 GPL、LGPL、非商业许可或许可不明的代码。数据文件列在 <a href="licences.html#data">DATA_LICENSES.md</a>。</span><span class="sl"> / </span><span class="en" lang="en">What this package owes to other people's work, and on what terms. &quot;Rewritten&quot; means that we wrote the code from the publication and took no code
+from the implementation named beside it. &quot;Adapted&quot; means that parts follow the structure or the details of that implementation; its licence and
+copyright then stay with those parts, and the header of the file names both. Nothing under the GPL, the LGPL, a non-commercial licence or an unknown licence
+was used. Data files are listed in <a href="licences.html#data">DATA_LICENSES.md</a>.</span></span></p>
+<h3 id="dreamerv3-mit-adapted"><span class="bi h"><span class="zh" lang="zh-CN">DreamerV3（MIT）：改编</span><span class="sl"> / </span><span class="en" lang="en">DreamerV3 (MIT): adapted</span></span> <a class="anchor" href="#dreamerv3-mit-adapted" aria-label="本节链接 / Link to this section">#</a></h3>
+<p><span class="bi c"><span class="zh" lang="zh-CN"><code class="long">physical_<wbr>gym/<wbr>mbrl/<wbr>dreamer.<wbr>py</code> 改编自 <a href="https://github.com/danijar/dreamerv3">https://github.com/danijar/dreamerv3</a>。改动：用纯 JAX 函数重写，不用原来的网络库；只支持向量观测；模型更小，批的形状、学习率和进度安排不同；可选动作保持、已知时钟和更小的动作噪声。完整清单在文件的说明里。</span><span class="sl"> / </span><span class="en" lang="en"><code class="long">physical_<wbr>gym/<wbr>mbrl/<wbr>dreamer.<wbr>py</code> is adapted from <a href="https://github.com/danijar/dreamerv3">https://github.com/danijar/dreamerv3</a>. Changes: written again as pure JAX functions without the network
+library of the original; vector observations only; a smaller model, other batch shapes, learning rate and schedule; optional held actions, known clock and
+smaller action noise. The docstring of the file has the full list.</span></span></p>
+<div class="code"><pre tabindex="0"><code>Copyright (c) 2024 Danijar Hafner
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</code></pre></div><h3 id="td-mpc2-mit-adapted"><span class="bi h"><span class="zh" lang="zh-CN">TD-MPC2（MIT）：改编</span><span class="sl"> / </span><span class="en" lang="en">TD-MPC2 (MIT): adapted</span></span> <a class="anchor" href="#td-mpc2-mit-adapted" aria-label="本节链接 / Link to this section">#</a></h3>
+<p><span class="bi c"><span class="zh" lang="zh-CN"><code>physical_gym/mbrl/tdmpc.py</code> 改编自 <a href="https://github.com/nicklashansen/tdmpc2">https://github.com/nicklashansen/tdmpc2</a>。改动：用 JAX 重写（原版用 PyTorch）；只做单任务；观测标准化、奖励缩放；折扣取环境的值；可选动作保持、历史、时钟和奖励塑形。完整清单在文件的说明里。</span><span class="sl"> / </span><span class="en" lang="en"><code>physical_gym/mbrl/tdmpc.py</code> is adapted from <a href="https://github.com/nicklashansen/tdmpc2">https://github.com/nicklashansen/tdmpc2</a>. Changes: written again in JAX (the original uses PyTorch); one task
+only; standardised observations and scaled rewards; the discount of the environment; optional held actions, history, clock and shaping. The docstring of the
+file has the full list.</span></span></p>
+<div class="code"><pre tabindex="0"><code>MIT License
+Copyright (c) Nicklas Hansen (2023).
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</code></pre></div><h3 id="rewritten-code"><span class="bi h"><span class="zh" lang="zh-CN">重写的代码</span><span class="sl"> / </span><span class="en" lang="en">Rewritten code</span></span> <a class="anchor" href="#rewritten-code" aria-label="本节链接 / Link to this section">#</a></h3>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">部分（位于 <code>physical_gym/</code> 下）</span><span class="sl"> / </span><span class="en" lang="en">Part (below <code>physical_gym/</code>)</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">依据</span><span class="sl"> / </span><span class="en" lang="en">Follows</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">我们知道的实现</span><span class="sl"> / </span><span class="en" lang="en">Implementations we know of</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">关系</span><span class="sl"> / </span><span class="en" lang="en">Relation</span></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>envs/classic/cartpole.py</code>, <code>pendulum.py</code>, <code>mountain_car.py</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">Barto、Sutton、Anderson 1983；均匀杆的方程；Moore 1990</span><span class="sl"> / </span><span class="en" lang="en">Barto, Sutton and Anderson 1983; equation of a uniform rod; Moore 1990</span></span></td>
+<td><a href="https://github.com/Farama-Foundation/Gymnasium">Gymnasium</a> (MIT, Copyright (c) 2016 OpenAI, Copyright (c) 2022 Farama Foundation)</td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">重写；<code>CartPole-v1</code>、<code>Pendulum-v1</code>、<code>MountainCar-v0</code>、<code>MountainCarContinuous-v0</code> 的常数、限幅、奖励和空间有意与 Gymnasium 相同</span><span class="sl"> / </span><span class="en" lang="en">rewritten; the constants, limits, rewards and spaces of <code>CartPole-v1</code>, <code>Pendulum-v1</code>, <code>MountainCar-v0</code> and <code>MountainCarContinuous-v0</code> are Gymnasium's, on purpose</span></span></td>
+</tr>
+<tr>
+<td><code>envs/classic/acrobot.py</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">Sutton 和 Barto，<em>Reinforcement Learning: An Introduction</em>，acrobot 一例</span><span class="sl"> / </span><span class="en" lang="en">Sutton and Barto, <em>Reinforcement Learning: An Introduction</em>, the acrobot example</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">Gymnasium 的 <code>Acrobot-v1</code>，源自 RLPy（BSD-3-Clause，Copyright 2013, RLPy）</span><span class="sl"> / </span><span class="en" lang="en">Gymnasium's <code>Acrobot-v1</code>, which comes from RLPy (BSD-3-Clause, Copyright 2013, RLPy)</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">重写；常数、限幅、奖励和空间与 <code>Acrobot-v1</code> 相同</span><span class="sl"> / </span><span class="en" lang="en">rewritten; constants, limits, reward and spaces are those of <code>Acrobot-v1</code></span></span></td>
+</tr>
+<tr>
+<td><code>compat/</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">Gymnasium 的接口；纯函数 <code>reset</code> 和 <code>step</code>，参数显式传入</span><span class="sl"> / </span><span class="en" lang="en">interface of Gymnasium; pure <code>reset</code> and <code>step</code> with explicit parameters</span></span></td>
+<td>Gymnasium (MIT); <a href="https://github.com/RobertTLange/gymnax">gymnax</a> (Apache-2.0)</td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">重写；包装器的名字和含义沿用 Gymnasium，参数顺序与 gymnax 不同</span><span class="sl"> / </span><span class="en" lang="en">rewritten; names and meaning of the wrappers follow Gymnasium, the argument order differs from gymnax</span></span></td>
+</tr>
+<tr>
+<td><code>train/ppo.py</code>, <code>train/networks.py</code>, <code>mbrl/ppo_recurrent.py</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">Schulman 等，arXiv:1707.06347</span><span class="sl"> / </span><span class="en" lang="en">Schulman et al., arXiv:1707.06347</span></span></td>
+<td><a href="https://github.com/luchris429/purejaxrl">PureJaxRL</a> (Apache-2.0)</td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">重写；把环境和学习算法编译成一个程序，这个想法来自 PureJaxRL</span><span class="sl"> / </span><span class="en" lang="en">rewritten; the idea of compiling environment and learner into one program is PureJaxRL's</span></span></td>
+</tr>
+<tr>
+<td><code>train/sac.py</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">Haarnoja 等，arXiv:1812.05905</span><span class="sl"> / </span><span class="en" lang="en">Haarnoja et al., arXiv:1812.05905</span></span></td>
+<td></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">重写</span><span class="sl"> / </span><span class="en" lang="en">rewritten</span></span></td>
+</tr>
+<tr>
+<td><code>train/td3.py</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">Fujimoto 等，arXiv:1802.09477</span><span class="sl"> / </span><span class="en" lang="en">Fujimoto et al., arXiv:1802.09477</span></span></td>
+<td><a href="https://github.com/sfujim/TD3">TD3</a> (MIT)</td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">重写</span><span class="sl"> / </span><span class="en" lang="en">rewritten</span></span></td>
+</tr>
+<tr>
+<td><code>mbrl/shac.py</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">Xu 等，arXiv:2204.07137</span><span class="sl"> / </span><span class="en" lang="en">Xu et al., arXiv:2204.07137</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">作者的代码是非商业许可，没有使用</span><span class="sl"> / </span><span class="en" lang="en">the authors' code has a non-commercial licence and was not used</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">依据论文重写</span><span class="sl"> / </span><span class="en" lang="en">rewritten from the paper</span></span></td>
+</tr>
+<tr>
+<td><code>mbrl/mbpo.py</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">Janner 等，arXiv:1906.08253</span><span class="sl"> / </span><span class="en" lang="en">Janner et al., arXiv:1906.08253</span></span></td>
+<td><a href="https://github.com/jannerm/mbpo">mbpo</a> (MIT)</td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">重写</span><span class="sl"> / </span><span class="en" lang="en">rewritten</span></span></td>
+</tr>
+<tr>
+<td><code>mbrl/pets.py</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">Chua 等，arXiv:1805.12114</span><span class="sl"> / </span><span class="en" lang="en">Chua et al., arXiv:1805.12114</span></span></td>
+<td><a href="https://github.com/kchua/handful-of-trials">handful-of-trials</a> (MIT, Copyright (c) 2019 Kurtland Chua)</td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">重写；论文没有给出的设置，取作者 cart-pole 配置里的值</span><span class="sl"> / </span><span class="en" lang="en">rewritten; settings the paper does not print are the values of the authors' cart-pole configuration</span></span></td>
+</tr>
+<tr>
+<td><code>mbrl/planners.py</code>, <code>planning.py</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">CEM 依 Chua 等；iCEM，Pinneri 等，arXiv:2008.06389；MPPI，Williams 等，arXiv:1707.02342</span><span class="sl"> / </span><span class="en" lang="en">CEM as in Chua et al.; iCEM, Pinneri et al., arXiv:2008.06389; MPPI, Williams et al., arXiv:1707.02342</span></span></td>
+<td><a href="https://github.com/martius-lab/iCEM">iCEM</a> (MIT)</td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">重写</span><span class="sl"> / </span><span class="en" lang="en">rewritten</span></span></td>
+</tr>
+<tr>
+<td><code>correction.py</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">在控制器之上学习：Silver 等，arXiv:1812.06298；Johannink 等，arXiv:1812.03201</span><span class="sl"> / </span><span class="en" lang="en">learning on top of a controller: Silver et al., arXiv:1812.06298; Johannink et al., arXiv:1812.03201</span></span></td>
+<td></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">重写</span><span class="sl"> / </span><span class="en" lang="en">rewritten</span></span></td>
+</tr>
+<tr>
+<td><code>assim/</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">教科书滤波器：扩展和集合卡尔曼滤波、变分平滑</span><span class="sl"> / </span><span class="en" lang="en">textbook filters: extended and ensemble Kalman filter, variational smoothing</span></span></td>
+<td></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自己写的代码</span><span class="sl"> / </span><span class="en" lang="en">our own code</span></span></td>
+</tr>
+<tr>
+<td><code>envs/adaptive_optics/</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">公开发表的公式，逐条列在 <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/sources.md">sources.md</a></span><span class="sl"> / </span><span class="en" lang="en">published formulas, one by one in <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/sources.md">sources.md</a></span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN"><a href="https://github.com/ehpor/hcipy">HCIPy</a> 0.7.1（MIT，Copyright (c) 2018 Emiel H. Por）：只运行来比对，没有收录</span><span class="sl"> / </span><span class="en" lang="en"><a href="https://github.com/ehpor/hcipy">HCIPy</a> 0.7.1 (MIT, Copyright (c) 2018 Emiel H. Por): only run for comparison, not included</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">自己写的代码；交互矩阵是数据文件，许可 CC BY 4.0</span><span class="sl"> / </span><span class="en" lang="en">our own code; the interaction matrix is a data file under CC BY 4.0</span></span></td>
+</tr>
+<tr>
+<td><code class="long">envs/<wbr>adaptive_<wbr>optics/<wbr>lqg.<wbr>py</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">教科书 LQG 控制，用自回归模型</span><span class="sl"> / </span><span class="en" lang="en">textbook LQG control on an autoregressive model</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">黎卡提方程由 SciPy 求解</span><span class="sl"> / </span><span class="en" lang="en">the Riccati equation is solved by SciPy</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">自己写的代码</span><span class="sl"> / </span><span class="en" lang="en">our own code</span></span></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="packages-installed-separately"><span class="bi h"><span class="zh" lang="zh-CN">另行安装的软件包</span><span class="sl"> / </span><span class="en" lang="en">Packages installed separately</span></span> <a class="anchor" href="#packages-installed-separately" aria-label="本节链接 / Link to this section">#</a></h3>
+<p><span class="bi c"><span class="zh" lang="zh-CN"><a href="https://github.com/jax-ml/jax">JAX</a>（Apache-2.0）、<a href="https://numpy.org">NumPy</a>（BSD-3-Clause）和 <a href="https://scipy.org">SciPy</a>（BSD-3-Clause）。测试和 NumPy 适配器还用到 Gymnasium（MIT），测试用到 pytest（MIT），画影片的脚本用到 Matplotlib（自有的 BSD 式许可）。这些都没有收录在这里。</span><span class="sl"> / </span><span class="en" lang="en"><a href="https://github.com/jax-ml/jax">JAX</a> (Apache-2.0), <a href="https://numpy.org">NumPy</a> (BSD-3-Clause) and <a href="https://scipy.org">SciPy</a> (BSD-3-Clause).
+The tests and the NumPy adapters also use Gymnasium (MIT), the tests pytest (MIT), and the script that draws the film Matplotlib (its own BSD-style licence).
+None of them is included here.</span></span></p>
+<h2 id="this-website"><span class="bi h"><span class="zh" lang="zh-CN">关于本网站</span><span class="sl"> / </span><span class="en" lang="en">This website</span></span> <a class="anchor" href="#this-website" aria-label="本节链接 / Link to this section">#</a></h2><p><span class="bi c"><span class="zh" lang="zh-CN">所有文件都由本站提供，不连接任何第三方服务器。各许可全文：<a href="assets/LICENSES.txt">LICENSES.txt</a>。</span><span class="sl"> / </span><span class="en" lang="en">All files are served from this site; no third-party server is contacted. The full texts of the licences: <a href="assets/LICENSES.txt">LICENSES.txt</a>.</span></span></p><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table><thead><tr><th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">网站组成部分</span><span class="sl"> / </span><span class="en" lang="en">Part of the site</span></span></th><th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">版本</span><span class="sl"> / </span><span class="en" lang="en">Version</span></span></th><th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">许可</span><span class="sl"> / </span><span class="en" lang="en">Licence</span></span></th><th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">版权</span><span class="sl"> / </span><span class="en" lang="en">Copyright</span></span></th></tr></thead><tbody><tr><td><b>Source Serif 4</b> <span class="bi l"><span class="zh" lang="zh-CN">字体</span><span class="sl"> / </span><span class="en" lang="en">font</span></span></td><td>5.2.9</td><td>SIL OFL 1.1</td><td><span class="nm" lang="en">Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif)</span></td></tr><tr><td><b>Source Sans 3</b> <span class="bi l"><span class="zh" lang="zh-CN">字体</span><span class="sl"> / </span><span class="en" lang="en">font</span></span></td><td>5.2.9</td><td>SIL OFL 1.1</td><td><span class="nm" lang="en"><span lang="en">Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.</span></span></td></tr><tr><td><b>three.js</b> <span class="bi l"><span class="zh" lang="zh-CN">三维视图</span><span class="sl"> / </span><span class="en" lang="en">three-dimensional views</span></span></td><td>0.170.0</td><td>MIT</td><td><span class="nm" lang="en">Copyright © 2010-2024 three.js authors</span></td></tr></tbody></table></div><p><span class="bi c"><span class="zh" lang="zh-CN">本站的文字、图、影片和三维录制数据是我们自己做的，许可与代码相同。自适应光学的画面由上表的交互矩阵算出，同时适用它的许可和署名：T. Gomes 等，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>，CC BY 4.0。</span><span class="sl"> / </span><span class="en" lang="en">Text, drawings, films and three-dimensional recordings of this site are our own work, under the licence of the code. Pictures of adaptive optics are computed from the interaction matrix in the table above and carry its licence and credit too: T. Gomes et al., <a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>, CC BY 4.0.</span></span></p></main></div>
+<footer><div><p><span class="bi h"><span class="zh" lang="zh-CN">源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</span><span class="sl"> / </span><span class="en" lang="en">Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</span></span></p><p><span class="bi l"><span class="zh" lang="zh-CN">代码</span><span class="sl"> / </span><span class="en" lang="en">Code</span></span>：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 <span class="bi l"><span class="zh" lang="zh-CN">数据</span><span class="sl"> / </span><span class="en" lang="en">Data</span></span>：CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>。 <a href="licences.html"><span class="bi l"><span class="zh" lang="zh-CN">数据与第三方许可</span><span class="sl"> / </span><span class="en" lang="en">Data and third-party licences</span></span></a> · <a href="limitations.html"><span class="bi l"><span class="zh" lang="zh-CN">局限</span><span class="sl"> / </span><span class="en" lang="en">Limitations</span></span></a> · <a href="index.html#cite"><span class="bi l"><span class="zh" lang="zh-CN">引用</span><span class="sl"> / </span><span class="en" lang="en">Cite</span></span></a></p><p><span class="bi l"><span class="zh" lang="zh-CN">网页由仓库里的文件生成</span><span class="sl"> / </span><span class="en" lang="en">Generated from the files of the repository</span></span>，<span class="bi l"><span class="zh" lang="zh-CN">版本</span><span class="sl"> / </span><span class="en" lang="en">version</span></span> 0.2.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/DATA_LICENSES.md">DATA_LICENSES.md</a>、<a href="https://github.com/kelvinfkr/physical_gym/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>、<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">LICENSE</a>。</p></div></footer>
+<script type="application/json" id="zh">{"Copy":"复制 / Copy","Copied":"已复制 / Copied"}</script>
+<script type="module" src="assets/site.20e0ac66.js"></script></body></html>

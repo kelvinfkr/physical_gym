@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physical Gym: physics environments in pure JAX for model-based and model-free reinforcement learning</title><meta name="description" content="physics environments in pure JAX for model-based and model-free reinforcement learning"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/en/"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/"><meta property="og:title" content="Physical Gym"><meta property="og:description" content="physics environments in pure JAX for model-based and model-free reinforcement learning"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/en/"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="en_US">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/source-serif-4-400-normal.02194deb.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-serif-4-600-normal.f2b7e1cf.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.98fe2d55.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'en';u.searchParams.delete('lang');if(w in S&&w!=='en')location.replace('../'+S[w]+'index.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class="home"><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="Main"><a href="index.html" aria-current="page">Overview</a><a href="environments/index.html">Environments</a><a href="algorithms.html">Algorithms</a><a href="leaderboard.html">Leaderboard</a><a href="protocol.html">Protocol</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../index.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/index.html" data-l="zh" lang="zh-CN">中文</a><a href="../en/index.html" data-l="en" lang="en" aria-current="true">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="Dark theme" title="Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout">
+<main id="main"><div class="title"><h1>Physical Gym</h1><p class="sub">Physical reinforcement-learning environments written in JAX; the whole training loop runs on the GPU. A controller sees only sensor readings. Each main environment also comes with a twin, a model with known errors, which you may use to estimate the state, to plan or to train.</p><p class="by">Kairui Feng</p>
+<p class="links"><a href="https://github.com/kelvinfkr/physical_gym">Code</a><a href="environments/index.html">Environments</a><a href="api.html">Documentation</a><a href="leaderboard.html">Leaderboard</a><a href="https://kelvinfkr.github.io/physical_gym_gallery/">Physical Gym Gallery</a><a href="#cite">Cite</a></p>
+<div class="code install"><pre tabindex="0" aria-label="Install"><code>git clone https://github.com/kelvinfkr/physical_gym &amp;&amp; cd physical_gym &amp;&amp; pip install -e .</code></pre></div><p class="terms">Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission. <a href="licences.html">Licence</a></p></div>
+<div class="wide-fig teaser"><div class="films one"><figure class="film"><button type="button" aria-pressed="false" style="aspect-ratio:1280/720" aria-label="Play or pause the film: Adaptive optics"><video muted loop playsinline preload="none" width="1280" height="720" poster="../assets/adaptive_optics-large.d4240b17.webp"><source src="../assets/adaptive_optics-large.c0b28e54.mp4" type="video/mp4"><source src="../assets/adaptive_optics-large.f7c11f63.webm" type="video/webm"></video><span class="tri" aria-hidden="true"></span></button><figcaption><b><a href="environments/adaptive_optics.html">Adaptive optics</a></b> Flatten a turbulent wavefront with a deformable mirror, 500 times a second</figcaption></figure></div><p class="cap"><b>Figure 1.</b> The tuned rule at work, one simulated episode: the first that seed <span>0</span> draws, not a selected one. Point at the picture or tap it to play. The wave that arrives through turbulent air, minus the mirror, is what is left. Below: the image of the star without and with the mirror and, between them, all that the policy sees, the slope of the wave at each lenslet.</p></div>
+<section class="abstract" aria-labelledby="abstract"><h2 id="abstract">Abstract</h2><p>Physical Gym is a set of physics simulations for reinforcement learning, written in JAX. Model-free and model-based methods can be
+trained on them directly. Each environment has two versions: the <em>plant</em>, which is the system to be controlled, and the <em>twin</em>, an
+approximate model of it whose errors are registered. Policies are scored on the plant and every step there is counted; the twin may be
+used without limit. A policy does not get the state of the plant. It gets simulated sensor readings with noise, delay and gaps, or an
+estimate of the state that the twin computes from those readings. Each environment has a validation card, which also lists the checks that
+failed, and baselines: tuned rules, model predictive control, model-free and model-based learning. A learned policy that scores below a
+rule stays in the table.</p>
+</section>
+<figure class="wide-fig"><svg class="wide loop" viewBox="0 0 880 316" role="img" aria-label="Plant, instruments, state reconstruction and policy form a loop. The twin feeds the reconstruction and the policy."><defs><marker id="m1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 .8 7 4 0 7.2z" class="tip"/></marker></defs>
+<text x="10" y="16" class="side">costly side: steps are counted</text>
+<g class="plant"><rect x="10" y="58" width="176" height="84" rx="3"/><text x="98" y="83" class="h">Plant</text><text x="98" y="104">hidden state, scored,</text><text x="98" y="121">every step counted</text></g><g class="neutral"><rect x="236" y="58" width="170" height="84" rx="3"/><text x="321" y="83" class="h">Instruments</text><text x="321" y="104">noise, delay,</text><text x="321" y="121">missing readings</text></g><g class="neutral"><rect x="456" y="58" width="194" height="84" rx="3"/><text x="553" y="83" class="h">State reconstruction</text><text x="553" y="104">belief: mean and</text><text x="553" y="121">uncertainty</text></g><g class="neutral"><rect x="700" y="58" width="170" height="84" rx="3"/><text x="785" y="83" class="h">Policy</text><text x="785" y="104">rule, planner</text><text x="785" y="121">or network</text></g>
+<g class="flow"><path d="M186 100H234" marker-end="url(#m1)"/><path d="M406 100H454" marker-end="url(#m1)"/><path d="M650 100H698" marker-end="url(#m1)"/><path d="M785 58V32H98V56" marker-end="url(#m1)"/></g>
+<text x="441" y="26" class="lab">action</text>
+<path class="cut" d="M10 176H870"/>
+<g class="twin"><rect x="456" y="226" width="414" height="66" rx="3"/><text x="663" y="251" class="h">Twin</text><text x="663" y="272">mechanistic model, registered errors, free to use</text></g>
+<g class="flow tw"><path d="M553 226V144" marker-end="url(#m1)"/><path d="M795 226V144" marker-end="url(#m1)"/></g><path class="mis" d="M98 142V259H454"/>
+<text x="545" y="204" class="lab e">predicts the readings</text><text x="787" y="196" class="lab e">planning, gradients,</text><text x="787" y="213" class="lab e">imagined training</text><text x="276" y="250" class="lab">registered mismatch</text><text x="10" y="311" class="side">free side: use without limit</text></svg><svg class="tall loop" viewBox="0 0 350 590" role="img" aria-label="Plant, instruments, state reconstruction and policy form a loop. The twin feeds the reconstruction and the policy."><defs><marker id="m2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 .8 7 4 0 7.2z" class="tip"/></marker></defs>
+<text x="6" y="16" class="side">costly side: steps are counted</text>
+<g class="plant"><rect x="56" y="34" width="190" height="80" rx="3"/><text x="151" y="59" class="h">Plant</text><text x="151" y="80">hidden state, scored,</text><text x="151" y="97">every step counted</text></g><g class="neutral"><rect x="56" y="144" width="190" height="80" rx="3"/><text x="151" y="169" class="h">Instruments</text><text x="151" y="190">noise, delay,</text><text x="151" y="207">missing readings</text></g><g class="neutral"><rect x="56" y="254" width="190" height="80" rx="3"/><text x="151" y="279" class="h">State reconstruction</text><text x="151" y="300">belief: mean and</text><text x="151" y="317">uncertainty</text></g><g class="neutral"><rect x="56" y="364" width="190" height="80" rx="3"/><text x="151" y="389" class="h">Policy</text><text x="151" y="410">rule, planner</text><text x="151" y="427">or network</text></g>
+<g class="flow"><path d="M151 114V142" marker-end="url(#m2)"/><path d="M151 224V252" marker-end="url(#m2)"/><path d="M151 334V362" marker-end="url(#m2)"/><path d="M56 404H22V74H54" marker-end="url(#m2)"/></g><text x="16" y="239" class="lab" transform="rotate(-90 16 239)">action</text>
+<path class="cut" d="M6 472H344"/>
+<g class="twin"><rect x="6" y="498" width="338" height="62" rx="3"/><text x="175" y="523" class="h">Twin</text><text x="175" y="544">mechanistic model, registered errors, free to use</text></g>
+<g class="flow tw"><path d="M272 498V404H248" marker-end="url(#m2)"/><path d="M272 404V294H248" marker-end="url(#m2)"/></g><path class="mis" d="M246 74H310V496"/>
+<text x="6" y="581" class="side">free side: use without limit</text></svg><figcaption><b>Figure 2.</b> One control step. The policy sees instrument readings, or the state that the twin reconstructs from them, never the true state. Plant and twin share observations, actions and reward; their physics differ.</figcaption></figure>
+<div class="status"><p><strong>Status: early release.</strong> Physics environments are added one at a time, each with its validation card and baselines; the <a href="#environments">table</a> says which are here. A tutorial tank and five classic practice tasks come with them.</p>
+</div>
+<h2 id="install">Install <a class="anchor" href="#install" aria-label="Link to this section">#</a></h2><div class="code"><pre tabindex="0"><code><span class="k">git</span> clone https://github.com/kelvinfkr/physical_gym &amp;&amp; <span class="k">cd</span> physical_gym
+<span class="c"># needs jax, numpy and scipy (extra &quot;gymnasium&quot; for the NumPy adapters); for NVIDIA GPUs also: pip install &quot;jax[cuda12]&quot;</span>
+<span class="k">pip</span> install<span class="n"> -e</span> .</code></pre></div>
+<h2 id="two-minimal-examples">Two minimal examples <a class="anchor" href="#two-minimal-examples" aria-label="Link to this section">#</a></h2><h3 id="model-free">Model-free: learn on the plant <a class="anchor" href="#model-free" aria-label="Link to this section">#</a></h3><div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+policy, log = pg.learn(<span class="s">&quot;toy-tank-v1&quot;</span>, algo=<span class="s">&quot;ppo&quot;</span>, steps=<span class="n">500_000</span>)
+<span class="k">print</span>(pg.evaluate(<span class="s">&quot;toy-tank-v1&quot;</span>, policy, episodes=<span class="n">256</span>)[<span class="s">&quot;return_mean&quot;</span>], log[<span class="s">&quot;plant_steps&quot;</span>])</code></pre></div>
+<h3 id="model-based">Model-based: learn inside the twin, use no plant steps <a class="anchor" href="#model-based" aria-label="Link to this section">#</a></h3><div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+<span class="c"># what the twin gets wrong</span>
+<span class="k">print</span>(pg.mismatch(<span class="s">&quot;toy-tank-v1&quot;</span>))
+<span class="c"># gradients through the twin's physics</span>
+policy, log = pg.learn(<span class="s">&quot;toy-tank-v1&quot;</span>, algo=<span class="s">&quot;shac&quot;</span>, steps=<span class="n">1_000_000</span>)
+<span class="c"># 0 plant steps</span>
+<span class="k">print</span>(pg.evaluate(<span class="s">&quot;toy-tank-v1&quot;</span>, policy, episodes=<span class="n">256</span>)[<span class="s">&quot;return_mean&quot;</span>], log[<span class="s">&quot;plant_steps&quot;</span>])</code></pre></div><p><code class="long">python examples/<wbr>model_<wbr>free.<wbr>py</code> and <code class="long">python examples/<wbr>model_<wbr>based.<wbr>py</code> run these two next to the baselines. On the same 256 plant
+episodes, learned policies with five training seeds each, mean (range):</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Policy</th>
+<th scope="col">Model</th>
+<th scope="col">Plant steps to learn</th>
+<th scope="col">Return</th>
+<th scope="col">Worst 5%</th>
+<th scope="col">Episodes with overflow</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>random</td>
+<td>no</td>
+<td class="n">0</td>
+<td class="n">−37.3</td>
+<td class="n">−50.4</td>
+<td class="n">56%</td>
+</tr>
+<tr>
+<td>tuned rule</td>
+<td>no</td>
+<td>tuned on the plant, up to 3.6 million</td>
+<td class="n">−7.6</td>
+<td class="n">−48.4</td>
+<td class="n">17%</td>
+</tr>
+<tr>
+<td>twin MPC</td>
+<td>twin</td>
+<td class="n">0</td>
+<td class="n">−8.5</td>
+<td class="n">−49.9</td>
+<td class="n">20%</td>
+</tr>
+<tr>
+<td>PPO</td>
+<td>no</td>
+<td class="n">499,712</td>
+<td>−9.8 (−13.0 to −7.8)</td>
+<td>−49.6 (−50.0 to −48.8)</td>
+<td>24% (19% to 29%)</td>
+</tr>
+<tr>
+<td>SHAC</td>
+<td>twin</td>
+<td><strong>0</strong> (999,424 in the twin)</td>
+<td>−7.4 (−7.5 to −7.4)</td>
+<td>−49.1 (−49.2 to −49.0)</td>
+<td>17% (17% to 18%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is a <strong>demonstration on a toy problem</strong>, not a benchmark result (<code class="long">python scripts/<wbr>measure_<wbr>readme_<wbr>table.<wbr>py</code>). Learned policies are scored
+without exploration noise. The table was measured with version 0.1.1; a second run with 0.2.0 gave −9.7 for PPO and −7.4 for SHAC (training does not repeat to the last digit). SHAC reaches the tuned rule without touching the plant; PPO differs from seed to seed and needs more steps. Twin MPC beats the rule on episodes of the twin (−4.9 against −5.7) but not on the plant, whose
+valve differs from the one it plans with. Even good policies overflow in some episodes, because an unlucky
+inflow can exceed what the valve lets out. Each script takes about a minute on a CPU.</p>
+<h2 id="results">Results <a class="anchor" href="#results" aria-label="Link to this section">#</a></h2><p><strong>The official evaluation is being run on 23 December 2026</strong>; its results come with the next version. Until then only the controllers without learning
+have numbers here, from 512 development episodes. <strong>These are not official results.</strong></p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"><code>adaptive-optics-v1</code></th>
+<th scope="col">Return, development episodes, not official</th>
+<th scope="col">Minus <code>rule</code>, same episodes</th>
+<th scope="col">Plant steps used to choose settings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>twin_mpc</code>: predictive control in the twin</td>
+<td>−376.2 [−387.5, −365.7]</td>
+<td>+34.0 [+32.9, +35.1]</td>
+<td class="n">0</td>
+</tr>
+<tr>
+<td><code>lqg</code>: Kalman filter and prediction, settings from the twin</td>
+<td>−396.9 [−408.5, −386.1]</td>
+<td>+13.3 [+11.9, +14.7]</td>
+<td class="n">0</td>
+</tr>
+<tr>
+<td><code>rule</code>: minimum-variance control</td>
+<td>−410.2 [−422.4, −398.8]</td>
+<td></td>
+<td class="n">4,608,000</td>
+</tr>
+<tr>
+<td>PPO, recurrent PPO, SAC, TD3, SHAC, MBPO, iCEM, MPPI</td>
+<td>official evaluation in progress</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>TD-MPC2, DreamerV3, PETS</td>
+<td>not run yet</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Brackets are 95% intervals over episodes. On the small version with 14 mirror modes PPO has a development result: it
+<a href="environments/adaptive_optics.html#baselines">does not reach the rule</a>. The rules of the evaluation: <a href="protocol.html">leaderboard/README.md</a>.</p>
+<p>The rules are in the <a href="protocol.html">evaluation protocol</a>.</p>
+<h2 id="environments">Environments <a class="anchor" href="#environments" aria-label="Link to this section">#</a></h2><figure class="wide-fig"><figcaption><b>Table 1.</b> The environments. Mismatches are the registered differences between plant and twin. The <a href="environments/index.html#validation-levels">validation levels</a> say what the physics was compared with.</figcaption><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table class="facts"><thead><tr><th scope="col">Environment</th><th scope="col">Observation values</th><th scope="col">Action values</th><th scope="col">Control interval</th><th scope="col">Longest episode, steps</th><th scope="col">Registered mismatches</th><th scope="col">Million steps/s, one GPU</th><th scope="col">Differentiable</th><th scope="col">Validation level</th></tr></thead><tbody><tr><th scope="row"><a href="environments/adaptive_optics.html">Adaptive optics</a><span class="ref">Flatten a turbulent wavefront with a deformable mirror, 500 times a second</span></th><td class="n"><span>256</span></td><td class="n"><span>60</span></td><td class="n"><span>0.002</span> s</td><td class="n"><span>1,000</span></td><td class="n"><span>8</span></td><td class="n"><span class="none">being re-measured</span></td><td>yes</td><td>V2</td></tr><tr><th scope="row"><a href="environments/toy_tank.html">Toy tank</a><span class="ref">Hold the level of a tank with an outlet valve while the gauge is slow, late and noisy</span></th><td class="n"><span>5</span></td><td class="n"><span>2</span></td><td class="n"><span>60</span> s</td><td class="n"><span>200</span></td><td class="n"><span>5</span></td><td class="n"><span class="none">not measured</span></td><td>yes</td><td>none</td></tr><tr class="coming"><th scope="row">Stratospheric balloon</th><td colspan="8" class="none">in preparation</td></tr><tr class="coming"><th scope="row">Rocket landing</th><td colspan="8" class="none">in preparation</td></tr><tr class="coming"><th scope="row">Battery fast charging</th><td colspan="8" class="none">in preparation</td></tr><tr class="coming"><th scope="row">Tokamak shape control</th><td colspan="8" class="none">in preparation</td></tr></tbody></table></div></figure><p>Every page states the equations, the source of the parameters and the registered errors of the twin. <code>CartPole-v1</code>, <code>Pendulum-v1</code>, <code>Acrobot-v1</code>, <code>MountainCar-v0</code>, <code>MountainCarContinuous-v0</code> are practice tasks with the constants of Gymnasium.</p>
+<h2 id="limitations">Limitations <a class="anchor" href="#limitations" aria-label="Link to this section">#</a></h2><ul>
+<li><strong>Every plant is a simulation.</strong> The plant stands for a real system and differs from the twin in registered ways. It is not the real
+system, and a policy that scores well here has not been shown to work on hardware.</li>
+<li><strong>The mismatch between plant and twin is designed.</strong> Some of it is informed by data and some is assumed; each page says which. A real
+model error can be of a kind that nobody registered.</li>
+<li><strong>Validation covers what could be compared.</strong> Quantities that no public data set measures stay unvalidated, and the page of the
+environment names them.</li>
+<li><strong>Returns cannot be compared between environments.</strong> Each reward has its own units and weights.</li>
+<li><strong>Coverage is small.</strong> Only environments listed as available can be run, and no ranking exists until the leaderboard has results.</li>
+</ul>
+<p>The <a href="limitations.html">limitations page</a> adds what is known to fail in each environment.</p>
+<h2 id="cite">How to cite <a class="anchor" href="#cite" aria-label="Link to this section">#</a></h2><p>If you use this software, please cite it as below, together with the sources listed on the page of the environment you used.</p><div class="code"><pre tabindex="0"><code>@software{physical_gym,
+  author  = {Feng, Kairui},
+  title   = {Physical Gym: physics environments in pure JAX for model-based and model-free reinforcement learning},
+  version = {0.2.0},
+  url     = {https://github.com/kelvinfkr/physical_gym}
+}</code></pre></div></main></div>
+<footer><div><p>Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</p><p>Code: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>. Data: CC BY 4.0, T. Gomes et al., <a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>. <a href="licences.html">Data and third-party licences</a> · <a href="limitations.html">Limitations</a> · <a href="index.html#cite">Cite</a></p><p>Generated from the files of the repository, version 0.2.0.</p></div></footer>
+<script type="module" src="../assets/site.20e0ac66.js"></script></body></html>

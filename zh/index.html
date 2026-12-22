@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physical Gym：纯 JAX 写成的物理环境，供有模型和无模型强化学习使用</title><meta name="description" content="纯 JAX 写成的物理环境，供有模型和无模型强化学习使用"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/zh/"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/"><meta property="og:title" content="Physical Gym"><meta property="og:description" content="纯 JAX 写成的物理环境，供有模型和无模型强化学习使用"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/zh/"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="zh_CN">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.98fe2d55.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'zh';u.searchParams.delete('lang');if(w in S&&w!=='zh')location.replace('../'+S[w]+'index.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class="home"><a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="主导航"><a href="index.html" aria-current="page">概览</a><a href="environments/index.html">环境</a><a href="algorithms.html">算法</a><a href="leaderboard.html">成绩榜</a><a href="protocol.html">评测规程</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../index.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/index.html" data-l="zh" lang="zh-CN" aria-current="true">中文</a><a href="../en/index.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题" title="浅色或深色"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout">
+<main id="main"><div class="title"><h1>Physical Gym</h1><p class="sub">用 JAX 写的物理强化学习环境，整个训练循环都在显卡上跑。控制器只看得到传感器读数。每个主要环境另带一个孪生模型，误差已知，可以拿来估计状态、做规划或训练。</p><p class="by">Kairui Feng</p>
+<p class="links"><a href="https://github.com/kelvinfkr/physical_gym">代码</a><a href="environments/index.html">环境</a><a href="api.html">文档</a><a href="leaderboard.html">成绩榜</a><a href="https://kelvinfkr.github.io/physical_gym_gallery/">Physical Gym Gallery</a><a href="#cite">引用</a></p>
+<div class="code install"><pre tabindex="0" aria-label="安装"><code>git clone https://github.com/kelvinfkr/physical_gym &amp;&amp; cd physical_gym &amp;&amp; pip install -e .</code></pre></div><p class="terms">源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。<a href="licences.html">许可</a></p></div>
+<div class="wide-fig teaser"><div class="films one"><figure class="film"><button type="button" aria-pressed="false" style="aspect-ratio:1280/720" aria-label="播放或暂停影片：自适应光学"><video muted loop playsinline preload="none" width="1280" height="720" poster="../assets/adaptive_optics-large-zh.dc36f14f.webp"><source src="../assets/adaptive_optics-large-zh.be3c1111.mp4" type="video/mp4"><source src="../assets/adaptive_optics-large-zh.27689d05.webm" type="video/webm"></video><span class="tri" aria-hidden="true"></span></button><figcaption><b><a href="environments/adaptive_optics.html">自适应光学</a></b>用变形镜压平湍流波前，每秒 500 次</figcaption></figure></div><p class="cap"><b>图 1</b> 调过的规则在控制，一个仿真回合：种子 <span>0</span> 抽到的第一个，没有挑选。把指针移到画面上，或点一下，即可播放。穿过湍流到达的波面，减去镜面的形状，就是剩下的误差。下方：不用镜子和用了镜子时星星的像；夹在中间的是策略能看到的全部信息，即每个微透镜处波面的斜率。</p></div>
+<section class="abstract" aria-labelledby="abstract"><h2 id="abstract">摘要</h2><p>Physical Gym 是一组给强化学习用的物理仿真，用 JAX 写成，无模型和有模型的方法都可以直接在上面训练。每个环境有两个版本：<em>装置</em>是要控制的系统；<em>孪生</em>是它的近似模型，误差已经登记。策略在装置上计分，在装置上走的每一步都计数；孪生可以不限量使用。策略拿不到装置的状态，只能拿到仿真的传感器读数（有噪声、有延迟、会缺测），或者孪生根据这些读数算出的状态估计。每个环境都有验证卡，没通过的检查也写在上面；还有基线：调过的规则、模型预测控制、无模型和有模型的学习方法。学出来的策略得分比规则低，也照样留在表里。</p>
+</section>
+<figure class="wide-fig"><svg class="wide loop" viewBox="0 0 880 316" role="img" aria-label="装置、仪表、状态重建、策略构成闭环；孪生供状态重建和策略使用。"><defs><marker id="m1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 .8 7 4 0 7.2z" class="tip"/></marker></defs>
+<text x="10" y="16" class="side">贵的一侧：步数计数</text>
+<g class="plant"><rect x="10" y="58" width="176" height="84" rx="3"/><text x="98" y="83" class="h">装置</text><text x="98" y="104">状态不可见，计分，</text><text x="98" y="121">每一步都计数</text></g><g class="neutral"><rect x="236" y="58" width="170" height="84" rx="3"/><text x="321" y="83" class="h">仪表</text><text x="321" y="104">有噪声、延迟、</text><text x="321" y="121">缺测</text></g><g class="neutral"><rect x="456" y="58" width="194" height="84" rx="3"/><text x="553" y="83" class="h">状态重建</text><text x="553" y="104">均值和</text><text x="553" y="121">不确定度</text></g><g class="neutral"><rect x="700" y="58" width="170" height="84" rx="3"/><text x="785" y="83" class="h">策略</text><text x="785" y="104">规则、规划</text><text x="785" y="121">或网络</text></g>
+<g class="flow"><path d="M186 100H234" marker-end="url(#m1)"/><path d="M406 100H454" marker-end="url(#m1)"/><path d="M650 100H698" marker-end="url(#m1)"/><path d="M785 58V32H98V56" marker-end="url(#m1)"/></g>
+<text x="441" y="26" class="lab">动作</text>
+<path class="cut" d="M10 176H870"/>
+<g class="twin"><rect x="456" y="226" width="414" height="66" rx="3"/><text x="663" y="251" class="h">孪生</text><text x="663" y="272">机理模型，误差已登记，可随意使用</text></g>
+<g class="flow tw"><path d="M553 226V144" marker-end="url(#m1)"/><path d="M795 226V144" marker-end="url(#m1)"/></g><path class="mis" d="M98 142V259H454"/>
+<text x="545" y="204" class="lab e">预测读数</text><text x="787" y="196" class="lab e">规划、求梯度、</text><text x="787" y="213" class="lab e">想象训练</text><text x="276" y="250" class="lab">登记过的失配</text><text x="10" y="311" class="side">免费的一侧：不限步数</text></svg><svg class="tall loop" viewBox="0 0 350 590" role="img" aria-label="装置、仪表、状态重建、策略构成闭环；孪生供状态重建和策略使用。"><defs><marker id="m2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 .8 7 4 0 7.2z" class="tip"/></marker></defs>
+<text x="6" y="16" class="side">贵的一侧：步数计数</text>
+<g class="plant"><rect x="56" y="34" width="190" height="80" rx="3"/><text x="151" y="59" class="h">装置</text><text x="151" y="80">状态不可见，计分，</text><text x="151" y="97">每一步都计数</text></g><g class="neutral"><rect x="56" y="144" width="190" height="80" rx="3"/><text x="151" y="169" class="h">仪表</text><text x="151" y="190">有噪声、延迟、</text><text x="151" y="207">缺测</text></g><g class="neutral"><rect x="56" y="254" width="190" height="80" rx="3"/><text x="151" y="279" class="h">状态重建</text><text x="151" y="300">均值和</text><text x="151" y="317">不确定度</text></g><g class="neutral"><rect x="56" y="364" width="190" height="80" rx="3"/><text x="151" y="389" class="h">策略</text><text x="151" y="410">规则、规划</text><text x="151" y="427">或网络</text></g>
+<g class="flow"><path d="M151 114V142" marker-end="url(#m2)"/><path d="M151 224V252" marker-end="url(#m2)"/><path d="M151 334V362" marker-end="url(#m2)"/><path d="M56 404H22V74H54" marker-end="url(#m2)"/></g><text x="16" y="239" class="lab" transform="rotate(-90 16 239)">动作</text>
+<path class="cut" d="M6 472H344"/>
+<g class="twin"><rect x="6" y="498" width="338" height="62" rx="3"/><text x="175" y="523" class="h">孪生</text><text x="175" y="544">机理模型，误差已登记，可随意使用</text></g>
+<g class="flow tw"><path d="M272 498V404H248" marker-end="url(#m2)"/><path d="M272 404V294H248" marker-end="url(#m2)"/></g><path class="mis" d="M246 74H310V496"/>
+<text x="6" y="581" class="side">免费的一侧：不限步数</text></svg><figcaption><b>图 2</b>一个控制步。策略看仪表读数，或者看孪生根据读数重建的状态，看不到真实状态。装置和孪生的观测、动作、奖励相同，物理不同。</figcaption></figure>
+<div class="status"><p><strong>现状：早期版本。</strong>物理环境逐个上线，每个都附验证卡和基线；已经上线的见<a href="#environments">环境表</a>。另有一个教学用的水箱环境和五个经典练习任务。</p>
+</div>
+<h2 id="install">安装 <a class="anchor" href="#install" aria-label="本节链接">#</a></h2><div class="code"><pre tabindex="0"><code><span class="k">git</span> clone https://github.com/kelvinfkr/physical_gym &amp;&amp; <span class="k">cd</span> physical_gym
+<span class="c"># needs jax, numpy and scipy (extra &quot;gymnasium&quot; for the NumPy adapters); for NVIDIA GPUs also: pip install &quot;jax[cuda12]&quot;</span>
+<span class="k">pip</span> install<span class="n"> -e</span> .</code></pre></div>
+<h2 id="two-minimal-examples">两个最小示例 <a class="anchor" href="#two-minimal-examples" aria-label="本节链接">#</a></h2><h3 id="model-free">无模型：在装置上学 <a class="anchor" href="#model-free" aria-label="本节链接">#</a></h3><div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+policy, log = pg.learn(<span class="s">&quot;toy-tank-v1&quot;</span>, algo=<span class="s">&quot;ppo&quot;</span>, steps=<span class="n">500_000</span>)
+<span class="k">print</span>(pg.evaluate(<span class="s">&quot;toy-tank-v1&quot;</span>, policy, episodes=<span class="n">256</span>)[<span class="s">&quot;return_mean&quot;</span>], log[<span class="s">&quot;plant_steps&quot;</span>])</code></pre></div>
+<h3 id="model-based">有模型：在孪生里学，不用装置步数 <a class="anchor" href="#model-based" aria-label="本节链接">#</a></h3><div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+<span class="c"># what the twin gets wrong</span>
+<span class="k">print</span>(pg.mismatch(<span class="s">&quot;toy-tank-v1&quot;</span>))
+<span class="c"># gradients through the twin's physics</span>
+policy, log = pg.learn(<span class="s">&quot;toy-tank-v1&quot;</span>, algo=<span class="s">&quot;shac&quot;</span>, steps=<span class="n">1_000_000</span>)
+<span class="c"># 0 plant steps</span>
+<span class="k">print</span>(pg.evaluate(<span class="s">&quot;toy-tank-v1&quot;</span>, policy, episodes=<span class="n">256</span>)[<span class="s">&quot;return_mean&quot;</span>], log[<span class="s">&quot;plant_steps&quot;</span>])</code></pre></div><p><code class="long">python examples/<wbr>model_<wbr>free.<wbr>py</code> 和 <code class="long">python examples/<wbr>model_<wbr>based.<wbr>py</code> 会把这两种做法与基线放在一起运行。同一组 256 个装置回合，学出来的策略各有五个训练种子，表中是均值（范围）：</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">策略</th>
+<th scope="col">用模型</th>
+<th scope="col">学习用的装置步数</th>
+<th scope="col">回报</th>
+<th scope="col">最差 5%</th>
+<th scope="col">溢流回合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>随机</td>
+<td>否</td>
+<td class="n">0</td>
+<td class="n">−37.3</td>
+<td class="n">−50.4</td>
+<td class="n">56%</td>
+</tr>
+<tr>
+<td>调过的规则</td>
+<td>否</td>
+<td>在装置上调参，至多 3.6 百万步</td>
+<td class="n">−7.6</td>
+<td class="n">−48.4</td>
+<td class="n">17%</td>
+</tr>
+<tr>
+<td>孪生 MPC</td>
+<td>孪生</td>
+<td class="n">0</td>
+<td class="n">−8.5</td>
+<td class="n">−49.9</td>
+<td class="n">20%</td>
+</tr>
+<tr>
+<td>PPO</td>
+<td>否</td>
+<td class="n">499,712</td>
+<td>−9.8（−13.0 到 −7.8）</td>
+<td>−49.6（−50.0 到 −48.8）</td>
+<td>24%（19% 到 29%）</td>
+</tr>
+<tr>
+<td>SHAC</td>
+<td>孪生</td>
+<td><strong>0</strong>（孪生里 999,424 步）</td>
+<td>−7.4（−7.5 到 −7.4）</td>
+<td>−49.1（−49.2 到 −49.0）</td>
+<td>17%（17% 到 18%）</td>
+</tr>
+</tbody>
+</table></div>
+<p>这是<strong>玩具问题上的演示</strong>，不是正式成绩（<code class="long">python scripts/<wbr>measure_<wbr>readme_<wbr>table.<wbr>py</code>）。学出来的策略评分时不加探索噪声。表中的数用 0.1.1 版测得；用 0.2.0 再跑一次，PPO 得 −9.7，SHAC 得 −7.4（训练不会逐位重复）。SHAC 没碰装置就追平了调过的规则；PPO 各个种子差别较大，还需要更多步数。孪生 MPC 在孪生的回合里赢了规则（−4.9 对 −5.7），到装置上却没赢，因为装置的阀门和它规划时用的不一样。再好的策略也有溢流的回合，因为进水碰巧偏大时，会超过阀门的排水能力。每个脚本在 CPU 上大约跑一分钟。</p>
+<h2 id="results">结果 <a class="anchor" href="#results" aria-label="本节链接">#</a></h2><p><strong>正式评测在 2026 年 12 月 23 日进行中</strong>，成绩随下一版发布。在此之前，这里只有不学习的控制器有数，来自 512 个开发用回合。<strong>这些不是正式成绩。</strong></p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"><code>adaptive-optics-v1</code></th>
+<th scope="col">回报（开发用回合，非正式）</th>
+<th scope="col">减去 <code>rule</code>，相同回合</th>
+<th scope="col">选设置用掉的装置步数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>twin_mpc</code>：在孪生里做预测控制</td>
+<td>−376.2 [−387.5, −365.7]</td>
+<td>+34.0 [+32.9, +35.1]</td>
+<td class="n">0</td>
+</tr>
+<tr>
+<td><code>lqg</code>：卡尔曼滤波加预测，设置在孪生上选</td>
+<td>−396.9 [−408.5, −386.1]</td>
+<td>+13.3 [+11.9, +14.7]</td>
+<td class="n">0</td>
+</tr>
+<tr>
+<td><code>rule</code>：最小方差控制</td>
+<td>−410.2 [−422.4, −398.8]</td>
+<td></td>
+<td class="n">4,608,000</td>
+</tr>
+<tr>
+<td>PPO、循环 PPO、SAC、TD3、SHAC、MBPO、iCEM、MPPI</td>
+<td>正式评测今天进行中</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>TD-MPC2，DreamerV3，PETS</td>
+<td>还没跑</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>方括号是对回合取的 95% 区间。PPO 在 14 个镜面模态的小版本上有一个开发成绩：<a href="environments/adaptive_optics.html#baselines">没有追上规则</a>。评测规则见 <a href="protocol.html">leaderboard/README.md</a>。</p>
+<p>规则见<a href="protocol.html">评测规程</a>。</p>
+<h2 id="environments">环境 <a class="anchor" href="#environments" aria-label="本节链接">#</a></h2><figure class="wide-fig"><figcaption><b>表 1</b>环境一览。“失配”指装置与孪生之间登记在册的差别。<a href="environments/index.html#validation-levels">验证等级</a>说明物理和什么比对过。</figcaption><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table class="facts"><thead><tr><th scope="col">环境</th><th scope="col">观测维数</th><th scope="col">动作维数</th><th scope="col">控制间隔</th><th scope="col">最长回合，步</th><th scope="col">登记的失配</th><th scope="col">百万步每秒，单 GPU</th><th scope="col">可微</th><th scope="col">验证等级</th></tr></thead><tbody><tr><th scope="row"><a href="environments/adaptive_optics.html">自适应光学</a><span class="ref">用变形镜压平湍流波前，每秒 500 次</span></th><td class="n"><span>256</span></td><td class="n"><span>60</span></td><td class="n"><span>0.002</span> 秒</td><td class="n"><span>1,000</span></td><td class="n"><span>8</span></td><td class="n"><span class="none">重测中</span></td><td>是</td><td>V2</td></tr><tr><th scope="row"><a href="environments/toy_tank.html">教学水箱</a><span class="ref">出口装阀门，把水箱液位稳住；液位计又慢又迟，还有噪声</span></th><td class="n"><span>5</span></td><td class="n"><span>2</span></td><td class="n"><span>60</span> 秒</td><td class="n"><span>200</span></td><td class="n"><span>5</span></td><td class="n"><span class="none">未测</span></td><td>是</td><td>无</td></tr><tr class="coming"><th scope="row">平流层气球</th><td colspan="8" class="none">准备中</td></tr><tr class="coming"><th scope="row">火箭着陆</th><td colspan="8" class="none">准备中</td></tr><tr class="coming"><th scope="row">电池快充</th><td colspan="8" class="none">准备中</td></tr><tr class="coming"><th scope="row">托卡马克位形控制</th><td colspan="8" class="none">准备中</td></tr></tbody></table></div></figure><p>每个环境页都写明方程、参数出处，以及孪生登记在册的误差。<code>CartPole-v1</code>、<code>Pendulum-v1</code>、<code>Acrobot-v1</code>、<code>MountainCar-v0</code>、<code>MountainCarContinuous-v0</code> 是练习任务，常数与 Gymnasium 相同。</p>
+<h2 id="limitations">局限 <a class="anchor" href="#limitations" aria-label="本节链接">#</a></h2><ul>
+<li><strong>所有装置都是仿真。</strong>装置代表一套真实系统，它与孪生的差别是登记过的，但它本身不是那套系统。在这里得分高，不等于在硬件上能用。</li>
+<li><strong>装置与孪生的失配是设计出来的。</strong>有的有数据依据，有的是假设，各环境页都写明了。真实的模型误差，可能是谁也没登记过的那一种。</li>
+<li><strong>能比对的才算验证过。</strong>没有公开数据可比的量就是没有验证，环境页会逐项点名。</li>
+<li><strong>不同环境的回报不能互相比较。</strong>各自的奖励有各自的单位和权重。</li>
+<li><strong>覆盖面还很小。</strong>只有标为“可用”的环境能运行；成绩榜有结果之前，没有任何排名。</li>
+</ul>
+<p><a href="limitations.html">局限页</a>还列出了每个环境已知会失效的地方。</p>
+<h2 id="cite">如何引用 <a class="anchor" href="#cite" aria-label="本节链接">#</a></h2><p>如果用到本软件，请按下面的格式引用，并同时引用所用环境页上列出的来源。</p><div class="code"><pre tabindex="0"><code>@software{physical_gym,
+  author  = {Feng, Kairui},
+  title   = {Physical Gym: physics environments in pure JAX for model-based and model-free reinforcement learning},
+  version = {0.2.0},
+  url     = {https://github.com/kelvinfkr/physical_gym}
+}</code></pre></div></main></div>
+<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>。 <a href="licences.html">数据与第三方许可</a> · <a href="limitations.html">局限</a> · <a href="index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.2.0。</p></div></footer>
+<script type="application/json" id="zh">{"Copy":"复制","Copied":"已复制"}</script>
+<script type="module" src="../assets/site.20e0ac66.js"></script></body></html>

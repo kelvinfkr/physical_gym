@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>教学水箱 · Physical Gym</title><meta name="description" content="出口装阀门，把水箱液位稳住；液位计又慢又迟，还有噪声。"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/zh/environments/toy_tank.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/environments/toy_tank.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/environments/toy_tank.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/environments/toy_tank.html"><meta property="og:title" content="教学水箱"><meta property="og:description" content="出口装阀门，把水箱液位稳住；液位计又慢又迟，还有噪声。"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/zh/environments/toy_tank.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="zh_CN">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="../../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../assets/site.98fe2d55.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'zh';u.searchParams.delete('lang');if(w in S&&w!=='zh')location.replace('../../'+S[w]+'environments/toy_tank.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class=""><a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="bar"><a class="brand" href="../index.html">Physical Gym</a><nav aria-label="主导航"><a href="../index.html">概览</a><a href="../environments/index.html" aria-current="page">环境</a><a href="../algorithms.html">算法</a><a href="../leaderboard.html">成绩榜</a><a href="../protocol.html">评测规程</a><a href="../api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../../environments/toy_tank.html" data-l="both" lang="zh-CN">双语</a><a href="../../zh/environments/toy_tank.html" data-l="zh" lang="zh-CN" aria-current="true">中文</a><a href="../../en/environments/toy_tank.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题" title="浅色或深色"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout has-toc"><nav class="toc" aria-label="本页内容"><p>本页内容</p><ul><li class="l2"><a href="#action">动作</a></li><li class="l2"><a href="#observation">观测</a></li><li class="l2"><a href="#reward">奖励</a></li><li class="l2"><a href="#physics">物理</a></li><li class="l2"><a href="#plant-and-twin">装置与孪生</a></li><li class="l2"><a href="#state-reconstruction">状态重建</a></li><li class="l2"><a href="#baselines">基线</a></li></ul></nav>
+<main id="main"><p class="crumb"><a href="index.html">环境</a></p><h1>教学水箱</h1><p class="ids"><span class="plant">装置</span> <code>toy-tank-v1</code> <span class="twin">孪生</span> <code>toy-tank-twin-v1</code></p><p><em>出口装阀门，把水箱液位稳住；液位计又慢又迟，还有噪声。</em></p>
+<p>教学用环境。笔记本电脑上几秒就能跑完，而且整套接口都会用到。它<strong>没有做过任何验证</strong>，也不上成绩榜。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>控制间隔，回合长度</td>
+<td>60 秒，200 步</td>
+</tr>
+<tr>
+<td>观测，动作</td>
+<td>5 个值；1 个连续 + 1 个离散</td>
+</tr>
+<tr>
+<td>可微</td>
+<td>是</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="action">动作 <a class="anchor" href="#action" aria-label="本节链接">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">名称</th>
+<th scope="col">范围</th>
+<th scope="col">单位</th>
+<th scope="col">含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>valve</code></td>
+<td>0 到 1</td>
+<td class="n">1</td>
+<td>出口阀开度</td>
+</tr>
+<tr>
+<td><code>measure</code></td>
+<td>0 或 1</td>
+<td></td>
+<td>取 1 表示花钱多读一次液位计</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="observation">观测 <a class="anchor" href="#observation" aria-label="本节链接">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">名称</th>
+<th scope="col">单位</th>
+<th scope="col">含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>level</code></td>
+<td>m</td>
+<td>最近一次报出的液位读数：每 5 步采样一次，迟 2 步报出，噪声 0.03 m</td>
+</tr>
+<tr>
+<td><code>level_age</code></td>
+<td>s</td>
+<td>距该读数采样过了多久</td>
+</tr>
+<tr>
+<td><code>level_valid</code></td>
+<td></td>
+<td>首次报出之前为 0</td>
+</tr>
+<tr>
+<td><code>valve_last</code></td>
+<td class="n">1</td>
+<td>上一步的阀门开度</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td class="n">1</td>
+<td>回合进行到的比例</td>
+</tr>
+</tbody>
+</table></div>
+<p>策略看不到的：真实液位、进水量（随机过程），以及每个回合抽取的量：</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">每次重置时抽取</th>
+<th scope="col">范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>阀门流通能力、平均进水量</td>
+<td>见<a href="#plant-and-twin">装置和孪生</a></td>
+</tr>
+<tr>
+<td>泄漏系数</td>
+<td>从 0 到最大值均匀抽取，见<a href="#plant-and-twin">装置和孪生</a></td>
+</tr>
+<tr>
+<td>初始液位</td>
+<td>0.8 到 1.2 m，孪生相同</td>
+</tr>
+<tr>
+<td>初始进水量</td>
+<td>从平稳分布抽取，孪生相同</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>pg.evaluate</code>、<code>pg.learn</code> 和 <code class="long">pg.<wbr>make(<wbr>.<wbr>.<wbr>.<wbr>, randomize=True)</code> 会抽取阀门流通能力和平均进水量；单用 <code>pg.make</code> 时，两者都取范围的中点。其他量每次都抽。</p>
+<h2 id="reward">奖励 <a class="anchor" href="#reward" aria-label="本节链接">#</a></h2><p>以下各项之和取负</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">项</th>
+<th scope="col">含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tracking</code></td>
+<td>每步 ((液位 − 1 m) / 2 m)²；用这一步结束时的真实液位，不用液位计读数</td>
+</tr>
+<tr>
+<td><code>spill</code></td>
+<td>真实液位每超过池沿一米扣 10，池沿在 2 m</td>
+</tr>
+<tr>
+<td><code>measurement</code></td>
+<td>每多读一次 0.05</td>
+</tr>
+<tr>
+<td><code>early_end</code></td>
+<td>溢流后剩下的每一步都按 0.25（跟踪代价的最大值）计，因此提前结束绝不划算</td>
+</tr>
+</tbody>
+</table></div>
+<p>溢流会结束回合，并记入 <code>info[&quot;violations&quot;]</code>。进水不凑巧时，溢流并不总能避免。</p>
+<h2 id="physics">物理 <a class="anchor" href="#physics" aria-label="本节链接">#</a></h2><p><code class="long">area · d(<wbr>level)/<wbr>dt = inflow − flow(<wbr>valve) · max_<wbr>outflow − leak · √level</code>，面积 3 m²。进水量的对数是平稳的 AR(1) 过程：标准差 0.5，相邻两步的系数 0.95。下文的“平均进水量”指它的中位数。</p>
+<h2 id="plant-and-twin">装置与孪生 <a class="anchor" href="#plant-and-twin" aria-label="本节链接">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">哪里不同</th>
+<th scope="col">装置</th>
+<th scope="col">孪生</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>阀门特性（结构性差别）</td>
+<td>流量 = 开度^1.6</td>
+<td>流量 = 开度</td>
+</tr>
+<tr>
+<td>平均进水量，m³/s，每回合抽取</td>
+<td>0.0035 到 0.0055</td>
+<td>0.0030 到 0.0050</td>
+</tr>
+<tr>
+<td>阀门通流能力，m³/s，每回合抽取</td>
+<td>0.0085 到 0.0110</td>
+<td>0.0090 到 0.0110</td>
+</tr>
+<tr>
+<td>最大泄漏系数，m^2.5/s</td>
+<td class="n">0.003</td>
+<td class="n">0.002</td>
+</tr>
+<tr>
+<td>液位计噪声，m</td>
+<td class="n">0.03</td>
+<td class="n">0.02</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些数字只为演示，没有外部出处。</p>
+<h2 id="state-reconstruction">状态重建 <a class="anchor" href="#state-reconstruction" aria-label="本节链接">#</a></h2><p><code class="long">pg.<wbr>make(<wbr>&quot;toy-tank-v1&quot;, obs=&quot;belief&quot;)</code> 会附上集合卡尔曼滤波的估计，集合由 128 份孪生组成，只读液位计和阀位。下表是在 512 个装置回合上的误差和区间覆盖率，分别用随机动作和规则：</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">物理量</th>
+<th scope="col">RMSE，随机动作</th>
+<th scope="col">不用滤波器</th>
+<th scope="col">落在 90% 区间内</th>
+<th scope="col">RMSE，规则</th>
+<th scope="col">不用滤波器</th>
+<th scope="col">落在 90% 区间内</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>液位，m</td>
+<td class="n">0.081</td>
+<td>0.140（最近读数）</td>
+<td class="n">94 %</td>
+<td class="n">0.137</td>
+<td>0.178（最近读数）</td>
+<td class="n">92 %</td>
+</tr>
+<tr>
+<td>进水量，m³/s</td>
+<td class="n">0.0018</td>
+<td>0.0023（平均值）</td>
+<td class="n">93 %</td>
+<td class="n">0.0021</td>
+<td>0.0026（平均值）</td>
+<td class="n">91 %</td>
+</tr>
+<tr>
+<td>泄漏系数，m^2.5/s</td>
+<td class="n">0.0011</td>
+<td>0.0009（平均值）</td>
+<td class="n">45 %</td>
+<td class="n">0.0010</td>
+<td>0.0009（平均值）</td>
+<td class="n">53 %</td>
+</tr>
+<tr>
+<td>阀门通流能力，m³/s</td>
+<td class="n">0.00078</td>
+<td>0.00074（平均值）</td>
+<td class="n">88 %</td>
+<td class="n">0.00077</td>
+<td>0.00074（平均值）</td>
+<td class="n">93 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>两个参数都没有估出来：估计值还不如直接取平均值；泄漏的区间也窄得离谱，因为孪生以为的泄漏比装置实际的小。复现命令：</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> jax, jax.numpy <span class="k">as</span> jnp
+<span class="k">from</span> physical_gym <span class="k">import</span> assim, core
+<span class="k">from</span> physical_gym.assim.toy_tank <span class="k">import</span> tank_estimator, tank_truth
+env = core.make(<span class="s">&quot;toy-tank-v1&quot;</span>)
+last = <span class="k">lambda</span> o: jnp.stack([jnp.where(o[<span class="s">&quot;level_valid&quot;</span>] &gt; <span class="n">0.5</span>, o[<span class="s">&quot;level&quot;</span>], jnp.nan), jnp.nan, jnp.nan, jnp.nan])
+r = assim.evaluate_reconstruction(env, env.default_params(), tank_estimator(env), <span class="k">None</span>, key=jax.random.PRNGKey(<span class="n">901</span>), num_envs=<span class="n">512</span>,
+                                  num_steps=<span class="n">200</span>, truth=tank_truth, hold=last, sample_params=env.sample_params, bootstrap=<span class="n">100</span>)
+<span class="c"># `None` stands for random actions; pass a policy instead</span>
+<span class="k">print</span>(r[<span class="s">&quot;table&quot;</span>])</code></pre></div>
+<h2 id="baselines">基线 <a class="anchor" href="#baselines" aria-label="本节链接">#</a></h2><p>规则是对最近读数做比例控制，两个常数在种子 1 上由网格搜索得到（<code>scripts/tune_toy_rule.py</code>）；示例用种子 1000 计分。</p>
+<p>所有方法都在同一组 256 个装置回合上比较，每个学习方法训练五次，取最后一个检查点。这是教学任务的开发运行，不是成绩榜：</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">方法</th>
+<th scope="col">装置步数</th>
+<th scope="col">回报，各次训练的平均（范围）</th>
+<th scope="col">溢流回合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>阀门固定在 0.6，四个常数里最好的</td>
+<td class="n">0</td>
+<td class="n">−36.26</td>
+<td class="n">49 %</td>
+</tr>
+<tr>
+<td>对液位计读数的<strong>比例规则</strong>，12 组设置里最好的</td>
+<td>只用来调参</td>
+<td class="n">−7.27</td>
+<td class="n">14 %</td>
+</tr>
+<tr>
+<td>SHAC，<code>sensors</code></td>
+<td class="n">0</td>
+<td>−7.08（−7.16 到 −7.02）</td>
+<td>16%（16% 到 17%）</td>
+</tr>
+<tr>
+<td>SHAC，最近 4 次读数</td>
+<td class="n">0</td>
+<td>−7.05（−7.15 到 −6.94）</td>
+<td>14%（14% 到 15%）</td>
+</tr>
+<tr>
+<td>SHAC，最近 8 次读数</td>
+<td class="n">0</td>
+<td>−6.97（−7.20 到 −6.70）</td>
+<td>16%（15% 到 17%）</td>
+</tr>
+<tr>
+<td>SHAC，<code>belief</code></td>
+<td class="n">0</td>
+<td>−6.61（−6.70 到 −6.53）</td>
+<td>15%（15% 到 16%）</td>
+</tr>
+<tr>
+<td>PPO，<code>sensors</code></td>
+<td class="n">100,000</td>
+<td>−17.69（−21.57 到 −15.78）</td>
+<td>21%（18% 到 29%）</td>
+</tr>
+<tr>
+<td>PPO，<code>sensors</code></td>
+<td class="n">1,000,000</td>
+<td>−7.43（−7.70 到 −7.05）</td>
+<td>15%（14% 到 17%）</td>
+</tr>
+<tr>
+<td>PPO，最近 8 次读数</td>
+<td class="n">1,000,000</td>
+<td>−9.59（−10.88 到 −7.96）</td>
+<td>21%（18% 到 25%）</td>
+</tr>
+<tr>
+<td>PPO，<code>belief</code></td>
+<td class="n">1,000,000</td>
+<td>−6.74（−7.18 到 −6.48）</td>
+<td>14%（13% 到 15%）</td>
+</tr>
+<tr>
+<td><em>参照，不排名：规则直接用真实状态</em></td>
+<td class="n">0</td>
+<td class="n">−2.85</td>
+<td class="n">9 %</td>
+</tr>
+<tr>
+<td><em>参照，不排名：SHAC，<code>full</code></em></td>
+<td class="n">0</td>
+<td>−2.78（−2.81 到 −2.74）</td>
+<td>9%（9% 到 9%）</td>
+</tr>
+<tr>
+<td><em>参照，不排名：PPO，<code>full</code></em></td>
+<td class="n">1,000,000</td>
+<td>−3.45（−3.52 到 −3.30）</td>
+<td>9%（9% 到 9%）</td>
+</tr>
+</tbody>
+</table></div>
+<p>SHAC 在孪生里训练，一步装置都没用，最后与调过的规则打平。PPO 要用一百万装置步才接近。给学习方法看更早的读数，对 SHAC 影响不大，对 PPO 反而有害。用重建出的状态（<code>obs=&quot;belief&quot;</code>）能多得 0.5 到 1 分。与直接看真实状态的策略之间的差距，就是液位计太慢、进水未知带来的损失。</p>
+</main></div>
+<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>。 <a href="../licences.html">数据与第三方许可</a> · <a href="../limitations.html">局限</a> · <a href="../index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.2.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/toy_tank.md">docs/envs/toy_tank.md</a>。</p></div></footer>
+<script type="application/json" id="zh">{"Copy":"复制","Copied":"已复制"}</script>
+<script type="module" src="../../assets/site.20e0ac66.js"></script></body></html>

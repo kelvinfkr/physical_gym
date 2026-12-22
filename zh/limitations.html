@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>局限 · Physical Gym</title><meta name="description" content="哪些没有验证，哪些会失效"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/zh/limitations.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/limitations.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/limitations.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/limitations.html"><meta property="og:title" content="局限"><meta property="og:description" content="哪些没有验证，哪些会失效"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/zh/limitations.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="zh_CN">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.98fe2d55.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'zh';u.searchParams.delete('lang');if(w in S&&w!=='zh')location.replace('../'+S[w]+'limitations.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class=""><a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="主导航"><a href="index.html">概览</a><a href="environments/index.html">环境</a><a href="algorithms.html">算法</a><a href="leaderboard.html">成绩榜</a><a href="protocol.html">评测规程</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../limitations.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/limitations.html" data-l="zh" lang="zh-CN" aria-current="true">中文</a><a href="../en/limitations.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题" title="浅色或深色"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout has-toc"><nav class="toc" aria-label="本页内容"><p>本页内容</p><ul><li class="l2"><a href="#general">总体</a></li><li class="l2"><a href="#adaptive_optics">自适应光学</a></li><li class="l2"><a href="#toy_tank">教学水箱</a></li></ul></nav>
+<main id="main"><h1>局限</h1><h2 id="general">总体 <a class="anchor" href="#general" aria-label="本节链接">#</a></h2><ul>
+<li><strong>所有装置都是仿真。</strong>装置代表一套真实系统，它与孪生的差别是登记过的，但它本身不是那套系统。在这里得分高，不等于在硬件上能用。</li>
+<li><strong>装置与孪生的失配是设计出来的。</strong>有的有数据依据，有的是假设，各环境页都写明了。真实的模型误差，可能是谁也没登记过的那一种。</li>
+<li><strong>能比对的才算验证过。</strong>没有公开数据可比的量就是没有验证，环境页会逐项点名。</li>
+<li><strong>不同环境的回报不能互相比较。</strong>各自的奖励有各自的单位和权重。</li>
+<li><strong>覆盖面还很小。</strong>只有标为“可用”的环境能运行；成绩榜有结果之前，没有任何排名。</li>
+</ul>
+<h2 id="adaptive_optics">自适应光学 <a class="anchor" href="#adaptive_optics" aria-label="本节链接">#</a></h2><p>未验证：真实望远镜的波前（从来没有记录过），以及对真实望远镜的控制。</p>
+<ul>
+<li><strong>全部实测数据来自同一夜、同样的 30 秒、同一颗星</strong>，只是换了四台望远镜。换一夜、换一个台址会怎样，这里说明不了。</li>
+<li><strong>在实测湍流上，预测几乎没有好处</strong>：回放遥测数据时，最初的预测控制器只把残余斜率降低了 0.8%。更大的收益只出现在合成望远镜上。</li>
+<li>传感器是几何模型：没有衍射，没有光子噪声模型，10 Hz 以上功率偏低。</li>
+<li>额外延迟和镜面偏移都是假设，不是这台仪器的实测值。</li>
+<li>假定指令总能按时送到。<code>twin_mpc</code> 算一台望远镜需要多久没有测过，因此不能说它快到能跑 500 Hz。</li>
+<li>没有建模的：镜面动力学、传感器光路之外的误差、倾斜校正回路、闪烁，以及各湍流层的高度。行程极限 1 是我们定的；实测记录里最大的指令是 0.81。</li>
+<li>68 个微透镜在 9×9 网格上的排布，是我们从数据里读出来的，没有找到给出它的文献。</li>
+</ul>
+<h2 id="toy_tank">教学水箱 <a class="anchor" href="#toy_tank" aria-label="本节链接">#</a></h2><p>教学用环境，没有与任何东西比对过。</p></main></div>
+<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>。 <a href="licences.html">数据与第三方许可</a> · <a href="limitations.html">局限</a> · <a href="index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.2.0。</p></div></footer>
+<script type="application/json" id="zh">{"Copy":"复制","Copied":"已复制"}</script>
+<script type="module" src="../assets/site.20e0ac66.js"></script></body></html>

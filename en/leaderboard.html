@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leaderboard · Physical Gym</title><meta name="description" content="All methods on all environments, with tuning cost and violations"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/en/leaderboard.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/leaderboard.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/leaderboard.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/leaderboard.html"><meta property="og:title" content="Leaderboard"><meta property="og:description" content="All methods on all environments, with tuning cost and violations"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/en/leaderboard.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="en_US">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/source-serif-4-400-normal.02194deb.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-serif-4-600-normal.f2b7e1cf.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.98fe2d55.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'en';u.searchParams.delete('lang');if(w in S&&w!=='en')location.replace('../'+S[w]+'leaderboard.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class="home wide"><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="Main"><a href="index.html">Overview</a><a href="environments/index.html">Environments</a><a href="algorithms.html">Algorithms</a><a href="leaderboard.html" aria-current="page">Leaderboard</a><a href="protocol.html">Protocol</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../leaderboard.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/leaderboard.html" data-l="zh" lang="zh-CN">中文</a><a href="../en/leaderboard.html" data-l="en" lang="en" aria-current="true">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="Dark theme" title="Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout">
+<main id="main"><h1>Leaderboard</h1><p><strong>The official evaluation is being run on 23 December 2026</strong>; its results come with the next version. Until then only the controllers without learning
+have numbers here, from 512 development episodes. <strong>These are not official results.</strong></p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"><code>adaptive-optics-v1</code></th>
+<th scope="col">Return, development episodes, not official</th>
+<th scope="col">Minus <code>rule</code>, same episodes</th>
+<th scope="col">Plant steps used to choose settings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>twin_mpc</code>: predictive control in the twin</td>
+<td>−376.2 [−387.5, −365.7]</td>
+<td>+34.0 [+32.9, +35.1]</td>
+<td class="n">0</td>
+</tr>
+<tr>
+<td><code>lqg</code>: Kalman filter and prediction, settings from the twin</td>
+<td>−396.9 [−408.5, −386.1]</td>
+<td>+13.3 [+11.9, +14.7]</td>
+<td class="n">0</td>
+</tr>
+<tr>
+<td><code>rule</code>: minimum-variance control</td>
+<td>−410.2 [−422.4, −398.8]</td>
+<td></td>
+<td class="n">4,608,000</td>
+</tr>
+<tr>
+<td>PPO, recurrent PPO, SAC, TD3, SHAC, MBPO, iCEM, MPPI</td>
+<td>official evaluation in progress</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>TD-MPC2, DreamerV3, PETS</td>
+<td>not run yet</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Brackets are 95% intervals over episodes. On the small version with 14 mirror modes PPO has a development result: it
+<a href="environments/adaptive_optics.html#baselines">does not reach the rule</a>. The rules of the evaluation: <a href="protocol.html">leaderboard/README.md</a>.</p>
+<p>The table of all methods appears here with the first official results. How they are tuned, trained and scored: <a href="protocol.html">evaluation protocol</a>. What each method is for: <a href="algorithms.html">algorithms</a>.</p></main></div>
+<footer><div><p>Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</p><p>Code: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>. Data: CC BY 4.0, T. Gomes et al., <a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>. <a href="licences.html">Data and third-party licences</a> · <a href="limitations.html">Limitations</a> · <a href="index.html#cite">Cite</a></p><p>Generated from the files of the repository, version 0.2.0: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/leaderboard/README.md">leaderboard/README.md</a>.</p></div></footer>
+<script type="module" src="../assets/site.20e0ac66.js"></script></body></html>

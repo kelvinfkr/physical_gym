@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (in preparation)
+## 0.1.0 (2026-12-23)
 
 - **Fixed: PPO computed wrong probabilities for policies close to a bound of the action.** In 0.0.2 and earlier the log probability was
   recovered from the action by inverting the tanh. In 32 bit that loses its digits once the mean before the tanh is larger than about 5 in absolute

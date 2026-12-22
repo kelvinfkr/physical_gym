@@ -27,6 +27,8 @@ def learn(env: str, algo: str, *, steps: int, seed: int = 0, **config) -> tuple[
            "shac"  model-based (Xu et al. 2022). `steps` counts twin steps; the plant is never used.
     config overrides fields of `train.PPOConfig` or `mbrl.shac.SHACConfig`.
 
+    The returned policy takes the mean action. Exploration noise is used while learning only.
+
     The plant is sealed during training: a new instance is drawn at every reset, and its state and
     parameters cannot be read. `log` holds the step counts, the wall time and the learning curves. Updates with a NaN or
     infinite gradient are skipped and counted (`log["nonfinite_updates"]` for SHAC, `log["nonfinite_update_fraction"]` for

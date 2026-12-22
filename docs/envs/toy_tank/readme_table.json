@@ -1,0 +1,108 @@
+{
+ "what": "256 plant episodes, evaluation seed 1000, the same for every policy; learned policies take the mean action, training seeds 0 to 4; not a benchmark result",
+ "env": "toy-tank-v1",
+ "version": "0.1.1",
+ "jax": "0.12.2",
+ "device": "cpu",
+ "rows": {
+  "random": {
+   "runs": [
+    {
+     "return": -37.328,
+     "worst_5pct": -50.4,
+     "overflow": 0.5586
+    }
+   ]
+  },
+  "rule": {
+   "runs": [
+    {
+     "return": -7.624,
+     "worst_5pct": -48.35,
+     "overflow": 0.168
+    }
+   ]
+  },
+  "twin_mpc": {
+   "runs": [
+    {
+     "return": -8.514,
+     "worst_5pct": -49.85,
+     "overflow": 0.1992
+    }
+   ]
+  },
+  "ppo": {
+   "plant_steps": 499712,
+   "twin_steps": 0,
+   "runs": [
+    {
+     "seed": 0,
+     "return": -8.445,
+     "worst_5pct": -49.85,
+     "overflow": 0.2109
+    },
+    {
+     "seed": 1,
+     "return": -7.831,
+     "worst_5pct": -48.81,
+     "overflow": 0.1914
+    },
+    {
+     "seed": 2,
+     "return": -13.019,
+     "worst_5pct": -50.04,
+     "overflow": 0.2891
+    },
+    {
+     "seed": 3,
+     "return": -10.946,
+     "worst_5pct": -49.37,
+     "overflow": 0.2695
+    },
+    {
+     "seed": 4,
+     "return": -8.632,
+     "worst_5pct": -49.84,
+     "overflow": 0.2305
+    }
+   ]
+  },
+  "shac": {
+   "plant_steps": 0,
+   "twin_steps": 999424,
+   "runs": [
+    {
+     "seed": 0,
+     "return": -7.417,
+     "worst_5pct": -49.01,
+     "overflow": 0.168
+    },
+    {
+     "seed": 1,
+     "return": -7.428,
+     "worst_5pct": -49.0,
+     "overflow": 0.1719
+    },
+    {
+     "seed": 2,
+     "return": -7.455,
+     "worst_5pct": -49.17,
+     "overflow": 0.1719
+    },
+    {
+     "seed": 3,
+     "return": -7.418,
+     "worst_5pct": -49.05,
+     "overflow": 0.1719
+    },
+    {
+     "seed": 4,
+     "return": -7.47,
+     "worst_5pct": -49.07,
+     "overflow": 0.1758
+    }
+   ]
+  }
+ }
+}

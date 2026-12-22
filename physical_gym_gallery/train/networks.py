@@ -318,7 +318,7 @@ class ActorCritic:
 
     # ---- physical_gym_gallery.core.Policy adapter ----
 
-    def make_policy(self, default_params: AgentParams | None = None, *, deterministic: bool = False) -> Policy:
+    def make_policy(self, default_params: AgentParams | None = None, *, deterministic: bool = True) -> Policy:
         """Build a ``physical_gym_gallery.core.Policy(apply, init_carry)`` compatible with ``rollout``
         and ``export_rollout``.
 

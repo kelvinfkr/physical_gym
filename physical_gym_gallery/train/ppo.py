@@ -692,6 +692,8 @@ def train_ppo(
     env: Env,
     params: Any = None,
     cfg: PPOConfig | None = None,
+    *,
+    deterministic: bool = True,
 ) -> tuple[AgentParams, Policy, dict[str, Any]]:
     """Train a PPO agent end-to-end inside a single ``jax.jit`` + ``jax.lax.scan`` loop.
 
@@ -699,6 +701,8 @@ def train_ppo(
         env: any ``physical_gym_gallery.core.Env`` instance.
         params: environment params pytree (defaults to ``env.default_params()``).
         cfg: :class:`PPOConfig` hyperparameters (defaults to ``PPOConfig()``).
+        deterministic: the returned policy takes the mean action (the most likely one of a discrete
+            action). False: it samples, as during training. Training itself does not depend on this.
 
     Returns:
         ``(trained_params, policy, history)`` where ``policy`` is a
@@ -786,7 +790,7 @@ def train_ppo(
         "curves": curves,
     }
 
-    policy = ac.make_policy(default_params=trained_params, deterministic=False)
+    policy = ac.make_policy(default_params=trained_params, deterministic=deterministic)
     return trained_params, policy, history
 
 
@@ -930,6 +934,8 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--out-dir", type=str, default=None, help="Directory to save metrics.json")
     p.add_argument("--eval-steps", type=int, default=0,
                    help="If >0, run post-training evaluation rollout via core.rollout")
+    p.add_argument("--eval-stochastic", action="store_true",
+                   help="Sample the actions of the evaluation as in training (default: mean action, no exploration noise)")
     p.add_argument("--eval-fixed-cohort", action="store_true",
                    help="Stop each evaluation trajectory at its first termination or truncation")
     p.add_argument("--eval-seed", type=int, default=None,
@@ -976,7 +982,7 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         seed=args.seed,
     )
 
-    trained_params, policy, history = train_ppo(env, params, cfg)
+    trained_params, policy, history = train_ppo(env, params, cfg, deterministic=not args.eval_stochastic)
 
     if args.eval_steps > 0:
         eval_seed = args.seed + 99_999 if args.eval_seed is None else args.eval_seed
@@ -991,6 +997,7 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
             auto_reset=not args.eval_fixed_cohort,
         )
         eval_stats["eval_seed"] = eval_seed
+        eval_stats["eval_deterministic"] = not args.eval_stochastic
         history["eval"] = eval_stats
 
     s = history["summary"]

@@ -22,7 +22,7 @@ from .agents import learn
 from .evaluate import evaluate
 from .planning import shooting_mpc, twin_mpc
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = [*_compat_all, "Env", "Policy", "assim", "baselines", "core", "envs", "evaluate", "learn", "mismatch", "register",
            "registered", "shooting_mpc", "spaces", "twin_mpc"]
 

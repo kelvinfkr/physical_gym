@@ -52,19 +52,19 @@ policy, log = pgg.learn("toy-tank-v1", algo="shac", steps=1_000_000)  # gradient
 print(pgg.evaluate("toy-tank-v1", policy, episodes=256)["return_mean"], log["plant_steps"])   # 0 plant steps
 ```
 
-`python examples/model_free.py` and `python examples/model_based.py` run these two next to the baselines, on the same 256 plant
-episodes:
+`python examples/model_free.py` and `python examples/model_based.py` run these two next to the baselines. On the same 256 plant
+episodes, learned policies with five training seeds each, mean (range):
 
 | Policy | Model | Plant steps to learn | Return | Worst 5% | Episodes with overflow |
 |---|---|---|---|---|---|
 | random | no | 0 | −37.3 | −50.4 | 56% |
 | tuned rule | no | tuned on the plant, up to 3.6 million | −7.6 | −48.4 | 17% |
 | twin MPC | twin | 0 | −8.5 | −49.9 | 20% |
-| PPO | no | 499,712 | −9.3 | −49.8 | 22% |
-| SHAC | twin | **0** (999,424 in the twin) | −7.4 | −49.0 | 17% |
+| PPO | no | 499,712 | −9.8 (−13.0 to −7.8) | −49.6 (−50.0 to −48.8) | 24% (19% to 29%) |
+| SHAC | twin | **0** (999,424 in the twin) | −7.4 (−7.5 to −7.4) | −49.1 (−49.2 to −49.0) | 17% (17% to 18%) |
 
-This is a **demonstration with one training seed on a toy problem**, not a benchmark result. SHAC reaches the tuned rule
-without touching the plant; PPO would need more steps. Twin MPC beats the rule on episodes of the twin (−4.9 against −5.7) but not on the plant, whose
+This is a **demonstration on a toy problem**, not a benchmark result (`python scripts/measure_readme_table.py`). Learned policies are scored
+without exploration noise. SHAC reaches the tuned rule without touching the plant; PPO differs from seed to seed and needs more steps. Twin MPC beats the rule on episodes of the twin (−4.9 against −5.7) but not on the plant, whose
 valve differs from the one it plans with. Even good policies overflow in some episodes, because an unlucky
 inflow can exceed what the valve lets out. Each script takes about a minute on a CPU.
 

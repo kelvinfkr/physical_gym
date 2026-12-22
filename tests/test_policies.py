@@ -66,6 +66,30 @@ def test_shac_learns_in_the_twin_without_plant_steps():
     assert log["plant_steps"] == 0 and 0 < log["twin_steps"] <= 100_000
 
 
+@pytest.mark.parametrize("algo, config", [("ppo", dict(steps=2048, num_envs=8, num_steps=32, num_minibatches=1, num_epochs=1)), ("shac", dict(steps=10_000))])
+def test_learned_policies_act_without_exploration_noise(algo, config):
+    """Learners are compared by the mean action: the key given to the policy must not matter."""
+    policy, _ = pgg.learn(ENV, algo, **config)
+    env = pgg.core.make(ENV)
+    _, obs = jax.vmap(env.reset, (0, None))(jax.random.split(jax.random.PRNGKey(0), 4), env.default_params())
+    a, b = (policy.apply(None, policy.init_carry(4), obs, jnp.zeros(4, bool), jax.random.PRNGKey(k))[0] for k in (1, 2))
+    jax.tree.map(np.testing.assert_array_equal, a, b)
+
+
+def test_ppo_trainer_returns_the_mean_action_unless_told_otherwise():
+    from physical_gym_gallery.train import train_ppo
+    env = pgg.core.make("Pendulum-v1")
+    _, obs = jax.vmap(env.reset, (0, None))(jax.random.split(jax.random.PRNGKey(0), 4), env.default_params())
+    cfg = PPOConfig(num_envs=4, num_steps=16, total_timesteps=128, num_minibatches=1, num_epochs=1, hidden_dim=16)
+    actions, weights = {}, {}
+    for mean in (True, False):
+        weights[mean], policy, _ = train_ppo(env, None, cfg, **({} if mean else dict(deterministic=False)))
+        actions[mean] = [np.asarray(policy.apply(None, policy.init_carry(4), obs, jnp.zeros(4, bool), jax.random.PRNGKey(k))[0]) for k in (1, 2)]
+    np.testing.assert_array_equal(*actions[True])
+    assert np.abs(actions[False][0] - actions[False][1]).max() > 1e-3
+    jax.tree.map(np.testing.assert_array_equal, weights[True], weights[False])      # training itself is the same
+
+
 class TwinShaping(Wrapper):
     """Adds `term(state, next_state)` to the reward of a twin."""
 

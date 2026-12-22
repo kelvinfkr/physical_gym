@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "physical_gym_gallery"
-version = "0.1.0"
+version = "0.1.1"
 description = "Physics environments in pure JAX for model-based and model-free reinforcement learning"
 readme = "README.md"
 license = { text = "MIT" }

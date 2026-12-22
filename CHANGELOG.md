@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1 (2026-12-23)
+
+- **Fixed: PPO was scored with its exploration noise.** The policy returned by `pgg.learn(..., "ppo")` and by `train_ppo`, and `--eval-steps` of
+  `python -m physical_gym_gallery.train.ppo`, drew random actions; the policy returned for SHAC took the mean action. **The PPO row in the README of 0.1.0
+  (−9.3), like those of earlier versions, includes this noise and cannot be compared directly with the SHAC row.** All of them now take the mean action;
+  `train_ppo(..., deterministic=False)` and `--eval-stochastic` give the old behaviour. Training is unchanged. On the tutorial
+  tank the noise cost the same five networks 0.7 to 1.4 points of return. The PPO table in `docs/envs/toy_tank.md` was always scored with the mean action.
+- The table in the README is measured again: five training seeds for PPO and SHAC, mean and range, instead of one seed. It is generated from
+  `docs/envs/toy_tank/readme_table.json`, written by `scripts/measure_readme_table.py`.
+
 ## 0.1.0 (2026-12-23)
 
 - **Fixed: PPO computed wrong probabilities for policies close to a bound of the action.** In 0.0.2 and earlier the log probability was

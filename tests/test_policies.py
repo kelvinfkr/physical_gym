@@ -5,11 +5,14 @@ import numpy as np
 import pytest
 
 import physical_gym_gallery as pgg
+from physical_gym_gallery.core.env import Wrapper
 from physical_gym_gallery.mbrl import PrivilegedAccessError, make_pair
-from physical_gym_gallery.mbrl.common import policy_act
+from physical_gym_gallery.mbrl.common import NonFiniteGradientError, policy_act
 from physical_gym_gallery.mbrl.lq import riccati
+from physical_gym_gallery.mbrl.plant import ContinuousAction
 from physical_gym_gallery.mbrl.shac import SHACConfig, train_shac
-from physical_gym_gallery.train import compute_gae
+from physical_gym_gallery.train import PPOConfig, compute_gae
+from physical_gym_gallery.train.ppo import _ret_norm_init, _ret_norm_update
 
 ENV = "toy-tank-v0"
 
@@ -24,6 +27,20 @@ def test_gae_bootstraps_at_truncation_only():
         np.testing.assert_allclose(adv[:, 0], [1 + 0.9 * (1 + 0.9 * tail), 1 + 0.9 * tail, 1 + 0.9 * 5.0], rtol=1e-6)
 
 
+def test_ppo_trains_on_the_objective_of_the_task():
+    """Training rewards are the task's rewards times one positive number, for ordinary steps and terminal costs alike."""
+    r = jnp.full((64, 4), -0.1).at[40, 0].set(-500.0)               # a cost per step and one rare large terminal cost
+    done = jnp.zeros((64, 4), bool).at[40, 0].set(True)
+    cfg = PPOConfig()
+    assert cfg.norm_reward and not cfg.center_neg_reward and cfg.reward_clip == 0
+    _, scaled = _ret_norm_update(_ret_norm_init(4), r, done, 0.99, center_neg_reward=cfg.center_neg_reward, reward_clip=cfg.reward_clip)
+    ratio = np.asarray(scaled / r)
+    assert ratio.min() > 0
+    np.testing.assert_allclose(ratio, ratio[0, 0], rtol=1e-5)
+    _, bonus = _ret_norm_update(_ret_norm_init(4), r, done, 0.99, center_neg_reward=True)
+    assert np.asarray(bonus)[0, 0] > 0                              # the old default: a reward for surviving
+
+
 def test_ppo_improves_on_random():
     policy, log = pgg.learn(ENV, "ppo", steps=100_000, num_envs=32, num_steps=64)
     rand = pgg.evaluate(ENV, pgg.baselines(ENV)["random"], seed=1, episodes=32)
@@ -33,10 +50,68 @@ def test_ppo_improves_on_random():
 
 def test_shac_learns_in_the_twin_without_plant_steps():
     policy, log = pgg.learn(ENV, "shac", steps=100_000)
-    assert np.all(log["curves"]["grad_finite"])
+    assert log["nonfinite_updates"]["skipped"] == 0 < log["nonfinite_updates"]["total"]
     rand = pgg.evaluate(ENV, pgg.baselines(ENV)["random"], seed=1, episodes=32)
     assert pgg.evaluate(ENV, policy, seed=1, episodes=32)["return_mean"] > rand["return_mean"]
     assert log["plant_steps"] == 0 and 0 < log["twin_steps"] <= 100_000
+
+
+class TwinShaping(Wrapper):
+    """Adds `term(state, next_state)` to the reward of a twin."""
+
+    def __init__(self, env, term):
+        super().__init__(env)
+        self.term = term
+
+    def step(self, state, action, key, params):
+        ns, obs, r, done, info = self.env.step(state, action, key, params)
+        return ns, obs, r + self.term(state, ns), done, info
+
+
+def test_non_finite_gradients_are_counted_and_stop_the_run():
+    """A twin whose derivative is NaN (sqrt at zero) must not train silently."""
+    pair = make_pair("lq-v0")
+    bad = TwinShaping(pair.twin.env, lambda s, ns: jnp.sqrt(jnp.sum(ns.x) * 0.0))   # value 0, derivative NaN
+    broken = pair._replace(twin=ContinuousAction(bad))
+    cfg = SHACConfig(iterations=10, num_checkpoints=1)
+    with pytest.raises(NonFiniteGradientError, match="10 of 10"):
+        train_shac(broken, cfg, jax.random.PRNGKey(0))
+    *_, usage = train_shac(broken, SHACConfig(iterations=10, num_checkpoints=1, max_nonfinite_fraction=1.0),
+                           jax.random.PRNGKey(0))
+    assert usage["nonfinite_updates"] == {"skipped": 10, "total": 10}
+    *_, usage = train_shac(pair, cfg, jax.random.PRNGKey(0))
+    assert usage["nonfinite_updates"]["skipped"] == 0
+
+
+def test_learn_reports_and_refuses_non_finite_gradients(monkeypatch):
+    """The same through `pgg.learn`: the count is in the log, a broken twin raises."""
+    import physical_gym_gallery.mbrl as mbrl
+    pair = make_pair(ENV)
+    broken = pair._replace(twin=ContinuousAction(TwinShaping(pair.twin.env, lambda s, ns: jnp.sqrt(ns.level * 0.0))))
+    monkeypatch.setattr(mbrl, "make_pair", lambda name: broken)
+    with pytest.raises(NonFiniteGradientError):
+        pgg.learn(ENV, "shac", steps=10_000)
+    _, log = pgg.learn(ENV, "shac", steps=10_000, max_nonfinite_fraction=1.0)
+    assert log["nonfinite_updates"]["skipped"] == log["nonfinite_updates"]["total"] > 0
+
+
+@pytest.mark.parametrize("env", ["toy-tank-v0"])
+def test_command_line_ppo(env, tmp_path):
+    from physical_gym_gallery.train.ppo import main
+    main(["--env", env, "--num-envs", "8", "--num-steps", "16", "--total-timesteps", "256", "--num-minibatches", "2", "--hidden-dim", "16",
+          "--out-dir", str(tmp_path)])
+    assert (tmp_path / "metrics.json").exists()
+
+
+@pytest.mark.parametrize("algo, budget", [("shac", 0), ("ppo", 2000)])
+def test_command_line_mbrl(algo, budget, tmp_path):
+    from physical_gym_gallery.mbrl.train import main
+    out = main(["--env", ENV, "--algo", algo, "--budget", str(budget), "--seed", "0", "--out-dir", str(tmp_path)]
+               + (["--twin-steps", "20000"] if algo == "shac" else []))
+    assert out["ledger"]["real_steps"] <= budget
+    if algo == "shac":
+        assert out["ledger"]["nonfinite_updates"]["skipped"] == 0 < out["ledger"]["nonfinite_updates"]["total"]
+    assert (tmp_path / "metrics.json").exists()
 
 
 def test_the_plant_is_sealed_for_learning_code():

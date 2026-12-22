@@ -68,6 +68,7 @@ reading its state or parameters raises an error.
 | `pgg.Policy(apply, init_carry)` | `apply(theta, carry, obs, done, key) -> (action, carry)`; recurrent policies are first-class |
 | `pgg.twin_mpc(twin)` | particle filter plus cross-entropy planning inside the twin |
 | `pgg.learn(name, algo, steps=...)` | train with `"ppo"` or `"shac"`; returns a policy and a log with the plant and twin step counts |
+| `log["nonfinite_updates"]` | SHAC updates skipped because the gradient was NaN or infinite, `{"skipped", "total"}`; above 1 % (`max_nonfinite_fraction`) training stops with `NonFiniteGradientError` |
 | `python -m physical_gym_gallery.mbrl.train --help` | the same from the command line, with a plant-step budget and a JSON report |
 | `physical_gym_gallery.train.train_ppo(env, cfg=PPOConfig(...))` | the PPO trainer itself, feed-forward or recurrent |
 | `physical_gym_gallery.mbrl.shac` | the SHAC trainer itself |

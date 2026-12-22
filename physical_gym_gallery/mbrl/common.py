@@ -113,3 +113,30 @@ def scan_with_checkpoints(update: Callable, state, num_updates: int, num_checkpo
     state, (metrics, snaps) = jax.lax.scan(chunk, state, jnp.arange(c))
     metrics = jax.tree.map(lambda x: x.reshape((c * per,) + x.shape[2:]), metrics)
     return state, metrics, snaps
+
+
+# ---- non-finite gradients ------------------------------------------------------------------------
+class NonFiniteGradientError(FloatingPointError):
+    """Too many updates had a NaN or infinite gradient and were skipped."""
+
+
+def all_finite(tree) -> jax.Array:
+    return jnp.all(jnp.asarray([jnp.all(jnp.isfinite(g)) for g in jax.tree.leaves(tree)]))
+
+
+def keep_if(ok, new, old):
+    """``new`` where ``ok``, else ``old`` (skips an update whose gradient was not finite)."""
+    return jax.tree.map(lambda a, b: jnp.where(ok, a, b), new, old)
+
+
+def check_nonfinite(what: str, skipped: int, total: int, max_fraction: float) -> dict:
+    """Skipped updates are never silent: they are returned for the ledger, and more than
+    ``max_fraction`` of them stops the run (set the fraction to 1 to only count)."""
+    skipped, total = int(skipped), max(int(total), 1)
+    if skipped / total > max_fraction:
+        raise NonFiniteGradientError(
+            f"{what}: {skipped} of {total} updates had a non-finite gradient and were skipped "
+            f"({100.0 * skipped / total:.1f} % > {100.0 * max_fraction:.1f} % allowed). The usual cause is a "
+            "model whose derivative is not finite somewhere (sqrt, log or a power at zero, overflow in 32 bit); "
+            "find it with jax.grad on a single step. To train anyway, raise max_nonfinite_fraction.")
+    return {"skipped": skipped, "total": total}

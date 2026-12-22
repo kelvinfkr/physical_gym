@@ -15,7 +15,7 @@ from .agents import learn
 from .evaluate import evaluate
 from .planning import twin_mpc
 
-__version__ = "0.0.1"
+__version__ = "0.0.2"
 __all__ = ["AutoReset", "Env", "EpisodeStats", "FreezeDone", "History", "Policy", "VecEnv", "as_policy",
            "baselines", "envs", "evaluate", "learn", "make", "mismatch", "random_policy", "register", "registered",
            "rollout", "spaces", "twin_mpc"]

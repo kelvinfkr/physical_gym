@@ -29,9 +29,10 @@ from typing import Any, NamedTuple
 
 import jax
 import jax.numpy as jnp
+import numpy as np
 
 from .common import (ObsFlattener, PolicyParams, TwinVec, adam_init, adam_update, mlp_apply, mlp_init,
-                     policy_act, policy_init, rms_normalize, rms_update, scan_with_checkpoints)
+                     check_nonfinite, policy_act, policy_init, rms_normalize, rms_update, scan_with_checkpoints)
 
 
 @dataclass
@@ -52,6 +53,7 @@ class SHACConfig:
     lr_decay: bool = True
     num_checkpoints: int = 10
     deterministic: bool = False   # True: no action noise during training (used by gradient tests)
+    max_nonfinite_fraction: float = 0.01   # more skipped (non-finite) policy updates than this stops the run
 
 
 class SHACState(NamedTuple):
@@ -173,9 +175,9 @@ def make_shac(pair, cfg: SHACConfig):
 
 
 def train_shac(pair, cfg: SHACConfig, key):
-    """One jit-compiled training run in the twin. Returns (final policy, checkpoints[C], metrics).
+    """One jit-compiled training run in the twin. Returns (final policy, checkpoints[C], metrics, usage).
     Twin steps used: iterations * num_envs * horizon. Plant steps used: 0."""
-    init, update, _, flatten = make_shac(pair, cfg)
+    init, update, _, _ = make_shac(pair, cfg)
 
     @jax.jit
     def run(key):
@@ -184,4 +186,10 @@ def train_shac(pair, cfg: SHACConfig, key):
                                                    lambda s: s.policy)
         return st.policy, snaps, metrics
 
-    return run(key) + (flatten,)
+    policy, snaps, metrics = run(key)
+    usage = {"real_steps": 0, "twin_steps": cfg.iterations * cfg.num_envs * cfg.horizon}
+    if not isinstance(metrics["grad_finite"], jax.core.Tracer):      # under vmap the caller checks metrics["grad_finite"]
+        bad = int(np.sum(~np.asarray(metrics["grad_finite"])))
+        usage["nonfinite_updates"] = check_nonfinite("SHAC policy gradient through the twin", bad, cfg.iterations,
+                                                     cfg.max_nonfinite_fraction)
+    return policy, snaps, metrics, usage

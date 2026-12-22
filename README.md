@@ -56,7 +56,7 @@ episodes:
 | random | no | 0 | −37.3 | −50.4 | 56% |
 | tuned rule | no | tuned on the plant, up to 3.6 million | −7.6 | −48.4 | 17% |
 | twin MPC | twin | 0 | −9.8 | −50.1 | 24% |
-| PPO | no | 499,712 | −9.6 | −49.1 | 21% |
+| PPO | no | 499,712 | −9.8 | −49.8 | 24% |
 | SHAC | twin | **0** (999,424 in the twin) | −7.6 | −49.6 | 18% |
 
 This is a **demonstration with one training seed on a toy problem**, not a benchmark result. SHAC reaches the tuned rule

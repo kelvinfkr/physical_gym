@@ -67,7 +67,8 @@ class PPOConfig:
     asymmetric: bool = False
     norm_obs: bool = True
     norm_reward: bool = True
-    center_neg_reward: bool = True
+    center_neg_reward: bool = False
+    reward_clip: float = 0.0   # clip of the scaled reward at +-this; 0 = no clip (a clip cuts rare large terminal costs)
     init_log_std: float = -0.5
     batched_params: bool = False
     seed: int = 0
@@ -166,7 +167,8 @@ def _ret_norm_update(
     rewards: jax.Array,
     dones: jax.Array,
     gamma: float,
-    center_neg_reward: bool = True,
+    center_neg_reward: bool = False,
+    reward_clip: float = 0.0,
 ) -> tuple[_ReturnNormState, jax.Array]:
     """Update running return-variance and step-reward-mean statistics.
 
@@ -202,7 +204,9 @@ def _ret_norm_update(
     new_var = jnp.maximum(m2 / tot, jnp.float32(1e-6))
     new_state = _ReturnNormState(last_g, new_mean, new_var, tot, new_r_mean)
     r_scale = jnp.sqrt(new_var + jnp.float32(1e-8))
-    scaled = jnp.clip(r_eff / r_scale, jnp.float32(-10.0), jnp.float32(10.0))
+    scaled = r_eff / r_scale
+    if reward_clip and reward_clip > 0:
+        scaled = jnp.clip(scaled, jnp.float32(-reward_clip), jnp.float32(reward_clip))
     return new_state, scaled
 
 
@@ -473,7 +477,7 @@ def train_ppo(
             if cfg.norm_reward:
                 new_ret_norm, scaled_rewards = _ret_norm_update(
                     ts.ret_norm, traj.reward, traj.done, cfg.gamma,
-                    center_neg_reward=cfg.center_neg_reward,
+                    center_neg_reward=cfg.center_neg_reward, reward_clip=cfg.reward_clip,
                 )
             else:
                 new_ret_norm = ts.ret_norm
@@ -873,6 +877,11 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--hidden-dim", type=int, default=64)
     p.add_argument("--no-norm-obs", action="store_true")
     p.add_argument("--no-norm-reward", action="store_true")
+    p.add_argument("--reward-clip", type=float, default=0.0,
+                   help="clip the scaled reward at +-this value; 0 (default) does not clip")
+    p.add_argument("--center-neg-reward", action="store_true",
+                   help="subtract min(running mean step reward, 0) from the reward before scaling. Off by default: "
+                        "it pays the agent for every step it stays alive and so changes the objective")
     p.add_argument("--no-center-neg-reward", action="store_true",
                    help="Disable negative-reward centering while retaining the selected reward normalization")
     p.add_argument("--seed", type=int, default=0)
@@ -921,7 +930,8 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
         asymmetric=args.asymmetric,
         norm_obs=not args.no_norm_obs,
         norm_reward=not args.no_norm_reward,
-        center_neg_reward=not args.no_center_neg_reward,
+        center_neg_reward=args.center_neg_reward and not args.no_center_neg_reward,
+        reward_clip=args.reward_clip,
         seed=args.seed,
     )
 

@@ -64,7 +64,8 @@ def run(env: str, algo: str, budget: int, seed: int, *, twin_steps: int = 1_000_
         if "iterations" not in overrides:
             cfg.iterations = max(num_checkpoints, twin_steps // per_iter)
         cfg.iterations -= cfg.iterations % cfg.num_checkpoints
-        policy, snaps, m, _ = train_shac(pair, cfg, key)
+        policy, snaps, m, usage = train_shac(pair, cfg, key)
+        ledger["nonfinite_updates"] = usage["nonfinite_updates"]      # skipped updates are never silent
         jax.block_until_ready(policy)
         n_ckpt = cfg.num_checkpoints
         per_ckpt = cfg.iterations // n_ckpt

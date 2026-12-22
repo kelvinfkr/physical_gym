@@ -28,7 +28,9 @@ def learn(env: str, algo: str, *, steps: int, seed: int = 0, **config) -> tuple[
     config overrides fields of `train.PPOConfig` or `mbrl.shac.SHACConfig`.
 
     The plant is sealed during training: a new instance is drawn at every reset, and its state and
-    parameters cannot be read. `log` holds the step counts, the wall time and the learning curves.
+    parameters cannot be read. `log` holds the step counts, the wall time and the learning curves. SHAC skips an
+    update whose gradient is NaN or infinite: `log["nonfinite_updates"]` counts them, and more than
+    `max_nonfinite_fraction` (1 %) of them raise `mbrl.common.NonFiniteGradientError`.
     """
     from .mbrl import make_pair
     pair = make_pair(env)
@@ -42,17 +44,17 @@ def learn(env: str, algo: str, *, steps: int, seed: int = 0, **config) -> tuple[
         used = {"plant_steps": history["config"]["actual_timesteps"], "twin_steps": 0}
         curves = history["curves"]
     elif algo == "shac":
-        from .mbrl.common import policy_act
+        from .mbrl.common import ObsFlattener, policy_act
         from .mbrl.shac import SHACConfig, train_shac
         cfg = SHACConfig(**{"num_checkpoints": 1, **config})
         cfg.iterations = max(1, steps // (cfg.num_envs * cfg.horizon))
-        theta, _, curves, flatten = train_shac(pair, cfg, jax.random.PRNGKey(seed))
-        jax.block_until_ready(theta)
+        theta, _, curves, usage = train_shac(pair, cfg, jax.random.PRNGKey(seed))
+        flatten = ObsFlattener(pair.twin.observation_space(pair.twin.default_params()))
 
         def act(obs, carry, done, key):
             return policy_act(theta, jax.vmap(flatten)(obs), key, True), carry
         policy = Policy(_native(pair, act), lambda n: ())
-        used = {"plant_steps": 0, "twin_steps": cfg.iterations * cfg.num_envs * cfg.horizon}
+        used = {"plant_steps": 0, "twin_steps": usage["twin_steps"], "nonfinite_updates": usage["nonfinite_updates"]}
     else:
         raise ValueError(f"algo must be one of {sorted(ALGOS)}")
     return policy, {"env": env, "algo": algo, "seed": seed, **used, "wall_time_s": time.perf_counter() - t0,

@@ -3,7 +3,7 @@
 <title>自适应光学 · Physical Gym</title><meta name="description" content="让星像保持锐利：湍流空气把光线弄弯，镜子背后的 60 个电极每秒 500 次把它掰回来。真正计分的量是光波的形状，而它没有任何传感器能直接测到。"><meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/zh/environments/adaptive_optics.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/environments/adaptive_optics.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/environments/adaptive_optics.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/environments/adaptive_optics.html"><meta property="og:title" content="自适应光学"><meta property="og:description" content="让星像保持锐利：湍流空气把光线弄弯，镜子背后的 60 个电极每秒 500 次把它掰回来。真正计分的量是光波的形状，而它没有任何传感器能直接测到。"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/zh/environments/adaptive_optics.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="zh_CN">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
-<link rel="preload" href="../../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../assets/site.98fe2d55.css">
+<link rel="preload" href="../../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../assets/site.43e25280.css">
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'zh';u.searchParams.delete('lang');if(w in S&&w!=='zh')location.replace('../../'+S[w]+'environments/adaptive_optics.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
 <body class=""><a class="skip" href="#main">跳到正文</a>
 <header class="top"><div class="bar"><a class="brand" href="../index.html">Physical Gym</a><nav aria-label="主导航"><a href="../index.html">概览</a><a href="../environments/index.html" aria-current="page">环境</a><a href="../algorithms.html">算法</a><a href="../leaderboard.html">成绩榜</a><a href="../protocol.html">评测规程</a><a href="../api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../../environments/adaptive_optics.html" data-l="both" lang="zh-CN">双语</a><a href="../../zh/environments/adaptive_optics.html" data-l="zh" lang="zh-CN" aria-current="true">中文</a><a href="../../en/environments/adaptive_optics.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题" title="浅色或深色"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
@@ -38,10 +38,12 @@
 </tbody>
 </table></div>
 <div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+
 <span class="c"># also &quot;random&quot;, &quot;integrator&quot;, &quot;lqg&quot;, &quot;twin_mpc&quot;</span>
 rule = pg.baselines(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>)[<span class="s">&quot;rule&quot;</span>]
 s = pg.evaluate(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>, rule, episodes=<span class="n">16</span>)
 <span class="k">print</span>(s[<span class="s">&quot;return_mean&quot;</span>])</code></pre></div><p><strong>要报告的任务是 <code>adaptive-optics-v1</code></strong>，即全镜面。14 个镜面模态的版本用来调试学习器：它又小又快，但剩余误差大多在没让镜面去校正的模态里，所以比规则多不出多少。下文提到的结果文件在 <a href="https://github.com/kelvinfkr/physical_gym/tree/main/docs/envs/adaptive_optics"><code>docs/envs/adaptive_optics/</code></a>。</p>
+
 <h2 id="task">任务 <a class="anchor" href="#task" aria-label="本节链接">#</a></h2><p>一台 8 米望远镜对着一颗星。68 个微透镜每帧测一次到达波面的斜率，策略读到后移动镜面；新指令要晚一帧才起作用，另外还有一段策略不知道的延迟。每个回合的风、湍流强度、噪声和镜面的小误差都不一样。好的策略要把残余波前压得很小，为此必须往前看：等镜面动起来，图案已经飘走了。</p>
 <figure class="wide-fig viz"><div class="s3d" data-scene="../../assets/scene-adaptive_optics.2bf5913a.js" data-css="../../assets/view3d.83de388d.css" data-replay="../../assets/adaptive_optics.84f8dd6c.bin" data-en="../../assets/adaptive_optics-3d-words-en.1585480b.json" data-zh="../../assets/adaptive_optics-3d-words-zh.2cc3e5e7.json" data-say="{&quot;zh&quot;:{&quot;open&quot;:&quot;打开三维图&quot;,&quot;calm&quot;:&quot;打开三维图（不自动播放）&quot;,&quot;loading&quot;:&quot;正在加载&quot;,&quot;unable&quot;:&quot;这个浏览器无法显示三维图。上面的图片是其中一个时刻。&quot;,&quot;failed&quot;:&quot;三维图加载失败。上面的图片是其中一个时刻。&quot;,&quot;lost&quot;:&quot;浏览器关闭了三维图。刷新页面可重新打开。&quot;,&quot;status&quot;:&quot;&quot;,&quot;alt&quot;:&quot;一架望远镜中光的路径，左右各一份，自上而下：起皱的波前、镜面、镜面之后的波前和星像。左侧镜面平直，星像是一片暗淡的光斑。右侧镜面取相反的形状，其后的波前几乎是平的，星像是一个尖锐的峰。&quot;,&quot;still&quot;:[&quot;../../assets/adaptive_optics-3d-zh-light.8e2e121b.webp&quot;,&quot;../../assets/adaptive_optics-3d-zh-dark.329fa030.webp&quot;]}}"><img class="lt" src="../../assets/adaptive_optics-3d-zh-light.8e2e121b.webp" width="1400" height="785" loading="lazy" alt="一架望远镜中光的路径，左右各一份，自上而下：起皱的波前、镜面、镜面之后的波前和星像。左侧镜面平直，星像是一片暗淡的光斑。右侧镜面取相反的形状，其后的波前几乎是平的，星像是一个尖锐的峰。"><img class="dk" src="../../assets/adaptive_optics-3d-zh-dark.329fa030.webp" width="1400" height="785" loading="lazy" alt="一架望远镜中光的路径，左右各一份，自上而下：起皱的波前、镜面、镜面之后的波前和星像。左侧镜面平直，星像是一片暗淡的光斑。右侧镜面取相反的形状，其后的波前几乎是平的，星像是一个尖锐的峰。"><p class="s3d-open"><button type="button" hidden>打开三维图</button> <span class="s3d-msg" role="status"></span></p></div><style>.s3d img{display:block;width:100%;height:auto}.s3d .dk,[data-theme=dark] .s3d .lt{display:none}[data-theme=dark] .s3d .dk{display:block}@media(prefers-color-scheme:dark){:root:where(:not([data-theme=light])) .s3d .lt{display:none}:root:where(:not([data-theme=light])) .s3d .dk{display:block}}.s3d.open>img,.s3d.open>.s3d-open button{display:none!important}.s3d-open{margin:.6rem 0 0;font:400 .95rem var(--sans);color:var(--soft)}.s3d-open button{font:600 .95rem var(--sans);min-height:2.4rem;padding:0 1rem;color:var(--bg);background:var(--ink);border:0;border-radius:4px;cursor:pointer}.s3d-status{font:600 .95rem var(--sans);color:var(--badink);margin:0 0 .5rem}</style><script type="module" src="../../assets/view3d-load.d971192e.js"></script><figcaption><b>图 1</b>一个回合开头的 <span>200</span> ms，慢速播放。沿光路自上而下依次是到达的波前、镜面形状、剩余的波前和星像。所有数值都来自装置环境 adaptive-optics-v1 的回合，每个传感器帧取一个样本，每秒 <span>500</span> 帧。<b>这是开发回合的回放，不是考试成绩：</b>用的是种子 <span>0</span> 最先抽出的几个回合，没有挑选。菜单中的策略面对同样的望远镜、湍流和噪声，都从平直的镜面开始；“镜面保持平直”始终不动镜面，只作参照，不是基准中的方法。星像的高度是亮度与理想望远镜峰值之比，波长 <span>2.2</span> µm。<b>策略读不到波前、斯特列尔比和星像，</b>它们只给读者看。策略只能看到 <span>68</span> 个微透镜测得的带噪声的斜率，以及自己最近的指令。三张曲面的高度按同一倍数夸大；第三张用自己的、更细的色标，超出色标的值取端点颜色。整体倾斜已去除，这个环境处处如此。电极指令以占限值的比例表示：达到限值表示用满行程，并未越限；环境会截断更大的指令，并另行记为违规，不计入奖励；本次记录中没有违规。限值按公开遥测中的最大指令设定，不是厂家的行程指标。<b>属于绘图的部分：</b>上下叠放的方式、镜体，以及风箭头的位置；箭头表示三层湍流的风速。镜面响应取自 CIAO 仪器的交互矩阵（Gomes 等，CC BY 4.0）。</figcaption></figure>
 <h2 id="action">动作 <a class="anchor" href="#action" aria-label="本节链接">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
@@ -69,6 +71,7 @@ s = pg.evaluate(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>, r
 </tbody>
 </table></div>
 <p><code class="long">command = clip(<wbr>0.99 command + scale * action, -1, 1)</code>。系数 0.99 是泄漏项，望远镜的镜面控制计算机里也这样做。</p>
+
 <h2 id="observation">观测 <a class="anchor" href="#observation" aria-label="本节链接">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
 <tr>
@@ -101,6 +104,7 @@ s = pg.evaluate(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>, r
 </table></div>
 <p>在小规模版本里，三者都以 14 个模态的幅度给出，单位 µm。</p>
 <p>策略看不到：波前本身、湍流强度 r0 和外尺度、三层带阵风的风、读出噪声、额外延迟、每个电极的增益误差、镜面的偏移。<code>obs=&quot;full&quot;</code> 另外给出当前和下一条指令生效时的真实波前、r0、风、噪声和延迟，只作参照（能看到真实状态）。</p>
+
 <h2 id="reward-and-constraints">奖励与约束 <a class="anchor" href="#reward-and-constraints" aria-label="本节链接">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
 <tr>
@@ -122,6 +126,7 @@ s = pg.evaluate(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>, r
 <p>奖励就是这一项取负。<strong>没有任何仪器能测到它</strong>，能用它是因为装置是仿真的。另外还可以选两种奖励：<code class="long">pg.<wbr>make(<wbr>.<wbr>.<wbr>.<wbr>, reward=&quot;strehl&quot;)</code>，即峰值亮度与理想望远镜之比；<code>reward=&quot;slopes&quot;</code>，即实测斜率均方值取负，这是真实望远镜也能算的。<code>info[&quot;costs&quot;]</code> 里始终有全部三个量（<code>wavefront_rad2</code>、<code>strehl_loss</code>、<code>slope_px2</code>），只有选中的那个进入奖励。</p>
 <p><code>info[&quot;violations&quot;]</code> 里的约束：<code>stroke</code>（要求某个电极超出极限，指令会被截断）和 <code>sensor_range</code>（斜率超过 2 像素，光斑跑出了视场）。它们只做记录，不计入奖励。</p>
 <p>回合只会因到时而结束（<code>truncated</code>），所以提前失败占不到便宜。计分不打折扣；学习算法用 <code>env.gamma</code> = 0.99，对应泄漏型指令的记忆长度（100 帧）。<code>env.gamma_alternative</code> = 0.97。</p>
+
 <h2 id="physics">物理 <a class="anchor" href="#physics" aria-label="本节链接">#</a></h2><ul>
 <li><strong>湍流</strong>：三层冯·卡门湍流，各随自己的风漂移。装置用 115 m 的周期相位屏，以双三次插值平移。</li>
 <li><strong>传感器</strong>：波前在每个微透镜上的平均梯度，加读出噪声。</li>
@@ -130,6 +135,7 @@ s = pg.evaluate(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>, r
 </ul>
 <p>方程、出处，以及哪些没有出处，见<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/sources.md">来源说明</a>。简单说：频谱依据 Jolissaint 2010（arXiv:1009.1581）和 Tokovinin 2007（arXiv:0704.0470），漂移依据 Doelman 2019（arXiv:1906.03128），斜率和最小方差重建依据 Ono 等 2018（arXiv:1806.07938），伪开环控制依据 Gilles 2005。镜面形状是我们自己从交互矩阵重建的，没有文献给出。</p>
 <p>全部以 32 位运行，不改动任何 JAX 全局开关。仿真器的矩阵乘法用完整的 32 位精度（GPU 默认会降低精度）。估计器跟随 JAX 的设置：用默认精度、在 GPU 上成批运行时，它报出的波前标准差最多偏低 0.6 %，回报的变化小于 0.01 %。表里的成绩用完整精度算出。要在各种设备上得到相同的数，请设置 <code class="long">jax.<wbr>config.<wbr>update(<wbr>&quot;jax_<wbr>default_<wbr>matmul_<wbr>precision&quot;, &quot;float32&quot;)</code>。估计器内部的参数是在默认精度下选的。</p>
+
 <h2 id="validation-card">验证卡 <a class="anchor" href="#validation-card" aria-label="本节链接">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
 <tr>
@@ -267,7 +273,9 @@ s = pg.evaluate(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>, r
 </tbody>
 </table></div>
 <p>完整清单见 <code class="long">pg.<wbr>mismatch(<wbr>&quot;adaptive-optics-v1&quot;)</code>。用 <code class="long">pg.<wbr>make(<wbr>&quot;adaptive-optics-v1&quot;, mismatch=&quot;registered&quot;)</code> 可以去掉两行假设的差别。</p>
+
 <h2 id="state-reconstruction">状态重建 <a class="anchor" href="#state-reconstruction" aria-label="本节链接">#</a></h2><div class="code"><pre tabindex="0"><code><span class="k">import</span> jax, physical_gym <span class="k">as</span> pg
+
 env, params = pg.make(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>, obs=<span class="s">&quot;belief&quot;</span>)
 obs, state = env.reset(jax.random.PRNGKey(<span class="n">0</span>), params)
 <span class="c"># mode amplitudes now and one step ahead, then r0, wind, noise, delay</span>
@@ -486,6 +494,7 @@ obs, state = env.reset(jax.random.PRNGKey(<span class="n">0</span>), params)
 <li>孪生上每 640 次拟合里有一次 32 位分解失败。这时估计器沿用上一次的拟合，不会返回 NaN。</li>
 </ul>
 <p>怎样接入估计器，见 <a href="../state-reconstruction.html">state_reconstruction.md</a>。</p>
+
 <h2 id="baselines">基线 <a class="anchor" href="#baselines" aria-label="本节链接">#</a></h2><p>每个策略都跑同样的 512 个装置回合，开发用随机密钥，没有用来调过任何参数（<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_baselines.json"><code>env_baselines.json</code></a>）；<strong>不是正式成绩</strong>。回报为负，越接近 0 越好。每个控制器都只许试 36 组设置，清单在运行前就写好，合计 4,608,000 步（<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_tuning36.json"><code>env_tuning36.json</code></a>）；‡ 标出唯一超过这个上限的一行（180 组设置，<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_baseline_tuning.json"><code>env_baseline_tuning.json</code></a>）。</p>
 <p><strong><code>adaptive-optics-v1</code>，60 个电极</strong></p>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
@@ -774,6 +783,7 @@ obs, state = env.reset(jax.random.PRNGKey(<span class="n">0</span>), params)
 <li>PPO 训练器的 <code>--center-neg-reward</code> 会在学习时从奖励里减去滑动平均。这里每个回合都正好是 1000 帧，所以它不偏向任何策略；它让 PPO 没那么脆弱，但经过同样的搜索之后并没有更好。</li>
 </ul>
 <p><em>速度：重测中。</em></p>
+
 <h2 id="benchmark-results">基准成绩 <a class="anchor" href="#benchmark-results" aria-label="本节链接">#</a></h2><p class="none">未运行</p><details class="tier" id="adaptive-optics-modal14-v1"><summary>调试档：<span class="nm">自适应光学（14 个镜面模态）</span></summary><p>就算控制器知道真实波前，在这里也只比规则好 3% 左右。这个版本用来检查学习算法跑得通，不用来分高下。</p><p class="none">未运行</p></details>
 <h2 id="known-limitations">已知局限 <a class="anchor" href="#known-limitations" aria-label="本节链接">#</a></h2><ul>
 <li><strong>全部实测数据来自同一夜、同样的 30 秒、同一颗星</strong>，只是换了四台望远镜。换一夜、换一个台址会怎样，这里说明不了。</li>
@@ -784,6 +794,7 @@ obs, state = env.reset(jax.random.PRNGKey(<span class="n">0</span>), params)
 <li>没有建模的：镜面动力学、传感器光路之外的误差、倾斜校正回路、闪烁，以及各湍流层的高度。行程极限 1 是我们定的；实测记录里最大的指令是 0.81。</li>
 <li>68 个微透镜在 9×9 网格上的排布，是我们从数据里读出来的，没有找到给出它的文献。</li>
 </ul>
+
 <h2 id="sources-and-licences">来源与许可 <a class="anchor" href="#sources-and-licences" aria-label="本节链接">#</a></h2><ul>
 <li>镜面的交互矩阵，以及拟合所用的实测数据：T. Gomes, P. J. V. Garcia, C. Correia, N. Morujão, “Proof-of-concept AO telemetry data using the AOT standard format”，<a href="https://zenodo.org/records/8192742">https://zenodo.org/records/8192742</a>，doi:10.5281/zenodo.8192742，<strong>CC BY 4.0</strong>。所做改动：只收录 UT1 的交互矩阵（30 kB，数值未改）。实测数据本身没有收录。</li>
 <li>仪器参数（68 个 0.9 m 的微透镜，每像素 0.5 角秒，最高 500 Hz，60 个电极）：GRAVITY Collaboration 2017，arXiv:1705.02345。</li>

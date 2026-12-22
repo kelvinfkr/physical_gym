@@ -3,7 +3,7 @@
 <title>许可与数据来源 · Physical Gym</title><meta name="description" content="代码、数据和第三方成果的许可"><meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/zh/licences.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/licences.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/licences.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/licences.html"><meta property="og:title" content="许可与数据来源"><meta property="og:description" content="代码、数据和第三方成果的许可"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/zh/licences.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="zh_CN">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
-<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.98fe2d55.css">
+<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.43e25280.css">
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'zh';u.searchParams.delete('lang');if(w in S&&w!=='zh')location.replace('../'+S[w]+'licences.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
 <body class=""><a class="skip" href="#main">跳到正文</a>
 <header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="主导航"><a href="index.html">概览</a><a href="environments/index.html">环境</a><a href="algorithms.html">算法</a><a href="leaderboard.html">成绩榜</a><a href="protocol.html">评测规程</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../licences.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/licences.html" data-l="zh" lang="zh-CN" aria-current="true">中文</a><a href="../en/licences.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题" title="浅色或深色"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
@@ -171,14 +171,17 @@
 <h3 id="dreamerv3-mit-adapted">DreamerV3（MIT）：改编 <a class="anchor" href="#dreamerv3-mit-adapted" aria-label="本节链接">#</a></h3>
 <p><code class="long">physical_<wbr>gym/<wbr>mbrl/<wbr>dreamer.<wbr>py</code> 改编自 <a href="https://github.com/danijar/dreamerv3">https://github.com/danijar/dreamerv3</a>。改动：用纯 JAX 函数重写，不用原来的网络库；只支持向量观测；模型更小，批的形状、学习率和进度安排不同；可选动作保持、已知时钟和更小的动作噪声。完整清单在文件的说明里。</p>
 <div class="code"><pre tabindex="0"><code>Copyright (c) 2024 Danijar Hafner
+
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the &quot;Software&quot;), to deal
 in the Software without restriction, including without limitation the rights
 to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
+
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
+
 THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
@@ -188,15 +191,19 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</code></pre></div><h3 id="td-mpc2-mit-adapted">TD-MPC2（MIT）：改编 <a class="anchor" href="#td-mpc2-mit-adapted" aria-label="本节链接">#</a></h3>
 <p><code>physical_gym/mbrl/tdmpc.py</code> 改编自 <a href="https://github.com/nicklashansen/tdmpc2">https://github.com/nicklashansen/tdmpc2</a>。改动：用 JAX 重写（原版用 PyTorch）；只做单任务；观测标准化、奖励缩放；折扣取环境的值；可选动作保持、历史、时钟和奖励塑形。完整清单在文件的说明里。</p>
 <div class="code"><pre tabindex="0"><code>MIT License
+
 Copyright (c) Nicklas Hansen (2023).
+
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the &quot;Software&quot;), to deal
 in the Software without restriction, including without limitation the rights
 to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
+
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
+
 THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE

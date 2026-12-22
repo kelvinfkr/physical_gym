@@ -3,7 +3,7 @@
 <title>教学水箱 · Physical Gym</title><meta name="description" content="出口装阀门，把水箱液位稳住；液位计又慢又迟，还有噪声。"><meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/zh/environments/toy_tank.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/environments/toy_tank.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/environments/toy_tank.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/environments/toy_tank.html"><meta property="og:title" content="教学水箱"><meta property="og:description" content="出口装阀门，把水箱液位稳住；液位计又慢又迟，还有噪声。"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/zh/environments/toy_tank.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="zh_CN">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
-<link rel="preload" href="../../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../assets/site.98fe2d55.css">
+<link rel="preload" href="../../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../assets/site.43e25280.css">
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'zh';u.searchParams.delete('lang');if(w in S&&w!=='zh')location.replace('../../'+S[w]+'environments/toy_tank.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
 <body class=""><a class="skip" href="#main">跳到正文</a>
 <header class="top"><div class="bar"><a class="brand" href="../index.html">Physical Gym</a><nav aria-label="主导航"><a href="../index.html">概览</a><a href="../environments/index.html" aria-current="page">环境</a><a href="../algorithms.html">算法</a><a href="../leaderboard.html">成绩榜</a><a href="../protocol.html">评测规程</a><a href="../api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../../environments/toy_tank.html" data-l="both" lang="zh-CN">双语</a><a href="../../zh/environments/toy_tank.html" data-l="zh" lang="zh-CN" aria-current="true">中文</a><a href="../../en/environments/toy_tank.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题" title="浅色或深色"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
@@ -32,6 +32,7 @@
 </tr>
 </tbody>
 </table></div>
+
 <h2 id="action">动作 <a class="anchor" href="#action" aria-label="本节链接">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
 <tr>
@@ -56,6 +57,7 @@
 </tr>
 </tbody>
 </table></div>
+
 <h2 id="observation">观测 <a class="anchor" href="#observation" aria-label="本节链接">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
 <tr>
@@ -120,6 +122,7 @@
 </tbody>
 </table></div>
 <p><code>pg.evaluate</code>、<code>pg.learn</code> 和 <code class="long">pg.<wbr>make(<wbr>.<wbr>.<wbr>.<wbr>, randomize=True)</code> 会抽取阀门流通能力和平均进水量；单用 <code>pg.make</code> 时，两者都取范围的中点。其他量每次都抽。</p>
+
 <h2 id="reward">奖励 <a class="anchor" href="#reward" aria-label="本节链接">#</a></h2><p>以下各项之和取负</p>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
@@ -148,7 +151,9 @@
 </tbody>
 </table></div>
 <p>溢流会结束回合，并记入 <code>info[&quot;violations&quot;]</code>。进水不凑巧时，溢流并不总能避免。</p>
+
 <h2 id="physics">物理 <a class="anchor" href="#physics" aria-label="本节链接">#</a></h2><p><code class="long">area · d(<wbr>level)/<wbr>dt = inflow − flow(<wbr>valve) · max_<wbr>outflow − leak · √level</code>，面积 3 m²。进水量的对数是平稳的 AR(1) 过程：标准差 0.5，相邻两步的系数 0.95。下文的“平均进水量”指它的中位数。</p>
+
 <h2 id="plant-and-twin">装置与孪生 <a class="anchor" href="#plant-and-twin" aria-label="本节链接">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
 <tr>
@@ -186,6 +191,7 @@
 </tbody>
 </table></div>
 <p>这些数字只为演示，没有外部出处。</p>
+
 <h2 id="state-reconstruction">状态重建 <a class="anchor" href="#state-reconstruction" aria-label="本节链接">#</a></h2><p><code class="long">pg.<wbr>make(<wbr>&quot;toy-tank-v1&quot;, obs=&quot;belief&quot;)</code> 会附上集合卡尔曼滤波的估计，集合由 128 份孪生组成，只读液位计和阀位。下表是在 512 个装置回合上的误差和区间覆盖率，分别用随机动作和规则：</p>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
@@ -242,6 +248,7 @@
 <div class="code"><pre tabindex="0"><code><span class="k">import</span> jax, jax.numpy <span class="k">as</span> jnp
 <span class="k">from</span> physical_gym <span class="k">import</span> assim, core
 <span class="k">from</span> physical_gym.assim.toy_tank <span class="k">import</span> tank_estimator, tank_truth
+
 env = core.make(<span class="s">&quot;toy-tank-v1&quot;</span>)
 last = <span class="k">lambda</span> o: jnp.stack([jnp.where(o[<span class="s">&quot;level_valid&quot;</span>] &gt; <span class="n">0.5</span>, o[<span class="s">&quot;level&quot;</span>], jnp.nan), jnp.nan, jnp.nan, jnp.nan])
 r = assim.evaluate_reconstruction(env, env.default_params(), tank_estimator(env), <span class="k">None</span>, key=jax.random.PRNGKey(<span class="n">901</span>), num_envs=<span class="n">512</span>,

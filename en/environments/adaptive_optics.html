@@ -3,7 +3,7 @@
 <title>Adaptive optics · Physical Gym</title><meta name="description" content="Hold the image of a star sharp: turbulent air bends the light, 60 electrodes behind a mirror bend it back, 500 times a second. The quantity you are paid for, the shape of the light wave, has no sensor."><meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/en/environments/adaptive_optics.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/environments/adaptive_optics.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/environments/adaptive_optics.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/environments/adaptive_optics.html"><meta property="og:title" content="Adaptive optics"><meta property="og:description" content="Hold the image of a star sharp: turbulent air bends the light, 60 electrodes behind a mirror bend it back, 500 times a second. The quantity you are paid for, the shape of the light wave, has no sensor."><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/en/environments/adaptive_optics.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="en_US">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
-<link rel="preload" href="../../assets/source-serif-4-400-normal.02194deb.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-serif-4-600-normal.f2b7e1cf.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../assets/site.98fe2d55.css">
+<link rel="preload" href="../../assets/source-serif-4-400-normal.02194deb.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-serif-4-600-normal.f2b7e1cf.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../assets/site.43e25280.css">
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'en';u.searchParams.delete('lang');if(w in S&&w!=='en')location.replace('../../'+S[w]+'environments/adaptive_optics.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
 <body class=""><a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="bar"><a class="brand" href="../index.html">Physical Gym</a><nav aria-label="Main"><a href="../index.html">Overview</a><a href="../environments/index.html" aria-current="page">Environments</a><a href="../algorithms.html">Algorithms</a><a href="../leaderboard.html">Leaderboard</a><a href="../protocol.html">Protocol</a><a href="../api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../../environments/adaptive_optics.html" data-l="both" lang="zh-CN">双语</a><a href="../../zh/environments/adaptive_optics.html" data-l="zh" lang="zh-CN">中文</a><a href="../../en/environments/adaptive_optics.html" data-l="en" lang="en" aria-current="true">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="Dark theme" title="Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
@@ -41,12 +41,14 @@ these pictures, only the slopes. This telescope is a good one: its Strehl ratio 
 </tbody>
 </table></div>
 <div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+
 <span class="c"># also &quot;random&quot;, &quot;integrator&quot;, &quot;lqg&quot;, &quot;twin_mpc&quot;</span>
 rule = pg.baselines(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>)[<span class="s">&quot;rule&quot;</span>]
 s = pg.evaluate(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>, rule, episodes=<span class="n">16</span>)
 <span class="k">print</span>(s[<span class="s">&quot;return_mean&quot;</span>])</code></pre></div><p><strong>The task to report is <code>adaptive-optics-v1</code></strong>, the full mirror. The version with 14 mirror modes is for debugging a learner: it is small and quick, but most of the remaining error lies in modes the
 mirror is not asked to correct, so little can be gained over the rule. The result files named below are in
 <a href="https://github.com/kelvinfkr/physical_gym/tree/main/docs/envs/adaptive_optics"><code>docs/envs/adaptive_optics/</code></a>.</p>
+
 <h2 id="task">Task <a class="anchor" href="#task" aria-label="Link to this section">#</a></h2><p>An 8 m telescope looks at a star. Behind it, 68 lenslets measure the slope of the arriving light wave once per frame. The policy reads them and moves
 the mirror; the new command acts one frame later, plus a hidden extra delay. In every episode the winds, the strength of the turbulence, the
 noise and the small errors of the mirror are different. A good policy keeps the residual wavefront small, and for that it has to look ahead:
@@ -77,6 +79,7 @@ the pattern has moved on by the time the mirror does.</p>
 </tbody>
 </table></div>
 <p><code class="long">command = clip(<wbr>0.99 command + scale * action, -1, 1)</code>. The factor 0.99 is a leak, as in the mirror computers of telescopes.</p>
+
 <h2 id="observation">Observation <a class="anchor" href="#observation" aria-label="Link to this section">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
 <thead>
 <tr>
@@ -111,6 +114,7 @@ the pattern has moved on by the time the mirror does.</p>
 <p>Hidden from the policy: the wavefront itself, the turbulence strength r0 and outer scale, three winds with gusts, the read noise, the extra delay, the
 gain error of every electrode and a shift of the mirror. <code>obs=&quot;full&quot;</code> adds the true wavefront now and when the next command acts, r0, wind, noise and
 delay, as a reference (sees the true state) only.</p>
+
 <h2 id="reward-and-constraints">Reward and constraints <a class="anchor" href="#reward-and-constraints" aria-label="Link to this section">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
 <thead>
 <tr>
@@ -137,6 +141,7 @@ is in the reward.</p>
 2 px, where the spot leaves its field). They are reported and not part of the reward.</p>
 <p>Episodes end only by the time limit (<code>truncated</code>), so failing early cannot pay. The score is undiscounted; learners use <code>env.gamma</code> = 0.99, which is
 the memory of the leaky command (100 frames). <code>env.gamma_alternative</code> = 0.97.</p>
+
 <h2 id="physics">Physics <a class="anchor" href="#physics" aria-label="Link to this section">#</a></h2><ul>
 <li><strong>Turbulence</strong>: three layers of von Karman turbulence that drift with their own winds. Plant: periodic phase screens of 115 m, moved with bicubic
 interpolation.</li>
@@ -151,6 +156,7 @@ are our own reconstruction from the interaction matrix; no source gives them.</p
 estimator follows JAX's setting: with the default, in a batch on a GPU, it states the standard deviation of the wavefront up to 0.6 % too low, and returns change by less than 0.01 %.
 The scores in the tables were made at full precision. For the same numbers on every device set <code class="long">jax.<wbr>config.<wbr>update(<wbr>&quot;jax_<wbr>default_<wbr>matmul_<wbr>precision&quot;, &quot;float32&quot;)</code>. The default was
 used for choosing the numbers inside the estimator.</p>
+
 <h2 id="validation-card">Validation card <a class="anchor" href="#validation-card" aria-label="Link to this section">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
 <thead>
 <tr>
@@ -289,7 +295,9 @@ geometric sensor only).</p>
 </tbody>
 </table></div>
 <p>The full list is <code class="long">pg.<wbr>mismatch(<wbr>&quot;adaptive-optics-v1&quot;)</code>. <code class="long">pg.<wbr>make(<wbr>&quot;adaptive-optics-v1&quot;, mismatch=&quot;registered&quot;)</code> removes the two assumed rows.</p>
+
 <h2 id="state-reconstruction">State reconstruction <a class="anchor" href="#state-reconstruction" aria-label="Link to this section">#</a></h2><div class="code"><pre tabindex="0"><code><span class="k">import</span> jax, physical_gym <span class="k">as</span> pg
+
 env, params = pg.make(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>, obs=<span class="s">&quot;belief&quot;</span>)
 obs, state = env.reset(jax.random.PRNGKey(<span class="n">0</span>), params)
 <span class="c"># mode amplitudes now and one step ahead, then r0, wind, noise, delay</span>
@@ -518,6 +526,7 @@ full mirror if you need them. The same warnings are in the code: <code class="lo
 <li>In one of 640 fits on the twin the 32-bit factorisation failed. The estimator then keeps its previous fit and does not return NaN.</li>
 </ul>
 <p>How estimators plug in: <a href="../state-reconstruction.html">state_reconstruction.md</a>.</p>
+
 <h2 id="baselines">Baselines <a class="anchor" href="#baselines" aria-label="Link to this section">#</a></h2><p>The same 512 plant episodes for every policy, from a development key on which nothing was tuned (<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_baselines.json"><code>env_baselines.json</code></a>); <strong>not a benchmark score</strong>. Returns are
 negative, closer to 0 is better. Every controller was allowed 36 settings from a list written before the run, 4,608,000 steps in all (<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_tuning36.json"><code>env_tuning36.json</code></a>); ‡ marks the
 one row above that cap (180 settings, <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_baseline_tuning.json"><code>env_baseline_tuning.json</code></a>).</p>
@@ -816,6 +825,7 @@ plant steps, far more than any controller above. They are for the small version 
 made PPO less fragile but, after the same search, not better.</li>
 </ul>
 <p><em>Speed: being re-measured.</em></p>
+
 <h2 id="benchmark-results">Benchmark results <a class="anchor" href="#benchmark-results" aria-label="Link to this section">#</a></h2><p class="none">not run</p><details class="tier" id="adaptive-optics-modal14-v1"><summary>Debugging level: <span class="nm">Adaptive optics, 14 mirror modes</span></summary><p>Even a controller that knows the true wavefront gains only about 3% over the rule here. Use this version to check that a learner works, not to tell methods apart.</p><p class="none">not run</p></details>
 <h2 id="known-limitations">Known limitations <a class="anchor" href="#known-limitations" aria-label="Link to this section">#</a></h2><ul>
 <li><strong>All recordings are from one night, the same 30 seconds and one star</strong>, on four telescopes. Nothing here says how the model does on another night or at another site.</li>
@@ -828,6 +838,7 @@ Larger gains exist on synthetic telescopes only.</li>
 us; the largest recorded command is 0.81.</li>
 <li>The arrangement of the 68 lenslets on the 9 x 9 grid is our reading of the data; we found no publication that gives it.</li>
 </ul>
+
 <h2 id="sources-and-licences">Sources and licences <a class="anchor" href="#sources-and-licences" aria-label="Link to this section">#</a></h2><ul>
 <li>Interaction matrix of the mirror, and the recordings used for the fits: T. Gomes, P. J. V. Garcia, C. Correia, N. Morujão, &quot;Proof-of-concept AO telemetry data
 using the AOT standard format&quot;, <a href="https://zenodo.org/records/8192742">https://zenodo.org/records/8192742</a>, doi:10.5281/zenodo.8192742, <strong>CC BY 4.0</strong>. Changes made: only the interaction matrix of UT1 is included

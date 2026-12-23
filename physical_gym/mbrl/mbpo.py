@@ -334,7 +334,7 @@ def make_train(pair, cfg: MBPOConfig, budget: int, real: Any = None):
                 o2, rew, term = model_predict(st.model, o, a, kp)
                 ok = alive & fitted & (j < k_now) & jnp.all(jnp.isfinite(o2), -1) & jnp.isfinite(rew)
                 dm = buffer_add(dm, Transition(o, a, rew, o2, term.astype(jnp.float32)), ok)
-                return (o2, ok & ~term, dm, cnt + jnp.sum(ok)), None
+                return (o2, ok & ~term, dm, cnt + jnp.sum(ok, dtype=jnp.int32)), None
 
             (_, _, d_model, model_steps), _ = jax.lax.scan(
                 roll, (start, jnp.ones((m_roll,), bool), d_model, model_steps),

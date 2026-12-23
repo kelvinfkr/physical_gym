@@ -44,6 +44,8 @@ score = pg.evaluate("toy-tank-v1", policy, episodes=256)
 print(log["plant_steps"], score["return_mean"], score["worst_5pct"], score["violation_rate"])
 ```
 
+`violation_rate` is a dictionary: for each limit the share of episodes that broke it, here `{"overflow": ...}`. The score is `return_mean`.
+
 PPO takes one rollout here (8,192 steps). The battery needs at least 16,384 with its defaults. For a policy trained with `obs="belief"`, pass it to `pg.evaluate` too.
 [Methods](algorithms.md) have different minimum budgets. Omit `steps` for `"cem"` and `"mppi"`.
 SHAC uses twin steps for training. Its score below still comes from the plant.

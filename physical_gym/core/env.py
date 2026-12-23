@@ -145,7 +145,7 @@ class Wrapper(Env):
         return self.env.action_space(params)
 
     def observe(self, state, params, key):
-        return self.env.observe(unwrap_state(state), params, key)
+        return self.env.observe(state, params, key)
 
     def privileged(self, state, params):
         return self.env.privileged(unwrap_state(state), params)

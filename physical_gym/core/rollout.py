@@ -43,6 +43,15 @@ def as_policy(fn) -> Policy:
     return Policy(apply=lambda pp, carry, obs, done, key: (fn(key, obs), carry), init_carry=_no_carry)
 
 
+KEY_OF_POLICY = 0x5EC0          # far above any number of keys that a split makes: split(key, n)[i] equals fold_in(key, i) for i < n
+
+
+@functools.lru_cache(maxsize=256)
+def with_own_keys(policy: Policy) -> Policy:
+    """The policy with random keys that no environment, estimator or draw of parameters gets. It cannot repeat their draws."""
+    return Policy(lambda pp, carry, obs, done, key: policy.apply(pp, carry, obs, done, jax.random.fold_in(key, KEY_OF_POLICY)), policy.init_carry)
+
+
 def random_policy(env: Env, params, batched_params: bool = False) -> Policy:
     """Uniform samples from env.action_space, one per env of the batch."""
 

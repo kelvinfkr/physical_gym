@@ -40,8 +40,13 @@ def _scan(env, params, key, actions):
 
 def test_making_the_environment_leaves_the_precision_flag_alone(plant):
     from physical_gym.envs.battery_fastcharge import env as A
+    from physical_gym.envs.classic.parity import x64
     before = bool(jax.config.jax_enable_x64)
     A._load_model()
+    assert bool(jax.config.jax_enable_x64) == before
+    with x64(True):                                       # the first use of the battery may come inside such a block
+        A._load_model()
+        assert jax.config.jax_enable_x64
     assert bool(jax.config.jax_enable_x64) == before
     s, o = plant.reset(jax.random.PRNGKey(0), plant.default_params())
     assert all(x.dtype == jnp.float32 for x in jax.tree.leaves(o))

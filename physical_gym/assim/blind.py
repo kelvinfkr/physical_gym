@@ -15,7 +15,7 @@ estimate with the hidden state of the plant: coverage and error on the plant wou
 
 Inside the block a plant still resets and steps as usual, so readings and actions can be recorded, but
 
-* its state is a sealed object: reading any attribute raises ``PlantTruthError``;
+* its state and sampled parameters are sealed objects: reading any attribute raises ``PlantTruthError``;
 * ``belief_truth``, ``truth``, ``privileged``, ``frame`` and observation levels that show the state raise;
 * rewards and costs are NaN and ``info`` is empty: both are computed from the hidden state.
 
@@ -78,6 +78,10 @@ def _open(s):
     return object.__getattribute__(s, "_SealedState__s")
 
 
+def _params(p):
+    return _open(p) if isinstance(p, SealedState) else p
+
+
 class BlindPlant(Wrapper):
     """A plant that gives its readings and nothing else. ``public_info``: entries of ``info`` that an operator
     knows too, for example that a batch has ended."""
@@ -97,19 +101,22 @@ class BlindPlant(Wrapper):
     def unwrapped(self):
         return self
 
+    def sample_params(self, key):
+        return SealedState(self.env.sample_params(key))
+
     def reset(self, key, params):
-        s, obs = self.env.reset(key, params)
+        s, obs = self.env.reset(key, _params(params))
         return SealedState(s), obs
 
     def step(self, state, action, key, params):
-        s, obs, r, d, info = self.env.step(_open(state), action, key, params)
+        s, obs, r, d, info = self.env.step(_open(state), action, key, _params(params))
         return SealedState(s), obs, jnp.full_like(r, jnp.nan), d, self._public(info)
 
     def _public(self, info):
         return {k: info[k] for k in self.public_info if k in info}
 
     def observe(self, state, params, key):
-        return self.env.observe(_open(state), params, key)
+        return self.env.observe(_open(state), _params(params), key)
 
     @property
     def step_batch(self):
@@ -118,7 +125,7 @@ class BlindPlant(Wrapper):
             return None
 
         def step(states, actions, keys, params, batched_params=False):
-            s, obs, r, d, info = inner(_open(states), actions, keys, params, batched_params)
+            s, obs, r, d, info = inner(_open(states), actions, keys, _params(params), batched_params)
             return SealedState(s), obs, jnp.full_like(r, jnp.nan), d, self._public(info)
         return step
 

@@ -109,10 +109,20 @@ T = {
     "order": ("The column Order sorts by mean return and is no ranking: rows with † do not take part in the ranking. These tables hold the methods that read the raw sensors, at the main budget; reconstructed states and other budgets are in the complete tables.",
               "“次序”只是按平均回报从高到低排，不是名次：带 † 的不参与排名。这里只列直接读传感器的方法和主预算；用重建状态的和其他预算的在完整表里。"),
 }
+NOTES = {      # below the heading of a table: English, Chinese
+    "loon-balloon-v2": ("Input of the neural policies: all learners of this table used the same 170 numbers (`learner_view`). They leave out the wind that the balloon measures at its own height (`wind`) and the horizontal wind gradients (`column_gradient`), and they give the wind across the direction to the station without its sign. The rules and the planners read the complete observation.",
+        "神经网络策略的输入：本表所有学习方法都用同样的 170 个数（`learner_view`）。其中没有气球在自身高度测到的风（`wind`），没有水平风梯度（`column_gradient`），相对站点方向的侧风只有大小，没有方向。规则和规划器读的是完整观测。"),
+    "tokamak-v2": ("The training setting `price` subtracts its value once for every step and every limit that is broken: a lost plasma costs `price` once, not `price` times the charge for the remaining steps.",
+        "训练设置 `price` 的含义：每一步每违反一项限制，扣一次 `price`。丢掉等离子体只扣一次 `price`，不会乘上剩余步数的扣分。"),
+    "rocket-landing-v1": ("Input of the neural policies: of the balloon sounding they see the wind at the present height only (`learner_view`). The rule uses the whole profile to predict the way down. Episodes with a violation: the gimbal angle counts as asked for, before it is cut at its limit.",
+        "神经网络策略的输入：探空风只给当前高度的值（`learner_view`）。规则用整条廓线预测后面的下降过程。违规回合：万向节按指令角度计，执行前会裁到限值。"),
+    "adaptive-optics-v1": ("Episodes with a violation: the stroke of an electrode counts as asked for, before it is cut at its limit.",
+        "违规回合：电极行程按指令值计，执行前会裁到限值。"),
+}
 LIMITS = {"tokamak-v2": ("Losing the plasma at once (-40,331) scores slightly more than random actions (-40,441), because random actions hold it a little longer and pay for that time. A policy at the start of its training is therefore not told that holding on longer is better. "
-                         "This may be one reason why model-free methods find this task hard, but not the only one: a price on violations during training was part of the search, recurrent PPO and PPO in the randomised twin chose one with which holding on pays, "
-                         "and on the development episodes they still lost the plasma in 98% and 79% of the cases. So a return in this table does not say how long a policy held the plasma; see the table below.",
-                         "立刻丢掉等离子体的回报（−40,331）比随机动作（−40,441）略高：随机动作多撑了一会儿，也多付了这段时间的代价。所以训练初期的策略得不到“多撑一会儿更好”的信号。这可能是无模型方法在这里难学的原因之一，但不是唯一原因：训练时给违规定价也在搜索范围内，带记忆的 PPO 和随机化孪生里的 PPO 都选了“多撑一步就赚”的价，开发集上仍有 98% 和 79% 的局丢失。所以本表的回报不说明撑了多久，撑住的时间见下表。")}
+                         "This may be one reason why model-free methods find this task hard, but perhaps not the only one: recurrent PPO and PPO in the randomised twin lost the plasma in 98% and 79% of the development episodes. "
+                         "The price on violations that was part of their search does not help here: it is subtracted once when the plasma is lost, not for every step that remains. So a return in this table does not say how long a policy held the plasma; see the table below.",
+                         "立刻丢掉等离子体的回报（−40,331）比随机动作（−40,441）略高：随机动作多撑了一会儿，也多付了这段时间的代价。所以训练初期的策略得不到“多撑一会儿更好”的信号。这可能是无模型方法在这里难学的原因之一，但未必是唯一原因：带记忆的 PPO 和随机化孪生里的 PPO 在开发集上有 98% 和 79% 的局丢失。训练时给违规定的价帮不上忙：丢掉等离子体时只扣一次，不按剩余步数扣。所以本表的回报不说明撑了多久，撑住的时间见下表。")}
 """Known limits of an environment that bear on its table."""
 ENVS = {"battery-fastcharge-v1": "电池快充", "loon-balloon-v2": "平流层气球", "rocket-landing-v1": "火箭着陆", "adaptive-optics-v1": "自适应光学，60 电极整镜",
         "adaptive-optics-modal14-v1": "自适应光学，14 个模态", "tokamak-v2": "托卡马克位形控制", "tokamak-lsn-v2": "托卡马克位形控制，偏滤器位形"}
@@ -122,7 +132,7 @@ SHOWN = {"rule_within_limit": "让读者看到一条守住限值的规则是什�
 BASES = {"rule": "规则", "twin_rule": "只在孪生上调的规则", "rule_over_cap": "超限调参的规则", "twin_mpc": "孪生 MPC", "lqg": "LQG"}
 NAMES = {"rule_within_limit": "36 组以内、守同一违规上限的规则", "random": "随机动作", "idle": "不动作", "rule": "调好的规则", "rule_twin": "只在孪生上调的规则", "rule_cem": "规则，调参组数超限", "rule_twin_cem": "只在孪生上调的规则，组数超限",
          "rule_over_cap": "规则，超限调参", "rule_more_tuning": "规则，超限调参", "rule_twin_over_cap": "只在孪生上调的规则，超限调参", "rule_taper_over_cap": "渐降充电规则，超限调参",
-         "integrator": "带泄漏的积分器", "rule_forecast_only": "同一条规则，只看公开预报", "station_seeker": "已发表的定点规则，调过参", "twin_mpc": "孪生 MPC", "twin_mpc_cautious": "孪生 MPC，留安全余量",
+         "integrator": "带泄漏的积分器", "rule_forecast_only": "只看公开预报的规则，单独调参", "station_seeker": "已发表的定点规则，调过参", "twin_mpc": "孪生 MPC", "twin_mpc_cautious": "孪生 MPC，留安全余量",
          "lqg": "LQG", "wiener": "固定维纳预测", "ilqr": "iLQR", "grad_mpc": "梯度 MPC，孪生中规划", "cem": "iCEM，孪生中规划", "mppi": "MPPI，孪生中规划", "sysid_mpc": "校准孪生后的 MPC",
          "ppo": "PPO", "ppo_recurrent": "循环网络 PPO", "sac": "SAC", "td3": "TD3", "dqn": "DQN", "pqn": "PQN", "mbpo": "MBPO", "pets": "PETS", "tdmpc2": "TD-MPC2", "dreamer": "DreamerV3（小号）",
          "ppo_dr": "随机化孪生里的 PPO", "shac": "孪生里的 SHAC", "residual": "残差 TD3", "twin_residual": "孪生里学的 PPO 修正，再用装置数据校正", "oracle_mpc": "知道真实状态和参数的 MPC",
@@ -147,7 +157,7 @@ REASONS = {"repaired, not yet measured": "修复待测", "not finished": "未跑
 
 
 LATER_NAMES = {"+searched_at_length": ("settings searched at this length", "设置在这个长度上重新搜索"), "+falling_rate_2b": ("2 billion steps, learning rate falling to 0", "20 亿步，学习率降到 0"),
-               "+falling_rate": ("learning rate falling to 0", "学习率降到 0"), "+all_seeds": ("with the seeds that had not finished at first", "补上当时没跑完的种子")}
+               "+falling_rate": ("learning rate falling to 1/16", "学习率降到 1/16"), "+all_seeds": ("with the seeds that had not finished at first", "补上当时没跑完的种子")}
 
 
 def zh_name(method: str, label: str) -> str:
@@ -393,7 +403,7 @@ def render(page: dict, lang: str) -> str:
             w, f, v = c.get("seed_spread"), c["failed_seeds"], c.get("seeds_over_limit")
             name = f"**{label[c['method']]}**" if c.get("shares_first") else label[c["method"]]
             return (i, name + mark(c), ci(c["return"]), "-" if c["method"] == named else ci(c["minus_baseline"]), num(w and w["median"]), t("to", a=num(w["min"]), b=num(w["max"])) if w else "-",
-                    f"{100 * c['violation_episode_rate']['mean']:.1f}%", t("of", a=v["count"], b=v["of"]) if v else "-", num(c["worst_5pct_return"]["mean"]), "—" if c["env"].startswith(("adaptive-optics-", "loon-balloon-")) else t("of", a=f["count"], b=f["of"]) if f else "-")
+                    "<0.05%" if 0 < (rate := c["violation_episode_rate"]["mean"]) < 0.0005 else f"{100 * rate:.1f}%", t("of", a=v["count"], b=v["of"]) if v else "-", num(c["worst_5pct_return"]["mean"]), "—" if c["env"].startswith(("adaptive-optics-", "loon-balloon-")) else t("of", a=f["count"], b=f["of"]) if f else "-")
         out += [f"### {t('score', b=f'{budget:,}')}", "", t("instances", n=f"{ran[0]['instances']:,}", s=seeds, h=e["eval_set_sha256"][:12]), ""]
         out += table([c.format(o=label.get(named, named)) for c in T["cols"][k]], [line(i, c) for i, c in enumerate(ran, 1)])
         out += after

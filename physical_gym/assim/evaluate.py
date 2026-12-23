@@ -20,7 +20,7 @@ import jax.numpy as jnp
 import numpy as np
 
 from ..core.env import Env, Wrapper, flatten_tree, tree_where
-from ..core.rollout import as_policy, random_policy
+from ..core.rollout import as_policy, random_policy, with_own_keys
 from .protocol import BeliefEstimator
 from .wrapper import BeliefEnv
 
@@ -42,6 +42,7 @@ def _record(env, params, est, policy, key, num_envs, num_steps, truth, hold, pol
     k0, k1 = jax.random.split(key)
     per_env = sample_params is not None
     if per_env:                                                   # one plant instance per episode
+        policy = with_own_keys(policy)
         params = jax.vmap(sample_params)(jax.random.split(jax.random.fold_in(key, 1), num_envs))
     pa = 0 if per_env else None
     st, bobs = jax.vmap(benv.reset, in_axes=(0, pa))(jax.random.split(k0, num_envs), params)
@@ -73,14 +74,21 @@ def _record(env, params, est, policy, key, num_envs, num_steps, truth, hold, pol
     a0 = jax.tree.map(jnp.zeros_like, jax.vmap(env.action_space(one).sample)(jax.random.split(k0, num_envs)))
     s0 = sample(st, bobs, jnp.ones(num_envs, bool), a0)
     c0 = (st, bobs, jnp.ones(num_envs, bool), jnp.ones(num_envs, bool), policy.init_carry(num_envs))
-    _, (s, stats, al) = jax.lax.scan(body, c0, jax.random.split(k1, num_steps))
+    _, (s, stats, _) = jax.lax.scan(body, c0, jax.random.split(k1, num_steps))
     rec = jax.tree.map(lambda a, b: jnp.concatenate([a[None], b]), s0, s)
-    w = al.astype(jnp.float32)
-    # per-step means over running episodes; nis is a mean per assimilated record
-    n = stats.get("n_used", jnp.ones_like(w)).astype(jnp.float32) * w
-    rec["stats"] = {k: jnp.sum(jnp.asarray(v, jnp.float32) * (n if k == "nis" else w)) / jnp.maximum((n if k == "nis" else w).sum(), 1)
-                    for k, v in stats.items()}
+    rec["stats"] = stats
     return rec
+
+
+def _diagnostics(stats, alive):
+    w = alive.astype(jnp.float32)
+    n = jnp.where(alive, stats.get("n_used", jnp.ones_like(w)), 0).astype(jnp.float32)
+
+    def average(v, weights):
+        v = jnp.asarray(v, jnp.float32)
+        a = weights.reshape(weights.shape + (1,) * (v.ndim - 2))
+        return jnp.where(a > 0, v * a, 0.0).sum((0, 1)) / jnp.maximum(weights.sum(), 1)
+    return {k: average(v, n if k == "nis" else w) for k, v in stats.items()}
 
 
 def _lagged(x, lags):
@@ -142,6 +150,8 @@ def evaluate_reconstruction(env: Env, params, est: BeliefEstimator, policy=None,
     Samples are weighted equally over time steps >= warmup of running episodes. Intervals in the result are
     95 % bootstrap intervals over episodes. Returns a dict of per-field arrays plus "table" (markdown).
     """
+    if warmup < 0 or warmup > num_steps or num_envs < 1 or (train_envs is not None and train_envs < 1):
+        raise ValueError("need training and test episodes and 0 <= warmup <= num_steps")
     key = jax.random.PRNGKey(0) if key is None else key
     policy = random_policy(env, params) if policy is None else policy
     truth, hold = _truth_fn(env, truth), hold if hold is not None else getattr(env, "belief_hold", None)
@@ -156,9 +166,14 @@ def evaluate_reconstruction(env: Env, params, est: BeliefEstimator, policy=None,
         if n % batch:
             raise ValueError(f"batch={batch} does not divide {n} episodes")
         parts = [run(q, batch) for q in jax.random.split(k, n // batch)]
-        stats = jax.tree.map(lambda *v: jnp.mean(jnp.stack(v)), *[p.pop("stats") for p in parts])
-        return dict(jax.tree.map(lambda *v: jnp.concatenate(v, 1), *parts), stats=stats)
+        return jax.tree.map(lambda *v: jnp.concatenate(v, 1), *parts)
     te, tr = episodes(k_te, num_envs), episodes(k_tr, train_envs)
+    for name, data in (("training", tr), ("test", te)):
+        if not bool(data["alive"][warmup].any()):
+            raise ValueError(f"no {name} samples after warmup")
+    partial = not bool(te["alive"][warmup].all())
+    stats = _diagnostics(te.pop("stats"), te["alive"][1:] & (jnp.arange(1, num_steps + 1) >= warmup)[:, None])
+    tr.pop("stats")
 
     @jax.jit
     def score(te, tr):
@@ -173,28 +188,38 @@ def evaluate_reconstruction(env: Env, params, est: BeliefEstimator, policy=None,
             h = jnp.where(jnp.isfinite(te["hold"]), te["hold"], h)
         lo = te.get("q05", te["mean"] - Z90 * te["std"])
         hi = te.get("q95", te["mean"] + Z90 * te["std"])
-        per_ep = {"n": w.sum(0)[:, None], "se": ((te["mean"] - y) ** 2 * w[..., None]).sum(0),
+        counts = w.sum(0)[:, None]
+        center = y[warmup] + ((y - y[warmup]) * w[..., None]).sum(0) / jnp.maximum(counts, 1)
+        per_ep = {"n": counts, "se": ((te["mean"] - y) ** 2 * w[..., None]).sum(0),
                   "se_hold": ((h - y) ** 2 * w[..., None]).sum(0), "se_ridge": ((rid - y) ** 2 * w[..., None]).sum(0),
-                  "cover": (((y >= lo) & (y <= hi)) * w[..., None]).sum(0), "var": (te["std"] ** 2 * w[..., None]).sum(0),
+                  "cover": (((y >= lo) & (y <= hi)) * w[..., None]).sum(0), "std": (te["std"] * w[..., None]).sum(0),
                   "bias": ((te["mean"] - y) * w[..., None]).sum(0),
-                  "y": (y * w[..., None]).sum(0), "yy": ((y - my) ** 2 * w[..., None]).sum(0)}
+                  "yy": ((y - center) ** 2 * w[..., None]).sum(0)}
 
         def metrics(idx):
             a = {k: v[idx].sum(0) for k, v in per_ep.items()}
             n = jnp.maximum(a["n"], 1.0)
+            offset = center[idx] - center[idx[0]]
+            delta = offset - (offset * counts[idx]).sum(0) / n
+            sd = jnp.sqrt((a["yy"] + (delta**2 * counts[idx]).sum(0)) / n)
             rm = lambda k: jnp.sqrt(a[k] / n)
             return {"rmse": rm("se"), "rmse_hold": rm("se_hold"), "rmse_ridge": rm("se_ridge"), "coverage90": a["cover"] / n,
-                    "bias": a["bias"] / n, "mean_std": rm("var"), "truth_sd": rm("yy"),
+                    "bias": a["bias"] / n, "mean_std": a["std"] / n, "truth_sd": sd,
                     "gain_vs_hold": 1 - rm("se") / rm("se_hold"), "gain_vs_ridge": 1 - rm("se") / rm("se_ridge")}
         point = metrics(jnp.arange(num_envs))
-        bs = jax.vmap(metrics)(jax.random.randint(k_bs, (bootstrap, num_envs), 0, num_envs))
-        ci = {k: jnp.quantile(v, jnp.array([0.025, 0.975]), axis=0) for k, v in bs.items()}
+        draws = jax.random.randint(k_bs, (bootstrap, num_envs), 0, num_envs)
+        bs = jax.vmap(metrics)(draws)
+        if partial:
+            valid = counts[draws].sum(1) > 0
+            bs = {k: jnp.where(valid, v, jnp.nan) for k, v in bs.items()}
+        quantile = jnp.nanquantile if partial else jnp.quantile
+        ci = {k: quantile(v, jnp.array([0.025, 0.975]), axis=0) for k, v in bs.items()}
         return point, ci, lam, read
 
     point, ci, lam, read = jax.device_get(score(te, tr))
     out = {k: np.asarray(v) for k, v in point.items()}
     out.update(ci95=ci, ridge_lambda=lam, hold_is_reading=read, fields=[f.name for f in est.fields], units=[f.unit for f in est.fields],
-               kinds=[f.kind for f in est.fields], stats=jax.device_get(te["stats"]), num_envs=num_envs, num_steps=num_steps,
+               kinds=[f.kind for f in est.fields], stats=jax.device_get(stats), num_envs=num_envs, num_steps=num_steps,
                warmup=warmup, train_envs=train_envs, episodes_alive_at_end=float(np.mean(np.asarray(te["alive"])[-1])))
     out["table"] = _table(out)
     return out

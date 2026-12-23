@@ -413,6 +413,8 @@ class TokamakEnv(Env):
         e = (obs["magnetics"] - state.meas_lag) / sd
         return -0.5 * jnp.sum(e**2) - jnp.sum(jnp.log(sd)) - 0.5 * self.n_meas * jnp.log(2 * jnp.pi)
 
+    fixed_estimator_prior = True
+
     def estimator(self, params=None):
         """Real-time state reconstruction from the magnetics (estimator.MagneticEstimator), built on the twin."""
         from .estimator import estimator_for

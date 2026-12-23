@@ -131,6 +131,7 @@ class LoonBalloonEnv(Env):
     """The balloon as plant or twin; see the module and docs/envs/loon_balloon.md."""
 
     obs_levels = ("full", "belief", "sensors_ideal", "sensors")
+    EDGE_FOR_GRADIENTS_KM = 10.0
     dt_s = STEP_H * 3600.0
     differentiable = True
     max_steps = N_STEPS
@@ -154,6 +155,8 @@ class LoonBalloonEnv(Env):
             raise ValueError(wind)
         self.real = G.load_sample() if wind == "reanalysis" else None
         self.role, self.obs_level, self.smooth_edge_km = role, obs_level, float(smooth_edge_km)
+        if not np.isfinite(self.smooth_edge_km) or self.smooth_edge_km < 0:
+            raise ValueError("smooth_edge_km must be finite and nonnegative")
         self.changes_reward = self.smooth_edge_km > 0.0
         self.name = f"loon-balloon-{'twin-' if role == 'twin' else ''}v2"
         self.n_sub = 10 if role == "plant" else 3
@@ -276,6 +279,9 @@ class LoonBalloonEnv(Env):
             return r, (r.x, r.y, r.lnp, jnp.maximum(-a, 0.0), w, dp, r.charge)
 
         b, (xs, ys, ps, duty, ws, dps, ch) = jax.lax.scan(sub, s.b, jnp.arange(self.n_sub))
+        at_start = lambda first, rest: jnp.concatenate([first[None], rest[:-1]])
+        sun = jax.vmap(lambda j: M.hours_to_sun(site, now + (j + 0.5) * dt / 3600.0))(jnp.arange(self.n_sub))
+        used = B.mean_pump_run(duty, at_start(s.b.lnp, ps), dps, at_start(s.b.charge, ch), v, sun)
         d = jnp.hypot(xs, ys + 1e-6)
         dp = B.volume(jnp.exp(b.lnp), v.n_he + b.n_air, b.t_gas, v)[1]
         s = s._replace(b=b, dp=dp, target=tgt, t=s.t + 1)
@@ -302,6 +308,7 @@ class LoonBalloonEnv(Env):
             superpressure_max_pa=jnp.maximum(dps.max(), dp),
             charge=b.charge / VEH.batt_wh,
             pump_duty=duty.mean(),
+            pump_duty_used=used,
             track_km=jnp.stack([xs[-1], ys[-1]]),
         )
         s, o = self._read(s, k2, action)
@@ -431,16 +438,16 @@ class LoonBalloonEnv(Env):
         return dict(ballonet_kmol=s.b.n_air / 1000.0, veh=s.veh, dT=s.dT, column=w)
 
     def log_likelihood(self, obs, state, params):
-        """Gaussian log likelihood of the instrument readings (position, wind, pressure, superpressure, gas temperature, charge)."""
+        """Gaussian log likelihood up to a constant. End-point wind approximates the GPS average over the last step."""
         s = state
         q = NOISE
         w = self.truth(s, s.b.x, s.b.y, s.b.lnp, START_H + STEP_H * s.t)
         z = lambda a, b, sd: -0.5 * jnp.square((a - b) / sd).sum()
         return (
-            z(obs["position"], jnp.stack([s.b.x, s.b.y]), 1.0)
-            + z(obs["wind"], w, 1.0)
-            + z(100.0 * obs["pressure"], jnp.exp(s.b.lnp), 30.0)
-            + z(obs["superpressure"], s.dp, 30.0)
+            z(obs["position"], jnp.stack([s.b.x, s.b.y]), q["position_km"])
+            + z(obs["wind"], w, q["wind_ms"])
+            + z(100.0 * obs["pressure"], jnp.exp(s.b.lnp), q["pressure_pa"])
+            + z(obs["superpressure"], s.dp, q["superpressure_pa"])
             + z(obs["gas_temperature"], s.b.t_gas, q["gas_temperature_k"])
             + z(obs["charge"], s.b.charge / VEH.batt_wh, q["charge"])
         )
@@ -467,7 +474,7 @@ class LoonBalloonEnv(Env):
 
         "rule"                 the strongest rule: "go there and stay" on the reconstructed wind. On raw readings it runs the flight computer itself
         "rule_over_cap"        the same with settings from a search larger than the 36 settings allowed for the table
-        "rule_forecast_only"   (raw readings) that rule on the published forecast, also from the larger search
+        "rule_forecast_only"   (raw readings) a rule of this form on the published forecast, with settings of its own, also from the larger search
         "station_seeker"       the published rule with tuned parameters, on the wind column as observed
         "twin_mpc"             gradient planner in the twin, on the reconstruction
         "random", "idle"       lower references"""

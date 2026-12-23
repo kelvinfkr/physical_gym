@@ -53,9 +53,9 @@ def replay_add(b: Replay, action, reward, terminal, truncated, last_obs, next_ob
     at = b.t % rows
     put = lambda x, v, i: jax.lax.dynamic_update_index_in_dim(x, v.astype(x.dtype), i, 0)
     truncated = jnp.asarray(truncated, bool)
-    number = b.n_last + jnp.cumsum(truncated.astype(jnp.int32))                 # 1 + entry, for the rows that are cut
+    number = b.n_last + jnp.cumsum(truncated, dtype=jnp.int32)                 # 1 + entry, for the rows that are cut
     L = b.last.shape[0]
-    live = b.live + jnp.sum(truncated.astype(jnp.int32)) - jnp.sum((b.cut[at] > 0).astype(jnp.int32))
+    live = b.live + jnp.sum(truncated, dtype=jnp.int32) - jnp.sum(b.cut[at] > 0, dtype=jnp.int32)
     last = b.last.at[jnp.where(truncated, (number - 1) % L, L)].set(last_obs.astype(b.last.dtype), mode="drop")
     return Replay(put(b.obs, next_obs, (b.t + 1) % (rows + 1)), put(b.action, action, at), put(b.reward, reward, at),
                   put(b.terminal, terminal, at), put(b.cut, jnp.where(truncated, number, 0), at), last, number[-1], b.t + 1,

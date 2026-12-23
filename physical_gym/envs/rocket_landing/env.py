@@ -431,6 +431,8 @@ class RocketLandingEnv(Env):
         veh, dt = self.p.veh, self.dt_s
         av, s = st.av, st.sens
         ask = (a[3] > 0.0) & (av.pos[2] < ARM_ALTITUDE) & ~av.cut
+        if self.max_ignitions <= 0:
+            ask = jnp.bool_(False)
         first = ask & ~av.lit
         lit = av.lit | ask
         t_on = st.t

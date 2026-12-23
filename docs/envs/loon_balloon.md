@@ -19,7 +19,7 @@ print(pg.evaluate("loon-balloon-v2", policy, obs="belief", episodes=64)["return_
 | Action | 1: target altitude |
 | Observation | a dict of readings and wind forecast; 170 numbers for neural policies |
 | Discount | `env.gamma` = 0.99; alternative 0.995 |
-| Differentiable | yes, plant and twin. The reward jumps at 50 km: pass `smooth_edge_km=10` for gradient methods, score without it |
+| Differentiable | yes, plant and twin. The reward jumps at 50 km: `pg.learn(..., "shac")` trains with `smooth_edge_km=10`, scores have the jump. The official runs of SHAC were trained with the jump |
 | Validation level | V2 for the balloon and the wind reconstruction, against flights not used in the fit. The synthetic winds are compared by statistics only |
 
 **Before you quote a score.** Synthetic and real winds give different levels (table under [Baselines](#baselines)): say which you used. The wind of an episode is
@@ -55,6 +55,8 @@ vehicle stay on. A good episode finds altitudes whose winds bring the balloon ba
 
 Other levels: `"belief"` replaces the forecast by the reconstruction of the flight computer and adds `vehicle` and `vehicle_std`; `"sensors_ideal"` has no noise; `"full"` has the true
 winds and vehicle and is a reference (sees the true state). `learner_view(obs)` gives the 170 numbers for neural policies: winds turned towards the station, scaled.
+They leave out `wind`, the wind measured at the balloon, and `column_gradient`, and they hold the wind across the direction to the station without its sign.
+All learners in the tables of this page and of the leaderboard used this input. `vehicle` and `vehicle_std` are [not among them](../state_reconstruction.md#what-reaches-the-network-on-the-rocket-and-the-balloon).
 
 **Hidden from the policy:** the true wind at every other altitude and place, the error of the forecast, the ballonet content, and the errors of this balloon (pump, valve, helium, convection, air temperature).
 `info`, `env.privileged(...)`, the state and the parameters hold them for scoring only.
@@ -82,12 +84,16 @@ flights (`fleet_spread.json`). The instrument noise and the 32 members are chose
 
 ## Reward and constraints
 
-    reward per step = service - 0.02 x (share of the step the pump runs);   service = 1 within 50 km, 0.4 x 2^-((d - 50 km) / 100 km) outside
+    reward per step = service - 0.02 x mean requested pump duty
+    service = 1 within 50 km, 0.4 x 2^-((d - 50 km) / 100 km) outside
 
 | Term | Weight | Source |
 |---|---|---|
 | `costs["lost_service"]` = 1 - service, averaged over the step | 1 | reward of the Balloon Learning Environment |
-| `costs["pump"]` | 0.02 | chosen |
+| `costs["pump"]` for the duty requested by the altitude loop before safety limits | 0.02 | chosen |
+
+The plant, twin and planner all charge for the request. `info["pump_duty"]` gives the request and `info["pump_duty_used"]`
+gives the duty after safety limits. Both are means over the substeps.
 
 The best possible return is 96. No shaping; `env.training_potential_obs(obs)` offers a potential that needs the position reading only.
 `info["violations"]`: `burst`, `battery_empty`, `zero_pressure`, `altitude_band` (outside 48 to 145 hPa). A burst or an empty battery ends the episode for good; 48 h sets `truncated`.
@@ -161,7 +167,7 @@ numbers of flights over 8 boxes, standard error over the boxes (`env_baselines.j
 |---|---|---|---|---|
 | `random` | 8.5 (0.2) | | 11.1 (1.2) | |
 | `idle`: keep the first altitude | 7.9 (0.1) | | 8.3 (0.5) | |
-| `rule_forecast_only`: the rule on the published forecast | 24.2 (0.4) | | 25.0 (2.6) | |
+| `rule_forecast_only`: a rule of this form on the published forecast, with settings of its own | 24.2 (0.4) | | 25.0 (2.6) | |
 | `station_seeker`: controller of the Balloon Learning Environment, tuned (600 settings) | 21.5 (0.3) | 29.2 (0.5) | 23.2 (2.8) | 37.9 (2.5) |
 | PPO, 20 million steps, 5 seeds | 22.8 (0.4) | 25.3 (0.4) | 27.6 (2.7) | 38.1 (2.0) |
 | **`rule`**: best altitude to go to and stay (36 settings) | 33.0 (0.5) | 33.0 (0.5) | 42.4 (2.0) | 42.4 (2.0) |
@@ -172,6 +178,7 @@ numbers of flights over 8 boxes, standard error over the boxes (`env_baselines.j
 - On `sensors` the `rule` runs the flight computer itself, so both columns agree. `twin_mpc` runs on `sensors` too; it was scored on `belief` only.
 - **Planner against rule, the same flights:** **+2.0 (0.35), 95 % interval 1.3 to 2.7**, or 6 % (1024 flights, synthetic winds, mean of three planner
   seeds). On the real boxes +4.2 (1.4), 95 % interval 1.0 to 7.4 (1024 flights, one planner seed, intervals over 8 boxes).
+- Forecast errors in the twin move with the background wind. The planners sample errors without this drift.
 - **The planner draws random numbers.** With three planner seeds the same 1024 flights return 35.06, 35.49 and 35.42; the largest paired difference is 0.44 (0.32). One flight
   changes by about 7 points between seeds (`env_planner_seeds.json`). The table shows the first seed.
 - **PPO stays below the rule** by 7.7 (0.3) on `belief`. Its training return was still rising slowly: by 1.4 points from 10 to 20 million steps, mean of 5 seeds (`env_ppo.json`).

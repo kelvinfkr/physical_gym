@@ -339,6 +339,7 @@ def build(envs: dict, titles: dict, rows: dict, groups: dict, only: dict, develo
           pending_note: str = "", not_connected: dict | None = None, *, first_stage=False, registration=None) -> dict:
     """``envs``: {env: {(policy, obs, budget): result}}; ``rows``: {policy: (tier, label)}; ``groups``: {group: (title, policies)};
     ``only``: {policy: environments} for references that only some environments have; ``not_connected``: {environment: (methods, why)}."""
+    from .tables import NOTES
     debug = debug or {}
     titles = {**titles, **{e: t for e, (t, *_) in debug.items()}}
     group_of = {p: g for g, (_, ps) in groups.items() for p in ps}
@@ -429,7 +430,7 @@ def build(envs: dict, titles: dict, rows: dict, groups: dict, only: dict, develo
                      "training_seeds": len(pr["train_seeds"]), "instances": {e: P.n_instances(e) for e in P.EVAL_SETS}, "interval_level": pr["bootstrap"]["level"], "tuning_cap": pr["tuning_cap"], "failed_seed_rule": pr["failed_seed_rule"], "ties": pr["ties"]},
         "commit": commit, "budgets": budgets, "main_budget": tables[0], "table_budgets": tables, "long_budgets": {} if first_stage else pr["long_budgets"],
         "environments": [{"id": e, "title": t, "eval_set_sha256": P.EVAL_SETS[e], "role": debug[e][2] if e in debug else "main",
-                          "note": debug[e][1] if e in debug else None, "headroom": headroom.entry(e, main) or None, "status": None if envs.get(e) else pending_note} for e, t in titles.items()],
+                          "note": debug[e][1] if e in debug else NOTES.get(e, (None,))[0], **({"note_zh": NOTES[e][1]} if e in NOTES else {}), "headroom": headroom.entry(e, main) or None, "status": None if envs.get(e) else pending_note} for e, t in titles.items()],
         "groups": [{"id": g, "title": t} for g, (t, _) in groups.items()],
         "marks": searches.reasons(),
         "methods": [{"id": p, "label": label, "tier": tier, "group": group_of.get(p, "other"), "variant_of": p.split("+")[0] if is_variant(p) else None} for p, (tier, label) in rows.items()],

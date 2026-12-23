@@ -190,10 +190,13 @@ def export_rollout(env: Env, params, policy, key, steps: int, every: int, out_di
     f0, recs, fr = jax.device_get(jax.jit(run)(params, policy_params, key))
 
     done = np.asarray(recs["done"])
-    n_valid = steps
-    if stop_at_done and done.any():
-        n_valid = int(np.argmax(done)) + 1
+    end = int(np.argmax(done)) + 1 if done.any() else steps
+    n_valid = end if stop_at_done else steps
     recs = jax.tree.map(lambda x: x[:n_valid], recs)
+    if end < n_valid:
+        for name in ("info", "action", "twin"):
+            if name in recs:
+                recs[name] = jax.tree.map(lambda x: np.concatenate((x[:end], np.zeros_like(x[end:]))), recs[name])
 
     spec = env.render_spec(params)
     dt = spec.get("dt_s", getattr(env, "dt_s", None))
@@ -257,7 +260,7 @@ def export_rollout(env: Env, params, policy, key, steps: int, every: int, out_di
         if arr is None:
             continue
         arr = np.asarray(arr)
-        for t in range(n_valid):
+        for t in range(end):
             x = arr[t]
             if x.ndim == 0:
                 if x:
@@ -265,9 +268,9 @@ def export_rollout(env: Env, params, policy, key, steps: int, every: int, out_di
             else:
                 for idx in zip(*np.nonzero(x)):
                     events.append(_event(ev, t + 1, dt, value=x[idx], where=[int(i) for i in idx]))
-    if n_valid and done[n_valid - 1]:
-        trunc = np.asarray(flat_info.get("truncated", np.zeros(n_valid, bool)))[n_valid - 1]
-        events.append(dict(step=n_valid, time_s=None if dt is None else float(dt) * n_valid,
+    if end and done[end - 1]:
+        trunc = np.asarray(flat_info.get("truncated", np.zeros(n_valid, bool)))[end - 1]
+        events.append(dict(step=end, time_s=None if dt is None else float(dt) * end,
                            type="truncated" if trunc else "terminated",
                            label="episode end (time limit)" if trunc else "episode end"))
     events.sort(key=lambda e: e["step"])

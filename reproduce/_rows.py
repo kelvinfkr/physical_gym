@@ -140,9 +140,15 @@ def load(env, row):
     return task, learner
 
 
+CALIBRATION = 1000             # plant steps that one calibration of sysid_mpc may use
+CALIBRATION_USED = 996         # and what it uses: six charges side by side, 166 steps each
+
+
 def allowance(row, learner):
     if row["budget"] == "long":
         return (row.get("long") or {}).get("steps")
+    if row["row"] == "sysid_mpc":          # the budget of its table is 100,000 steps
+        return min(CALIBRATION, row["budget"])
     if learner.uses_plant:
         return row["budget"]
     return learner.twin_steps

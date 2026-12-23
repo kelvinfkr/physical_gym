@@ -73,7 +73,7 @@ With `reward="slopes"`, it is minus the mean square measured slope.
 `info["costs"]` includes `wavefront_rad2`, `strehl_loss` and `slope_px2`. The Strehl reward equals `1 - strehl_loss`.
 Both `slope_px2` and `sensor_range` use the 136 slopes before modal projection, with read noise only on the sensor path (including belief).
 
-Constraints in `info["violations"]`: `stroke` (an electrode was asked beyond its limit; the command is clipped) and `sensor_range` (a slope beyond
+Constraints in `info["violations"]`: `stroke` (an electrode was asked beyond its limit; it counts as asked, the mirror gets the clipped command) and `sensor_range` (a slope beyond
 2 px, where the spot leaves its field). They are reported and not part of the reward.
 
 Episodes truncate at the time limit. Scores sum undiscounted rewards. The pair discount is 0.99 (`env.core.gamma`).
@@ -322,6 +322,7 @@ To measure your card: `python scripts/measure_speed.py --env adaptive-optics-v1 
 - **On the recorded turbulence prediction gains almost nothing**: when the telemetry is replayed, the original predictive controller lowers the residual slope by 0.8 %.
   Larger gains exist on synthetic telescopes only.
 - The sensor is geometric: no diffraction, no photon noise model, too little power above 10 Hz.
+- No mask for the light: 28 of the 68 lenslets lie partly outside the pupil, 24 at its edge and 4 at the central hole, and the sensor still averages the slope over the whole lenslet. What this does to the scores was not measured.
 - Extra delay and mirror shift are assumptions, not measurements of this instrument.
 - The commands are assumed to arrive on time. The time `twin_mpc` needs for one telescope was not measured; 500 Hz leaves 2 ms.
 - Not modelled: mirror dynamics, errors outside the light path of the sensor, the tip-tilt loop, scintillation, heights of the layers. The stroke limit of 1 is set by

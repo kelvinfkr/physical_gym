@@ -3,8 +3,8 @@
 """States from which the sampling planners of the package ("cem", "mppi") search in the twin.
 
 The twin carries its wind as a sum of a few hundred waves, and such a field cannot be conditioned on what the flight computer has learned. The wind
-of a planning state is a box around the balloon instead: the reconstructed column with its horizontal gradient plus a random error with the
-covariance of the reconstruction, scaled by its uncertainty (`policies.wind_samples`). Vertical dynamics, reward and limits are the environment's
+of a planning state is a box around the balloon instead: the reconstructed column with its horizontal gradient plus a random error scaled by the
+uncertainty. Unlike the twin, `policies.wind_samples` omits drift with the background wind. Vertical dynamics, reward and limits are the environment's
 own `step`. The instruments cannot be simulated from a box: a controller that is corrected by a plan is held at its present action
 inside it (`base_in_plan="held"`)."""
 

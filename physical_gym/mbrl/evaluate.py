@@ -51,11 +51,11 @@ def make_evaluator(pair, act_fn: Callable, episodes: int = 256, flat_obs: bool =
                 u, mem = act_fn(pp, mem, prep(o), length == 0, k_a)
             s2, o2, r, d, info = plant.scored_step(s, u, k_e)
             a = active.astype(jnp.float32)
-            ret = ret + a * r
+            ret = ret + a * jnp.where(active, r, 0.0)
             length = length + active.astype(jnp.int32)
             v = pair.violations(info)
             viol = {n: viol[n] | (active & jnp.asarray(v[n], jnp.bool_)) for n in viol}
-            costs = {n: costs[n] + a * info["costs"][n] for n in costs}
+            costs = {n: costs[n] + a * jnp.where(active, info["costs"][n], 0.0) for n in costs}
             keep = lambda new, old: jax.tree.map(lambda x, y: jnp.where(active, x, y), new, old)
             return (keep(s2, s), keep(o2, o), active & ~d, ret, length, viol, costs, mem), None
 

@@ -69,6 +69,19 @@ env = gymnasium.make("physical_gym/Pendulum-v1")
 
 The vector adapter defaults to `next_step` and NumPy output. Use `output="jax"` to keep arrays on device.
 
+### Actions outside the action space, and 64-bit mode
+
+`pg.make`, `pg.make_vec`, `pg.assim.make`, `pg.evaluate` and the learners limit actions to the action space on the physics tasks of the package.
+A number outside its bounds has the effect of the nearest bound, and `info` does not report it. Numbers inside pass unchanged.
+`pg.core.make` and `env.core` do not limit: there you have to stay inside the space yourself.
+The functional interface rounds `Discrete` and `MultiDiscrete` actions to the nearest valid choice, including on classic tasks.
+Both Gymnasium adapters raise `ValueError` for invalid choices. Classic tasks keep Gymnasium behaviour for `Box` actions.
+Custom environments handle their own `Box` bounds. You can use `ClipAction`.
+
+The adaptive optics, balloon and tokamak tasks run only in JAX's default 32-bit mode. With `JAX_ENABLE_X64=1` these functions stop with an error.
+The battery and the rocket also run in 64-bit mode, the built-in controllers of the rocket do not. JAX then draws other random numbers, so an episode differs from the one with the same key in 32-bit mode.
+All published scores were computed in 32-bit mode.
+
 ## Writing an environment
 
 An environment implements the lower-level contract in `physical_gym.core`; `pg.make` wraps it into the interface above.

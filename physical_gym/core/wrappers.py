@@ -36,7 +36,12 @@ def costly_reset(env) -> bool:
     return False
 
 
-class AutoReset(Wrapper):
+class _StateWrapper(Wrapper):
+    def observe(self, state, params, key):
+        return self.env.observe(state.env_state, params, key)
+
+
+class AutoReset(_StateWrapper):
     """On done, replace state and obs by a fresh reset (key split from the step key).
 
     Two distinct observations where done:
@@ -100,7 +105,7 @@ class FreezeDoneState(NamedTuple):
     done: jax.Array
 
 
-class FreezeDone(Wrapper):
+class FreezeDone(_StateWrapper):
     """Without auto-reset: once an episode is done, further steps are no-ops (state and the
     terminal obs frozen, reward 0, done True, info leaves zeroed with `converged=True` and
     `frozen=True`) until the caller resets. Used by rollout(auto_reset=False) and by
@@ -140,7 +145,7 @@ class EpisodeStatsState(NamedTuple):
     num_episodes: jax.Array
 
 
-class EpisodeStats(Wrapper):
+class EpisodeStats(_StateWrapper):
     """Running and last-completed episode return/length (for logging). Put it OUTSIDE AutoReset.
     info gains returned_episode_return, returned_episode_length (of the last finished episode,
     persisting until the next one ends), returned_episode (= done) and num_episodes."""

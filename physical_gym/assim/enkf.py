@@ -53,6 +53,8 @@ class EnKF(BeliefEstimator):
 
     def __init__(self, model: TwinModel, params, records_fn, dt_s: float, members: int = 64, max_lag: int = 0,
                  analysis: str = "stochastic", inflation: float = 1.0, taper=None, validate_fn=None):
+        if int(members) < 2:
+            raise ValueError("members must be at least 2")
         if analysis not in ("stochastic", "serial"):
             raise ValueError(analysis)
         self.model, self.params, self.records_fn, self.dt_s = model, params, records_fn, float(dt_s)

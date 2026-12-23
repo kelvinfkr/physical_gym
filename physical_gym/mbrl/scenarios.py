@@ -76,14 +76,16 @@ def _registered_pair(name: str, obs_level: str | None = None, **kw) -> Pair:
     obs_level: None, the default of the environment; "sensors"; or "belief", the readings plus the state that the
     estimator of the environment, built from the twin, reconstructs from them (options as in ``assim.make``)."""
     from ..envs import FULLY_OBSERVED, episode_steps, mismatch, twin_name
+    from ..envs.entry import check_precision
 
     if "role" in kw:
         raise ValueError("the pair sets the roles of plant and twin: leave out role")
+    check_precision(name)
 
     def build(which, **options):
         if obs_level in (None, "sensors", "sensors_ideal", "full"):
             return make(which, **options, **({} if obs_level is None else {"obs_level": obs_level}))
-        from ..assim import make as with_estimator
+        from ..assim.wrapper import build as with_estimator
         return with_estimator(which, obs=obs_level, **options)
 
     plant, twin = build(name, **kw), build(twin_name(name), **kw)
@@ -134,4 +136,22 @@ def smooth_costs(env, on: bool):
         return env
     out = copy.copy(env)
     out.env = new
+    return out
+
+
+def costs_with_gradients(env):
+    """The twin as `pg.learn` gives it to SHAC: `smooth_costs`, and a reward with a jump in the distance (`smooth_edge_km`) smoothed by the width that its
+    environment names in `EDGE_FOR_GRADIENTS_KM`. The official runs of SHAC on the balloon had the jump: `reproduce` uses `smooth_costs` alone."""
+    env = smooth_costs(env, True)
+    layers = [env]
+    while "env" in layers[-1].__dict__:
+        layers.append(layers[-1].env)
+    inner = layers.pop()
+    if getattr(inner, "smooth_edge_km", None) != 0.0:
+        return env
+    out = copy.copy(inner)
+    out.smooth_edge_km, out.changes_reward = inner.EDGE_FOR_GRADIENTS_KM, True
+    for layer in reversed(layers):
+        layer = copy.copy(layer)
+        layer.env, out = out, layer
     return out

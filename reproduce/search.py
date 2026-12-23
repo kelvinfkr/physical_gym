@@ -6,7 +6,7 @@ import json
 import math
 import re
 
-from ._rows import allowance, arguments, batches, check_path, load, write_json
+from ._rows import CALIBRATION, CALIBRATION_USED, allowance, arguments, batches, check_path, load, write_json
 
 
 def parent(name):
@@ -45,6 +45,14 @@ def ranges(short, name):
         envs.FIRST.update(first)
 
 
+def say_how_long(env, row):
+    """Say it if the registered search was longer or shorter than this one."""
+    name, settings = row["row"], row.get("settings_tried")
+    here = 36 if name == "sysid_mpc" or env.startswith("adaptive-optics-") and name != "tdmpc2" else 33
+    if settings not in (None, here):
+        print(f"{name}: the registered search tried {settings} settings. This one tries {here}, so it can choose another one.")
+
+
 def prepare(env, row):
     """Resolve the same search inputs for the writer and the reader."""
     name = parent(row["row"])
@@ -57,8 +65,12 @@ def prepare(env, row):
     jax.config.update("jax_default_matmul_precision", "highest")
     task, learner = load(env, row)
     steps = row.get("trial_steps")
-    if steps is None:
-        steps = 1000 if name == "sysid_mpc" else allowance(row, learner)
+    if name == "sysid_mpc":
+        if steps not in (None, CALIBRATION, CALIBRATION_USED):
+            raise SystemExit(f"The battery search requires {CALIBRATION} steps per calibration.")
+        steps = CALIBRATION
+    elif steps is None:
+        steps = allowance(row, learner)
     if type(steps) is not int or steps < 1:
         raise SystemExit("The search needs a positive number of steps per trial.")
     _, plus, variant = row["row"].partition("+")
@@ -72,8 +84,6 @@ def prepare(env, row):
         spec.update(kind="optics", entry=entry, episodes=64, draws=[[21, 1], [21, 2]],
                     seeds=[[11, 12], [11, 12, 13, 14]])
     elif name == "sysid_mpc":
-        if steps != 1000:
-            raise SystemExit("The battery search requires 1000 steps per calibration.")
         spec.update(kind="battery", episodes=256, draws=[4, sum(map(ord, name))], seeds=[11])
     else:
         try:
@@ -120,8 +130,7 @@ def valid_records(st, spec, obs):
         if spec["kind"] == "optics":
             return (st["steps"] == steps and sum(trial(r, 2) for r in rows) == 24
                     and sum(trial(r, 4) for r in rows) == 12)
-        # Six charges of 166 steps fit in the frozen 1000 step calibration.
-        return (st["calibration_steps"] == 996 and
+        return (st["calibration_steps"] == CALIBRATION_USED and
                 all({"grid", "replan", "iterations", "scenarios", "margin", "width", "T_margin"}
                     <= r["setting"].keys() for r in rows))
     except (KeyError, TypeError, AttributeError, OverflowError):
@@ -134,6 +143,7 @@ def digest(data):
 
 def start(args, row):
     """Invalidate an old result before even the child process that probes XLA."""
+    say_how_long(args.env, row)
     parent(args.row)
     args.path = args.out / f"{args.stem}.search.json"
     args.registered = registration(args.env, row)

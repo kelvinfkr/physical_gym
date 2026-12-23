@@ -98,3 +98,9 @@ def test_tables_are_up_to_date():
     for name, block in render.blocks().items():
         text = (ROOT / name).read_text(encoding="utf-8")
         assert render.fill(text, block) == text
+
+
+def test_small_rates_and_missing_steps_are_not_printed_as_zero():
+    rate = lambda x: render.share({"violation_episode_rate": {"mean": x}})
+    assert [rate(x) for x in (0.0, 2 / 10240, 0.001, 0.02)] == ["0.0%", "<0.05%", "0.1%", "2.0%"]
+    assert [render.count(None), render.count(5000), render.count(5000, True)] == ["not recorded", "5,000", "≥ 5,000"]

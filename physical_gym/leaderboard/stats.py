@@ -149,12 +149,12 @@ def worst_ci(x, fraction=None) -> dict:
     return {"mean": float(tail(x).mean()), "ci": _interval(draws), "episodes_per_seed": k}
 
 
-def summarize(returns, violation_steps, lengths, success, terminated, *, intervals=True) -> dict:
-    """Summary of a row. The sealed tables require the full bootstrap, including the worst episodes."""
+def summarize(returns, violation_steps, lengths, success, terminated, horizon, *, intervals=True) -> dict:
+    """Summary of a row. An episode ended early if it has fewer than `horizon` steps and no time limit cut it. The sealed tables require the full bootstrap, including the worst episodes."""
     returns, vs, le = (np.atleast_2d(np.asarray(a, float)) for a in (returns, violation_steps, lengths))
     out = {"return": mean_ci(returns, intervals=intervals), "return_per_seed": returns.mean(1).tolist(),
            "violation_episode_rate": mean_ci(vs > 0, intervals=intervals), "violation_episode_rate_per_seed": (vs > 0).mean(1).tolist(),
            "mean_length": float(le.mean()), "success_rate": mean_ci(success, intervals=intervals)}
     if intervals:
-        out.update(worst_5pct_return=worst_ci(returns), violation_step_rate=mean_ci(vs / le), early_termination_rate=mean_ci(terminated))
+        out.update(worst_5pct_return=worst_ci(returns), violation_step_rate=mean_ci(vs / le), early_termination_rate=mean_ci((np.atleast_2d(terminated) > 0) & (le < horizon)))
     return out

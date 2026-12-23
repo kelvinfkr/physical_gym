@@ -48,8 +48,8 @@ class ObsBatch(NamedTuple):
     quality: jax.Array                  # float32[M] in (0, 1]; error variance is divided by it
     observation_error: jax.Array        # float32[M] std, registry unit
     valid: jax.Array                    # bool[M]
-    observed_at_lo: jax.Array | None = None  # float32[M] s residual for exact Unix-epoch precision
-    arrived_at_lo: jax.Array | None = None   # float32[M] s residual for exact Unix-epoch precision
+    observed_at_lo: jax.Array | None = None  # float32[M] s residual for finer Unix-epoch precision
+    arrived_at_lo: jax.Array | None = None   # float32[M] s residual for finer Unix-epoch precision
 
 
 def split_time(utc_seconds: float) -> tuple[jax.Array, jax.Array]:
@@ -134,7 +134,8 @@ def visible(batch: ObsBatch, decision_time, max_age=jnp.inf, *, decision_time_lo
     """(mask of usable records, number of records skipped as too old) at decision_time.
 
     Uses two-float (hi + lo) timestamp differences when `observed_at_lo`/`arrived_at_lo` are
-    present so Unix-epoch timestamps (~1.8e9 s) never suffer float32 rounding leakage.
+    present. Unix timestamps a microsecond apart can still round to the same pair and admit a future record.
+    For finer timing subtract a common origin on the host before splitting all times.
     Inside `jax.jit`, pass a two-float pair `(t_hi, t_lo)` (from `split_time(t)`) or
     `decision_time_lo=...` so JAX does not truncate Python float64 timestamps before entry."""
     dt_hi, dt_lo = _split_time_f32(decision_time, decision_time_lo)

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "physical_gym"
-version = "0.3.0"
+version = "0.3.1"
 description = "Physical reinforcement-learning environments in JAX, each with a twin for state estimation, planning and training"
 readme = "README.md"
 license = "LicenseRef-Physical-Gym-Academic-1.0"

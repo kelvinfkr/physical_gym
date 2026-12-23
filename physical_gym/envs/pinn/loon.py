@@ -396,6 +396,8 @@ def environment(solution, check=None):
             (x, yy, q), (xs, ys, ch, ws) = jax.lax.scan(sub, (s.b.x, s.b.y, s.b.charge), jnp.arange(3))
             d = jnp.hypot(xs, ys + 1e-6)
             duty = jnp.maximum(-asked, 0.0).mean()
+            sun = jax.vmap(lambda j: M.hours_to_sun(site, now + (j + 0.5) * dt / 3600.0))(jnp.arange(3))
+            used = B.mean_pump_run(jnp.maximum(-asked, 0.0), z[:3], dps[:3], jnp.concatenate([s.b.charge[None], ch[:-1]]), v, sun)
             s = s._replace(b=B.State(n[2], T[2], q, z[3], x, yy), dp=dps[3], target=tgt, t=s.t + 1)
             s = s._replace(wind=self._gps_wind(ws.mean(0), k1))
             service, pump = A.service_value(d, self.smooth_edge_km).mean(), self.W_PUMP * duty
@@ -420,6 +422,7 @@ def environment(solution, check=None):
                 superpressure_max_pa=dps.max(),
                 charge=q / E.VEH.batt_wh,
                 pump_duty=duty,
+                pump_duty_used=used,
                 track_km=jnp.stack([x, yy]),
             )
             s, o = self._read(s, k2, action)

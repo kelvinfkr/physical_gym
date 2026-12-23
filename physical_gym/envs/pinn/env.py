@@ -291,7 +291,7 @@ class Model:
             from ...core.registry import make
             env = make(self.name, **self.options, **({} if self.obs is None else {"obs_level": self.obs}))
         else:
-            from ...assim import make
+            from ...assim.wrapper import build as make
             env = make(self.name, obs=self.obs, **self.options)
         self.about = env.network if hasattr(env, "network") else env.env.network
         twin = ContinuousAction(env)

@@ -148,6 +148,16 @@ def belief_planner(theta0, cfg=None, theta_play=None) -> Policy:
     the best single profile on the device, the policy plays theta_play + gain (plan - theta0), so the model only decides how
     this cell differs from the average cell."""
     mc = dict(MPC_DEFAULT, **(cfg or {}))
+
+    def check_period(every):
+        if jnp.ndim(every) or not jnp.issubdtype(jnp.result_type(every), jnp.integer):
+            raise ValueError("every must be a positive integer")
+        if isinstance(every, jax.core.Tracer):
+            jax.lax.cond(every < 1, lambda: jax.debug.callback(check_period, every), lambda: None)
+        elif int(every) < 1:
+            raise ValueError("every must be a positive integer")
+
+    check_period(mc["every"])
     theta0 = np.asarray(theta0)
     base = theta0 if theta_play is None else np.asarray(theta_play)
 
@@ -171,7 +181,9 @@ def belief_planner(theta0, cfg=None, theta_play=None) -> Policy:
         q, k = _f(obs["charge_Ah"]), b.k
         first = obs["time"] == 0
         th = jnp.where(first[:, None], _f(theta0), c.theta)
-        go = (k % mc["every"] == 0) & ~(done & ~first)
+        if pp is not None and "every" in pp:
+            check_period(m["every"])
+        go = (k % m["every"] == 0) & ~(done & ~first)
         th = jax.lax.cond(jnp.any(go), lambda: jnp.where(go[:, None], jax.vmap(lambda t, b, q: plan(t, b, q, m))(th, b, q), th), lambda: th)
         return _to_action(jax.vmap(current)(_f(base) + m["gain"] * (th - _f(theta0)), q)), PlanCarry(th, k)
     return Policy(apply, lambda n: PlanCarry(jnp.broadcast_to(_f(theta0), (n, N_KNOTS)), jnp.full(n, -1, jnp.int32)))

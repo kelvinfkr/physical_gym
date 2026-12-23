@@ -385,7 +385,8 @@ def make_train(pair, cfg: PETSConfig, budget: int, real: Any = None, reward_fn: 
 
     def run(key):
         st = init(key)
-        st, metrics, snaps = scan_with_checkpoints(trial, st, sch["trials"], sch["num_checkpoints"], lambda s: s.model)
+        st, metrics, (snaps, counts) = scan_with_checkpoints(trial, st, sch["trials"], sch["num_checkpoints"], lambda s: (s.model, s.plant.real_steps))
+        metrics["checkpoint_steps"] = counts
         return st.model, snaps, metrics, st.plant
 
     return run, sch
@@ -404,10 +405,10 @@ def train_pets(pair, cfg: PETSConfig, key, budget: int, real: Any = None, reward
     counted = np.unique(np.asarray(plant_state.real_steps))
     if counted[-1] > sch["real_steps"] or cfg.action_repeat == 1 and counted.tolist() != [sch["real_steps"]]:
         raise RuntimeError(f"plant-step ledger mismatch: counted {counted}, planned {sch['real_steps']}")
-    per = sch["trials"] // sch["num_checkpoints"] * sch["trial_steps"] * cfg.num_envs
+    counts = np.atleast_2d(np.asarray(metrics.pop("checkpoint_steps"))).max(0)
     usage = {"real_steps": int(counted[-1]), "model_steps": sch["model_steps"],
              "num_checkpoints": sch["num_checkpoints"], "plan": sch, "final_plant_state": plant_state,
-             "checkpoint_real_steps": [(c + 1) * per for c in range(sch["num_checkpoints"])]}
+             "checkpoint_real_steps": counts.tolist()}
     return model, snaps, metrics, usage
 
 

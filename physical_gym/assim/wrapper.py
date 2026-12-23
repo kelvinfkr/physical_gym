@@ -219,7 +219,19 @@ def register_view(name: str, view: str, fields, scale=None, keep_sensors: bool =
         _VIEWS.setdefault(n, {})[view] = (tuple(fields), scale, keep_sensors)
 
 
-def make(name: str, obs: str = "sensors", *, estimator: Any = None, twin_params=None, outputs=("mean", "std"),
+def is_view(name: str, obs) -> bool:
+    """Whether `obs` names a choice made for `name` with ``register_view``."""
+    return obs in _VIEWS.get(name, {})
+
+
+def make(name: str, obs: str = "sensors", **kwargs) -> Env:
+    """The environment `name` with observations `obs` and options as in `build`. Discrete actions use the nearest valid
+    choice. The physics tasks of the package also limit Box actions to their bounds."""
+    from ..envs.entry import entry
+    return entry(build(name, obs, **kwargs))
+
+
+def build(name: str, obs: str = "sensors", *, estimator: Any = None, twin_params=None, outputs=("mean", "std"),
          keep_sensors: bool = True, estimator_options: dict | None = None, fields=None, scale=None, **kwargs) -> Env:
     """``make(id, obs=...)`` with obs one of
       "sensors"  raw instrument readings
@@ -232,7 +244,10 @@ def make(name: str, obs: str = "sensors", *, estimator: Any = None, twin_params=
     if obs != "belief":
         return registry.make(name, obs_level=obs, **kwargs)
     env = registry.make(name, obs_level="sensors", **kwargs)
-    if "belief" in getattr(env, "obs_levels", ()) and (estimator, twin_params, outputs, keep_sensors, estimator_options, fields) == (None, None, ("mean", "std"), True, None, None):
+    if twin_params is not None and (estimator is not None or getattr(env, "fixed_estimator_prior", False)):
+        raise ValueError("omit twin_params for this estimator or supply a configured estimator instead")
+    native = (estimator, twin_params, outputs, keep_sensors, estimator_options, fields, scale)
+    if "belief" in getattr(env, "obs_levels", ()) and native == (None, None, ("mean", "std"), True, None, None, None):
         return registry.make(name, obs_level="belief", **kwargs)        # the environment runs its reconstruction itself
     est = get_estimator(env, twin_params, **(estimator_options or {})) if estimator is None else estimator
     return BeliefEnv(env, est, outputs, keep_sensors, fields, scale)
@@ -254,6 +269,7 @@ def belief_policy(est: BeliefEstimator, policy, env: Env, params, outputs=("mean
 
     policy acts on the observations of ``BeliefEnv(env, est, outputs, fields=fields, scale=scale)``; with use_belief=True it is
     called as ``apply(pp, carry, (obs, belief), done, key)`` and can start a planner from the belief.
+    The filter predicts with the actions as the policy gives them: keep them inside the action space.
     ``env`` and ``params`` are used for the action space only. Environments with a public context need
     ``BeliefEnv`` (a policy has no access to it)."""
     policy = as_policy(policy)

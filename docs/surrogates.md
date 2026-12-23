@@ -73,8 +73,12 @@ The log keeps the kinds of steps apart: `plant_steps`, `twin_steps`,
 
 ## Members, range and trust
 
+With a custom `encode`, members can use different hidden states. Use `trust=None`. The range check then uses only reading bounds.
+
 `members=5` networks are fitted from different starting weights. An episode draws one of them. The planners spread their particles over all members and average every
-candidate over the particles, so no plan rests on one network; they need at least as many particles as members. The time of a decision grows with the
+candidate over the particles. Particle `i` uses member `i % members`, starting at zero. With 16 particles and 5 members the weights are
+4/16, 3/16, 3/16, 3/16 and 3/16. Use a multiple of the member count for equal weights. Planners need at least as many particles as members.
+The time of a decision grows with the
 particles. With the defaults one decision uses 282,400 network steps for iCEM and 400,000 for MPPI. The iCEM count includes
 the slots evaluated for reused elites and the mean. Range checks count their own steps separately.
 

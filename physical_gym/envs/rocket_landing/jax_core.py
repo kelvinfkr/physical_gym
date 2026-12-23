@@ -590,7 +590,8 @@ SOFT = 0.1      # width of the smoothed pass/fail limits, as a fraction of each 
 def assess_smooth(veh: Vehicle, plat: Platform, sea, y, diag, t, legs):
     """`assess` against the continued deck plane, plus `p_land` in (0, 1): product of smoothed limits.
 
-    Each limit x <= 1 becomes sigmoid((1 - x) / SOFT); p_land tends to the pass/fail verdict as SOFT -> 0."""
+    Narrowing SOFT cannot recover the official verdict. Legs enter as a multiplier and the tip-over test
+    uses a minimum rise of 0.05 m without the separate tipping angle check."""
     wide = replace(plat, length=1e6, width=1e6)
     td = assess(veh, wide, sea, y, diag, t, legs)
     p = foot_positions(veh, y, diag["s_r"])

@@ -207,6 +207,13 @@ class VecPlantState(NamedTuple):
     real_steps: jax.Array   # int32, total plant steps taken through this handle (never resets)
 
 
+def _public_step(wait, obs, reward, done, info):
+    out = obs, reward, done, info
+    if wait is None:
+        return out
+    return jax.tree.map(lambda x: jnp.where(wait.reshape((-1,) + (1,) * (x.ndim - 1)), jnp.zeros_like(x), x), out)
+
+
 class VecPlant:
     """``num_envs`` auto-resetting plants plus the real-step ledger. Each auto-reset starts a new
     episode on a freshly drawn plant instance.
@@ -219,7 +226,7 @@ class VecPlant:
 
     ``step(..., wait=mask)`` leaves the plants of the mask [N] untouched and does not count them. A learner that
     holds an action uses it for the rest of a hold after an episode end, so that no action reaches into the next
-    episode. What the call returns for a waiting plant means nothing."""
+    episode. All outputs for a waiting plant except its state are zero or false."""
 
     def __init__(self, plant: Plant, num_envs: int):
         self.plant = plant
@@ -240,8 +247,11 @@ class VecPlant:
         old = _open(state.inner)
         s, obs, r, d, info = self._venv.step(old, actions, key, ())
         if wait is not None:
+            counted = getattr(self.plant, "inner", self.plant)
+            if hasattr(counted, "_count_wait"):
+                counted._count_wait(wait)
             s = jax.tree.map(lambda a, b: jnp.where(wait.reshape((-1,) + (1,) * (jnp.ndim(b) - 1)), a, b), old, s)
-        return VecPlantState(Sealed(s), state.real_steps + _stepped(self.num_envs, wait)), obs, r, d, info
+        return (VecPlantState(Sealed(s), state.real_steps + _stepped(self.num_envs, wait)),) + _public_step(wait, obs, r, d, info)
 
 
 def _stepped(num_envs: int, wait):
@@ -305,4 +315,4 @@ class ReplayVecPlant:
         pick = lambda x: x[t]
         out = (jax.tree.map(pick, self.rec.obs), self.rec.reward[t], self.rec.done[t],
                jax.tree.map(pick, self.rec.info))
-        return (VecPlantState(Sealed(t + 1), state.real_steps + _stepped(self.num_envs, wait)),) + out
+        return (VecPlantState(Sealed(t + 1), state.real_steps + _stepped(self.num_envs, wait)),) + _public_step(wait, *out)

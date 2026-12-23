@@ -334,8 +334,13 @@ class ClipAction(Wrapper):
         sp = self._box(params)
         return S.Box(-jnp.inf, jnp.inf, sp.shape, sp.dtype, names=sp.names)
 
+    def _bounds(self, params):
+        if any(getattr(layer, "batched_params", False) for layer in _layers(self.env)):
+            return self.env.action_space(params)
+        return self._box(params)
+
     def _inner_action(self, action, params):
-        sp = self._box(params)
+        sp = self._bounds(params)
         return jnp.clip(action, sp.low, sp.high)
 
     def single_action_space(self, params=None):
@@ -368,6 +373,6 @@ class RescaleAction(ClipAction):
         return S.Box(self.min_action, self.max_action, sp.shape, sp.dtype, unit="1", names=sp.names)
 
     def _inner_action(self, action, params):
-        sp = self._box(params)
+        sp = self._bounds(params)
         x = (jnp.asarray(action, sp.dtype) - self.min_action) / (self.max_action - self.min_action)
         return jnp.clip(sp.low + x * (jnp.asarray(sp.high) - sp.low), sp.low, sp.high)

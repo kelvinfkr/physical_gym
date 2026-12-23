@@ -15,7 +15,7 @@ import physical_gym as pg
 
 lqg = pg.baselines("tokamak-v2")["lqg"]      # also "random", "rule", "rule_over_cap", "twin_mpc"
 s = pg.evaluate("tokamak-v2", lqg, episodes=8)
-print(s["return_mean"], s["violation_rate"])
+print(s["return_mean"], s["violation_rate"])      # the rate is a dictionary, one entry per limit
 ```
 
 `tokamak-v2` is a plasma that leans on the wall ("limited"). `tokamak-lsn-v2` is diverted, with its lower end drawn out to an X-point ("lower single null"): it grows

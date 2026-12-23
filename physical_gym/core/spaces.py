@@ -87,7 +87,7 @@ class Box(Space):
         self.unit, self.names, self.description = unit, names, description
 
     def _bounds(self):
-        f = jnp.float32 if _kind(self.dtype) != "f" else self.dtype
+        f = self.dtype
         lo = jnp.broadcast_to(jnp.asarray(self.low, f), self.shape)
         hi = jnp.broadcast_to(jnp.asarray(self.high, f), self.shape)
         return lo, hi
@@ -98,7 +98,7 @@ class Box(Space):
             return jax.random.randint(key, self.shape, lo.astype(jnp.int32),
                                       hi.astype(jnp.int32) + 1).astype(self.dtype)
         if _kind(self.dtype) == "b":
-            return jax.random.bernoulli(key, 0.5, self.shape)
+            return lo | (hi & jax.random.bernoulli(key, 0.5, self.shape))
         k1, k2 = jax.random.split(key)
         u = jax.random.uniform(k1, self.shape, self.dtype)
         fin_lo, fin_hi = jnp.isfinite(lo), jnp.isfinite(hi)
@@ -114,8 +114,6 @@ class Box(Space):
         x = jnp.asarray(x)
         if tuple(x.shape) != self.shape or _kind(x.dtype) != _kind(self.dtype):
             return jnp.bool_(False)
-        if _kind(self.dtype) == "b":
-            return jnp.bool_(True)
         lo, hi = self._bounds()
         return jnp.all((x >= lo) & (x <= hi))
 

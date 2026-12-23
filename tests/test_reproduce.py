@@ -410,6 +410,22 @@ def test_short_training(fake_jax, tmp_path, monkeypatch, capsys, name, minimum):
     assert policy.read_bytes() == b"previous"
 
 
+def test_the_battery_calibration_has_an_allowance_of_its_own():
+    import jax
+    from reproduce.exam.mbrl.control import battery
+    from reproduce.exam.mbrl.control.battery_sysid import explore
+
+    env = "battery-fastcharge-v1"
+    args, row = _rows.arguments("train", ["--env", env, "--row", "sysid_mpc", "--out", "unused"])
+    assert row["budget"] == 100_000
+    task, learner = _rows.load(env, row)
+    steps = _rows.allowance(row, learner)
+    assert steps == _rows.CALIBRATION == 1000
+    assert explore(task.pair, battery._load(), jax.random.PRNGKey(101), steps)[1] == _rows.CALIBRATION_USED == row["trial_steps"] == 996
+    _, _, spec = search.prepare(env, row)              # the registered row can be searched again
+    assert spec["trial_steps"] == steps and spec["kind"] == "battery"
+
+
 def test_search_replay(fake_jax, tmp_path, monkeypatch):
     from reproduce.exam import runs
 

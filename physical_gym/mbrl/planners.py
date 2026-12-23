@@ -277,14 +277,14 @@ def twin_objective(env, gamma: float = 1.0, terminal_value: Callable | None = No
             a, k = x
             s2, _, r, done, info = env.step(s, a, k, params)
             term = done & ~jnp.asarray(info["truncated"], bool)
-            ret = ret + disc * alive * r
+            ret = ret + disc * alive * jnp.where(alive > 0, r, 0.0)
             return (s2, alive * (1.0 - term.astype(jnp.float32)), disc * gamma, ret), None
 
         one_, zero = jnp.float32(1.0), jnp.float32(0.0)
         (s, alive, disc, ret), _ = jax.lax.scan(step, (state, one_, one_, zero),
                                                 (acts, jax.random.split(key, acts.shape[0])))
         if terminal_value is not None:
-            ret = ret + disc * alive * terminal_value(s, params)
+            ret = ret + disc * alive * jnp.where(alive > 0, terminal_value(s, params), 0.0)
         return ret
 
     def objective(params, state, actions, key):
@@ -641,7 +641,7 @@ def _make_loop(pair, cfg: Config):
                 obs = o if live else obs                # without a base nothing reads the simulated instruments
                 if cfg.limit_weight:
                     r = r - cfg.limit_weight * jnp.sum(jax.nn.relu(limits(before, s, p) + margin))
-                ret = ret + disc * alive * r
+                ret = ret + disc * alive * jnp.where(alive > 0, r, 0.0)
                 over = done if cfg.stop_at_limit else done & ~jnp.asarray(info["truncated"], bool)
                 if cfg.stop_at_limit and est is None:   # a state made from the readings starts its own clock at 0
                     over = over | (age + i + 1 >= pair.episode_steps)
@@ -651,7 +651,7 @@ def _make_loop(pair, cfg: Config):
             n = cfg.rollout or cfg.horizon * cfg.hold
             c0 = (s, obs0 if live else (), mem0, first0, jnp.float32(1.0), jnp.float32(1.0), jnp.float32(0.0))
             s, _, _, _, alive, disc, ret = jax.lax.scan(step, c0, (jnp.arange(n), jax.random.split(k, n)))[0]
-            return ret if terminal is None else ret - disc * alive * terminal(s, p)
+            return ret if terminal is None else ret - disc * alive * jnp.where(alive > 0, terminal(s, p), 0.0)
 
         return jax.vmap(lambda a: jnp.mean(jax.vmap(lambda st, k: one(a, st, k))(starts, ks)))(actions)
 
@@ -737,7 +737,7 @@ def limit_records(pair, cfg: Config, key, episodes: int = 32, steps: int | None 
         raise ValueError(f"{twin.env.name} declares no limits (see register_limits)")
     carry0, act, forecast = _make_loop(pair, cfg)
     pp = train(pair, cfg, key, 0)[0]
-    n = int(steps or pair.episode_steps) // h * h
+    n = int(pair.episode_steps if steps is None else steps)
 
     def run(key):
         k0, k1, k2 = jax.random.split(key, 3)
@@ -780,6 +780,8 @@ def margin_from_records(rec: dict, hold: int, quantile: float = 0.95, forecast: 
     if near is not None:
         miss = np.where(fc > -near, miss, np.nan)
     if per == "decision":
+        if len(miss) % hold:
+            miss = np.pad(miss, ((0, -len(miss) % hold), (0, 0), (0, 0)), constant_values=np.nan)
         w = miss.reshape((-1, hold) + miss.shape[1:])
         some = np.isfinite(w).any(1)
         miss = np.where(some, np.max(np.where(np.isfinite(w), w, -np.inf), 1), np.nan)

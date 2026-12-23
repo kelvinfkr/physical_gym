@@ -70,11 +70,11 @@ def unfinished(c: dict) -> str:
 
 def share(c: dict) -> str:
     v = c.get("violation_episode_rate")
-    return "" if v is None else f"{v['mean']:.1%}" + (" †" if c.get("exceeds_violation_limit") else "")
+    return "" if v is None else ("<0.05%" if 0 < v["mean"] < 0.0005 else f"{v['mean']:.1%}") + (" †" if c.get("exceeds_violation_limit") else "")
 
 
-def count(n: int | None) -> str:
-    return "not declared" if n is None else f"{n:,}"
+def count(n: int | None, at_least: bool = False) -> str:
+    return "not recorded" if n is None else ("≥ " if at_least else "") + f"{n:,}"
 
 
 def rows(d: dict, env: str, budget: int):
@@ -120,7 +120,7 @@ def table(d: dict, env: str, budget: int, full: bool, words: dict | None = None)
                 line.append(share(c))
                 line += [interval(c["worst_5pct_return"]), unfinished(c), *(interval((c.get("metrics") or {}).get(k)) for k in metrics)] if full else []
                 line += [interval(b["return"]) if b and b["status"] == "run" else "", count(c["plant_steps"]["training"])]
-                line += [count(c["plant_steps"]["tuning"]), count(c["twin_steps"]["training"])] if full else []
+                line += [count(c["plant_steps"]["tuning"], bool(c.get("runs_without_steps"))), count(c["twin_steps"]["training"])] if full else []
             out.append("| " + " | ".join(line + [""] * (len(head) - len(line))) + " |")
     return "\n".join(out)
 
@@ -141,12 +141,13 @@ def scored(d: dict) -> list[dict]:
     return [e for e in d.get("environments", []) if e["id"] in done]
 
 
-def legend(d: dict, env: str) -> str:
+def legend(d: dict, env: str, whole: bool = False) -> str:
     c = next(c for c in d["cells"] if c["env"] == env and c["status"] == "run")
     p = d["protocol"]
     return (f"Mean with {p['interval_level']:.0%} interval over {p['training_seeds']} training seeds and {c['instances']} evaluation episodes, the same for every method. "
             "**Bold**: shares the first place. †: violates in more episodes than the version of the rule that violates least, so it cannot take the first place. "
-            + (PLANNERS if any(c["env"] == env and c["status"] == "run" and c["method"].startswith(("cem", "mppi")) for c in d["cells"]) else "") + "‡: this method, or the controller it builds on, was tuned with more than the ceiling allows.")
+            + (PLANNERS if any(c["env"] == env and c["status"] == "run" and c["method"].startswith(("cem", "mppi")) for c in d["cells"]) else "") + "‡: this method, or the controller it builds on, was tuned with more than the ceiling allows."
+            + (" ≥: the steps of some runs of the search were not recorded." if whole and any(c["env"] == env and c["status"] == "run" and c.get("runs_without_steps") for c in d["cells"]) else ""))
 
 
 def commands(d: dict, env: str, budget: int, entries: list[dict]) -> str:
@@ -182,6 +183,8 @@ def short(d: dict, settings: dict, words: dict | None = None) -> str:
             env, budget = e["id"], d["main_budget"]
             title = (words or {}).get(e["title"], e["title"])
             out.append(f"<details><summary><b>{title}</b> (<code>{env}</code>)</summary>\n\n{table(d, env, budget, False, words)}")
+            if note := e.get("note_zh" if words else "note"):
+                out.append(note)
             out.append(commands(d, env, budget, settings[env]))
             if any(x.startswith(env + " ") for x in d.get("still_to_play", ())):
                 out.append((words or {}).get(WAITS_NOTE, WAITS_NOTE))
@@ -201,7 +204,7 @@ def full(d: dict, settings: dict) -> str:
                 out.append(commands(d, e["id"], budget, settings[e["id"]]))
         if runs := long(d, e["id"]):
             out.append(f"### Long runs, not ranked\n\n{runs}")
-        out.append(legend(d, e["id"]))
+        out.append(legend(d, e["id"], True))
     if left := d.get("still_to_play"):
         out.append(f"## Rows still being scored\n\n{WAITS_NOTE}\n\n" + "\n".join(f"- `{env}`: `{name}`, {obs}" + (", long run" if b == "long" else "") for env, name, obs, b in map(str.split, left)))
     return "\n\n".join(filter(None, out)) or NONE

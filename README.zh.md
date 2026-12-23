@@ -5,7 +5,7 @@ Physical Gym 是 GPU 原生的控制训练场：状态看不全，孪生也不�
 **装置**是用来计分的仿真器。`pg.learn` 封装了装置的内部状态。要查看状态，用 `pg.make`。
 **孪生**是第二个仿真器，物理或参数和装置不同，可以用来估计状态、做规划或训练策略。
 
-**谁可以用。** 源码公开，学校和研究机构可免费用于非商业的科研和教学。其他人要先取得书面许可，请在仓库里提 issue。0.1.1 及以前的版本仍按 MIT 许可。见[许可](#许可与引用)。
+**谁可以用。** 源码公开，大学、学校以及公立或非营利的研究机构，可免费用于非商业的科研和教学。其他人要先取得书面许可，请在仓库里提 issue。0.1.1 及以前的版本仍按 MIT 许可。见[许可](#许可与引用)。
 
 在物理任务中，策略默认只看仪表读数。加上 `obs="belief"`，滤波器会再给出状态的估计和不确定度。
 
@@ -96,7 +96,8 @@ for agent, run in ((policy, log), (twin_policy, twin_log)):
 
 ## 成绩表
 
-只有一个训练出来的策略胜过规则的所有版本：托卡马克上，叠在 LQG 上的循环 PPO。增益几乎全来自 LQG（加 PPO 为 −557.3，不加为 −559.9，最好的规则为 −1160.8），而且仍不如孪生 MPC。
+有两种训练过的方法胜过规则的所有版本。电池上是 `sysid_mpc`：先用 996 步装置数据校准孪生，再在孪生里规划（−19.9 对 −21.0）。
+强化学习训练出来的策略只有一个：托卡马克上，叠在 LQG 上的循环 PPO。增益几乎全来自 LQG（加 PPO 为 −557.3，不加为 −559.9，最好的规则为 −1160.8），而且仍不如孪生 MPC。
 电池快充的第一名是叠在规则上、在孪生里规划的 iCEM。
 
 <!-- leaderboard words: Method = 方法; Return = 回报; Minus = 减去; Episodes with a violation = 有违规的回合; References = 参照; Classical control = 经典控制; Model-free learning = 无模型学习; Model-based learning = 有模型学习; Trained or planned in a physics-informed network, scored on the plant = 在物理信息网络里训练或规划，在装置上评分; Corrections on top of a tuned controller, whose own tuning is counted apart = 在调好的控制器上学修正量，控制器自己的调参另计; Shown for the reader, not ranked = 仅供对照，不排名; still being scored, comes with the next version = 还在打，下一版补; Some rows are still being scored and come with the next version. First places and marks count the rows that have a score. = 有几行还在打，下一版补。并列第一和标记只按已有成绩的行计算。; References with hidden information, not ranked = 看得见隐藏信息的参照，不排名; Battery fast charging = 电池快充; Stratospheric balloon = 平流层气球; Rocket landing = 火箭着陆; Adaptive optics, full mirror with 60 electrodes = 自适应光学，60 电极整镜; Tokamak shape control = 托卡马克形状控制; Return on the reconstructed state = 用重建状态时的回报; Plant steps: training = 训练用的装置步数; added = 补于 -->
@@ -118,11 +119,11 @@ for agent, run in ((policy, log), (twin_policy, twin_log)):
 | Gradient MPC in the twin ‡ | −20.39 [−20.57, −20.21] | −0.3522 [−0.3718, −0.3330] | 3.2% |  | 0 |
 | iLQR ‡ | −20.41 [−20.60, −20.23] | −0.3790 [−0.3930, −0.3655] | 3.7% † |  | 0 |
 | iCEM planning in the twin ‡ | −20.58 [−20.76, −20.40] | −0.5450 [−0.5622, −0.5287] | 4.1% † |  | 0 |
-| MPPI planning in the twin ‡ | −21.89 [−22.07, −21.70] | −1.85 [−1.87, −1.83] | 0.0% |  | 0 |
+| MPPI planning in the twin ‡ | −21.89 [−22.07, −21.70] | −1.85 [−1.87, −1.83] | <0.05% |  | 0 |
 | *无模型学习* | | | | | |
 | TD3 | −21.57 [−21.78, −21.36] | −1.53 [−1.64, −1.43] | 10.1% † |  | 100,000 |
 | SAC | −22.11 [−22.69, −21.61] | −2.07 [−2.64, −1.61] | 4.2% † |  | 100,000 |
-| PPO in the randomised twin, 20 million twin steps ‡ | −23.19 [−23.65, −22.79] | −3.16 [−3.58, −2.81] | 0.0% |  | 0 |
+| PPO in the randomised twin, 20 million twin steps ‡ | −23.19 [−23.65, −22.79] | −3.16 [−3.58, −2.81] | <0.05% |  | 0 |
 | PPO in the randomised twin, 4 million twin steps ‡ | −24.33 [−24.68, −23.99] | −4.30 [−4.60, −4.01] | 0.0% |  | 0 |
 | PPO | −38.64 [−43.19, −34.81] | −18.61 [−23.15, −14.78] | 62.0% † |  | 100,000 |
 | Recurrent PPO | −42.76 [−48.73, −37.61] | −22.73 [−28.74, −17.57] | 90.4% † |  | 98,304 |
@@ -135,8 +136,8 @@ for agent, run in ((policy, log), (twin_policy, twin_log)):
 | *在物理信息网络里训练或规划，在装置上评分* | | | | | |
 | PPO in a physics-informed network | −21.83 [−22.04, −21.62] | −1.80 [−1.91, −1.68] | 1.0% |  | 0 |
 | SAC in the twin | −22.10 [−22.41, −21.81] | −2.07 [−2.32, −1.83] | 0.4% |  | 0 |
-| SHAC in a physics-informed network | −23.23 [−23.43, −23.03] | −3.20 [−3.27, −3.12] | 0.0% |  | 0 |
-| PPO in the twin | −23.33 [−23.59, −23.07] | −3.29 [−3.47, −3.11] | 0.0% |  | 0 |
+| SHAC in a physics-informed network | −23.23 [−23.43, −23.03] | −3.20 [−3.27, −3.12] | <0.05% |  | 0 |
+| PPO in the twin | −23.33 [−23.59, −23.07] | −3.29 [−3.47, −3.11] | <0.05% |  | 0 |
 | *在调好的控制器上学修正量，控制器自己的调参另计* | | | | | |
 | **iCEM in the twin around the rule** ‡ | **−19.87 [−20.05, −19.69]** | 0.1642 [0.1541, 0.1742] | 3.1% |  | 0 |
 | iCEM in the twin around the rule tuned on the twin ‡ | −19.93 [−20.11, −19.76] | 0.0999 [0.0849, 0.1150] | 2.3% |  | 0 |
@@ -167,7 +168,7 @@ for agent, run in ((policy, log), (twin_policy, twin_log)):
 | *参照* | | | | | |
 | Tuned rule | 31.47 [30.12, 32.83] | −2.44 [−3.06, −1.82] | 0.0% |  | 0 |
 | Tuned rule, tuned beyond the ceiling ‡ | 31.45 [30.09, 32.81] | −2.47 [−3.10, −1.83] | 0.0% |  | 0 |
-| Same rule on the published forecast ‡ | 22.88 [21.87, 23.88] | −11.03 [−11.90, −10.17] | 0.0% |  | 0 |
+| Rule on the published forecast, tuned on its own ‡ | 22.88 [21.87, 23.88] | −11.03 [−11.90, −10.17] | 0.0% |  | 0 |
 | Published station-seeking rule, tuned ‡ | 20.46 [19.50, 21.42] | −13.45 [−14.36, −12.54] | 0.0% |  | 0 |
 | Random | 8.10 [7.68, 8.52] | −25.82 [−27.03, −24.60] | 0.3% † |  | 0 |
 | Do nothing | 7.56 [7.16, 7.98] | −26.35 [−27.66, −25.03] | 0.0% |  | 0 |
@@ -177,7 +178,7 @@ for agent, run in ((policy, log), (twin_policy, twin_log)):
 | MPPI planning in the twin | 31.86 [30.52, 33.20] | −2.06 [−2.52, −1.59] | 0.0% |  | 0 |
 | *无模型学习* | | | | | |
 | PPO in the randomised twin, 20 million twin steps ‡ | 18.17 [17.24, 19.09] | −15.75 [−16.78, −14.74] | 0.0% |  | 0 |
-| PPO in the randomised twin, 4 million twin steps ‡ | 18.08 [17.18, 18.99] | −15.84 [−16.83, −14.85] | 0.0% † |  | 0 |
+| PPO in the randomised twin, 4 million twin steps ‡ | 18.08 [17.18, 18.99] | −15.84 [−16.83, −14.85] | <0.05% † |  | 0 |
 | SAC ‡ | 17.66 [16.83, 18.48] | −16.25 [−17.29, −15.24] | 0.0% |  | 100,000 |
 | TD3 ‡ | 17.48 [16.69, 18.29] | −16.43 [−17.42, −15.47] | 0.0% |  | 100,000 |
 | Recurrent PPO ‡ | 17.05 [16.22, 17.89] | −16.87 [−17.89, −15.84] | 0.0% |  | 98,304 |
@@ -186,7 +187,7 @@ for agent, run in ((policy, log), (twin_policy, twin_log)):
 | TD-MPC2 ‡ | 19.33 [18.45, 20.21] | −14.59 [−15.50, −13.69] | 0.0% |  | 100,000 |
 | DreamerV3 (small) ‡ | 17.31 [16.46, 18.18] | −16.61 [−17.65, −15.57] | 0.0% |  | 100,000 |
 | SHAC in the twin, 4 million twin steps ‡ | 14.96 [14.10, 15.82] | −18.96 [−20.13, −17.78] | 0.0% |  | 0 |
-| MBPO ‡ | 12.83 [11.38, 14.10] | −21.09 [−22.84, −19.53] | 0.0% † |  | 100,000 |
+| MBPO ‡ | 12.83 [11.38, 14.10] | −21.09 [−22.84, −19.53] | <0.05% † |  | 100,000 |
 | SHAC in the twin, 20 million twin steps ‡ | 11.36 [9.43, 13.19] | −22.56 [−24.78, −20.45] | 0.1% † |  | 0 |
 | *在调好的控制器上学修正量，控制器自己的调参另计* | | | | | |
 | iCEM in the twin around the rule ‡ | 32.64 [31.26, 34.02] | −1.28 [−1.77, −0.78] | 0.0% |  | 0 |
@@ -194,6 +195,8 @@ for agent, run in ((policy, log), (twin_policy, twin_log)):
 | PPO on the rule ‡ | 31.47 [30.15, 32.79] | −2.45 [−3.04, −1.85] | 0.0% |  | 100,000 |
 | SAC on the rule ‡ | 30.90 [29.61, 32.19] | −3.02 [−3.57, −2.46] | 0.0% |  | 99,968 |
 | Residual TD3 on the rule ‡ | 30.20 [28.95, 31.47] | −3.71 [−4.27, −3.15] | 0.0% |  | 100,000 |
+
+神经网络策略的输入：本表所有学习方法都用同样的 170 个数（`learner_view`）。其中没有气球在自身高度测到的风（`wind`），没有水平风梯度（`column_gradient`），相对站点方向的侧风只有大小，没有方向。规则和规划器读的是完整观测。
 
 - `python -m reproduce.score --env loon-balloon-v2 --row ROW` (`ROW` = `rule`, `rule_over_cap`, `rule_forecast_only`, `station_seeker`, `random`, `idle`, `twin_mpc`, `cem`, `mppi`, `cem_on_rule`, `mppi_on_rule`)
 - `python -m reproduce.train --env loon-balloon-v2 --row ROW --out runs/` (`ROW` = `ppo_dr_20m`, `ppo_dr`, `sac`, `td3`, `ppo_recurrent`, `ppo`, `tdmpc2`, `dreamer`, `shac`, `mbpo`, `shac_20m`, `ppo_on_rule`, `sac_on_rule`, `residual`)
@@ -232,6 +235,8 @@ for agent, run in ((policy, log), (twin_policy, twin_log)):
 | PPO on the rule | −9.18 [−9.45, −8.91] | −1.40 [−1.62, −1.20] | 32.9% † |  | 99,200 |
 | SAC on the rule ‡ | −9.19 [−9.47, −8.92] | −1.42 [−1.64, −1.20] | 37.1% † |  | 100,000 |
 | Residual TD3 on the rule | −10.54 [−10.87, −10.22] | −2.77 [−3.07, −2.47] | 46.4% † |  | 100,000 |
+
+神经网络策略的输入：探空风只给当前高度的值（`learner_view`）。规则用整条廓线预测后面的下降过程。违规回合：万向节按指令角度计，执行前会裁到限值。
 
 - `python -m reproduce.score --env rocket-landing-v1 --row ROW` (`ROW` = `rule_over_cap`, `rule_cem`, `rule_twin_cem`, `rule_twin_over_cap`, `rule`, `rule_twin`, `idle`, `random`, `twin_mpc`)
 - `python -m reproduce.train --env rocket-landing-v1 --row ppo --obs sensors --budget 100000 --out runs/`
@@ -280,6 +285,8 @@ for agent, run in ((policy, log), (twin_policy, twin_log)):
 | SAC on the rule | −429.5 [−441.5, −417.8] | −52.03 [−53.42, −50.67] | 1.8% † |  | 100,000 |
 | Residual TD3 on the rule | −434.2 [−447.1, −421.7] | −56.70 [−62.42, −51.84] | 1.9% † |  | 100,000 |
 
+违规回合：电极行程按指令值计，执行前会裁到限值。
+
 - `python -m reproduce.score --env adaptive-optics-v1 --row ROW` (`ROW` = `rule_more_tuning`, `rule`, `integrator`, `idle`, `random`, `twin_mpc`, `wiener`, `lqg`, `mppi_on_rule`, `cem_on_rule`)
 - `python -m reproduce.train --env adaptive-optics-v1 --row ROW --out runs/` (`ROW` = `ppo_dr_20m`, `ppo_dr`, `ppo_recurrent`, `ppo`, `td3`, `sac`, `shac_20m`, `shac`, `tdmpc2`, `mbpo`, `dreamer`, `shac_on_rule_20m`, `shac_on_rule`, `ppo_recurrent_on_rule`, `ppo_on_rule`, `ppo_dr_on_rule_20m`, `ppo_dr_on_rule`, `mbpo_on_rule`, `dreamer_on_rule`, `sac_on_rule`, `residual`)
 
@@ -317,6 +324,8 @@ for agent, run in ((policy, log), (twin_policy, twin_log)):
 | PPO on the rule ‡ | −1345 [−1357, −1333] | −788.6 [−800.2, −777.0] | 1.7% † |  | 100,000 |
 | Residual TD3 on the rule ‡ | −1358 [−1398, −1323] | −802.1 [−841.3, −766.2] | 14.7% † |  | 100,000 |
 | SAC on the rule ‡ | −1864 [−2943, −1336] | −1308 [−2387, −780] | 14.4% † |  | 100,000 |
+
+训练设置 `price` 的含义：每一步每违反一项限制，扣一次 `price`。丢掉等离子体只扣一次 `price`，不会乘上剩余步数的扣分。
 
 - `python -m reproduce.score --env tokamak-v2 --row ROW` (`ROW` = `rule_over_cap`, `rule`, `idle`, `random`, `twin_mpc`, `lqg`)
 - `python -m reproduce.train --env tokamak-v2 --row ROW --out runs/` (`ROW` = `ppo_dr`, `ppo_dr_20m`, `sac`, `td3`, `ppo_recurrent`, `ppo`, `tdmpc2`, `shac`, `mbpo`, `dreamer`, `ppo_in_twin`, `ppo_in_pinn`, `ppo_recurrent_on_lqg`, `ppo_on_rule`, `residual`, `sac_on_rule`)

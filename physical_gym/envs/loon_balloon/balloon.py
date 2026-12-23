@@ -171,6 +171,25 @@ def smooth_gate(z):
     return jax.nn.sigmoid(z)
 
 
+def pump_run(down, p, dp, charge, veh, hours_to_sun):
+    """Duty of the pump behind the smoothed safety layers: no pumping close to burst / zero pressure / flat battery / the lower edge of the altitude band."""
+    reserve = charge - veh.load_night * hours_to_sun - 0.025 * veh.batt_wh
+    return (
+        down
+        * smooth_gate((veh.dp_max - 250.0 - dp) / 25.0)
+        * smooth_gate((dp - 250.0) / 25.0)
+        * smooth_gate(reserve / 10.0)
+        * smooth_gate((14000.0 - p) / 60.0)
+    )
+
+
+def mean_pump_run(down, lnp, dp, charge, veh, hours_to_sun):
+    """Mean of `pump_run` over the parts of a step, for `info`. It is computed after the step from what the step returns: as a further output of the step
+    it would change the last bits of the state."""
+    x = jax.lax.optimization_barrier(jax.lax.stop_gradient((down, lnp, dp, charge)))
+    return jax.vmap(lambda down, lnp, dp, q, h: pump_run(down, jnp.exp(lnp), dp, q, veh, h))(*x, jax.lax.stop_gradient(hours_to_sun)).mean()
+
+
 def step_vertical(s, a, el_deg, earth_ir, tprof, veh, dt, hours_to_sun=0.0, guard=True):
     """One step of ballonet, heat, equilibrium and battery.  a in [-1, 1]: +1 vent (ascend), -1 pump (descend)."""
     p = jnp.exp(s.lnp)
@@ -178,14 +197,7 @@ def step_vertical(s, a, el_deg, earth_ir, tprof, veh, dt, hours_to_sun=0.0, guar
     pump, power, valve = acs_flow(p, dp, s.t_gas, veh)
     down, up = jnp.maximum(-a, 0.0), jnp.maximum(a, 0.0)
     if guard:  # BLE safety layers, smoothed: no pumping close to burst / zero pressure / flat battery / the altitude band edges
-        reserve = s.charge - veh.load_night * hours_to_sun - 0.025 * veh.batt_wh
-        down = (
-            down
-            * smooth_gate((veh.dp_max - 250.0 - dp) / 25.0)
-            * smooth_gate((dp - 250.0) / 25.0)
-            * smooth_gate(reserve / 10.0)
-            * smooth_gate((14000.0 - p) / 60.0)
-        )
+        down = pump_run(down, p, dp, s.charge, veh, hours_to_sun)
         up = up * smooth_gate((p - 5000.0) / 60.0) * smooth_gate((dp - 100.0) / 25.0)
         up = jnp.maximum(up, smooth_gate((dp - (veh.dp_max - 150.0)) / 15.0))
     n_air = jnp.maximum(s.n_air + dt * (down * pump - up * valve) / M_AIR, 0.0)

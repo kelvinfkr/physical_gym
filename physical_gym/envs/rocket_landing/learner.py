@@ -48,10 +48,13 @@ def learner_view(obs) -> jnp.ndarray:
     return jnp.concatenate([jnp.atleast_1d(x).astype(jnp.float32) for x in parts], -1)
 
 
-def learner_action(u, obs):
+def learner_action(u, obs, smooth=False):
     """The learner's action in [-1, 1]^4 as the environment's, also scaled to [-1, 1].
 
     The fourth component picks the ignition height, IGNITION_HEIGHT * (1 + u).  A yes/no request at every step, with independent
-    exploration noise, would light the engine within a few steps of the arming altitude.  Not used by corrections of a rule."""
+    exploration noise, would light the engine within a few steps of the arming altitude.  Not used by corrections of a rule.
+    smooth: for the twin with `smooth=True`. It lights the engine where the request crosses zero between two decisions, so the request keeps its
+    size and with it the derivative by the ignition height."""
     u = jnp.clip(jnp.asarray(u, jnp.float32), -1.0, 1.0)
-    return u.at[3].set(jnp.where(obs["height"] < IGNITION_HEIGHT * (1.0 + u[3]), 1.0, -1.0))
+    above = obs["height"] - IGNITION_HEIGHT * (1.0 + u[3])
+    return u.at[3].set(jnp.clip(-above / IGNITION_HEIGHT, -1.0, 1.0) if smooth else jnp.where(obs["height"] < IGNITION_HEIGHT * (1.0 + u[3]), 1.0, -1.0))

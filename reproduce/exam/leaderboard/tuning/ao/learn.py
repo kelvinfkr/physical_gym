@@ -46,6 +46,13 @@ FIXED = {
 }
 
 
+def own_space(algo, base):
+    """What every search tried beside the settings of the method: share of the action range, frames in the observation, a training reward less the mean of the rule."""
+    short = algo in ("ppo", "ppo_dr", "sac", "td3", "shac")
+    return {"stack": [1, 5] if short else [1], "scale": [0.02, 0.05, 0.1] if base else [0.1, 0.3, 1.0],
+            **({"center": [True, False]} if algo in ("ppo", "ppo_dr", "rppo", "sac", "td3") else {})}
+
+
 class OnBase(Env):
     """applied action = clip(base(observation) + scale * action). Observation: the flat observation followed by the base action.
     ``base`` None: the scale alone. Works around the sealed plant and around the twin, and is differentiable."""
@@ -280,16 +287,18 @@ def _stage(task, entry, configs, steps, seeds, keys):
 
 def search(task, entry, row, steps):
     from ...learners import resolve
-    from ...run import reward_shift, settings_from_json
-    from .common import tune_keys
+    from ...run import settings_from_json
+    from ...tasks import load_task
+    from .common import rollout, tune_keys
     from .task import config_of
 
     algo, base = entry
     cfg = resolve(settings_from_json(row["config"]), task.gamma)
-    shift = reward_shift(task.name, cfg.get("reward_shift", 0.0))
     space = _WIDE if algo in ("ppo", "rppo") and not base and cfg.get("gamma") in (0.5, 0.8, 0.9) else SPACES[algo]
-    space = {**space, "stack": [cfg.get("stack", 1)], "scale": [cfg.get("scale", 1.0)]}
-    fixed = {k: v for k, v in cfg.items() if k not in space and k != "reward_shift"}
+    space = {**space, **own_space(algo, base)}
+    fixed = {**{k: v for k, v in cfg.items() if k not in space and k != "reward_shift"}, **{k: v for k, v in FIXED[algo].items() if k == "center_neg_reward"}}
+    sensors = load_task(task.name)
+    shift = float(rollout(sensors.pair.plant, sensors.baselines["rule"], tune_keys(64))["ret"].mean()) / 1000
     rows = []
     for rnd, n, seeds in ((1, 24, [11, 12]), (2, 12, [11, 12, 13, 14])):
         rng = np.random.default_rng([21, rnd])
@@ -324,5 +333,6 @@ def choose(task, entry, st):
         return share({"violation_episode_rate": 1.0, **r}, EPISODES * len(seeds))
 
     ok = [r for r in rows if rate(r) <= limit]
-    best = max(ok, key=lambda r: r["return"]) if ok else min(rows, key=rate)
+    # Without a setting that keeps to the limit: the fewest violations, and among equals the one that stood higher in the search, as for the official rows.
+    best = max(ok, key=lambda r: r["return"]) if ok else min(rows, key=lambda r: (rate(r), configs.index(r["setting"])))
     return {"best": best["setting"], "best_score": best["return"], "limit": float(limit), "met_limit": bool(ok), "candidates": rows}

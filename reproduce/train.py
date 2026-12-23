@@ -7,7 +7,7 @@ import pickle
 import shlex
 
 from ._flags import DEFAULTS, row_flags
-from ._rows import allowance, arguments, check_path, check_seeds, load, publish
+from ._rows import CALIBRATION, CALIBRATION_USED, allowance, arguments, check_path, check_seeds, load, publish
 
 
 def report(training, card, version):
@@ -178,6 +178,8 @@ def main(argv=None):
             actual = trained_steps(r, learner, reserved)
             if steps != full and not 0 < actual <= steps - reserved:
                 raise SystemExit(f"Seed {seed} trained for {actual} steps outside the requested allowance.")
+            if name == "sysid_mpc" and steps == CALIBRATION and actual != CALIBRATION_USED:
+                raise SystemExit(f"Seed {seed} calibrated on {actual} steps. The row used {CALIBRATION_USED}.")
             print("Seed", seed, "plant_steps", r.plant_steps, "twin_steps", r.twin_steps, "model_steps", r.model_steps,
                   "steps_trained", actual)
             finite = r.extra.get("finite_gradients", 1.0)

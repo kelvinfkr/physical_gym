@@ -111,7 +111,7 @@ def learners() -> dict[str, Learner]:
         first = {k: r[0] if isinstance(r, list) else r[1] for k, r in L.SPACES[algo].items()}         # placeholders: a registration names every key
         on = " on the rule" if name.endswith("_on_rule") or base == "polc" else {None: "", "lqg": " on LQG", "twin_mpc": " on the MPC on the twin"}[base]
         notes = ["a constant may be subtracted from the reward in training (reward_shift)"]
-        out[name] = dataclasses.replace(ref, name=name, tier="T3" if base else ref.tier, label=ref.label + on + (f", {twin_steps(name) // 1_000_000} million twin steps" if twin_steps(name) else ""), defaults={**first, **L.FIXED[algo], "scale": 1.0, "stack": 1, "reward_shift": 0.0, **({"norm_obs": True} if "clip_eps" in first else {}), **({"zero_init": True, "policy_start": 20_000} if algo == "td3" and base else {})},
+        out[name] = dataclasses.replace(ref, name=name, tier="T3" if base else ref.tier, label=ref.label + on + (f", {twin_steps(name) // 1_000_000} million twin steps" if twin_steps(name) else ""), defaults={**first, **L.FIXED[algo], "scale": 1.0, "stack": 1, "reward_shift": 0.0, **({"norm_obs": True} if "clip_eps" in first else {})},
                                         candidates=[{}], train=_train(algo, base), uses_plant=algo not in TWIN_ONLY, plans=algo in PLANS, twin_steps=twin_steps(name),
                                         obs=("belief",) if base == "twin_mpc" else ("sensors",), deviations=notes + ([f"learns a correction{on}, whose action it also sees"] if base else []))
     return out

@@ -357,6 +357,9 @@ def _counting(env: str):
             pair = factory(**kw)
 
             class Counting(type(pair.plant)):
+                def _count_wait(self, wait):
+                    jax.debug.callback(subtract, wait)
+
                 def _scored(self, state, action, key):
                     out = super()._scored(state, action, key)
                     jax.debug.callback(add, out[3])
@@ -364,6 +367,10 @@ def _counting(env: str):
             pair.plant.__class__ = Counting
             return pair
         return build
+
+    def subtract(wait):
+        count[0] -= int(np.count_nonzero(wait))
+
     for n, factory in factories.items():
         scenarios.register_pair(n, counted(factory))
     try:

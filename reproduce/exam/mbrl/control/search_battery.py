@@ -76,12 +76,13 @@ def _prior(task, seed, budget):
 
 
 def calibrated(task, s, budget, seeds):
-    """Fit the prior of the battery planner once per seed."""
+    """Fit the prior of the battery planner once per seed, on at most ``STEPS`` plant steps whatever the budget of the table."""
     from ...leaderboard.learners import Trained
+    from .entry import STEPS
     _, policy, _ = program(task, "sysid_mpc", s)
     out = []
     for seed in seeds:
-        pr, used, report = _prior(task, seed, budget)
+        pr, used, report = _prior(task, seed, min(int(budget), STEPS))
         out.append(Trained(policy, with_numbers(pr, s), used, {}, extra={"plan": report}))
     return out
 

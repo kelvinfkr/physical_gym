@@ -153,7 +153,7 @@ def usable(b: ObsBatch, t, dt_s: float, max_lag: int, n_sensors: int):
     """Split records into (mask, lag, sensor, value, variance): lag = whole control steps between the
     measurement and the decision time ``t`` (s, or a (high, low) pair). Records that have not arrived, were
     measured after ``t``, are older than ``max_lag`` steps, or are not finite are masked out, with neutral
-    numbers in their place. Arrival is compared exactly, as in ``core.twin.visible``."""
+    numbers in their place. Arrival is compared at the precision of the timestamp pair, as in ``core.twin.visible``."""
     hi, lo = _split_time_f32(t)
     lag_s = (hi - b.observed_at) + (lo - (0.0 if b.observed_at_lo is None else b.observed_at_lo))
     lag = jnp.round(lag_s / dt_s)

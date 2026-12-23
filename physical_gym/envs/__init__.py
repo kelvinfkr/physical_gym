@@ -127,7 +127,8 @@ class LearnerHooks(NamedTuple):
     planners are not affected. Each one is an optional function of the environment's module.
 
       learner_view(obs) -> vector                 what the network sees instead of the flattened observation
-      learner_action(u, obs) -> u                 what its output in [-1, 1]^d means; not used for a correction on top of a controller
+      learner_action(u, obs) -> u                 what its output in [-1, 1]^d means; not used for a correction on top of a controller.
+                                                  With an argument `smooth`, True is passed for a twin with smoothed costs
       controller_executed(memory, action) -> memory    tells a controller that runs a filter which action was really taken"""
     view: Callable | None = None
     action: Callable | None = None

@@ -23,7 +23,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from ...assim.protocol import BeliefEstimator, Field
+from ...assim.protocol import BeliefEstimator, Field, usable
 from ...core import twin as pgtwin
 from . import core, lqg, policies, realtime as rt
 
@@ -108,7 +108,9 @@ class MagneticEstimator(BeliefEstimator):
         not arrive counts as agreeing with the prediction; with less than half of them the reconstruction is not used."""
         n, mask = self.ctl.env.n_meas, None
         if isinstance(observed, pgtwin.ObsBatch):
-            i = jnp.where(observed.valid & jnp.isfinite(observed.value), observed.sensor_id, n)
+            k = prior.b.k
+            ok, lag, sensor, _, _ = usable(observed, k * self.dt_s, self.dt_s, 1, n)
+            i = jnp.where(ok & (lag == jnp.minimum(k, 1)), sensor, n)
             observed, mask = (jnp.zeros(n).at[i].set(observed.value, mode="drop"), jnp.zeros(n, bool).at[i].set(True, mode="drop"))
         b, eq = self.ctl.update(self.rc, prior.b, observed, mask)
         g = self.ob.gains

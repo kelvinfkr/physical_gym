@@ -28,7 +28,7 @@ from .planning import shooting_mpc, twin_mpc
 from .store import load, save
 from .surrogate import Surrogate, check_surrogate, fit_surrogate
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 __all__ = [*_compat_all, "CheckFailed", "Env", "Policy", "Surrogate", "assim", "baselines", "check_algo", "check_env", "check_surrogate", "compare", "core", "envs", "evaluate",
            "fit_surrogate", "learn", "load", "load_plugins", "mismatch", "register", "register_algo", "register_env", "registered", "save", "shooting_mpc", "spaces", "table", "twin_mpc"]
 

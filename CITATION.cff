@@ -9,6 +9,6 @@ authors:
     given-names: Zihao
   - family-names: He
     given-names: Bin
-version: 0.3.0
+version: 0.3.1
 license-url: "https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE"
 repository-code: "https://github.com/kelvinfkr/physical_gym"

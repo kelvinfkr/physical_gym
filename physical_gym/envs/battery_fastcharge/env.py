@@ -39,18 +39,18 @@ HERE = Path(__file__).resolve().parent
 
 def _load_model():
     """Private instance of model.py whose constant matrices are built in 64 bit and kept as NumPy arrays. JAX's
-    global precision flag is left as it was. The environment then runs in JAX's default precision: 32 bit, or 64 bit if the user
+    global precision flag is not touched. The environment then runs in JAX's default precision: 32 bit, or 64 bit if the user
     enables x64."""
-    was = bool(jax.config.jax_enable_x64)
+    if hasattr(jax, "enable_x64"):
+        from jax import enable_x64
+    else:
+        from jax.experimental import enable_x64
     spec = importlib.util.spec_from_file_location(f"{__package__}._model_for_env", HERE / "model.py")
     mod = importlib.util.module_from_spec(spec)
-    try:
-        jax.config.update("jax_enable_x64", True)
+    with enable_x64(True):
         spec.loader.exec_module(mod)
         for k in ("PA", "PB", "PW", "EYE_R", "EYE_X", "RHO_C"):
             setattr(mod, k, np.asarray(getattr(mod, k), np.float64))
-    finally:
-        jax.config.update("jax_enable_x64", was)
     return mod
 
 
@@ -548,6 +548,8 @@ class BatteryFastChargeEnv(Env):
         return (-0.5 * (ev ** 2 + eT ** 2) - jnp.log(sv) - jnp.log(sT) - math.log(2 * math.pi)).astype(jnp.float32)
 
     # ---- state reconstruction (docs/state_reconstruction.md)
+    fixed_estimator_prior = True
+
     def estimator(self, params=None, **options):
         """Reconstruction from the instruments with the calibrated model; see estimator. The same for both roles: it never
         depends on this object's cell or role. `params`: parameters of the TWIN environment (None: its defaults)."""

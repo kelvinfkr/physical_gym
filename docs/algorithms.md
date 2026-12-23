@@ -45,7 +45,7 @@ See [learn](../physical_gym/agents.py), [PPOConfig](../physical_gym/train/ppo.py
 
 | Option | Meaning |
 |---|---|
-| `obs="belief"` | Adds estimates and uncertainty when both roles support them. Score with `pg.evaluate(env, policy, obs="belief")`. |
+| `obs="belief"` | Adds estimates and uncertainty when both roles support them. Score with `pg.evaluate(env, policy, obs="belief")`. On the rocket and the balloon the network gets [part of them](state_reconstruction.md#what-reaches-the-network-on-the-rocket-and-the-balloon). |
 | `on="rule", scale=0.2` | learn a correction, at most 0.2 of half the action range, that is added to the action of a controller from `pg.baselines(env)` |
 | `stack=4` | Current input and prior readings. Reset repeats the initial frame. Past frames omit belief entries. |
 | `reward_shift` | Subtracted during training. Use only for fixed-length episodes. Otherwise the shift can reward early or late endings. |

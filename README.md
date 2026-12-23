@@ -98,7 +98,8 @@ See [methods and settings](docs/algorithms.md), [state reconstruction](docs/stat
 
 ## Leaderboard
 
-One trained policy scores above every version of the tuned rule: on the tokamak, recurrent PPO that corrects the LQG. Nearly all of that gain comes from the LQG itself (−557.3 with PPO, −559.9 without, −1160.8 for the best rule), and MPC on the twin still scores higher.
+Two trained methods score above every version of the tuned rule. On the battery it is `sysid_mpc`, a planner in the twin that first calibrates the twin on 996 plant steps (−19.9 against −21.0).
+One policy trained by reinforcement learning does so: on the tokamak, recurrent PPO that corrects the LQG. Nearly all of that gain comes from the LQG itself (−557.3 with PPO, −559.9 without, −1160.8 for the best rule), and MPC on the twin still scores higher.
 On the battery, iCEM planning in the twin around the rule comes first.
 
 <!-- leaderboard:begin -->
@@ -119,11 +120,11 @@ On the battery, iCEM planning in the twin around the rule comes first.
 | Gradient MPC in the twin ‡ | −20.39 [−20.57, −20.21] | −0.3522 [−0.3718, −0.3330] | 3.2% |  | 0 |
 | iLQR ‡ | −20.41 [−20.60, −20.23] | −0.3790 [−0.3930, −0.3655] | 3.7% † |  | 0 |
 | iCEM planning in the twin ‡ | −20.58 [−20.76, −20.40] | −0.5450 [−0.5622, −0.5287] | 4.1% † |  | 0 |
-| MPPI planning in the twin ‡ | −21.89 [−22.07, −21.70] | −1.85 [−1.87, −1.83] | 0.0% |  | 0 |
+| MPPI planning in the twin ‡ | −21.89 [−22.07, −21.70] | −1.85 [−1.87, −1.83] | <0.05% |  | 0 |
 | *Model-free learning* | | | | | |
 | TD3 | −21.57 [−21.78, −21.36] | −1.53 [−1.64, −1.43] | 10.1% † |  | 100,000 |
 | SAC | −22.11 [−22.69, −21.61] | −2.07 [−2.64, −1.61] | 4.2% † |  | 100,000 |
-| PPO in the randomised twin, 20 million twin steps ‡ | −23.19 [−23.65, −22.79] | −3.16 [−3.58, −2.81] | 0.0% |  | 0 |
+| PPO in the randomised twin, 20 million twin steps ‡ | −23.19 [−23.65, −22.79] | −3.16 [−3.58, −2.81] | <0.05% |  | 0 |
 | PPO in the randomised twin, 4 million twin steps ‡ | −24.33 [−24.68, −23.99] | −4.30 [−4.60, −4.01] | 0.0% |  | 0 |
 | PPO | −38.64 [−43.19, −34.81] | −18.61 [−23.15, −14.78] | 62.0% † |  | 100,000 |
 | Recurrent PPO | −42.76 [−48.73, −37.61] | −22.73 [−28.74, −17.57] | 90.4% † |  | 98,304 |
@@ -136,8 +137,8 @@ On the battery, iCEM planning in the twin around the rule comes first.
 | *Trained or planned in a physics-informed network, scored on the plant* | | | | | |
 | PPO in a physics-informed network | −21.83 [−22.04, −21.62] | −1.80 [−1.91, −1.68] | 1.0% |  | 0 |
 | SAC in the twin | −22.10 [−22.41, −21.81] | −2.07 [−2.32, −1.83] | 0.4% |  | 0 |
-| SHAC in a physics-informed network | −23.23 [−23.43, −23.03] | −3.20 [−3.27, −3.12] | 0.0% |  | 0 |
-| PPO in the twin | −23.33 [−23.59, −23.07] | −3.29 [−3.47, −3.11] | 0.0% |  | 0 |
+| SHAC in a physics-informed network | −23.23 [−23.43, −23.03] | −3.20 [−3.27, −3.12] | <0.05% |  | 0 |
+| PPO in the twin | −23.33 [−23.59, −23.07] | −3.29 [−3.47, −3.11] | <0.05% |  | 0 |
 | *Corrections on top of a tuned controller, whose own tuning is counted apart* | | | | | |
 | **iCEM in the twin around the rule** ‡ | **−19.87 [−20.05, −19.69]** | 0.1642 [0.1541, 0.1742] | 3.1% |  | 0 |
 | iCEM in the twin around the rule tuned on the twin ‡ | −19.93 [−20.11, −19.76] | 0.0999 [0.0849, 0.1150] | 2.3% |  | 0 |
@@ -170,7 +171,7 @@ Mean with 95% interval over 10 training seeds and 1024 evaluation episodes, the 
 | *References* | | | | | |
 | Tuned rule | 31.47 [30.12, 32.83] | −2.44 [−3.06, −1.82] | 0.0% |  | 0 |
 | Tuned rule, tuned beyond the ceiling ‡ | 31.45 [30.09, 32.81] | −2.47 [−3.10, −1.83] | 0.0% |  | 0 |
-| Same rule on the published forecast ‡ | 22.88 [21.87, 23.88] | −11.03 [−11.90, −10.17] | 0.0% |  | 0 |
+| Rule on the published forecast, tuned on its own ‡ | 22.88 [21.87, 23.88] | −11.03 [−11.90, −10.17] | 0.0% |  | 0 |
 | Published station-seeking rule, tuned ‡ | 20.46 [19.50, 21.42] | −13.45 [−14.36, −12.54] | 0.0% |  | 0 |
 | Random | 8.10 [7.68, 8.52] | −25.82 [−27.03, −24.60] | 0.3% † |  | 0 |
 | Do nothing | 7.56 [7.16, 7.98] | −26.35 [−27.66, −25.03] | 0.0% |  | 0 |
@@ -180,7 +181,7 @@ Mean with 95% interval over 10 training seeds and 1024 evaluation episodes, the 
 | MPPI planning in the twin | 31.86 [30.52, 33.20] | −2.06 [−2.52, −1.59] | 0.0% |  | 0 |
 | *Model-free learning* | | | | | |
 | PPO in the randomised twin, 20 million twin steps ‡ | 18.17 [17.24, 19.09] | −15.75 [−16.78, −14.74] | 0.0% |  | 0 |
-| PPO in the randomised twin, 4 million twin steps ‡ | 18.08 [17.18, 18.99] | −15.84 [−16.83, −14.85] | 0.0% † |  | 0 |
+| PPO in the randomised twin, 4 million twin steps ‡ | 18.08 [17.18, 18.99] | −15.84 [−16.83, −14.85] | <0.05% † |  | 0 |
 | SAC ‡ | 17.66 [16.83, 18.48] | −16.25 [−17.29, −15.24] | 0.0% |  | 100,000 |
 | TD3 ‡ | 17.48 [16.69, 18.29] | −16.43 [−17.42, −15.47] | 0.0% |  | 100,000 |
 | Recurrent PPO ‡ | 17.05 [16.22, 17.89] | −16.87 [−17.89, −15.84] | 0.0% |  | 98,304 |
@@ -189,7 +190,7 @@ Mean with 95% interval over 10 training seeds and 1024 evaluation episodes, the 
 | TD-MPC2 ‡ | 19.33 [18.45, 20.21] | −14.59 [−15.50, −13.69] | 0.0% |  | 100,000 |
 | DreamerV3 (small) ‡ | 17.31 [16.46, 18.18] | −16.61 [−17.65, −15.57] | 0.0% |  | 100,000 |
 | SHAC in the twin, 4 million twin steps ‡ | 14.96 [14.10, 15.82] | −18.96 [−20.13, −17.78] | 0.0% |  | 0 |
-| MBPO ‡ | 12.83 [11.38, 14.10] | −21.09 [−22.84, −19.53] | 0.0% † |  | 100,000 |
+| MBPO ‡ | 12.83 [11.38, 14.10] | −21.09 [−22.84, −19.53] | <0.05% † |  | 100,000 |
 | SHAC in the twin, 20 million twin steps ‡ | 11.36 [9.43, 13.19] | −22.56 [−24.78, −20.45] | 0.1% † |  | 0 |
 | *Corrections on top of a tuned controller, whose own tuning is counted apart* | | | | | |
 | iCEM in the twin around the rule ‡ | 32.64 [31.26, 34.02] | −1.28 [−1.77, −0.78] | 0.0% |  | 0 |
@@ -197,6 +198,8 @@ Mean with 95% interval over 10 training seeds and 1024 evaluation episodes, the 
 | PPO on the rule ‡ | 31.47 [30.15, 32.79] | −2.45 [−3.04, −1.85] | 0.0% |  | 100,000 |
 | SAC on the rule ‡ | 30.90 [29.61, 32.19] | −3.02 [−3.57, −2.46] | 0.0% |  | 99,968 |
 | Residual TD3 on the rule ‡ | 30.20 [28.95, 31.47] | −3.71 [−4.27, −3.15] | 0.0% |  | 100,000 |
+
+Input of the neural policies: all learners of this table used the same 170 numbers (`learner_view`). They leave out the wind that the balloon measures at its own height (`wind`) and the horizontal wind gradients (`column_gradient`), and they give the wind across the direction to the station without its sign. The rules and the planners read the complete observation.
 
 - `python -m reproduce.score --env loon-balloon-v2 --row ROW` (`ROW` = `rule`, `rule_over_cap`, `rule_forecast_only`, `station_seeker`, `random`, `idle`, `twin_mpc`, `cem`, `mppi`, `cem_on_rule`, `mppi_on_rule`)
 - `python -m reproduce.train --env loon-balloon-v2 --row ROW --out runs/` (`ROW` = `ppo_dr_20m`, `ppo_dr`, `sac`, `td3`, `ppo_recurrent`, `ppo`, `tdmpc2`, `dreamer`, `shac`, `mbpo`, `shac_20m`, `ppo_on_rule`, `sac_on_rule`, `residual`)
@@ -237,6 +240,8 @@ Mean with 95% interval over 10 training seeds and 1024 evaluation episodes, the 
 | PPO on the rule | −9.18 [−9.45, −8.91] | −1.40 [−1.62, −1.20] | 32.9% † |  | 99,200 |
 | SAC on the rule ‡ | −9.19 [−9.47, −8.92] | −1.42 [−1.64, −1.20] | 37.1% † |  | 100,000 |
 | Residual TD3 on the rule | −10.54 [−10.87, −10.22] | −2.77 [−3.07, −2.47] | 46.4% † |  | 100,000 |
+
+Input of the neural policies: of the balloon sounding they see the wind at the present height only (`learner_view`). The rule uses the whole profile to predict the way down. Episodes with a violation: the gimbal angle counts as asked for, before it is cut at its limit.
 
 - `python -m reproduce.score --env rocket-landing-v1 --row ROW` (`ROW` = `rule_over_cap`, `rule_cem`, `rule_twin_cem`, `rule_twin_over_cap`, `rule`, `rule_twin`, `idle`, `random`, `twin_mpc`)
 - `python -m reproduce.train --env rocket-landing-v1 --row ppo --obs sensors --budget 100000 --out runs/`
@@ -287,6 +292,8 @@ Mean with 95% interval over 10 training seeds and 1024 evaluation episodes, the 
 | SAC on the rule | −429.5 [−441.5, −417.8] | −52.03 [−53.42, −50.67] | 1.8% † |  | 100,000 |
 | Residual TD3 on the rule | −434.2 [−447.1, −421.7] | −56.70 [−62.42, −51.84] | 1.9% † |  | 100,000 |
 
+Episodes with a violation: the stroke of an electrode counts as asked for, before it is cut at its limit.
+
 - `python -m reproduce.score --env adaptive-optics-v1 --row ROW` (`ROW` = `rule_more_tuning`, `rule`, `integrator`, `idle`, `random`, `twin_mpc`, `wiener`, `lqg`, `mppi_on_rule`, `cem_on_rule`)
 - `python -m reproduce.train --env adaptive-optics-v1 --row ROW --out runs/` (`ROW` = `ppo_dr_20m`, `ppo_dr`, `ppo_recurrent`, `ppo`, `td3`, `sac`, `shac_20m`, `shac`, `tdmpc2`, `mbpo`, `dreamer`, `shac_on_rule_20m`, `shac_on_rule`, `ppo_recurrent_on_rule`, `ppo_on_rule`, `ppo_dr_on_rule_20m`, `ppo_dr_on_rule`, `mbpo_on_rule`, `dreamer_on_rule`, `sac_on_rule`, `residual`)
 
@@ -326,6 +333,8 @@ Mean with 95% interval over 10 training seeds and 512 evaluation episodes, the s
 | PPO on the rule ‡ | −1345 [−1357, −1333] | −788.6 [−800.2, −777.0] | 1.7% † |  | 100,000 |
 | Residual TD3 on the rule ‡ | −1358 [−1398, −1323] | −802.1 [−841.3, −766.2] | 14.7% † |  | 100,000 |
 | SAC on the rule ‡ | −1864 [−2943, −1336] | −1308 [−2387, −780] | 14.4% † |  | 100,000 |
+
+The training setting `price` subtracts its value once for every step and every limit that is broken: a lost plasma costs `price` once, not `price` times the charge for the remaining steps.
 
 - `python -m reproduce.score --env tokamak-v2 --row ROW` (`ROW` = `rule_over_cap`, `rule`, `idle`, `random`, `twin_mpc`, `lqg`)
 - `python -m reproduce.train --env tokamak-v2 --row ROW --out runs/` (`ROW` = `ppo_dr`, `ppo_dr_20m`, `sac`, `td3`, `ppo_recurrent`, `ppo`, `tdmpc2`, `shac`, `mbpo`, `dreamer`, `ppo_in_twin`, `ppo_in_pinn`, `ppo_recurrent_on_lqg`, `ppo_on_rule`, `residual`, `sac_on_rule`)

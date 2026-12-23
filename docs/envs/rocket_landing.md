@@ -32,13 +32,13 @@ would climb even at the lowest throttle. The engine lights only once; lit too la
 
 | Name | Range | Unit | Meaning |
 |---|---|---|---|
-| `tilt_east`, `tilt_north` | -0.262 to 0.262 | rad | tilt of the body axis away from the direction against the flight path (upright near the ground) |
+| `tilt_east`, `tilt_north` | -0.262 to 0.262 | rad | tilt of the body axis away from the direction against the flight path (upright near the ground); the bound of 15° holds for each of the two, both together reach about 20° |
 | `throttle` | 0.4 to 1 | 1 | thrust level while the engine burns |
 | `ignite` | -1 to 1 | 1 | above 0 asks for ignition; accepted once, below 9 km; the engine stays on until touchdown |
 
 An inner attitude loop turns the tilts into gimbal, fin and cold-gas commands. `action_mode="actuators"` gives those 11 actuators to the policy. For a network,
 `learner_action` turns the fourth output into an ignition height of 0 to 6 km: a yes/no request with exploration noise at every step lights the engine at once.
-`pg.learn` applies it and `learner_view`, which shows lengths and speeds on several scales.
+`pg.learn` applies it and `learner_view`, which shows lengths and speeds on several scales. Of `sounding` that view gives the wind at the present height only; the rule uses the whole profile to predict the way down.
 
 ## Observation
 
@@ -70,8 +70,10 @@ Readings refer to the end of the last step; there is no further delay. Hidden: t
 
 The reward is minus the sum. The weights state a preference; they are not prices. A vehicle still flying after 150 s counts as lost.
 
+Deck vertical speed uses the small-angle formula without 1/cos² factors. The sea beside the deck has zero vertical speed in the contact model.
+
 Limits at touchdown, also in `info["violations"]`: 6 m/s vertical, 2.5 m/s lateral, 12° tilt, 8°/s, all feet on the deck, no tip-over (all chosen). Further
-entries: `gimbal_limit`, `throttle_limit`, `ignition_limit`, `propellant_exhausted`. `info["success"]` is the verdict on the landing.
+entries: `gimbal_limit`, `throttle_limit`, `ignition_limit`, `propellant_exhausted`. `gimbal_limit` looks at the angle that the attitude loop asks for; what the engine gets is cut at the limit. `info["success"]` is the verdict on the landing.
 
 Nearly the whole reward arrives in the last step, hence `env.gamma` = 0.9995. For training, `env.shaping_reward(obs, next_obs, done, gamma)` gives a potential-based
 term from the instruments. Its discounted sum over an episode does not depend on the actions, and scores never contain it.
@@ -87,7 +89,7 @@ both tanks, throttle, gimbal and fins.
 
 Actuators respond late: throttle 0.25 s after a start transient of 0.8 s, gimbal 0.06 s, fins 0.05 s, all with limits on angle and rate.
 
-**State reconstruction.** `obs="belief"` adds mean and standard deviation of 16 quantities from an ensemble Kalman filter (64 members) that reads the accelerometers and carries the
+**State reconstruction.** The network of `pg.learn` gets [part of these estimates](../state_reconstruction.md#what-reaches-the-network-on-the-rocket-and-the-balloon). `obs="belief"` adds mean and standard deviation of 16 quantities from an ensemble Kalman filter (64 members) that reads the accelerometers and carries the
 twin's equations. On 256 episodes ([`reconstruction.json`](rocket_landing/reconstruction.json), like all result files):
 
 | Quantity | RMSE | without the filter | 90 % interval covers |
@@ -145,6 +147,9 @@ Both share integrator, actuators, instruments and scoring. `env.MISMATCH` holds 
 
 **The twin is the harder of the two**: `rule_twin_cem` lands 77.5 % of 1024 twin episodes and 92.6 % on the plant. The main reason is the wide prior of the normal force. With a
 spread of 0.15 instead of 0.20 the same rule lands 83.0 % on the twin, with 0.12 85.0 % (`rules_on_the_twin.json`).
+
+The smooth landing objective differs from the official verdict even at zero smoothing width. It multiplies by leg deployment
+instead of requiring more than 99 %. The tip-over margin uses at least 0.05 m of rise and omits the separate tipping angle check.
 
 **Gradients.** `pg.make("rocket-landing-twin-v2", smooth=True)` replaces ignition, contact and the pass/fail verdict by continuous versions; the plant refuses the option. Reverse mode through
 the last 200 decisions, 32 episodes, single precision, against central differences (`reverse_gradient.json`): median error 1.7 % and 2.1 % for the two tilts, 21 % for the throttle, sign right in 100 %,

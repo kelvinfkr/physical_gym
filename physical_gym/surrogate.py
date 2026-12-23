@@ -276,7 +276,11 @@ class _Own(_Net):
         broken = broken[0] if broken else {}
         if broken and set(broken) != set(self.task.limits):
             raise ValueError(f"limits of {self.task.pair.name}: {self.task.limits}; the network returns {tuple(broken)}")
-        flags = jnp.stack([jnp.asarray(broken[k]) for k in self.task.limits]) if broken else jnp.zeros(len(self.task.limits), bool)
+        values = tuple(jnp.asarray(broken[k]) for k in self.task.limits) if broken else ()
+        if len({jnp.issubdtype(x.dtype, jnp.floating) for x in values}) > 1:
+            flags = values
+        else:
+            flags = jnp.stack(values) if values else jnp.zeros(len(self.task.limits), bool)
         return s, self.task.flat(o), jnp.asarray(r, jnp.float32), jnp.asarray(term), flags
 
     def pde(self, fn, state, u, new):
@@ -289,6 +293,9 @@ def _chance(x):
 
 def _draw(x, key):
     """A flag drawn with the predicted probability: a failure that comes in one of ten such cases then ends one of ten episodes, not none."""
+    if isinstance(x, tuple):
+        p = jnp.stack([_chance(v) for v in x])
+        return jax.random.uniform(key, p.shape) < p
     return jax.random.uniform(key, x.shape) < _chance(x)
 
 
@@ -325,8 +332,14 @@ class Surrogate:
         """Number of networks."""
         return 0 if self.params is None else jax.tree.leaves(self.params)[0].shape[0]
 
+    @property
+    def _shared_state(self):
+        return not isinstance(self.net, _Own) or self.net._encode is None
+
     def spread(self, inner, u, key):
         """Disagreement of the members about the next readings: standard deviation in units of the usual change per step, root mean square."""
+        if not self._shared_state:
+            raise ValueError("spread needs a shared state. Omit custom encode and use the twin state")
         o = jax.vmap(lambda th: self.net.step(th, inner, u, key)[1])(self.params)
         return jnp.sqrt(jnp.mean(jnp.square(jnp.std(o, 0) / self.scales["step_std"])))
 
@@ -337,7 +350,7 @@ class Surrogate:
         room = 0.05 * (z["data_max"] - z["data_min"]) + 1e-6
         o = self.net.step(self._member(member), inner, u, key)[1]
         far = jnp.any(~jnp.isfinite(o) | (o > z["data_max"] + room) | (o < z["data_min"] - room))
-        if self.members < 2:
+        if self.members < 2 or not self._shared_state:
             return far, jnp.float32(0.0)
         d = self.spread(inner, u, key)
         return far | ~jnp.isfinite(d) | (d > z["spread_q99"]), d
@@ -446,9 +459,9 @@ class Surrogate:
         share = float(out[alive].mean())
         if share > 0.05 and self.trust is None:
             warnings.warn(f"the policy leaves the range of the data in {100 * share:.0f} % of its steps in the surrogate, where predictions are guesses. "
-                          "Fit with trust=... to end such episodes, or add data of similar policies", stacklevel=4)
-        return {"share_outside": share, "disagreement_q99": float(np.quantile(d[alive], 0.99)) if self.members > 1 else None,
-                "limit": float(self.scales["spread_q99"]) if self.members > 1 else None, "steps": int(alive.sum())}
+                          "Add data from similar policies.", stacklevel=4)
+        return {"share_outside": share, "disagreement_q99": float(np.quantile(d[alive], 0.99)) if self.members > 1 and self._shared_state else None,
+                "limit": float(self.scales["spread_q99"]) if self.members > 1 and self._shared_state else None, "steps": int(alive.sum())}
 
     # ---- files
     def save(self, path) -> None:
@@ -806,6 +819,8 @@ def fit_surrogate(env: str, *, data: str | None = "twin", steps: int = 100_000, 
         raise ValueError("the state of the plant is sealed, so plant data cannot give a network its state: give it `encode(params, readings, actions)`")
     if data == "twin" and own and net._encode is None and net._reset is not None:
         raise ValueError("a network with a state of its own (`reset`) needs `encode` to be compared with data")
+    if trust is not None and own and net._encode is not None:
+        raise ValueError("trust needs a shared state. Use trust=None with custom encode")
     if trust is not None and members < 2:
         raise ValueError("trust compares the members of an ensemble: it needs at least 2")
 
@@ -843,7 +858,7 @@ def fit_surrogate(env: str, *, data: str | None = "twin", steps: int = 100_000, 
     sur.params, held, curves = _train(net, sur, rec, cfg, members, keys[3], keys[6], physics_loss, physics_weight, collocation, train, held)
     if sur.scales is None:
         sur.scales = _collocation_scales(net, sur, collocation, keys[5])
-    if members > 1:
+    if members > 1 and sur._shared_state:
         sur.scales["spread_q99"] = _spread_quantile(net, sur, rec, held, collocation, keys[7])
         if trust is not None:
             sur.trust = float(trust)
@@ -899,7 +914,10 @@ def _train(net, sur, rec, cfg: SurrogateConfig, members: int, key, validation_ke
             e = jnp.mean(jnp.square((o - rec.next_obs[j, m]) / z["step_std"]), -1) + jnp.square(jnp.where(rec.term[j, m] > 0, (r[1] - rec.reward[j, m]) / z["end_std"], (r[0] - rec.reward[j, m]) / z["reward_std"]))
             if jnp.issubdtype(term.dtype, jnp.floating):
                 e = e + bce(term, rec.term[j, m])
-            if jnp.issubdtype(limits.dtype, jnp.floating) and limits.shape[-1]:
+            if isinstance(limits, tuple):
+                losses = [bce(v, rec.limits[j, m, i]) for i, v in enumerate(limits) if jnp.issubdtype(v.dtype, jnp.floating)]
+                e = e + jnp.mean(jnp.stack(losses), 0)
+            elif jnp.issubdtype(limits.dtype, jnp.floating) and limits.shape[-1]:
                 e = e + jnp.mean(bce(limits, rec.limits[j, m]), -1)
             loss = jnp.sum(jnp.where(on, e, 0.0)) / jnp.sum(on)
             if state_unit is not None:
@@ -996,12 +1014,15 @@ class Report(dict):
     def __str__(self):
         lost = self["inside_dropped"] + self["outside_dropped"]
         lines = [f"surrogate of {self['env']} against the {self['against']}; plant steps {self['plant_steps']}, twin steps {self['twin_steps']}",
-                 f"{'':9s}{'model':12s}{'steps':>6s}{'error':>9s}{'reward':>9s}{'failures':>10s}{'predicted':>10s}{'missed':>8s}{'false':>7s}"]
+                 f"{'':9s}{'model':12s}{'steps':>6s}{'distinct':>10s}{'error':>9s}{'reward':>9s}{'failures':>10s}{'predicted':>10s}{'missed':>8s}{'false':>7s}"]
         for where in ("inside", "outside"):
             for model, rows in self[where].items():
                 for h, x in rows.items():
-                    lines.append(f"{where:9s}{model:12s}{h:6d}{x['error']:9.3f}{x['reward_error']:9.3f}{x['failures']:10d}{x['predicted']:10d}{x['missed']:8d}{x['false_alarms']:7d}")
+                    lines.append(f"{where:9s}{model:12s}{h:6d}{x['distinct_starts']:10d}{x['error']:9.3f}{x['reward_error']:9.3f}"
+                                 f"{x['failures']:10d}{x['predicted']:10d}{x['missed']:8d}{x['false_alarms']:7d}")
         return "\n".join([*lines, *([f"left out: {lost} episodes in which the {self['against']} itself gives NaN or infinity"] if lost else []),
+                          "Distinct starts count record and time pairs that reach the horizon. All horizons share the starts drawn for the longest.",
+                          "No change holds readings fixed and uses the mean reward over all retained validation steps in the group.",
                           "Error is the RMS reading error in units of the inside spread. Reward is mean absolute error in the summed reward.",
                           "failures: recorded early ends or broken limits, predicted: those of the surrogate, drawn with its own probability. Outside uses actions held at their extremes"
                           + (", twin parameters 1.5 times as far from nominal" if self["against"] == "twin" else "")])
@@ -1016,7 +1037,9 @@ def check_surrogate(env: str, sur: Surrogate, *, against: str | None = None, pol
     the error of the readings and of the summed reward, how many failures there were (early end or broken limit), how many of them the
     surrogate missed and how many it invented. The same twice: `inside`, with the policy of the fit (or `policy`) on new instances, and
     `outside`, with actions held at their extremes and, against the twin, parameters 1.5 times as far from nominal.
-    "no change" is the prediction that the readings stay as they are. Against the plant the twin starts from the same moments, with its state
+    All horizons share draws with replacement from starts that fit the longest horizon.
+    "no change" holds the readings fixed and uses the mean reward of all retained validation steps in that group.
+    Against the plant the twin starts from the same moments, with its state
     found from the readings and its nominal parameters. That costs plant steps, which the report counts. Episodes in which the simulator itself
     gives NaN or infinity, possible with parameters that far out, are left out and counted.
     """
@@ -1040,6 +1063,9 @@ def check_surrogate(env: str, sur: Surrogate, *, against: str | None = None, pol
     longest, length = max(horizons), task.steps
     if longest > length:
         raise ValueError(f"an episode has {length} steps")
+    if min(horizons) < longest and length - longest + 1 < 16:
+        warnings.warn(f"Horizon {longest} leaves only {length - longest + 1} distinct start times per record for shorter horizons. "
+                      "Check shorter horizons separately for more starts.", stacklevel=2)
     keys = jax.random.split(jax.random.fold_in(jax.random.PRNGKey(seed), 0xC4EC), 6)
     nominal = planners.nominal_params(task.pair)
 
@@ -1121,7 +1147,8 @@ def _errors(rec, t, n, unit, horizons, obs, reward, bad) -> dict:
     for h in horizons:
         ok = alive[:, h - 1]
         a, b = true_bad[:, :h].any(1), bad[:, :h].any(1)
-        out[h] = {"error": float(np.sqrt(np.mean(np.square(err[ok, h - 1])))) if ok.any() else float("nan"),
+        distinct = len(set(zip(np.asarray(n)[ok].tolist(), np.asarray(t)[ok].tolist())))
+        out[h] = {"distinct_starts": distinct, "error": float(np.sqrt(np.mean(np.square(err[ok, h - 1])))) if ok.any() else float("nan"),
                   "reward_error": float(np.mean(np.abs(r_err[ok, :h].sum(1)))) if ok.any() else float("nan"),
                   "starts": len(ok), "failures": int(a.sum()), "predicted": int(b.sum()), "missed": int((a & ~b).sum()), "clean": int((~a).sum()), "false_alarms": int((b & ~a).sum())}
     return out

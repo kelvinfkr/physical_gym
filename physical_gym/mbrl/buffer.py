@@ -33,8 +33,8 @@ def buffer_add(buf: Buffer, batch: Any, mask: jax.Array | None = None) -> Buffer
     cap = capacity(buf)
     b = jax.tree.leaves(batch)[0].shape[0]
     mask = jnp.ones((b,), bool) if mask is None else jnp.asarray(mask, bool)
-    rank = jnp.cumsum(mask.astype(jnp.int32)) - 1
-    n = jnp.sum(mask.astype(jnp.int32))
+    rank = jnp.cumsum(mask, dtype=jnp.int32) - 1
+    n = jnp.sum(mask, dtype=jnp.int32)
     idx = jnp.where(mask, (buf.ptr + rank) % cap, cap)   # cap = out of range, dropped
     data = jax.tree.map(lambda d, x: d.at[idx].set(x.astype(d.dtype), mode="drop"), buf.data, batch)
     return Buffer(data, (buf.ptr + n) % cap, jnp.minimum(buf.size + n, cap))

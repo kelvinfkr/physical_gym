@@ -1,5 +1,75 @@
 # Changelog
 
+## 0.3.1 (2026-12-24)
+
+Corrections only. With default settings and valid actions the environments, twins and estimators compute the same as in 0.3.0. No published score and no rank has changed.
+
+### Official results
+
+- **Tuning cost.** Twenty result files said that the search took 0 steps in a learned model. These steps were not recorded; the files now say `null`. For the three rows trained in a physics-informed network an estimate is given: about 136 million steps.
+- **TD3 on the rule of adaptive optics** (`residual`, −434.17). The result file said `zero_init: true` and `policy_start: 20000`. The training used neither; the values came in from a default when the policies were scored.
+  File and default are corrected, so `reproduce.train` now trains under the conditions of the official run.
+- **Two long runs of the rocket.** The recorded settings were those of the short runs. They now are those of the program that trained: 4,096 plants side by side, 524,288 decisions per update, minibatches of 65,536, a shaped reward.
+  The learning rate of `ppo+falling_rate` falls to 1/16 of its first value, not to 0.
+- **Trained methods above every rule.** There are two, not one: beside recurrent PPO on the LQG of the tokamak also `sysid_mpc` on the battery, a planner that calibrates the twin on 996 plant steps.
+- **Input of the learners on the balloon.** It leaves out the wind measured at the balloon and the wind gradients, and gives the wind across the direction to the station without its sign. All learners of the balloon used it.
+  Now stated with the table. The default is unchanged.
+- **Input of the learners on the rocket.** Of the balloon sounding it gives the wind at the present height only, while the rule uses the whole profile. All learners of the rocket used it. Now stated with the table. The default is unchanged.
+- **Small shares and missing counts in the tables.** Shares of violations below 0.05% were printed as 0.0%; they now read `<0.05%`. A cost of the search that lacks the steps of some runs now carries a ≥.
+- **How two limits are counted.** The gimbal angle of the rocket and the stroke in adaptive optics count as asked for, before they are cut at the limit. Now stated with the tables.
+- **Share of episodes that end early** (`early_termination_rate` in the result files). It was 1.0 in all 42 rows of the battery, because its time limit is an end of the task and counted as early. It now counts episodes shorter than the time limit.
+  Five rows of the battery and nine of the rocket change, four of the balloon and the tokamak by less than 0.002. It stands in no table; returns and violations are unchanged.
+- **Balloon rule on the published forecast** (`rule_forecast_only`). The table called it the same rule. It has the same form, but each of the two was tuned on its own.
+- **SHAC on the balloon** was trained with the jump of the reward at 50 km. `reproduce` still does so, to repeat the official runs.
+- **The training setting `price`** multiplies the environment's own cost of a broken limit on the battery only. On the balloon, the rocket, adaptive optics and the tokamak it is subtracted once per step and broken limit, because no cost there
+  has the name of a limit. A lost plasma therefore costs `price` once. Now stated in `reproduce/README.md` and with the table of the tokamak.
+- `python -m reproduce.train --row sysid_mpc` for the battery calibrated on 99,960 plant steps, not on the 996 of the official row. The limit of 1,000 now sits in the calibration itself, and the command checks the 996. The search for this row stopped with an error; it runs again.
+
+### Results of users that can change
+
+- **Chosen estimates on the rocket and the balloon.** `pg.learn` and `pg.compare` dropped estimates chosen with `assim.register_view`, or on the rocket took one for another, in part without a message.
+  They now stop before training and name the environment, the estimates and what works. Affected: anyone who trained with such a view on these two environments
+  ([which choices](docs/state_reconstruction.md#what-reaches-the-network-on-the-rocket-and-the-balloon)).
+- **Tilt of the rocket.** The two tilt commands were not limited to their range of 15 degrees each, and `info["violations"]` did not show it. `pg.make`, `pg.make_vec`, `assim.make` and `pg.evaluate` now limit actions to the action
+  space, number by number, on all physics tasks of the package. The limit holds for each of the two commands; with both at the bound the commanded axis tilts by about 20 degrees.
+  Affected: only controllers of your own that gave the rocket actions outside the range. The official policies of all 27 rows of the rocket were replayed on development episodes: none took such an action, so the scores stand. Learners limit their actions themselves. `core.make` still does not limit.
+- **SHAC on the rocket and on the balloon trains differently.** `pg.learn("rocket-landing-v1", "shac")` turned the ignition height into a yes/no request, which has no derivative; the smooth twin now gets the request itself.
+  `pg.learn("loon-balloon-v2", "shac")` and `python -m physical_gym.mbrl.train` left the jump of the reward at 50 km as it was; it is now smoothed over 10 km in training. Policies trained this way differ from those of 0.3.0. No official score used these entries.
+- **Random keys.** `pg.evaluate` gave a policy keys from which it could work out the hidden parameters of an episode; a controller under `on=` got the key of the sensor noise. `split(key, n)[i]` equals `fold_in(key, i)` in JAX.
+  Policies and controllers now have keys of their own. Scores of policies that use random numbers change, for example the random policy, `cem`, `mppi`, trained `dreamer` and `tdmpc2` policies, `twin_mpc` on the battery, the balloon and the tank, and the rule of the rocket if it runs its own filter. The official scores did not go through `pg.evaluate`.
+- **Built-in controllers of the balloon with `obs="belief"`** took in the same wind reading twice: once in the environment, once in the controller. They now use the reconstruction of the environment.
+- **Options that were ignored** now act: `scale=` with `obs="belief"` on the balloon, `every` in the parameters of the battery planner, `gamma` given to `python -m physical_gym.mbrl.train` for `ppo`, `ppo_recurrent`, `sac` and `td3`,
+  and `max_ignitions=0` on the rocket.
+- **Options that were ignored** and cannot act now stop with an error: `twin_params` for the estimators of the battery and the tokamak, `on` or `scale` of `cem` and `mppi` against another `base` or `residual_scale`.
+- **Discrete actions** outside the space are set to the nearest choice by `pg.make` and refused by the Gymnasium adapters. CartPole, MountainCar and Acrobot took them as they came.
+- **Several instances with different parameters.** `reset(options={"reset_mask": ..., "params": ...})` of the Gymnasium vector adapter also changed the parameters of the instances that were not reset. `ClipAction` and `RescaleAction` used the bounds of
+  the first instance for all.
+- **`evaluate_reconstruction`.** `mean_std` is the mean of the stated deviations, `truth_sd` the spread in the test episodes, and diagnostics skip the warmup and weigh every step alike, whatever the batch. Without any sample after the warmup it stops.
+- **Tokamak estimator.** Records of readings that have not arrived yet are left out. The readings of the environment itself were never affected.
+- **Likelihood of the balloon** (`log_likelihood`) uses the noise of its instruments.
+- **After the end of an episode,** NaN from the simulator no longer spoils the return of a finished episode or the choice of a planner, and `export_rollout` no longer writes costs and events.
+- **Learners.** `mbrl.train` scores the final policy also when it differs from the last checkpoint. Safety margins of the planners count an incomplete last decision. The checkpoints of PETS give the steps really taken.
+  A plant that waits (`VecPlant.step(..., wait=...)`) returns zeros, not readings that nobody counts.
+- **Own surrogate models.** Limits given partly as yes/no and partly as numbers no longer invent violations. `trust=` with an `encode` of your own stops: the members do not share a state there.
+- `Box` spaces of integers and booleans respect their bounds.
+
+### Messages, checks and documentation
+
+- With `JAX_ENABLE_X64=1` the adaptive optics, balloon and tokamak tasks failed inside `lax.scan` with a message about types. They support only JAX's default 32-bit mode and now say so at the start.
+- The first use of the battery inside a `with jax.enable_x64(True):` block left the whole process in 64-bit mode. It no longer does.
+- [docs/state_reconstruction.md](docs/state_reconstruction.md#what-reaches-the-network-on-the-rocket-and-the-balloon) lists which estimates `obs="belief"` gives to the network on the rocket and the balloon.
+- Balloon: the pump is charged for the duty that is asked for, also where a safety limit cuts it. `info["pump_duty_used"]` gives the duty that was run. Replayed on 512 development episodes, charging the duty that was run would raise the mean return of the 25 official policies by about 0.03 at most and change no rank. The planners leave out that forecast errors drift with the wind.
+- Rocket: the deck speed uses the formula for small angles and the sea beside the deck has none. In a replay of 24 of the 25 official policies on 512 development episodes, the exact speed changed no landing, no violation and no rank, and no mean return by more than 0.015. The smooth landing goal differs from the verdict also at zero width.
+- The rules in [leaderboard/README.md](leaderboard/README.md) name their exceptions: episodes per search run, discounts tried, the choice of the rules, the check of quick failure on the tokamak.
+- The Chinese README names the same institutions as the licence: universities, schools and public or non-profit research institutions. The quickstart says that `violation_rate` is a dictionary with one share per limit.
+- `assert_blind_choice` also hides the parameters that were drawn for an episode.
+- Adaptive optics: 28 of the 68 lenslets lie partly outside the pupil, and the sensor has no mask for the light. What this does to the scores was not measured.
+- `python -m reproduce.search` for adaptive optics took the amplitude of the actions, the number of frames and the centering of the reward from the chosen setting. It now searches them in the registered ranges:
+  0.1, 0.3 and 1 of the action range from scratch, 0.02, 0.05 and 0.1 on a rule, 1 or 5 frames. If every setting breaks the limit on violations and two break it equally often, it now takes the one that stood higher in the search, as for the official rows, not the one with the higher return.
+  It says where a registered search was longer. `python -m physical_gym.leaderboard.recompute` compares every number of the tables.
+- `pg.check_surrogate` states how many different starts it used. The log of `pg.learn` gives the discount of `tdmpc2` and the controller of the planners. `EnKF` refuses fewer than two members, the balloon a negative `smooth_edge_km`.
+- JAX output of the Gymnasium vector adapter has the masks and `final_info` that the documentation promised.
+
 ## 0.3.0 (2026-12-23)
 
 **New**

@@ -11,9 +11,10 @@ import numpy as np
 from .compat.functional import RandomizeParams, Wrapper
 from .core.env import Env
 from .core.registry import make
-from .core.rollout import as_policy, rollout
+from .core.rollout import as_policy, rollout, with_own_keys
 from .device import full_precision
 from .envs import episode_steps
+from .envs.entry import check_precision, entry
 
 
 @full_precision
@@ -34,6 +35,7 @@ def evaluate(env: Env | str, policy, *, seed: int = 1000, episodes: int = 64, pa
     """
     if isinstance(env, str):
         from .assim import make as with_estimator
+        check_precision(env)
         env = make(env) if obs is None else with_estimator(env, obs=obs)
     elif obs is not None:
         raise ValueError("obs needs the name of an environment, not an instance")
@@ -44,6 +46,7 @@ def evaluate(env: Env | str, policy, *, seed: int = 1000, episodes: int = 64, pa
     env = getattr(env, "core", env)
     if getattr(env, "is_surrogate", False) or getattr(getattr(env, "env", None), "is_surrogate", False):
         raise ValueError("scores come from the plant: the physics of this environment is a trained network. To test the network itself use check_surrogate")
+    env = entry(env)
     role = getattr(env.unwrapped, "role", "plant")
     if role == "twin":
         warnings.warn(f"{env.name} is a twin: this score is not that of the plant", stacklevel=2)
@@ -55,7 +58,7 @@ def evaluate(env: Env | str, policy, *, seed: int = 1000, episodes: int = 64, pa
         params = jax.vmap(env.sample_params)(jax.random.split(jax.random.fold_in(key, 1), episodes))
     elif params is None:
         params = nominal
-    traj, _ = rollout(env, params, as_policy(policy), key, steps, episodes,
+    traj, _ = rollout(env, params, with_own_keys(as_policy(policy)), key, steps, episodes,
                       policy_params=policy_params, auto_reset=False, batched_params=batched)
     active = ~np.asarray(traj.info["frozen"])
     returns = (np.asarray(traj.reward, np.float64) * active).sum(0)

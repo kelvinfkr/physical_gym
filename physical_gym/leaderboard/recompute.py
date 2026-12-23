@@ -48,7 +48,7 @@ def from_episodes(r: dict) -> list[str]:
     if wrong := [k for k, v in e.items() if not isinstance(v, dict) and np.shape(v) != shape]:
         return [f"{name}: {', '.join(wrong)} do not hold {shape[0]} x {shape[1]} episodes"]
     kinds = e.get("violation_steps_by_kind", {})
-    new = summarize(*(e[k] for k in ("return", "violation_steps", "length", "success", "terminated")))
+    new = summarize(*(e[k] for k in ("return", "violation_steps", "length", "success", "terminated")), r["horizon"])
     new["violation_per_episode"] = {k: float(np.mean(v)) for k, v in kinds.items()}
     new["metrics"] = physical_metrics(METRICS.get(r["env"], {}), e["length"], kinds)
     old = {k: v for k, v in r["summary"].items() if k != "costs_per_episode"}                # the costs of single episodes are not stored
@@ -110,18 +110,31 @@ def registration(results: dict[tuple, dict]) -> list[str]:
 
 
 def published(page: dict, table: dict) -> list[str]:
-    """The table of the repository against the recomputed one. Cells that the repository leaves out are not compared."""
-    key, skip = lambda c: (c["env"], c["method"], c["obs"], c["budget"]), ("added", "normalized_return")
-    new, out, waiting = {key(c): c for c in page["cells"]}, [], set(table.get("still_to_play", ()))
-    for c in table["cells"]:
-        name, r = " ".join(map(str, key(c))), new.get(key(c))
-        if r is None:
-            out.append(f"{name}: not among the results")
+    """The table of the repository against the recomputed one, both ways. The repository leaves out what follows from no episode: cells without a result that no table lists,
+    rows that are the same at every budget where no table repeats them, environments without a result, the numbers on the scale between rule and reference (`normalized_return`, `aggregate`), and the build commit."""
+    key, waiting = lambda c: (c["env"], c["method"], c["obs"], c["budget"]), set(table.get("still_to_play", ()))
+    name = lambda k: " ".join(map(str, k))
+    scored = {c["env"] for c in page["cells"] if c["status"] == "run"}
+    new, old = ({key(c): c for c in d["cells"]} for d in (page, table))
+    out = [] if len(old) == len(table["cells"]) else ["a cell is listed twice"]
+    out += [f"{name(k)}: has a result, but the table does not list it" for k, c in new.items()
+            if c["status"] == "run" and k not in old and (k[3] == table["main_budget"] or not c["any_budget"])]
+    for k, c in old.items():
+        if k not in new:
+            out.append(f"{name(k)}: not among the results")
             continue
+        skip = {"added", "normalized_return"}
         if c["status"] != "run" and waiting & {f"{c['env']} {c['method']} {c['obs']} {b}" for b in (0, c["budget"])}:
-            c = {k: v for k, v in c.items() if k != "reason"}                  # the table may say why the score is not there yet
-        out += [f"{name}: {x}" for x in differs({k: v for k, v in c.items() if k not in skip}, {k: v for k, v in r.items() if k in c and k not in skip})]
-    return out
+            skip.add("reason")                                          # the table may say why the score is not there yet
+        out += [f"{name(k)}: {x}" for x in differs(*({a: b for a, b in d.items() if a not in skip} for d in (c, new[k])))]
+
+    def rest(d):
+        """Everything beside the cells, for the environments that have a result."""
+        d = {k: v for k, v in d.items() if k not in ("cells", "commit", "aggregate", "normalization")}
+        d["protocol"] = {**d["protocol"], "instances": {e: n for e, n in d["protocol"]["instances"].items() if e in scored}}
+        d["comparisons"] = {f"{c['env']} {c['budget']}": c for c in d["comparisons"] if c["env"] in scored}
+        return d
+    return out + differs(rest(table), rest(page))
 
 
 def recompute(out: Path, results: Path = RESULTS) -> tuple[dict, list[str]]:

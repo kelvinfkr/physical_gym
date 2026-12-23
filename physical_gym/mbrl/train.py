@@ -44,7 +44,7 @@ import jax
 import numpy as np
 
 from .evaluate import make_evaluator, summarize
-from .scenarios import available, make_pair, smooth_costs
+from .scenarios import available, costs_with_gradients, make_pair
 
 
 class AlgoSpec(NamedTuple):
@@ -130,11 +130,13 @@ def run(env: str, algo: str, budget: int, seed: int, *, twin_steps: int | None =
         overrides: dict | None = None, env_kwargs: dict | None = None) -> dict:
     """Train one learner under a plant-step budget and score its checkpoints. Returns the metrics dict."""
     spec, Config, train_fn, make_act = load_algo(algo)
-    pair = make_pair(env, **(env_kwargs or {}))
+    declared = pair = make_pair(env, **(env_kwargs or {}))
     if algo == "shac":                     # differentiates the twin
-        pair = pair._replace(twin=smooth_costs(pair.twin, True))
+        pair = pair._replace(twin=costs_with_gradients(pair.twin))
     fields = {f.name for f in dataclasses.fields(Config)}
     kw = dict(overrides or {})
+    if algo in ("ppo", "ppo_recurrent", "sac", "td3") and "gamma" in kw:
+        pair = pair._replace(gamma=float(kw["gamma"]))
     for name, value in (("num_checkpoints", num_checkpoints), ("twin_steps", twin_steps), ("seed", seed)):
         if name in fields and value is not None:
             kw.setdefault(name, value)
@@ -164,6 +166,11 @@ def run(env: str, algo: str, budget: int, seed: int, *, twin_steps: int | None =
     scored = jax.device_get(ev.many(jax.tree.map(lambda x: x[:n_ckpt], snaps), key))
     evals = [summarize(jax.tree.map(lambda x: x[c], scored)) for c in range(n_ckpt)]
 
+    last = jax.tree.map(lambda x: x[n_ckpt - 1], snaps) if n_ckpt else None
+    same = n_ckpt and jax.tree.structure(policy) == jax.tree.structure(last) and all(
+        np.asarray(a).tobytes() == np.asarray(b).tobytes() and np.shape(a) == np.shape(b) and np.asarray(a).dtype == np.asarray(b).dtype
+        for a, b in zip(jax.tree.leaves(policy), jax.tree.leaves(last)))
+    final = evals[-1] if same else summarize(jax.device_get(ev(policy, key)))
     curves = {"timesteps": [int(v) for v in usage["checkpoint_real_steps"]]}
     curves.update(usage.get("curves", {}))
     for k, v in metrics.items():
@@ -175,17 +182,17 @@ def run(env: str, algo: str, budget: int, seed: int, *, twin_steps: int | None =
     total_sim = ledger["real_steps"] + ledger["twin_steps"] + ledger["model_steps"]
     return {
         "config": {**cfg_d, "env_name": env, "algo": algo, "tier": spec.tier, "seed": int(seed),
-                   "budget": int(budget), **trained_with(cfg_d, pair, metrics, usage),
+                   "budget": int(budget), **trained_with(cfg_d, declared, metrics, usage),
                    "eval_seed": int(eval_seed), "episode_steps": int(pair.episode_steps),
                    "obs_level": pair.plant.obs_level, "mismatch": pair.mismatch,
                    "device_platform": dev.platform, "device_kind": getattr(dev, "device_kind", str(dev)),
                    "jax_version": jax.__version__},
         "ledger": ledger,
         "summary": {"wall_time_s": wall, "steps_per_sec": total_sim / max(wall, 1e-9),
-                    "final_return": evals[-1]["eval_mean_return"],
-                    "best_return": max(e["eval_mean_return"] for e in evals)},
+                    "final_return": final["eval_mean_return"],
+                    "best_return": max(e["eval_mean_return"] for e in [*evals, final])},
         "curves": curves,
-        "eval": evals[-1],
+        "eval": final,
     }
 
 

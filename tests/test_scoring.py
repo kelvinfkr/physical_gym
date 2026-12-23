@@ -32,7 +32,7 @@ def _result(policy, seal="cd" * 32):
     steps[:, :5] = 3                                          # every policy breaks a limit in the same five episodes
     e = {"return": returns, "length": np.full(returns.shape, 2000), "violation_steps": steps, "success": (steps == 0).astype(int),
          "terminated": np.zeros(returns.shape, int), "violation_steps_by_kind": {"coil_current": steps}}
-    s = stats.summarize(*(e[k] for k in ("return", "violation_steps", "length", "success", "terminated")))
+    s = stats.summarize(*(e[k] for k in ("return", "violation_steps", "length", "success", "terminated")), 2000)
     s |= {"violation_per_episode": {"coil_current": float(steps.mean())}, "metrics": {}, "costs_per_episode": {}}
     return {"env": ENV, "policy": policy, "obs": "sensors", "official": True, "opponents": OPPONENTS, "date": "2026-01-01", "protocol_sha256": P.PROTOCOL_SHA256,
             "eval_set_sha256": seal, "paper_set": "test", "horizon": 2000, "train_seeds": seeds, "plant_steps": {**NONE, "training": budget, "budget": budget},
@@ -175,3 +175,25 @@ def test_scored_episodes_are_whole_and_repeat():
     assert e["return"].shape == (1, 16) and np.isfinite(e["return"]).all() and (e["length"] >= 1).all()
     assert (e["violation_steps"] <= e["length"]).all()
     jax.tree.map(np.testing.assert_array_equal, e, again)
+
+
+def test_an_episode_that_uses_the_whole_time_did_not_end_early():
+    s = stats.summarize([[1.0, 2.0, 3.0]], [[0, 0, 0]], [[330, 200, 330]], [[0, 1, 0]], [[1, 1, 0]], 330)
+    assert np.isclose(s["early_termination_rate"]["mean"], 1 / 3)
+
+
+def test_the_comparison_with_the_published_table_goes_both_ways():
+    from copy import deepcopy
+
+    from physical_gym.leaderboard.recompute import published
+    cell = {"env": ENV, "method": "ppo", "obs": "sensors", "budget": 100_000, "status": "run", "any_budget": False, "return": {"mean": -5.0}, "normalized_return": None}
+    page = {"main_budget": 100_000, "protocol": {"instances": {ENV: 256, "unused-v1": 128}}, "comparisons": [{"env": ENV, "budget": 100_000, "violation_limit": 0.0}],
+            "cells": [cell, {**cell, "method": "rule", "any_budget": True}, {**cell, "method": "rule", "budget": 1000, "any_budget": True}],
+            "long_runs": [{"env": ENV, "return": {"mean": -1.0}}], "commit": "a", "aggregate": [1], "normalization": []}
+    table = {**deepcopy(page), "commit": "b", "aggregate": [], "protocol": {"instances": {ENV: 256}}, "cells": [deepcopy(c) for c in page["cells"][:2]]}
+    assert published(page, table) == []
+    for change in (lambda d: d["cells"].pop(0), lambda d: d["cells"].pop(1), lambda d: d["cells"][0]["return"].update(mean=-4.0), lambda d: d["cells"][0].pop("return"),
+                   lambda d: d["long_runs"][0]["return"].update(mean=0.0), lambda d: d["comparisons"][0].update(violation_limit=0.1)):
+        wrong = deepcopy(table)
+        change(wrong)
+        assert len(published(page, wrong)) == 1

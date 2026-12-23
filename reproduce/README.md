@@ -109,8 +109,14 @@ Use the same directory for both commands.
 `choose` checks the row, inputs and completed trials. It writes the same stem with `.chosen.json`.
 It prints the setting, the limit, whether it was met and the file path.
 
-`search` tries 24 settings with two seeds each, then 12 with four seeds each.
+The general search tries 24 settings with two seeds each, then 12 with four seeds each. Three repeat, giving 33 distinct settings.
+If the registered search tried another number of settings, the command says so. The battery calibration has its own schedule.
+For the learners of adaptive optics except `tdmpc2` the search draws 24 settings and then 12 near the best, each scored on 64 episodes, from the ranges of the registered searches. The registered lists hold the first
+36 settings of several such searches, so the settings themselves differ.
 For `sysid_mpc`, it fits one prior with a 1,000 step allowance and tests 36 settings.
+The setting `price` changes the reward of the training only. For every step and every limit in `info["violations"]` that is broken, it subtracts `price` times the cost of the same name in `info["costs"]`,
+or `price` itself if no cost has that name. Only the battery has costs with the names of its limits. On the other environments each broken limit costs `price` per step.
+On the tokamak a lost plasma (`plasma_lost`) therefore costs `price` once; the charge for the remaining steps (`lost_plasma`) is not multiplied.
 Suffixes reuse the parent search. `+potential` requires potential shaping when choosing.
 `+limit` uses the violation rule below. `_20m` names a larger twin allowance.
 A `+best_of_<n>` choice came from a longer search. Only the first 36 settings can be repeated here, so the command stops.

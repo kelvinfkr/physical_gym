@@ -79,11 +79,16 @@ def _info_to_numpy(tree):
     return a[()] if a.ndim == 0 else a
 
 
-def _action_to_jax(sp: S.Space, a):
+def _action_to_jax(sp: S.Space, a, batch=()):
     if isinstance(sp, S.Dict):
-        return {k: _action_to_jax(s, a[k]) for k, s in sp.spaces.items()}
+        return {k: _action_to_jax(s, a[k], batch) for k, s in sp.spaces.items()}
     if isinstance(sp, S.Tuple):
-        return tuple(_action_to_jax(s, v) for s, v in zip(sp.spaces, a))
+        return tuple(_action_to_jax(s, v, batch) for s, v in zip(sp.spaces, a))
+    if isinstance(sp, (S.Discrete, S.MultiDiscrete)):
+        x = np.asarray(a)
+        lo, end = (sp.start, sp.start + sp.n) if isinstance(sp, S.Discrete) else (0, sp.nvec)
+        if x.shape != batch + sp.shape or x.dtype.kind not in "iu" or np.any(x < lo) or np.any(x >= end):
+            raise ValueError(f"action must be a valid integer choice in {sp}")
     return jnp.asarray(a, sp.dtype)
 
 
@@ -95,6 +100,7 @@ def _seed_key(seed: int):
 class GymnasiumEnv(gym.Env):
     """A `gymnasium.Env` around `make(env_id, **kwargs)`.
 
+    Invalid discrete choices raise ValueError.
     `reset(seed=s)` starts from the same state as the functional `env.reset(jax.random.PRNGKey(s))`.
     `reset(options={"params": p})` switches to other parameters from this episode on. The time limit is
     part of the environment, so no `gymnasium.wrappers.TimeLimit` is needed. There is no rendering.
@@ -151,6 +157,7 @@ _MODES = {"next_step": AutoresetMode.NEXT_STEP, "same_step": AutoresetMode.SAME_
 class GymnasiumVectorEnv(gym.vector.VectorEnv):
     """A `gymnasium.vector.VectorEnv` whose sub-environments are stepped together on the device.
 
+    Invalid discrete choices raise ValueError.
     `reset(seed=s)` seeds sub-environment i with s + i, like `SyncVectorEnv`; a list of seeds works too.
     `autoreset_mode` is "next_step" (Gymnasium's default), "same_step" or "disabled" (then
     `reset(options={"reset_mask": mask})` restarts the chosen rows).
@@ -158,7 +165,7 @@ class GymnasiumVectorEnv(gym.vector.VectorEnv):
 
     Infos follow Gymnasium: each entry `k` has a mask `_k` of the rows it is valid for. In same-step mode
     `final_obs` and `final_info` are present on steps where an episode ended; `final_obs` is one array
-    [num_envs, ...] (use the rows marked by `_final_obs`) rather than an object array with None entries.
+    [num_envs, ...]. Use the rows marked by `_final_obs`. JAX output includes the final fields even when their masks are all false.
     """
 
     def __init__(self, env_id, num_envs: int, params=None, autoreset_mode="next_step", output: str = "numpy",
@@ -174,13 +181,14 @@ class GymnasiumVectorEnv(gym.vector.VectorEnv):
         if output == "jax":
             self.metadata["jax"] = True
         self.mode, self.output, self.num_envs = name, output, int(num_envs)
+        self.batched_params = kwargs.get("batched_params", False)
         env, default = make_vec(env_id, num_envs, autoreset_mode=name, **kwargs)
         self.functional_env, self.params = env, default if params is None else params
         self._core_action_space = env.single_action_space(self.params)
         self.single_observation_space = to_gymnasium_space(env.single_observation_space(self.params))
         self.single_action_space = to_gymnasium_space(self._core_action_space)
         self.observation_space = batch_space(self.single_observation_space, self.num_envs)
-        self.action_space = batch_space(self.single_action_space, self.num_envs)
+        self._action_bounds()
         self._carry = self.state = self._obs = None
 
         def step(carry, state, action, params):
@@ -207,8 +215,7 @@ class GymnasiumVectorEnv(gym.vector.VectorEnv):
             seeds = np.asarray(seed)
         else:
             seeds = None
-        if "params" in options:
-            self.params = options["params"]
+        params = options.get("params", self.params)
         if seeds is None and self._carry is None:
             carry = self.np_random.integers(2 ** 32, size=n)
             self._carry = jax.vmap(jax.random.PRNGKey)(jnp.asarray(carry, jnp.uint32))
@@ -217,7 +224,6 @@ class GymnasiumVectorEnv(gym.vector.VectorEnv):
             carry = jax.vmap(jax.random.fold_in, (0, None))(keys, 0)
         else:
             carry, keys = split_key(self._carry)
-        obs, state = self._reset(keys, self.params)
         mask = options.get("reset_mask")
         if mask is not None:
             mask = np.asarray(mask)
@@ -225,23 +231,40 @@ class GymnasiumVectorEnv(gym.vector.VectorEnv):
                 raise ValueError(f"reset_mask must be a boolean array of shape ({n},) with at least one True")
             if self.state is None:
                 raise gym.error.ResetNeeded("reset all sub-environments once before using reset_mask")
+            if "params" in options and not mask.all():
+                if not self.batched_params:
+                    raise ValueError("changing shared params needs a full reset or batched_params=True")
+                params = self._where(jnp.asarray(mask), params, self.params)
+        obs, state = self._reset(keys, params)
+        self.params = params
+        if "params" in options:
+            self._action_bounds()
+        if mask is not None:
             carry, obs, state = self._where(jnp.asarray(mask), (carry, obs, state),
                                             (self._carry, self._obs, self.state))
         self._carry, self._obs, self.state = carry, obs, state
         return self._out(obs), {}
 
+    def _action_bounds(self):
+        if self.batched_params and isinstance(self._core_action_space, S.Box):
+            self.single_action_space = to_gymnasium_space(self.functional_env.single_action_space(self.params))
+            self.action_space = to_gymnasium_space(self.functional_env.action_space(self.params))
+        else:
+            self.action_space = batch_space(self.single_action_space, self.num_envs)
+
     def step(self, actions):
         if self.state is None:
             raise gym.error.ResetNeeded("call reset() before step()")
-        a = _action_to_jax(self._core_action_space, actions)
+        a = _action_to_jax(self._core_action_space, actions, (self.num_envs,))
         self._carry, started, (obs, self.state, r, term, trunc, info) = self._step(
             self._carry, self.state, a, self.params)
         self._obs = obs
         final_obs, done = info.pop("final_obs", None), info.pop("_final_obs", None)
         if self.output == "jax":
-            infos = dict(info)
+            ended = jnp.zeros_like(started) if done is None else done
+            infos = _with_masks(info, ~(started | ended))
             if done is not None:
-                infos.update(final_obs=final_obs, _final_obs=done)
+                infos.update(final_obs=final_obs, _final_obs=done, final_info=_with_masks(info, done), _final_info=done)
             return obs, r, term, trunc, infos
         info, started = _info_to_numpy(info), np.array(started)
         ended = np.zeros(self.num_envs, bool) if done is None else np.array(done)

@@ -15,16 +15,29 @@ network sees the action of the controller; no phase that trains the critic alone
 """
 from __future__ import annotations
 
+import functools
+import inspect
+
 import jax
 import jax.numpy as jnp
+import numpy as np
 
 from .core import spaces as S
 from .core.env import Env
-from .core.rollout import Policy, as_policy
+from .core.rollout import KEY_OF_POLICY, Policy, as_policy
 from .core.wrappers import costly_reset
 from .envs import LearnerHooks
 from .mbrl.planners import encode_action
 from .train.spaces_util import ObsFlattener
+
+
+def _smooth(env) -> bool:
+    """Is the environment inside the wrappers a twin with smoothed costs?"""
+    while env is not None:
+        if "smooth" in env.__dict__:
+            return bool(env.smooth)
+        env = env.__dict__.get("env")
+    return False
 
 
 class Corrected(Env):
@@ -37,6 +50,9 @@ class Corrected(Env):
         self.inner, self.controller, self.scale, self.stack, self.reward_shift = inner, controller, float(scale), int(stack), float(reward_shift)
         self.name, self.dt_s, self.act_dim, self.obs_level = inner.name, inner.dt_s, twin.act_dim, getattr(inner, "obs_level", "sensors")
         self._encode, self._decode, self._split, self._hooks = (lambda a: encode_action(twin, a)), twin.decode, split_obs, hooks
+        self._action = hooks.action
+        if hooks.action and _smooth(inner) and "smooth" in inspect.signature(hooks.action).parameters:
+            self._action = functools.partial(hooks.action, smooth=True)
         self.costly_reset = costly_reset(inner)
         space = inner.observation_space(inner.default_params())
         self.flat = hooks.view or ObsFlattener(space)
@@ -74,8 +90,8 @@ class Corrected(Env):
     def applied(self, action, u, obs, memory):
         """(flat action in [-1, 1]^d for the environment, memory of the controller that knows of it)"""
         a = self.scale * action
-        if self.controller is None and self._hooks.action:
-            a = self._hooks.action(jnp.clip(a, -1.0, 1.0), obs)
+        if self.controller is None and self._action:
+            a = self._action(jnp.clip(a, -1.0, 1.0), obs)
         a = jnp.clip(u + a, -1.0, 1.0)
         if self.controller is not None and self._hooks.executed:
             memory = jax.tree.map(lambda x: x[None], self._hooks.executed(jax.tree.map(lambda x: x[0], memory), self._decode(a)))
@@ -94,14 +110,14 @@ class Corrected(Env):
 
     def reset(self, key, params=None):
         state, obs = self.inner.reset(key, params)                         # the same key gives the same episode with and without the controller
-        o, u, frames, memory = self.see(obs, self.first_frames(obs), self.start(), True, jax.random.fold_in(key, 1))
+        o, u, frames, memory = self.see(obs, self.first_frames(obs), self.start(), True, jax.random.fold_in(key, KEY_OF_POLICY))
         return (state, u, frames, memory, self.kept(obs)), o
 
     def step(self, state, action, key, params=None):
         inner, u, frames, memory, obs = state
         a, memory = self.applied(action, u, obs, memory)
         inner, obs, r, done, info = self.inner.step(inner, a, key, params)
-        o, u, frames, memory = self.see(obs, frames, memory, False, jax.random.fold_in(key, 1))
+        o, u, frames, memory = self.see(obs, frames, memory, False, jax.random.fold_in(key, KEY_OF_POLICY))
         return (inner, u, frames, memory, self.kept(obs)), o, r - self.reward_shift, done, info
 
 
@@ -111,9 +127,43 @@ def readings(obs):
     if not isinstance(parts, dict) or not any(k.startswith("belief") for k in parts):
         return obs
     kept = {k: v for k, v in parts.items() if not k.startswith("belief")}
+    if not kept:
+        return obs
     if set(kept) == {"sensors"}:
         return kept["sensors"]
     return S.Dict(kept) if isinstance(obs, S.Dict) else kept
+
+
+def unread(view, env) -> list[str]:
+    """The estimates shown by `env`, a `BeliefEnv`, whose mean does not change the vector `view(observation)`. Each one is set to values
+    between -1e6 and 1e6 in a few random observations."""
+    space, names = env.observation_space(env.default_params()), [f.name for f in env.est.fields]
+    tries = jnp.concatenate([-jnp.logspace(6, -3, 19), jnp.zeros(1), jnp.logspace(-3, 6, 19)])
+    samples = jax.vmap(space.sample)(jax.random.split(jax.random.PRNGKey(0), 8))
+    lost = []
+    for entry, fields in (("belief_mean", env._is), ("belief_param_mean", env._ip), ("belief_bounded", env._ie)):
+        for i, f in enumerate(fields if entry in space.spaces else ()):
+            y = jax.vmap(lambda obs: jax.vmap(lambda x: view({**obs, entry: obs[entry].at[i].set(x)}))(tries))(samples)          # noqa: B023
+            y = jnp.nan_to_num(y)
+            if not jnp.any(y != y[:, :1]):
+                lost.append(names[f])
+    return lost
+
+
+def check_selection(name: str, obs: str, env, view) -> None:
+    """Refuse estimates chosen with `assim.register_view` that would not reach the network. `view` is the network input that the environment
+    defines itself; `env` a role of the task with the choice on it. The views of this package know their readings and the full list of
+    estimates only; a view of the user's own is tried out."""
+    from .assim import BeliefEnv
+    while not isinstance(env, BeliefEnv):
+        env = env.env
+    ours = str(getattr(view, "__module__", "")).startswith(__package__ + ".envs.")
+    lost = list(env.shown) if ours else unread(view, env)
+    if lost:
+        raise ValueError(
+            f"{name}: obs={obs!r} selects {lost}, but the network would not get them. The environment defines the input of the network itself (learner_view) and does not know this "
+            "choice. Use obs='belief' or obs='sensors'; docs/state_reconstruction.md lists what 'belief' gives to the network here. In a training loop of your own, "
+            f"pg.make({name!r}, obs='belief', fields=..., scale=..., keep_sensors=...) returns exactly what you select.")
 
 
 def wrap(pair, controller: Policy | None, *, scale: float = 1.0, stack: int = 1, reward_shift: float = 0.0, hooks: LearnerHooks = LearnerHooks()):

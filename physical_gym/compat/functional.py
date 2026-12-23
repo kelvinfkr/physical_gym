@@ -51,7 +51,8 @@ class FunctionalEnv:
     autoreset_mode: str | None = None  # set by Autoreset
 
     def __init__(self, core_env: Env):
-        self.core = core_env
+        from ..envs.entry import entry
+        self.core, self._entry = core_env, entry(core_env)
 
     # -- metadata
     @property
@@ -107,7 +108,7 @@ class FunctionalEnv:
         return obs, state
 
     def step(self, key, state, action, params=None):
-        return self._convert(*self.core.step(state, action, key, self._p(params)))
+        return self._convert(*self._entry.step(state, action, key, self._p(params)))
 
     # -- batched dynamics, used by VecEnv (keeps a scenario's own batched solver when it has one)
     def reset_batch(self, keys, params, batched_params=False):
@@ -115,7 +116,7 @@ class FunctionalEnv:
         return obs, state
 
     def step_batch(self, keys, states, actions, params, batched_params=False):
-        return self._convert(*batch_step(self.core, states, actions, keys, params, batched_params))
+        return self._convert(*batch_step(self._entry, states, actions, keys, params, batched_params))
 
     def __repr__(self):
         return f"<{type(self).__name__} {self.id}>"
@@ -239,9 +240,18 @@ class VecEnv(Wrapper):
         return batch_space(self.single_observation_space(params), self._n)
 
     def action_space(self, params=None):
-        return batch_space(self.single_action_space(params), self._n)
+        sp = self.single_action_space(params)
+        if self.batched_params and params is not None and isinstance(sp, S.Box):
+            def bounds(p):
+                box = self.env.action_space(p)
+                return tuple(jnp.broadcast_to(b, box.shape) for b in (box.low, box.high))
+            lo, hi = jax.vmap(bounds)(params)
+            return S.Box(lo, hi, (self._n,) + sp.shape, sp.dtype, sp.unit, sp.names, sp.description, sp.meta)
+        return batch_space(sp, self._n)
 
     def sample_action(self, key, params=None):
+        if self.batched_params and params is not None:
+            return jax.vmap(self.env.sample_action)(self.keys(key), params)
         return jax.vmap(self.single_action_space(params).sample)(self.keys(key))
 
     def reset(self, key, params=None):
@@ -296,12 +306,14 @@ def _make_core(name: str, obs: str | None, kwargs: dict) -> Env:
         from .. import assim
     except ImportError as e:
         raise ImportError("obs='belief' needs the state-reconstruction package physical_gym.assim") from e
-    return assim.make(name, obs="belief", **kwargs)
+    return assim.wrapper.build(name, obs="belief", **kwargs)
 
 
 def make(id: str | Env, *, role: str = "plant", obs: str | None = None, randomize: bool = False,
          max_episode_steps: int | None = None, **kwargs):
     """Create an environment: returns `(env, params)`.
+
+    Discrete and MultiDiscrete actions use the nearest valid choice. Classic Box actions pass through unchanged.
 
     id     registered id, or a `physical_gym.core.Env` instance
     role   "plant": the environment itself. "twin": its mechanistic model (`twin_id(id)`): same

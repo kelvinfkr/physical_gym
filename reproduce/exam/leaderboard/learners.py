@@ -202,7 +202,7 @@ def _mbpo(mod, spec):
         seen = [{"nonfinite_updates": check_nonfinite("MBPO policy and value gradients", skipped[j].sum(), done[j].sum(), cfg.max_nonfinite_fraction),
                  "nonfinite_model_updates": mod.check_model_fit(cfg, pl, bad[j])}
                 for j in range(len(keys))]
-        return params, ps, {"real_steps": _counted(ps, pl), "model_steps": int(np.max(model_steps)), "plan": pl, "seen": seen}
+        return params, ps, {"real_steps": _counted(ps, pl), "model_steps_by_seed": np.asarray(model_steps), "plan": pl, "seen": seen}
     return fit
 
 
@@ -279,7 +279,8 @@ def from_registry(algo: str, fit, num_envs=lambda mod, cfg, steps: cfg.num_envs,
             for j, i in enumerate(idx):
                 one = jax.tree.map(lambda x: x[j], params)
                 policy = policy_of(p, *make_act(p, used.get("config", cfg)), one, spec.flat_obs)
-                out[i] = Trained(policy, one, int(used["real_steps"]), curves[j], 0, int(used.get("model_steps", 0)),
+                model_steps = used["model_steps_by_seed"][j] if "model_steps_by_seed" in used else used.get("model_steps", 0)
+                out[i] = Trained(policy, one, int(used["real_steps"]), curves[j], 0, int(model_steps),
                                  {"plan": used.get("plan", {}), **(used["seen"][j] if "seen" in used else {})})
         return out
     return train

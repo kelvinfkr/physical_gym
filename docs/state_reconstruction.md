@@ -44,7 +44,7 @@ These options choose what a policy sees. The filter itself always runs in full.
 | `fields=("level", "inflow")` | all | shows only these quantities. `env.est.fields` lists the names |
 | `scale=(1.0, 0.01)` | none | gives one entry `belief_bounded` = [tanh(mean / scale), tanh(std / scale)] in place of the physical values, one scale per field in its unit |
 
-For training, give the view a name. Use it with `pg.learn`, `pg.evaluate` and `assim.make` for the paired task. Pass the options directly to `pg.make`.
+For training, give the view a name. The rocket and the balloon accept [`obs="belief"` only](#what-reaches-the-network-on-the-rocket-and-the-balloon). Use it with `pg.learn`, `pg.evaluate` and `assim.make` for the paired task. Pass the options directly to `pg.make`.
 
 ```python
 import physical_gym as pg
@@ -57,6 +57,33 @@ print(pg.evaluate("toy-tank-v1", policy, obs="two estimates")["return_mean"])
 
 Train and score with the same name. [`examples/estimates_only.py`](../examples/estimates_only.py) compares PPO on the readings, on both and on two estimates.
 Choose fields and scales from twin episodes. The name lasts as long as the Python process.
+
+### What reaches the network on the rocket and the balloon
+
+These two environments define the input of the network themselves (`learner_view`). It reads the instruments and a fixed set of estimates.
+It does not know a choice made with `register_view`, so `pg.learn` and `pg.compare` stop with an error before training.
+On the battery, adaptive optics and the tokamak every chosen estimate reaches the network.
+
+| Environment | `obs="belief"` in `pg.learn`: the network gets | It does not get |
+|---|---|---|
+| `rocket-landing-v1` | the mean of propellant, `ln_axial`, `ln_normal`, `ln_thrust`, wind (2), slosh displacement (2) and slosh rate (2); the standard deviation of the first six | the standard deviation of the four slosh quantities; mean and standard deviation of position (3) and velocity (3). These means repeat the readings `nav_pos` and `nav_vel`. From the readings the network gets horizontal position, height and velocity. |
+| `loon-balloon-v2` | the reconstructed wind in place of the forecast, for now and for 6 and 12 hours ahead; its uncertainty for now and for 12 hours ahead | the wind for 3 and 24 hours ahead and the wind gradients, as with `"sensors"`; `vehicle` and `vehicle_std`, the mean and the standard deviation of six quantities of the balloon |
+
+`pg.make(name, obs="belief")` returns all of them, for a training loop of your own.
+
+**Version 0.3.0 had a fault here.** On these two environments it did not check a choice made with `register_view`.
+
+| Choice in 0.3.0 | What happened |
+|---|---|
+| balloon, readings kept; rocket, readings kept and `scale=` given | no message; the policy was trained on the readings alone |
+| rocket, readings kept, no `scale=`, ten or more estimates | no message; the network read the estimates by their place in the full list, so it could take one quantity for another |
+| rocket, readings kept, no `scale=`, a few estimates | `TypeError` that did not name the cause |
+| either, `keep_sensors=False` | `KeyError` that did not name the cause |
+
+Discard comparisons between such views on the rocket and the balloon. Policies trained with `obs="sensors"` or `obs="belief"` are not affected.
+The official scores are not affected: all rows of learners use `obs="sensors"`.
+
+### A loop of your own
 
 For a loop of your own pass the options to `make`. The two factories return the same numbers in a different order:
 
@@ -87,7 +114,9 @@ est, start, params = twin_start(make_pair("toy-tank-v1"))
 2. `samples = est.ensemble(belief, key, n)` draws `n` possible states. Their form is up to the estimator.
 3. `state, p = start(sample, params)` turns one sample into a state of the twin and matching parameters. From there call the `step` of the twin.
 
-[`examples/own_planner.py`](../examples/own_planner.py) is a complete planner in 40 lines. It runs on every task with an estimator.
+[`examples/own_planner.py`](../examples/own_planner.py) is a complete planner in 40 lines. It needs `ensemble`,
+available on the tank, battery, balloon, adaptive optics and tokamak estimators.
+The rocket filter has no `ensemble` method of its own. Use its dedicated `twin_mpc`.
 `params` are the medians of the twin's prior; the plant's parameters are not available. Stop adding rewards at the end of an episode.
 
 On an environment of your own, implement `state_from_obs(obs, params)` on a fully observed twin. Otherwise give it an estimator with `ensemble`, and `belief_start(sample, params)` if its samples
@@ -111,6 +140,7 @@ print(est.summary(belief)["mean"])
 ## Attaching an estimator to an environment
 
 Define this method on each role. Pass twin parameters where supported. The optics estimator accepts only `params=None`.
+The battery and tokamak filters use fixed priors. Omit `twin_params` when building their belief views.
 
 ```python
 def estimator(self, params=None, **options) -> assim.BeliefEstimator: ...

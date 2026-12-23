@@ -25,7 +25,7 @@ RULE = dict(
 MPC = dict(gamma_h=4.0, soft_km=12.0)  # best of 32 settings on tuning flights
 # "go there and stay": best of 36 settings on tuning flights, 10,223,616 plant steps
 STAY = dict(belief=dict(h=2.0, end=1.0, move=0.0), full=dict(h=1.0, end=1.0, move=0.0))
-# the same rule from a larger search: 115 settings on 512 flights each ("full": 45); "sensors": on the published forecast
+# from a larger search: 115 settings on 512 flights each ("full": 45); "sensors": on the published forecast, chosen for it
 STAY_OVER_CAP = dict(belief=dict(h=1.5, end=0.5, move=0.0), sensors=dict(h=1.5, end=4.0, move=0.0), full=dict(h=1.5, end=1.0, move=0.01))
 # hPa; change in hPa per half hour under full commands, from 256 flights of the twin
 RATE_P = jnp.array([52.0, 57.0, 65.0, 75.0, 85.0, 95.0, 105.0, 115.0, 125.0, 135.0, 138.0])
@@ -62,7 +62,8 @@ def station_seeker(trust=False, **par):
     def f(o, q):
         w, unc = o["column_wind"][0], o["column_uncertainty"][0] * (0.0 if trust else 1.0)
         g = lambda v: fast.interp(z, GZ, v)
-        return action_of(jnp.log(K.best_level(q, *o["position"], 100.0 * o["pressure"], g(w[:, 0]), g(w[:, 1]), g(unc))))[None]
+        level = K.best_level(q, *o["position"], 100.0 * o["pressure"], g(w[:, 0]), g(w[:, 1]), g(unc))
+        return jnp.clip(action_of(jnp.log(level)), -1.0, 1.0)[None]
 
     return Policy(
         lambda pp, carry, obs, done, key: (jax.vmap(f, (0, None if pp is None else 0))(obs, q0 if pp is None else pp), carry), lambda n: ()
@@ -128,7 +129,10 @@ def with_estimator(policy, est):
     def apply(pp, carry, obs, done, key):
         b, a, inner = carry
         k1, k2 = jax.random.split(key)
-        b, o = jax.vmap(one)(b, a, obs, done, jax.random.split(k1, done.shape[0]))
+        if "vehicle" in obs:
+            o = obs
+        else:
+            b, o = jax.vmap(one)(b, a, obs, done, jax.random.split(k1, done.shape[0]))
         a, inner = policy.apply(pp, inner, o, done, k2)
         return a, (b, a, inner)
 
@@ -139,7 +143,7 @@ def with_estimator(policy, est):
 
 def wind_samples(o, key, n):
     """n wind fields [n, 2, lead, level, y, x] on the planner's grid around the balloon: analysed wind, linear in x and y (held beyond 450 km),
-    plus random errors with the twin's error covariance scaled by the analysis uncertainty."""
+    plus errors scaled by the analysis uncertainty. Unlike the twin's errors, these do not drift with the background wind."""
     lead = fast.interp(GT, A.LEADS, jnp.arange(5.0))
     column = jnp.concatenate([o["column_wind"][..., None], o["column_gradient"]], -1).reshape(5, -1)
     column = jax.vmap(lambda i: multilinear(jnp.moveaxis(column, 0, 1), (i,)))(lead).reshape(len(GT), len(GZ), 2, 3)

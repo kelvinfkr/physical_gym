@@ -1,0 +1,389 @@
+[
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 4.0,
+   "soft_km": 12.0
+  },
+  "flights": 256,
+  "ret": 35.59142,
+  "twr50": 0.24657,
+  "pump_duty": 0.24174,
+  "any_violation": 0.0,
+  "minus_earlier_setting": 0.0,
+  "its_se": 0.0
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 3.0,
+   "soft_km": 6.0
+  },
+  "flights": 256,
+  "ret": 35.71724,
+  "twr50": 0.24811,
+  "pump_duty": 0.23459,
+  "any_violation": 0.0,
+  "minus_earlier_setting": 0.126,
+  "its_se": 0.573
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 2.0,
+   "soft_km": 12.0
+  },
+  "flights": 256,
+  "ret": 35.23139,
+  "twr50": 0.24306,
+  "pump_duty": 0.21541,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -0.36,
+  "its_se": 0.657
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 12.0,
+   "soft_km": 10.0
+  },
+  "flights": 256,
+  "ret": 35.02372,
+  "twr50": 0.24478,
+  "pump_duty": 0.28144,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -0.568,
+  "its_se": 0.665
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 12.0,
+   "soft_km": 20.0
+  },
+  "flights": 256,
+  "ret": 34.06925,
+  "twr50": 0.23,
+  "pump_duty": 0.27827,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -1.522,
+  "its_se": 0.634
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 12.0,
+   "soft_km": 10.0,
+   "lr": 0.1
+  },
+  "flights": 256,
+  "ret": 34.72749,
+  "twr50": 0.24296,
+  "pump_duty": 0.3022,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -0.864,
+  "its_se": 0.679
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 1.0,
+   "soft_km": 6.0
+  },
+  "flights": 256,
+  "ret": 32.2777,
+  "twr50": 0.21552,
+  "pump_duty": 0.18034,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -3.314,
+  "its_se": 0.801
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 4.0,
+   "soft_km": 6.0
+  },
+  "flights": 256,
+  "ret": 35.45486,
+  "twr50": 0.24916,
+  "pump_duty": 0.24158,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -0.137,
+  "its_se": 0.579
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 4.0,
+   "soft_km": 3.0
+  },
+  "flights": 256,
+  "ret": 35.67662,
+  "twr50": 0.24656,
+  "pump_duty": 0.25091,
+  "any_violation": 0.0,
+  "minus_earlier_setting": 0.085,
+  "its_se": 0.59
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 40.0,
+   "soft_km": 6.0
+  },
+  "flights": 256,
+  "ret": 32.52006,
+  "twr50": 0.21822,
+  "pump_duty": 0.3018,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -3.071,
+  "its_se": 0.684
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 12.0,
+   "soft_km": 10.0,
+   "margin_km": 10.0
+  },
+  "flights": 256,
+  "ret": 34.65815,
+  "twr50": 0.24174,
+  "pump_duty": 0.28392,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -0.933,
+  "its_se": 0.652
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 30.0,
+   "soft_km": 20.0
+  },
+  "flights": 256,
+  "ret": 32.14431,
+  "twr50": 0.20595,
+  "pump_duty": 0.29849,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -3.447,
+  "its_se": 0.659
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 1.5,
+   "soft_km": 6.0
+  },
+  "flights": 256,
+  "ret": 34.54093,
+  "twr50": 0.23763,
+  "pump_duty": 0.20141,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -1.05,
+  "its_se": 0.659
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 6.0,
+   "soft_km": 6.0
+  },
+  "flights": 256,
+  "ret": 35.97121,
+  "twr50": 0.25605,
+  "pump_duty": 0.26058,
+  "any_violation": 0.0,
+  "minus_earlier_setting": 0.38,
+  "its_se": 0.644
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 3.0,
+   "soft_km": 6.0,
+   "w_power": 0.005
+  },
+  "flights": 256,
+  "ret": 36.40117,
+  "twr50": 0.25412,
+  "pump_duty": 0.24228,
+  "any_violation": 0.0,
+  "minus_earlier_setting": 0.81,
+  "its_se": 0.595
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 8.0,
+   "soft_km": 10.0
+  },
+  "flights": 256,
+  "ret": 34.39964,
+  "twr50": 0.23337,
+  "pump_duty": 0.27076,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -1.192,
+  "its_se": 0.688
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 12.0,
+   "soft_km": 10.0,
+   "w_power": 0.005
+  },
+  "flights": 256,
+  "ret": 34.45754,
+  "twr50": 0.23828,
+  "pump_duty": 0.28864,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -1.134,
+  "its_se": 0.666
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 12.0,
+   "soft_km": 5.0,
+   "margin_km": 2.0
+  },
+  "flights": 256,
+  "ret": 34.14129,
+  "twr50": 0.23235,
+  "pump_duty": 0.28412,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -1.45,
+  "its_se": 0.632
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 2.0,
+   "soft_km": 6.0
+  },
+  "flights": 256,
+  "ret": 35.08524,
+  "twr50": 0.23966,
+  "pump_duty": 0.21764,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -0.506,
+  "its_se": 0.642
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 2.0,
+   "soft_km": 3.0
+  },
+  "flights": 256,
+  "ret": 35.17302,
+  "twr50": 0.24542,
+  "pump_duty": 0.22005,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -0.418,
+  "its_se": 0.64
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 3.0,
+   "soft_km": 6.0,
+   "margin_km": 10.0
+  },
+  "flights": 256,
+  "ret": 36.3075,
+  "twr50": 0.25806,
+  "pump_duty": 0.23557,
+  "any_violation": 0.0,
+  "minus_earlier_setting": 0.716,
+  "its_se": 0.634
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 20.0,
+   "soft_km": 10.0
+  },
+  "flights": 256,
+  "ret": 33.46355,
+  "twr50": 0.22231,
+  "pump_duty": 0.29329,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -2.128,
+  "its_se": 0.706
+ },
+ {
+  "stage": "search",
+  "set": {
+   "gamma_h": 12.0,
+   "soft_km": 10.0,
+   "w_power": 0.06
+  },
+  "flights": 256,
+  "ret": 34.43178,
+  "twr50": 0.23783,
+  "pump_duty": 0.26849,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -1.16,
+  "its_se": 0.609
+ },
+ {
+  "stage": "select",
+  "set": {
+   "gamma_h": 4.0,
+   "soft_km": 12.0
+  },
+  "flights": 768,
+  "ret": 36.03199,
+  "twr50": 0.24853,
+  "pump_duty": 0.25164,
+  "any_violation": 0.0,
+  "minus_earlier_setting": 0.0,
+  "its_se": 0.0
+ },
+ {
+  "stage": "select",
+  "set": {
+   "gamma_h": 3.0,
+   "soft_km": 6.0,
+   "margin_km": 10.0
+  },
+  "flights": 768,
+  "ret": 35.73103,
+  "twr50": 0.24414,
+  "pump_duty": 0.24213,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -0.301,
+  "its_se": 0.365
+ },
+ {
+  "stage": "select",
+  "set": {
+   "gamma_h": 3.0,
+   "soft_km": 6.0,
+   "w_power": 0.005
+  },
+  "flights": 768,
+  "ret": 35.96387,
+  "twr50": 0.24821,
+  "pump_duty": 0.25353,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -0.068,
+  "its_se": 0.302
+ },
+ {
+  "stage": "select",
+  "set": {
+   "gamma_h": 6.0,
+   "soft_km": 6.0
+  },
+  "flights": 768,
+  "ret": 35.59484,
+  "twr50": 0.24395,
+  "pump_duty": 0.27128,
+  "any_violation": 0.0,
+  "minus_earlier_setting": -0.437,
+  "its_se": 0.367
+ }
+]

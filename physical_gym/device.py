@@ -9,7 +9,7 @@ import jax
 
 
 def full_precision(fn):
-    """Decorator of the training entry points: full 32-bit matrix products inside `fn`, unless you have chosen a precision yourself
+    """Decorator of the entry points for training and scoring: full 32-bit matrix products inside `fn`, unless you have chosen a precision yourself
     (`jax.config`, `JAX_DEFAULT_MATMUL_PRECISION` or `jax.default_matmul_precision`). By default JAX shortens them on many GPUs."""
     @functools.wraps(fn)
     def inner(*args, **kwargs):

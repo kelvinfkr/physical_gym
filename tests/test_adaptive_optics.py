@@ -1,7 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Kairui Feng
 # SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
 """adaptive-optics-*: contract, isolation of hidden quantities, gradients, latency, twin statistics (fast; no download)."""
+import json
 import os
+from pathlib import Path
 
 import jax
 import jax.numpy as jnp
@@ -14,7 +16,7 @@ from physical_gym.core.wrappers import VecEnv
 
 KEY = jax.random.PRNGKey(7)
 KW = dict(episode_frames=30)
-SLOW = pytest.mark.skipif(not os.environ.get("PG_SLOW_TESTS"), reason="set PG_SLOW_TESTS=1")
+SLOW = pytest.mark.skipif(not os.environ.get("RUN_SLOW"), reason="set RUN_SLOW=1")
 
 
 @pytest.fixture(scope="module")
@@ -308,6 +310,78 @@ def test_twin_states_drawn_from_the_belief_agree_with_it():
     assert np.abs(z).max() < 1.0 and 0.6 < np.median(ratio) < 1.7, (z.round(2), ratio.round(2))
     raw = np.asarray(jax.vmap(env._measure, (0, 0, None, 0))(x.instance, x.turb, None, x.cmd)[0]) @ env.slope_map.T
     assert np.abs(raw.mean(0) - np.asarray(env.split_obs(env.observe(s, p, KEY))[0])).max() < 0.1      # [um], read noise and slow error included
+
+
+@pytest.mark.parametrize("name", ["adaptive-optics-modal14-twin-v1", pytest.param("adaptive-optics-twin-v1", marks=SLOW)])
+def test_twin_states_at_the_start_ignore_frames_that_do_not_exist(name):
+    """The history is padded before the memory of 14 frames is full.  The padding is not a reading: whatever stands there, the draws stay the same."""
+    env = core.make(name, **KW)
+    est, p = env.estimator(), env.nominal_params()
+    s, o = env.reset(KEY, p)
+    b = est.start(KEY, o)[0]
+
+    def draws(b):
+        return jax.tree.leaves(est.ensemble(b, KEY, 4)._replace(t=0))
+
+    def other_padding(b, frames):
+        return dict(b, y0=b["y0"].at[frames:].set(3.0), dd=b["dd"].at[frames:].set(1.0))
+    for frame in range(1, 17):
+        if frame in (1, 5, 14):
+            for x, y in zip(draws(b), draws(other_padding(b, frame))):
+                np.testing.assert_array_equal(x, y, err_msg=f"after {frame} frames")
+        if frame == 1:                                                                    # and the frame that exists does count
+            assert any(np.abs(np.asarray(x) - np.asarray(y)).max() > 1e-3 for x, y in zip(draws(b), draws(other_padding(b, 0))))
+        s, o, _, _, _ = env.step(s, jnp.zeros(env.act_dim), KEY, p)
+        b = est.advance(b, jnp.zeros(env.act_dim), o, frame, KEY)[0]
+
+
+def test_gradients_through_the_belief_stay_finite_across_a_refit():
+    """In about one episode in ten the fit at frame 50 puts the read noise at exactly zero, where its square root has no derivative.  The fit is a constant for gradients;
+    the estimated delay, and through it the wavefront ahead, keeps its own."""
+    env = core.make("adaptive-optics-twin-v1")
+    est, p, m = env.estimator(), env.default_params(), env.estimator().model.k
+    roots = jax.vmap(jax.random.PRNGKey)(jnp.arange(4))                                   # the fits of 0 and 3 end at zero
+
+    def start(key):
+        s, o = env.reset(key, p)
+        return s, est.start(key, o)[0]
+
+    def walk(c, a, first):
+        def frame(c, x):
+            def one(s, b, a, key):
+                k = jax.random.fold_in(key, x[1])
+                s, o, r, _, _ = env.step(s, a, k, p)
+                b = est.advance(b, a, o, 0, k)[0]
+                return (s, b), (r, est.summary(b))
+            return jax.vmap(one)(*c, x[0], roots)
+        return jax.lax.scan(frame, c, (a, first + jnp.arange(len(a))))
+    c = jax.jit(lambda: walk(jax.vmap(start)(roots), jnp.zeros((44, 4, 60)), 0)[0])()
+
+    def loss(a, part):
+        (_, b), (r, q) = walk(c, a, 44)
+        return (r.sum() + q["mean"].sum() + q["std"].sum(), q["mean"][-1, :, m:2 * m].sum())[part], (b["fit"]["w"][:, -2], q["mean"])
+    push = 0.1 * jax.random.normal(KEY, (8, 4, 60))
+    g, (noise, mean) = jax.jit(jax.grad(loss, has_aux=True), static_argnums=1)(push, 0)
+    assert (np.asarray(noise) == 0).any() and np.isfinite(np.asarray(mean)).all()          # the case is there, and the estimate is fine
+    assert np.isfinite(np.asarray(g)).all()
+    ahead = np.asarray(jax.jit(jax.grad(loss, has_aux=True), static_argnums=1)(push, 1)[0])
+    assert np.isfinite(ahead).all() and np.abs(ahead).max() > 0
+
+
+def test_tables_of_the_page_use_the_registered_rule_and_no_reported_episode_for_a_choice():
+    """The estimator is scored with the loop closed by baselines()["rule"], against what it says before its first fit; the oracle's weight is the best on the tuning episodes."""
+    folder = Path(__file__).resolve().parents[1] / "docs/envs/adaptive_optics"
+    scores, table = (json.loads((folder / f"env_{n}.json").read_text()) for n in ("estimator", "baselines"))
+    for case, name in (("plant_full", "adaptive-optics-v1"), ("plant_modal14", "adaptive-optics-modal14-v1")):
+        est = core.make(name).estimator()
+        start = dict(zip((f.name for f in est.fields[-6:]), np.asarray(est.model.physical(est.model.w0, 0.0))))
+        assert scores[case]["rule"] == "baselines()['rule']"
+        for q, v in scores[case]["prior_centre"].items():
+            short = next(n for n in start if q.startswith(n))
+            assert v == pytest.approx(float(start[short]), rel=1e-5, abs=1e-6), q
+    for tag in ("full", "modal14"):
+        o = table[tag]["oracle"]
+        assert "oracle_mu_" + o["effort_weight"] == max(o["return_by_weight_tuning_episodes"], key=o["return_by_weight_tuning_episodes"].get)
 
 
 def test_horizon_and_discount_are_declared():

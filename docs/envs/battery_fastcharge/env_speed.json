@@ -1,0 +1,301 @@
+{
+ "env": "battery-fastcharge-v1",
+ "command": "python scripts/measure_speed.py --env battery-fastcharge-v1 --obs sensors --num-envs 256 1024 4096 16384 65536 (belief: up to 16384)",
+ "package": "development state of 0.3.0",
+ "unit": "environment steps per second, median of five calls",
+ "steps_per_stretch": 1000,
+ "automatic_restarts": true,
+ "cards": [
+  {
+   "device": "NVIDIA L40S",
+   "jax": "0.12.2",
+   "other_processes": 0,
+   "results": [
+    {
+     "obs": "sensors",
+     "batch": 256,
+     "steps_per_s": 3246884.043705352,
+     "lowest": 3243145.474995557,
+     "highest": 3250355.375896875,
+     "adding_share": -0.003855371207472923,
+     "compile_s": 6.57411193381995,
+     "finite": true
+    },
+    {
+     "obs": "sensors",
+     "batch": 1024,
+     "steps_per_s": 11361216.155060478,
+     "lowest": 11355240.109832464,
+     "highest": 11381280.103771215,
+     "adding_share": 0.08240031110434683,
+     "compile_s": 6.459790249355137,
+     "finite": true
+    },
+    {
+     "obs": "sensors",
+     "batch": 4096,
+     "steps_per_s": 35521249.131351165,
+     "lowest": 35460639.587628424,
+     "highest": 35607842.64335755,
+     "adding_share": 0.0025268198986593987,
+     "compile_s": 6.158736936748028,
+     "finite": true
+    },
+    {
+     "obs": "sensors",
+     "batch": 16384,
+     "steps_per_s": 176274076.19400433,
+     "lowest": 176213674.31656936,
+     "highest": 176510087.75022703,
+     "adding_share": -0.019376356889792307,
+     "compile_s": 7.57198004052043,
+     "finite": true
+    },
+    {
+     "obs": "sensors",
+     "batch": 65536,
+     "steps_per_s": 384278256.1146384,
+     "lowest": 384135116.0546707,
+     "highest": 384567035.9208301,
+     "adding_share": 0.000991089849000381,
+     "compile_s": 7.382987780496478,
+     "finite": true
+    },
+    {
+     "obs": "belief",
+     "batch": 256,
+     "steps_per_s": 1200084.5223589977,
+     "lowest": 1194696.2010302718,
+     "highest": 1200968.5186848638,
+     "adding_share": 0.007988926749300667,
+     "compile_s": 11.971119293943048,
+     "finite": true
+    },
+    {
+     "obs": "belief",
+     "batch": 1024,
+     "steps_per_s": 2663055.017192033,
+     "lowest": 2661883.525464295,
+     "highest": 2664908.2104790667,
+     "adding_share": 0.010344756092344075,
+     "compile_s": 13.018052999861538,
+     "finite": true
+    },
+    {
+     "obs": "belief",
+     "batch": 4096,
+     "steps_per_s": 2342081.3592383913,
+     "lowest": 2334355.218690535,
+     "highest": 2350032.1489622327,
+     "adding_share": -0.00013157107317639886,
+     "compile_s": 12.204447536729276,
+     "finite": true
+    },
+    {
+     "obs": "belief",
+     "batch": 16384,
+     "steps_per_s": 1609055.887464828,
+     "lowest": 1607342.6910338576,
+     "highest": 1611196.2057669929,
+     "adding_share": -0.0016216497772309783,
+     "compile_s": 15.884453536942601,
+     "finite": true
+    }
+   ]
+  },
+  {
+   "device": "NVIDIA GeForce RTX 4090",
+   "jax": "0.12.2",
+   "other_processes": 0,
+   "results": [
+    {
+     "obs": "sensors",
+     "batch": 256,
+     "steps_per_s": 3585088.0424395334,
+     "lowest": 3580890.6970610693,
+     "highest": 3588852.46085635,
+     "adding_share": 0.0027376332931603113,
+     "compile_s": 6.376492701936513,
+     "finite": true
+    },
+    {
+     "obs": "sensors",
+     "batch": 1024,
+     "steps_per_s": 12122928.600495767,
+     "lowest": 12078118.14208764,
+     "highest": 12144102.9601773,
+     "adding_share": 0.031068596451786112,
+     "compile_s": 5.831813753116876,
+     "finite": true
+    },
+    {
+     "obs": "sensors",
+     "batch": 4096,
+     "steps_per_s": 39384011.12834599,
+     "lowest": 39365038.010525264,
+     "highest": 39415905.02878776,
+     "adding_share": 0.002425489042253166,
+     "compile_s": 5.83030954701826,
+     "finite": true
+    },
+    {
+     "obs": "sensors",
+     "batch": 16384,
+     "steps_per_s": 192280930.42917374,
+     "lowest": 192056025.43856904,
+     "highest": 192723670.72529104,
+     "adding_share": -0.020392601191548638,
+     "compile_s": 7.02934536896646,
+     "finite": true
+    },
+    {
+     "obs": "sensors",
+     "batch": 65536,
+     "steps_per_s": 359307259.4952936,
+     "lowest": 358934015.09918344,
+     "highest": 362266838.96094066,
+     "adding_share": 0.006474130792808347,
+     "compile_s": 7.326278747990727,
+     "finite": true
+    },
+    {
+     "obs": "belief",
+     "batch": 256,
+     "steps_per_s": 1296748.387190525,
+     "lowest": 1292366.4168571385,
+     "highest": 1297433.5683854308,
+     "adding_share": 0.003491236678869961,
+     "compile_s": 14.480236901901662,
+     "finite": true
+    },
+    {
+     "obs": "belief",
+     "batch": 1024,
+     "steps_per_s": 2356617.266222845,
+     "lowest": 2348956.650388688,
+     "highest": 2362888.4605190493,
+     "adding_share": 0.0008740785687766052,
+     "compile_s": 13.451928425114602,
+     "finite": true
+    },
+    {
+     "obs": "belief",
+     "batch": 4096,
+     "steps_per_s": 1980579.7950680633,
+     "lowest": 1977417.8256030888,
+     "highest": 1981836.191640675,
+     "adding_share": 0.0008298928865273388,
+     "compile_s": 16.289642307907343,
+     "finite": true
+    },
+    {
+     "obs": "belief",
+     "batch": 16384,
+     "steps_per_s": 1643087.0011534875,
+     "lowest": 1642884.1777598376,
+     "highest": 1643579.4515556227,
+     "adding_share": -0.005818061768168116,
+     "compile_s": 18.0386374569498,
+     "finite": true
+    }
+   ]
+  },
+  {
+   "device": "NVIDIA H100 80GB HBM3",
+   "jax": "0.12.2",
+   "other_processes": 0,
+   "results": [
+    {
+     "obs": "sensors",
+     "batch": 256,
+     "steps_per_s": 2758641.884626039,
+     "lowest": 2752625.2502766033,
+     "highest": 2762239.7661872334,
+     "adding_share": 0.03920469757196144,
+     "compile_s": 4.897051447071135,
+     "finite": true
+    },
+    {
+     "obs": "sensors",
+     "batch": 1024,
+     "steps_per_s": 9147622.103881449,
+     "lowest": 9145428.74421649,
+     "highest": 9159109.685078971,
+     "adding_share": 0.02401401786012899,
+     "compile_s": 5.03258978202939,
+     "finite": true
+    },
+    {
+     "obs": "sensors",
+     "batch": 4096,
+     "steps_per_s": 31416363.485713057,
+     "lowest": 31386433.0932857,
+     "highest": 31453191.985074963,
+     "adding_share": 0.010781653333626455,
+     "compile_s": 5.110888726077974,
+     "finite": true
+    },
+    {
+     "obs": "sensors",
+     "batch": 16384,
+     "steps_per_s": 167257737.67858878,
+     "lowest": 166950800.6824474,
+     "highest": 167650645.76658177,
+     "adding_share": -0.009690363259196326,
+     "compile_s": 6.203711537877098,
+     "finite": true
+    },
+    {
+     "obs": "sensors",
+     "batch": 65536,
+     "steps_per_s": 306551055.36305004,
+     "lowest": 305949472.86635804,
+     "highest": 309003326.3017311,
+     "adding_share": -0.03127711461870578,
+     "compile_s": 5.321761454921216,
+     "finite": true
+    },
+    {
+     "obs": "belief",
+     "batch": 256,
+     "steps_per_s": 999491.575126533,
+     "lowest": 998920.4065659326,
+     "highest": 1000057.2775961577,
+     "adding_share": 0.01293069364580261,
+     "compile_s": 7.555134961148724,
+     "finite": true
+    },
+    {
+     "obs": "belief",
+     "batch": 1024,
+     "steps_per_s": 1915807.0683520564,
+     "lowest": 1906216.6098905196,
+     "highest": 1920038.414080834,
+     "adding_share": 0.0042400228771719995,
+     "compile_s": 8.7254818091169,
+     "finite": true
+    },
+    {
+     "obs": "belief",
+     "batch": 4096,
+     "steps_per_s": 2386190.4997022185,
+     "lowest": 2383092.186725245,
+     "highest": 2386434.402247056,
+     "adding_share": 0.00016394970967948926,
+     "compile_s": 9.95822523906827,
+     "finite": true
+    },
+    {
+     "obs": "belief",
+     "batch": 16384,
+     "steps_per_s": 2651989.8117572954,
+     "lowest": 2640719.666109997,
+     "highest": 2652829.4658729676,
+     "adding_share": -0.0002018014843283336,
+     "compile_s": 11.58639482804574,
+     "finite": true
+    }
+   ]
+  }
+ ]
+}

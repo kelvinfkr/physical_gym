@@ -15,6 +15,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
+from ..core.fast import map_batched
 from ..train.spaces_util import ObsFlattener
 
 
@@ -76,7 +77,7 @@ def make_evaluator(pair, act_fn: Callable, episodes: int = 256, flat_obs: bool =
     def many(pps, key):
         if block is None:
             return jax.vmap(score, in_axes=(0, None))(pps, key)
-        return jax.lax.map(lambda pp: score(pp, key), pps, batch_size=None if block == 1 else block)
+        return map_batched(lambda pp: score(pp, key), pps, None if block == 1 else block)
 
     return _Evaluator(jax.jit(score), many)
 

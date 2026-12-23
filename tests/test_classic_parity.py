@@ -12,10 +12,9 @@ IDS = list(parity.START)
 
 # Acrobot's 0.2 s step amplifies rounding: Gymnasium's own result moves by a few 1e-12 (64 bit) and 1e-3
 # (32 bit) when its input changes by one unit in the last place, see `ulp_sensitivity`.
-# MountainCarContinuous stores its state in 32 bits: a difference in the last bit of a 64-bit cosine can flip that rounding (6e-8).
-# Pendulum amplifies rounding near the upright position (6.6e-9 after 200 steps with JAX 0.4.30).
+# MountainCarContinuous stores its state in 32 bits: a difference in the last bit of a 64-bit cosine can flip that rounding (6e-8, seen with JAX 0.4.30).
 TOL64, TOL32 = {"Acrobot-v1": 1e-11, "MountainCarContinuous-v0": 2e-7}, {"Acrobot-v1": 1e-2}
-TOL_EPISODE = {"Pendulum-v1": 1e-7, "MountainCarContinuous-v0": 1e-4}
+TOL_EPISODE = {"MountainCarContinuous-v0": 1e-4}
 
 
 @pytest.mark.parametrize("id", IDS)
@@ -35,8 +34,10 @@ def test_one_step_float32(id):
 def test_trajectories_float64(id):
     r = parity.trajectory(id, n=8)
     assert r["length_mismatches"] == 0
-    tol = TOL_EPISODE.get(id, 1e-9)
-    assert r["state"] < tol and r["reward"] < tol
+    # The pendulum near its upright position amplifies rounding: there the limit is what rounding does to Gymnasium's own
+    # episodes. A wrong equation shows in one step, which `test_one_step_float64` holds to 1e-13.
+    own = parity.rounding_sensitivity(id, n=8) if id == "Pendulum-v1" else dict.fromkeys(("state", "reward"), TOL_EPISODE.get(id, 1e-9))
+    assert r["state"] < own["state"] and r["reward"] < own["reward"], (r, own)
 
 
 @pytest.mark.parametrize("id", IDS)

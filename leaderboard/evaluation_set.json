@@ -1,0 +1,43 @@
+{
+ "name": "Physical Gym paper evaluation set 2026",
+ "sha256": "ce411d6480243c97e4640b54db104831b6dedb411ab1911d2dbeee8500541034",
+ "sealed": "2026-12-23T07:56:39+08:00",
+ "instances": {
+  "battery-fastcharge-v1": 1024,
+  "loon-balloon-v2": 1024,
+  "rocket-landing-v1": 1024,
+  "adaptive-optics-v1": 512,
+  "tokamak-v2": 256,
+  "tokamak-lsn-v2": 256
+ },
+ "source": "4,096 instance keys and one key for the noise of the policies, 64 bits each, from the random generator of the operating system, and a random salt of 256 bits. There is no text or number from which they could be derived.",
+ "overlap_check": {
+  "seeds": 13139,
+  "known_keys": 13467475,
+  "shared": 0,
+  "covers": "every number that stands beside the word seed in the code and settings of all tuning work, the offsets used with them, 0 to 2,000, the seeds of training, tuning, selection, calibration and development, and the evaluation sets of the leaderboard; of each seed the first 1,024 keys",
+  "does_not_cover": "keys that a training run derives for its own episodes. That one of those meets a random key of 64 bits is ruled out by probability, not by comparison."
+ },
+ "custody": "The file is kept by the maintainer of the evaluation program and is given to nobody who tunes. The hash proves that it was not changed after sealing. It cannot prove that nobody read it: the work was done under one user account. The file is published after the last score.",
+ "stages": {
+  "first": {
+   "budgets": [
+    0,
+    100000
+   ],
+   "opens": "when every row of 0 and 100,000 plant steps in all five environments is registered or listed as not run with a reason, the review of the code is finished, its findings are repaired and the rows they touch were run again"
+  },
+  "later": {
+   "budgets": [
+    1000000,
+    "long"
+   ],
+   "deadline": "2026-12-25T20:00:00+08:00",
+   "rule": "The list of rows, their settings, seeds and caps are fixed before the first stage is opened. The last policy counts. What has not ended at the deadline is listed as not finished with the steps it has done. Whether a row is listed never depends on its score. Scored once, in tables of their own."
+  }
+ },
+ "once": "Every row is scored once. If a program fails, it may be run again without anybody having seen a score; the reason is kept in the result file.",
+ "policies": "Learners are scored with stored policies: one training per row with seeds 101 to 110 and the registered settings, the last policy of each seed. The hash of the file is registered.",
+ "violation_limit": "the lowest share of episodes with a violation among all versions of the rule, on the same instances",
+ "names": "Five tasks under six names: the tokamak has two shapes. The sealed file was written before two environments got a new version and holds their instances under the names then: loon-balloon-v1 for loon-balloon-v2, rocket-landing-v0 for rocket-landing-v1."
+}

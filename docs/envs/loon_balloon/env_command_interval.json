@@ -1,0 +1,26 @@
+{
+ "commands": {
+  "episodes": 80,
+  "every_3_min": {
+   "twr50": 0.27544,
+   "service": 0.4166,
+   "pump_duty": 0.29638
+  },
+  "one_target_per_30_min": {
+   "twr50": 0.29124,
+   "service": 0.43121,
+   "pump_duty": 0.24693
+  },
+  "twr50_difference": 0.01579,
+  "standard_error": 0.01276
+ },
+ "assimilation": {
+  "cases": 1230,
+  "leads_h": [0, 3, 6, 12],
+  "vector_rmse_ms": {
+   "background": [6.931, 6.928, 6.92, 6.936],
+   "hybrid": [3.162, 4.251, 5.058, 5.812],
+   "mean_spread": [3.158, 4.244, 5.069, 5.833]
+  }
+ }
+}

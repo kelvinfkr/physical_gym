@@ -29,9 +29,11 @@ Differences from the paper, all of them visible in ``DreamerConfig``:
   paper's setting; on Pendulum without the speed reading it was no better and 30% slower on one L40S);
 * the observation vector is standardised with the mean and deviation of the warm-up data, frozen
   afterwards, before the symlog (``obs_norm=False`` gives the paper's plain symlog). Plant sensors
-  come in SI units and symlog alone cannot resolve a signal that varies by 1e-3 around 1;
+  come in SI units and symlog alone cannot resolve a signal that varies by 1e-3 around 1. Model states
+  stored during the warm-up were filtered in the raw units, by the untrained network; like every stored
+  state they are written again when a window that covers them is replayed;
 * ``action_repeat`` > 1 holds a decision for several plant steps, as the paper does through its environment wrappers; every plant
-  step is counted, and if an episode ends inside a hold the next one starts with the held action;
+  step is counted, and a hold ends with its episode: the first step of the next one gets a new decision, in training as in scoring;
 * the learning rate falls linearly to zero over the run (``lr_end=1``: constant, as in the paper). LaProp steps have the size of
   the learning rate however small the gradient is, so a policy that has solved the task keeps drifting: on Pendulum without the
   speed reading 17% of the checkpoints in the second half of 8 runs had lost the swing-up again, with the decay 2%;
@@ -89,6 +91,7 @@ import jax.numpy as jnp
 
 from .common import ObsFlattener, scan_with_checkpoints
 from .plant import VecPlant
+from ..core.spaces import Discrete
 from ..device import full_precision
 
 __all__ = ["Config", "DreamerConfig", "DreamerPolicy", "Replay", "act_fn", "init_carry", "make_act",
@@ -121,7 +124,7 @@ class DreamerConfig:
     batch_size: int = 32          # B
     batch_length: int = 32        # T
     action_repeat: int = 1        # plant steps for which a decision is held (all of them are counted)
-    train_ratio: float = 256.0    # replayed rows per decision; updates per decision = ratio / (B T)
+    train_ratio: float = 256.0    # replayed rows per decision; updates per decision = ratio / (B T), see ``plan``
     warmup_steps: int = 0         # plant steps before the first update; 0: see ``plan``
     capacity: int = 1_000_000     # replay rows over all plants
     known_clock: bool = False     # tell the model how much of the episode is left instead of letting it learn the clock
@@ -429,7 +432,7 @@ def init_carry(policy: DreamerPolicy):
 def act_fn(policy: DreamerPolicy, carry, obs, first, key, deterministic: bool = True, age=None):
     """``obs``: flat observation [O] (or [N, O] with batched carry and ``first``). ``first`` is True on
     the first step of an episode. Returns (action, carry). The action is meant for [-1, 1]^d; a sampled
-    one can lie outside and is clipped by the plant wrapper and by the model alike. ``age`` replaces the
+    one can lie outside and is clipped before the plant and by the model alike. ``age`` replaces the
     policy's own count of plant steps."""
     k_z, k_a = jax.random.split(key)
     deter, stoch, prev, count = carry
@@ -500,10 +503,30 @@ def replay_indices(buf: Replay, key, batch: int, length: int):
     return e, (start[:, None] + jnp.arange(length)) % cap
 
 
+def replay_write_latents(buf: Replay, e, rows, deter, stoch, ok) -> Replay:
+    """Put the latent states of the sampled windows (plant [B], rows [B, L] of consecutive rows) back into the replay, if ``ok``. Windows overlap;
+    the last one that holds a row writes it. Without this rule a GPU writes the elements of one state from different windows."""
+    b, cap = len(e), buf.rew.shape[1]
+    ahead = (rows[:, None, :] - rows[None, :, :1]) % cap                   # place of row [i, t] inside window j, if below L
+    later = (e[:, None] == e[None]) & (jnp.arange(b)[:, None] < jnp.arange(b))
+    taken = jnp.any(later[..., None] & (ahead < rows.shape[1]), 1)
+    at = (e[:, None], jnp.where(ok & ~taken, rows, cap))
+    return buf._replace(deter=buf.deter.at[at].set(deter.astype(jnp.float16), mode="drop"),
+                        stoch=buf.stoch.at[at].set(stoch.astype(jnp.uint8), mode="drop"))
+
+
 # ---- returns -----------------------------------------------------------------------------------
+def held_discount(gamma, age, repeat: int):
+    """Discount between successive rows [B, T - 1] from their plant steps ``age`` [B, T]; ``gamma`` is that of a full hold. A hold is
+    shorter where the episode ends inside it, by an early end or at a horizon that ``repeat`` does not divide.
+    Across the start of an episode the value means nothing (the trace is cut there and the row is masked)."""
+    steps = jnp.clip(jnp.diff(age, axis=1), 1, repeat)
+    return jnp.where(steps == repeat, gamma, gamma ** (steps / repeat))          # a full hold keeps the number itself, bit for bit
+
+
 def lambda_return(last, term, rew, val, gamma, lam, boot=None):
     """Eq. 5 on time axis 1. Row t + 1 holds the reward and flags received on arrival there; ``term`` may
-    be a probability; the trace is cut at rows marked ``last``. ``boot`` (default: ``val``) replaces the
+    be a probability; the trace is cut at rows marked ``last``. ``gamma``: one number or one per step [B, T - 1]. ``boot`` (default: ``val``) replaces the
     value estimate inside the recursion. Returns [B, T - 1]."""
     boot = val if boot is None else boot
     live = (1.0 - term[:, 1:]) * gamma
@@ -576,6 +599,19 @@ def params_init(key, obs_dim, act_dim, cfg: DreamerConfig):
     }
 
 
+def imag_starts(cfg: DreamerConfig) -> int:
+    """Rows of a replayed window from which behaviour is imagined."""
+    return min(cfg.imag_last or cfg.batch_length, cfg.batch_length)
+
+
+def imagined_weight(i_con, gamma):
+    """Weights [N, H + 1] of the imagined states: the product of ``gamma * i_con`` so far, without the first ``gamma``."""
+    if isinstance(gamma, jax.core.Tracer):
+        one = jnp.where(gamma > 0, gamma, 1.0)
+        return jnp.where(gamma > 0, jnp.cumprod(gamma * i_con, 1) / one, i_con.at[:, 1:].set(0.0))
+    return jnp.cumprod(gamma * i_con, 1) / gamma if gamma > 0 else i_con.at[:, 1:].set(0.0)
+
+
 def dreamer_loss(params, slow, batch, ret_range, key, gamma, cfg: DreamerConfig, episode_steps: int = 0):
     """All losses in one backward pass. ``batch``: windows of T + 1 rows with standardised ``obs``; row 0
     supplies only the stored model state (``deter0``, ``stoch0``) and action. Returns (loss, aux)."""
@@ -642,7 +678,7 @@ def dreamer_loss(params, slow, batch, ret_range, key, gamma, cfg: DreamerConfig,
     v_logits = _mlp(params["val"], xs)
     v = sg(twohot_mean(v_logits, bins))
     ret = lambda_return(jnp.zeros_like(i_con), 1.0 - i_con, i_rew, v, gamma, cfg.lam)
-    weight = (jnp.cumprod(gamma * i_con, 1) / gamma)[:, :-1]
+    weight = imagined_weight(i_con, gamma)[:, :-1]
 
     # Eq. 7, then Eq. 6
     q = jnp.percentile(ret, jnp.array([5.0, 95.0]))
@@ -661,8 +697,9 @@ def dreamer_loss(params, slow, batch, ret_range, key, gamma, cfg: DreamerConfig,
     l_val = weight * critic(v_logits[:, :-1], xs[:, :-1], ret)
     xk, lk, tk, rk = (y[:, -k:] for y in (x, last, term, rew))
     r_logits = _mlp(params["val"], xk)
-    r_ret = lambda_return(lk, tk, rk, sg(twohot_mean(r_logits, bins)), gamma, cfg.lam, boot=ret[:, 0].reshape(b, k))
-    l_rep = (1.0 - lk[:, :-1]) * critic(r_logits[:, :-1], xk[:, :-1], r_ret)
+    r_gamma = gamma if cfg.action_repeat == 1 else held_discount(gamma, batch["age"][:, -k:], cfg.action_repeat)
+    r_ret = lambda_return(lk, tk, rk, sg(twohot_mean(r_logits, bins)), r_gamma, cfg.lam, boot=ret[:, 0].reshape(b, k))
+    l_rep = (1.0 - lk[:, :-1]) * critic(r_logits[:, :-1], xk[:, :-1], r_ret) if k > 1 else jnp.zeros(())        # one row has no successor
 
     loss = jnp.mean(l_model) + jnp.mean(l_pol) + jnp.mean(l_val) + cfg.beta_repval * jnp.mean(l_rep)
     aux = {"obs_loss": jnp.mean(l_obs), "rew_loss": jnp.mean(l_rew), "con_loss": jnp.mean(l_con),
@@ -676,21 +713,24 @@ def plan(cfg: DreamerConfig, budget: int, episode_steps: int = 0) -> dict:
     """Static schedule. A cycle is ``collect`` steps of every plant followed by ``updates`` gradient
     steps. The warm-up with the untrained policy is one window per plant, or one episode (whose data fix
     the observation scale) if that takes at most a tenth of the budget; ``num_envs`` is halved until one
-    window per plant does, or one plant is left."""
+    window per plant does, or one plant is left. Where one round of collection does not give a whole number of
+    updates, a cycle takes up to 16 rounds, as many as come closest to ``train_ratio``. ``train_ratio`` in the result is the realised one."""
     n, rep = cfg.num_envs, cfg.action_repeat
     asked, budget, episode_steps = budget, budget // rep, episode_steps // rep       # counted in decisions from here on
     need = cfg.batch_length + 1
     while n > 1 and n * need > budget // 10:
         n //= 2
-    warm = max(need, cfg.warmup_steps // n if cfg.warmup_steps else min(episode_steps + 1, budget // 10 // n))
+    warm = max(need, cfg.warmup_steps // (n * rep) if cfg.warmup_steps else min(episode_steps + 1, budget // 10 // n))
     per_update = cfg.batch_size * cfg.batch_length / cfg.train_ratio      # plant steps per update
     collect = max(1, math.ceil(per_update / n - 1e-9))
+    rounds = range(1, 1 + max(1, min(16, (budget // n - warm) // collect)))
+    off = lambda m: round(abs(max(1, round(m * collect * n / per_update)) / (m * collect * n / per_update) - 1.0), 9)
+    collect *= min(rounds, key=off)                                       # the first of equals: one round if that is exact
     updates = max(1, int(round(collect * n / per_update)))
     cycles = (budget // n - warm) // collect
     if cycles < 1:
         raise ValueError(f"budget {asked} is too small: warm-up alone takes {warm * n * rep} plant steps")
     ckpt = max(1, min(cfg.num_checkpoints, cycles))
-    cycles -= cycles % ckpt
     iters = warm + cycles * collect
     rows = min(iters + iters // 8 + 2, max(cfg.capacity // n, 2 * need))
     return {"num_envs": n, "warmup_iters": warm, "collect": collect, "updates": updates, "cycles": cycles,
@@ -704,6 +744,8 @@ def make_program(pair, cfg: DreamerConfig, budget: int, real: Any = None, snapsh
     that can be jit-compiled and vmapped. The scalar settings of ``cfg`` that do not shape the program
     (``TRACEABLE``) may be tracers, so several settings can share one compilation.
     ``snapshot(train_state)`` replaces the policy as the content of the snapshots (for diagnosis)."""
+    if isinstance(pair.plant.action_space(), Discrete):
+        raise ValueError(f"{pair.name}: DreamerV3 here acts in a box; use a version of the task with continuous actions")
     pl = plan(cfg, budget, int(pair.episode_steps))
     n = pl["num_envs"]
     real = VecPlant(pair.plant, n) if real is None else real
@@ -734,33 +776,30 @@ def make_program(pair, cfg: DreamerConfig, budget: int, real: Any = None, snapsh
                           replay_init(n, pl["replay_rows"], obs_dim, act_dim, cfg), ps, flatten(obs),
                           jnp.zeros((n,)), jnp.ones((n,), bool), carry, jnp.zeros((n,), jnp.int32), k3)
 
+    def row(st, act, carry):
+        return {"obs": st.obs, "act": act, "rew": st.rew, "first": st.first, "deter": carry[0], "stoch": jnp.argmax(carry[1], -1), "age": st.age}
+
     def env_step(st: TrainState, _):
-        """One real step of every plant, recorded as one row, plus the final row of ended episodes."""
+        """One plant step of every plant. A decision is one row, the end of an episode another. A held action ends with its episode: the first
+        step of the next one gets a new decision, as when the policy is scored. The plant gets the action that the model sees, inside [-1, 1]."""
         key, k_act, k_env = jax.random.split(st.key, 3)
         act, carry = act_fn(policy_of(st), st.carry, st.obs, st.first, k_act, deterministic=False, age=st.age)
-        buf = replay_add(st.buf, {"obs": st.obs, "act": act, "rew": st.rew, "first": st.first,
-                                  "deter": carry[0], "stoch": jnp.argmax(carry[1], -1), "age": st.age})
-        ps, obs, r, d, info = real.step(st.plant, act, k_env)
-
-        def end(d, info):
-            return flatten(info["terminal_obs"]), jnp.asarray(info["truncated"], bool) & d, info["episode_return"]
-
-        def hold(c, i):                              # the same action again; an episode end closes the row
-            ps, _, r, d, e, age, at_end = c
-            ps, obs, r2, d2, info = real.step(ps, act, jax.random.fold_in(k_env, i))
-            e = jax.tree.map(lambda x, y: jnp.where(d.reshape((n,) + (1,) * (x.ndim - 1)), x, y), e, end(d2, info))
-            at_end = jnp.where(d, at_end, age + 1)
-            return (ps, obs, r + jnp.where(d, 0.0, step_gamma**i * r2), d | d2, e, jnp.where(d2, 0, age + 1), at_end), None
-
-        now = (ps, obs, r.astype(jnp.float32), d, end(d, info), jnp.where(d, 0, st.age + 1), st.age + 1)
-        if rep > 1:
-            now, _ = jax.lax.scan(hold, now, jnp.arange(1, rep))
-        ps, obs, r, d, (o_end, trunc, ep_ret), age, at_end = now
-        buf = replay_add(buf, {"obs": o_end, "rew": r * r_scale, "last": d, "term": d & ~trunc, "age": at_end}, d)
-        st = st._replace(buf=buf, plant=ps, obs=flatten(obs), rew=jnp.where(d, 0.0, r * r_scale), first=d,
-                         carry=carry, age=age, key=key)
+        if rep == 1:
+            buf, before, held = replay_add(st.buf, row(st, act, carry)), 0.0, 1.0
+        else:                                        # carry: model state, the action in use, the age at which the next decision is due
+            due = st.first | (st.age >= st.carry[3])
+            carry = jax.tree.map(lambda x, y: jnp.where(due.reshape((n,) + (1,) * (x.ndim - 1)), x, y), carry, st.carry)
+            act = carry[2]
+            buf = replay_add(st.buf, row(st, act, carry), due)
+            before, held = jnp.where(due, 0.0, st.rew), step_gamma ** (st.age - carry[3] + rep)
+        ps, obs, r, d, info = real.step(st.plant, jnp.clip(act, -1.0, 1.0), k_env)
+        rew = before + held * r.astype(jnp.float32) * r_scale
+        trunc = jnp.asarray(info["truncated"], bool) & d
+        buf = replay_add(buf, {"obs": flatten(info["terminal_obs"]), "rew": rew, "last": d, "term": d & ~trunc, "age": st.age + 1}, d)
+        st = st._replace(buf=buf, plant=ps, obs=flatten(obs), rew=jnp.where(d, 0.0, rew), first=d,
+                         carry=carry, age=jnp.where(d, 0, st.age + 1), key=key)
         done = d.astype(jnp.float32)
-        return st, (jnp.mean(r), jnp.sum(done * ep_ret), jnp.sum(done))
+        return st, (jnp.mean(r), jnp.sum(done * info["episode_return"]), jnp.sum(done))
 
     def update(st: TrainState, _):
         key, k_idx, k_loss = jax.random.split(st.key, 3)
@@ -775,21 +814,19 @@ def make_program(pair, cfg: DreamerConfig, budget: int, real: Any = None, snapsh
         params, opt, gnorm = opt_update(st.params, g, st.opt, {k: lr * (cfg.ac_lr if k in ("pol", "val") else 1.0) for k in g}, cfg.agc)
         slow = jax.tree.map(lambda s, p: (1.0 - cfg.slow_rate) * s + cfg.slow_rate * p, st.slow, params["val"])
         ok = jnp.isfinite(gnorm)
-        at = (e[:, None], jnp.where(ok, idx[:, 1:], pl["replay_rows"]))
-        buf = st.buf._replace(deter=st.buf.deter.at[at].set(deter.astype(jnp.float16), mode="drop"),
-                              stoch=st.buf.stoch.at[at].set(jnp.argmax(stoch, -1).astype(jnp.uint8), mode="drop"))
+        buf = replay_write_latents(st.buf, e, idx[:, 1:], deter, jnp.argmax(stoch, -1), ok)
         lo, hi = (jnp.where(ok, a, c) for a, c in zip(rng, (st.ret_lo, st.ret_hi)))
         aux["grad_norm"], aux["skipped"] = gnorm, 1.0 - ok
         return st._replace(params=params, slow=slow, opt=opt, ret_lo=lo, ret_hi=hi, buf=buf, key=key), aux
 
     def cycle(st: TrainState, _):
-        st, (r, ret, cnt) = jax.lax.scan(env_step, st, None, pl["collect"])
+        st, (r, ret, cnt) = jax.lax.scan(env_step, st, None, pl["collect"] * rep)
         st, aux = jax.lax.scan(update, st, None, pl["updates"])
         m = {k: jnp.mean(v) for k, v in aux.items()}
         return st, {**m, "step_reward": jnp.mean(r), "episode_return_sum": jnp.sum(ret), "episodes": jnp.sum(cnt)}
 
     def program(key):
-        st, _ = jax.lax.scan(env_step, init(key), None, pl["warmup_iters"])
+        st, _ = jax.lax.scan(env_step, init(key), None, pl["warmup_iters"] * rep)
         if cfg.obs_norm:
             w = (jnp.arange(pl["replay_rows"]) < st.buf.size[:, None]).astype(jnp.float32)[..., None]
             mean = jnp.sum(st.buf.obs * w, (0, 1)) / jnp.sum(w)
@@ -797,13 +834,18 @@ def make_program(pair, cfg: DreamerConfig, budget: int, real: Any = None, snapsh
             # a channel that did not move during the warm-up keeps its own magnitude as the unit
             std = jnp.where(std > 1e-4 * jnp.abs(mean) + 1e-8, std, jnp.maximum(jnp.abs(mean), 1.0))
             st = st._replace(obs_mean=mean, obs_std=std)
-        st, metrics, snaps = scan_with_checkpoints(cycle, st, pl["cycles"], pl["num_checkpoints"], snapshot or policy_of)
+        lead = pl["cycles"] % pl["num_checkpoints"]              # cycles before the first of the equal parts between checkpoints
+        if lead:
+            st, before = jax.lax.scan(cycle, st, None, lead)
+        st, metrics, snaps = scan_with_checkpoints(cycle, st, pl["cycles"] - lead, pl["num_checkpoints"], snapshot or policy_of)
+        if lead:
+            metrics = jax.tree.map(lambda a, b: jnp.concatenate([a, b]), before, metrics)
         return policy_of(st), snaps, metrics, st.plant
 
     return pl, program
 
 
-def _execute(fn, arg, pl, cfg, seeds: int):
+def _execute(fn, arg, pl, cfg, seeds: int, pair):
     """Compile, run, time, and check the ledger."""
     t0 = time.perf_counter()
     compiled = jax.jit(fn).lower(arg).compile()
@@ -817,10 +859,11 @@ def _execute(fn, arg, pl, cfg, seeds: int):
     if skipped:
         warnings.warn(f"{skipped} of {seeds * pl['gradient_steps']} updates had a non-finite gradient and were skipped",
                       RuntimeWarning, stacklevel=3)
-    per = pl["action_repeat"] * pl["cycles"] // pl["num_checkpoints"] * pl["collect"] * pl["num_envs"]
-    first = pl["warmup_iters"] * pl["num_envs"] * pl["action_repeat"]
-    usage = {"real_steps": pl["real_steps"],
-             "model_steps": pl["gradient_steps"] * cfg.batch_size * (cfg.imag_last or cfg.batch_length) * cfg.imag_length,
+    row = pl["num_envs"] * pl["action_repeat"]
+    per = pl["cycles"] // pl["num_checkpoints"] * pl["collect"] * row
+    first = (pl["warmup_iters"] + pl["cycles"] % pl["num_checkpoints"] * pl["collect"]) * row
+    usage = {"real_steps": pl["real_steps"], "reward_scale": float(pair.reward_scale),
+             "model_steps": pl["gradient_steps"] * cfg.batch_size * imag_starts(cfg) * cfg.imag_length,
              "skipped_updates": skipped, "num_checkpoints": pl["num_checkpoints"],
              "checkpoint_real_steps": [first + (c + 1) * per for c in range(pl["num_checkpoints"])],
              "plan": pl, "final_plant_state": plant_state,
@@ -836,7 +879,7 @@ def train(pair, cfg: DreamerConfig, key, budget: int, real: Any = None):
     ``VecPlant(pair.plant, plan(cfg, budget)["num_envs"])``; tests pass a taped or replaying plant.
     Returns (policy, snapshots [C, ...], metrics per cycle, usage)."""
     pl, program = make_program(pair, cfg, budget, real)
-    return _execute(program, key, pl, cfg, 1)
+    return _execute(program, key, pl, cfg, 1, pair)
 
 
 @full_precision
@@ -844,4 +887,4 @@ def train_seeds(pair, cfg: DreamerConfig, keys, budget: int):
     """``train`` for every key at once; all results get a leading seed axis and every seed has its own
     ledger of ``budget`` plant steps."""
     pl, program = make_program(pair, cfg, budget)
-    return _execute(jax.vmap(program), keys, pl, cfg, len(keys))
+    return _execute(jax.vmap(program), keys, pl, cfg, len(keys), pair)

@@ -1,0 +1,27 @@
+{
+ "flights": 86,
+ "windows": 4000,
+ "names": [
+  "ln pump",
+  "ln valve",
+  "ln helium",
+  "ln convection",
+  "ambient temperature offset [K]"
+ ],
+ "between_flights_sd": [0.1264, 0.0785, 0.0084, 0.1474, 1.7221],
+ "interval90": [
+  [0.0603, 0.0358, 0.0, 0.0779, 0.1167],
+  [0.1922, 0.1077, 0.0132, 0.1952, 2.5648]
+ ],
+ "correlation_of_halves": [0.6533, 0.3745, 0.1041, 0.2363, 0.4693],
+ "total_sd": [0.1612, 0.1284, 0.0259, 0.3035, 2.5517],
+ "mean": [-0.0002, -0.0051, 0.0061, 0.0376, -0.3415],
+ "rule": [
+  "between flights",
+  "between flights",
+  "total",
+  "between flights",
+  "between flights"
+ ],
+ "prior_sd": [0.13, 0.078, 0.026, 0.15, 1.7]
+}

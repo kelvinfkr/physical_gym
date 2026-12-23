@@ -1,0 +1,935 @@
+{
+ "tuned_on": "twin, 256 charges per setting, key 710001",
+ "device_steps": 0,
+ "twin_steps_as_device": 1642752,
+ "rule": "lowest J with a share of charges with plating not above the single profile's",
+ "profile": {
+  "J": 21.204,
+  "se": 0.21,
+  "J_worst_5pct": 33.91,
+  "minutes": 12.07,
+  "plating_min": 0.098,
+  "lithium": 8.59,
+  "hot_min": 0.0125,
+  "not_charged": 0.0,
+  "charges_with_plating": 0.0469
+ },
+ "settings_tried": 38,
+ "admissible": 23,
+ "cfg": {
+  "every": 3,
+  "iters": 16,
+  "plan_members": 32,
+  "width": 0.0005,
+  "margin": 0.001
+ },
+ "best": {
+  "cfg": {
+   "every": 3,
+   "iters": 16,
+   "plan_members": 32,
+   "width": 0.0005,
+   "margin": 0.001
+  },
+  "J": 18.96,
+  "se": 0.123,
+  "J_worst_5pct": 23.88,
+  "minutes": 10.54,
+  "plating_min": 0.01,
+  "lithium": 8.37,
+  "hot_min": 0.0,
+  "not_charged": 0.0,
+  "charges_with_plating": 0.0312,
+  "minus_profile": -2.244,
+  "minus_profile_se": 0.166,
+  "seconds": 144.0
+ },
+ "cautious": {
+  "cfg": {
+   "every": 3,
+   "iters": 16,
+   "plan_members": 32,
+   "width": 0.001,
+   "margin": 0.001
+  },
+  "J": 19.165,
+  "se": 0.12,
+  "J_worst_5pct": 23.81,
+  "minutes": 10.76,
+  "plating_min": 0.002,
+  "lithium": 8.39,
+  "hot_min": 0.0,
+  "not_charged": 0.0,
+  "charges_with_plating": 0.0117,
+  "minus_profile": -2.039,
+  "minus_profile_se": 0.163,
+  "seconds": 107.1
+ },
+ "grid": [
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 16,
+    "plan_members": 32,
+    "width": 0.0005,
+    "margin": -0.001
+   },
+   "J": 18.845,
+   "se": 0.152,
+   "J_worst_5pct": 25.34,
+   "minutes": 10.25,
+   "plating_min": 0.049,
+   "lithium": 8.35,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.1289,
+   "minus_profile": -2.359,
+   "minus_profile_se": 0.185,
+   "seconds": 143.4
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 16,
+    "plan_members": 32,
+    "width": 0.0005,
+    "margin": 0.0
+   },
+   "J": 18.865,
+   "se": 0.14,
+   "J_worst_5pct": 24.77,
+   "minutes": 10.39,
+   "plating_min": 0.024,
+   "lithium": 8.36,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0625,
+   "minus_profile": -2.339,
+   "minus_profile_se": 0.177,
+   "seconds": 147.7
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 16,
+    "plan_members": 32,
+    "width": 0.001,
+    "margin": -0.001
+   },
+   "J": 18.886,
+   "se": 0.123,
+   "J_worst_5pct": 23.84,
+   "minutes": 10.46,
+   "plating_min": 0.013,
+   "lithium": 8.36,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0508,
+   "minus_profile": -2.318,
+   "minus_profile_se": 0.167,
+   "seconds": 107.4
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 8,
+    "plan_members": 32,
+    "width": 0.0005,
+    "margin": 0.0
+   },
+   "J": 18.886,
+   "se": 0.134,
+   "J_worst_5pct": 24.92,
+   "minutes": 10.4,
+   "plating_min": 0.026,
+   "lithium": 8.36,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0703,
+   "minus_profile": -2.318,
+   "minus_profile_se": 0.162,
+   "seconds": 106.3
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 8,
+    "plan_members": 32,
+    "width": 0.0005,
+    "margin": -0.001
+   },
+   "J": 18.92,
+   "se": 0.17,
+   "J_worst_5pct": 27.08,
+   "minutes": 10.25,
+   "plating_min": 0.065,
+   "lithium": 8.35,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.1406,
+   "minus_profile": -2.284,
+   "minus_profile_se": 0.186,
+   "seconds": 106.7
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 8,
+    "plan_members": 32,
+    "width": 0.001,
+    "margin": -0.001
+   },
+   "J": 18.921,
+   "se": 0.127,
+   "J_worst_5pct": 24.43,
+   "minutes": 10.47,
+   "plating_min": 0.017,
+   "lithium": 8.37,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0586,
+   "minus_profile": -2.283,
+   "minus_profile_se": 0.158,
+   "seconds": 106.3
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 16,
+    "plan_members": 32,
+    "width": 0.0005,
+    "margin": 0.001
+   },
+   "J": 18.96,
+   "se": 0.123,
+   "J_worst_5pct": 23.88,
+   "minutes": 10.54,
+   "plating_min": 0.01,
+   "lithium": 8.37,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0312,
+   "minus_profile": -2.244,
+   "minus_profile_se": 0.166,
+   "seconds": 144.0
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 8,
+    "plan_members": 32,
+    "width": 0.0005,
+    "margin": 0.001
+   },
+   "J": 18.976,
+   "se": 0.124,
+   "J_worst_5pct": 24.27,
+   "minutes": 10.55,
+   "plating_min": 0.011,
+   "lithium": 8.38,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0391,
+   "minus_profile": -2.228,
+   "minus_profile_se": 0.157,
+   "seconds": 107.2
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 16,
+    "plan_members": 32,
+    "width": 0.001,
+    "margin": 0.0
+   },
+   "J": 19.015,
+   "se": 0.121,
+   "J_worst_5pct": 23.86,
+   "minutes": 10.61,
+   "plating_min": 0.006,
+   "lithium": 8.38,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0195,
+   "minus_profile": -2.189,
+   "minus_profile_se": 0.164,
+   "seconds": 111.1
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 8,
+    "plan_members": 32,
+    "width": 0.001,
+    "margin": 0.0
+   },
+   "J": 19.057,
+   "se": 0.126,
+   "J_worst_5pct": 24.42,
+   "minutes": 10.62,
+   "plating_min": 0.011,
+   "lithium": 8.38,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0352,
+   "minus_profile": -2.147,
+   "minus_profile_se": 0.158,
+   "seconds": 98.5
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.001,
+    "margin": -0.001
+   },
+   "J": 19.12,
+   "se": 0.141,
+   "J_worst_5pct": 25.8,
+   "minutes": 10.51,
+   "plating_min": 0.044,
+   "lithium": 8.38,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.1016,
+   "minus_profile": -2.084,
+   "minus_profile_se": 0.148,
+   "seconds": 46.4
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.0005,
+    "margin": 0.001
+   },
+   "J": 19.151,
+   "se": 0.137,
+   "J_worst_5pct": 25.42,
+   "minutes": 10.57,
+   "plating_min": 0.036,
+   "lithium": 8.39,
+   "hot_min": 0.0034,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.082,
+   "minus_profile": -2.053,
+   "minus_profile_se": 0.147,
+   "seconds": 78.3
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.0005,
+    "margin": 0.0
+   },
+   "J": 19.161,
+   "se": 0.16,
+   "J_worst_5pct": 27.01,
+   "minutes": 10.43,
+   "plating_min": 0.069,
+   "lithium": 8.37,
+   "hot_min": 0.0031,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.1328,
+   "minus_profile": -2.043,
+   "minus_profile_se": 0.169,
+   "seconds": 78.4
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 16,
+    "plan_members": 32,
+    "width": 0.001,
+    "margin": 0.001
+   },
+   "J": 19.165,
+   "se": 0.12,
+   "J_worst_5pct": 23.81,
+   "minutes": 10.76,
+   "plating_min": 0.002,
+   "lithium": 8.39,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0117,
+   "minus_profile": -2.039,
+   "minus_profile_se": 0.163,
+   "seconds": 107.1
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.001,
+    "margin": -0.002
+   },
+   "J": 19.196,
+   "se": 0.175,
+   "J_worst_5pct": 27.6,
+   "minutes": 10.36,
+   "plating_min": 0.091,
+   "lithium": 8.36,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.1719,
+   "minus_profile": -2.008,
+   "minus_profile_se": 0.182,
+   "seconds": 46.1
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 8,
+    "plan_members": 32,
+    "width": 0.001,
+    "margin": 0.001
+   },
+   "J": 19.209,
+   "se": 0.125,
+   "J_worst_5pct": 24.37,
+   "minutes": 10.77,
+   "plating_min": 0.007,
+   "lithium": 8.4,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0312,
+   "minus_profile": -1.995,
+   "minus_profile_se": 0.156,
+   "seconds": 97.2
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.001,
+    "margin": 0.0
+   },
+   "J": 19.221,
+   "se": 0.135,
+   "J_worst_5pct": 25.39,
+   "minutes": 10.66,
+   "plating_min": 0.032,
+   "lithium": 8.39,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0859,
+   "minus_profile": -1.983,
+   "minus_profile_se": 0.144,
+   "seconds": 46.4
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.0005,
+    "margin": 0.002
+   },
+   "J": 19.241,
+   "se": 0.13,
+   "J_worst_5pct": 25.01,
+   "minutes": 10.72,
+   "plating_min": 0.021,
+   "lithium": 8.4,
+   "hot_min": 0.0031,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0586,
+   "minus_profile": -1.963,
+   "minus_profile_se": 0.147,
+   "seconds": 44.6
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.0005,
+    "margin": -0.001
+   },
+   "J": 19.312,
+   "se": 0.189,
+   "J_worst_5pct": 28.58,
+   "minutes": 10.29,
+   "plating_min": 0.13,
+   "lithium": 8.36,
+   "hot_min": 0.0029,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.2383,
+   "minus_profile": -1.892,
+   "minus_profile_se": 0.191,
+   "seconds": 77.0
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.001,
+    "margin": 0.001
+   },
+   "J": 19.349,
+   "se": 0.133,
+   "J_worst_5pct": 25.36,
+   "minutes": 10.81,
+   "plating_min": 0.022,
+   "lithium": 8.41,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0469,
+   "minus_profile": -1.855,
+   "minus_profile_se": 0.148,
+   "seconds": 75.5
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 16,
+    "plan_members": 32,
+    "width": 0.002,
+    "margin": -0.001
+   },
+   "J": 19.406,
+   "se": 0.121,
+   "J_worst_5pct": 24.08,
+   "minutes": 10.98,
+   "plating_min": 0.001,
+   "lithium": 8.42,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0039,
+   "minus_profile": -1.798,
+   "minus_profile_se": 0.164,
+   "seconds": 110.4
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.002,
+    "margin": -0.002
+   },
+   "J": 19.414,
+   "se": 0.133,
+   "J_worst_5pct": 25.41,
+   "minutes": 10.87,
+   "plating_min": 0.022,
+   "lithium": 8.42,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0586,
+   "minus_profile": -1.79,
+   "minus_profile_se": 0.146,
+   "seconds": 72.7
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 8,
+    "plan_members": 32,
+    "width": 0.002,
+    "margin": -0.001
+   },
+   "J": 19.44,
+   "se": 0.126,
+   "J_worst_5pct": 24.64,
+   "minutes": 10.99,
+   "plating_min": 0.007,
+   "lithium": 8.42,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0273,
+   "minus_profile": -1.764,
+   "minus_profile_se": 0.156,
+   "seconds": 98.7
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.001,
+    "margin": 0.002
+   },
+   "J": 19.499,
+   "se": 0.132,
+   "J_worst_5pct": 25.28,
+   "minutes": 10.97,
+   "plating_min": 0.019,
+   "lithium": 8.43,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.043,
+   "minus_profile": -1.705,
+   "minus_profile_se": 0.147,
+   "seconds": 73.3
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.002,
+    "margin": -0.001
+   },
+   "J": 19.576,
+   "se": 0.134,
+   "J_worst_5pct": 25.52,
+   "minutes": 11.03,
+   "plating_min": 0.02,
+   "lithium": 8.43,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.043,
+   "minus_profile": -1.628,
+   "minus_profile_se": 0.146,
+   "seconds": 73.6
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 16,
+    "plan_members": 32,
+    "width": 0.002,
+    "margin": 0.0
+   },
+   "J": 19.586,
+   "se": 0.123,
+   "J_worst_5pct": 24.3,
+   "minutes": 11.15,
+   "plating_min": 0.001,
+   "lithium": 8.44,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0039,
+   "minus_profile": -1.618,
+   "minus_profile_se": 0.164,
+   "seconds": 59.0
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 8,
+    "plan_members": 32,
+    "width": 0.002,
+    "margin": 0.0
+   },
+   "J": 19.624,
+   "se": 0.127,
+   "J_worst_5pct": 24.86,
+   "minutes": 11.16,
+   "plating_min": 0.006,
+   "lithium": 8.44,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0273,
+   "minus_profile": -1.58,
+   "minus_profile_se": 0.157,
+   "seconds": 97.5
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.002,
+    "margin": 0.0
+   },
+   "J": 19.749,
+   "se": 0.134,
+   "J_worst_5pct": 25.62,
+   "minutes": 11.19,
+   "plating_min": 0.019,
+   "lithium": 8.45,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.043,
+   "minus_profile": -1.455,
+   "minus_profile_se": 0.147,
+   "seconds": 60.7
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 16,
+    "plan_members": 32,
+    "width": 0.002,
+    "margin": 0.001
+   },
+   "J": 19.775,
+   "se": 0.124,
+   "J_worst_5pct": 24.54,
+   "minutes": 11.32,
+   "plating_min": 0.001,
+   "lithium": 8.46,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0039,
+   "minus_profile": -1.429,
+   "minus_profile_se": 0.164,
+   "seconds": 98.3
+  },
+  {
+   "cfg": {
+    "every": 3,
+    "iters": 8,
+    "plan_members": 32,
+    "width": 0.002,
+    "margin": 0.001
+   },
+   "J": 19.813,
+   "se": 0.128,
+   "J_worst_5pct": 25.05,
+   "minutes": 11.33,
+   "plating_min": 0.005,
+   "lithium": 8.46,
+   "hot_min": 0.0,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0234,
+   "minus_profile": -1.391,
+   "minus_profile_se": 0.158,
+   "seconds": 113.3
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.002,
+    "margin": 0.001
+   },
+   "J": 19.93,
+   "se": 0.135,
+   "J_worst_5pct": 25.86,
+   "minutes": 11.36,
+   "plating_min": 0.018,
+   "lithium": 8.47,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.043,
+   "minus_profile": -1.274,
+   "minus_profile_se": 0.146,
+   "seconds": 55.0
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.002,
+    "margin": 0.002
+   },
+   "J": 20.108,
+   "se": 0.136,
+   "J_worst_5pct": 26.03,
+   "minutes": 11.53,
+   "plating_min": 0.016,
+   "lithium": 8.49,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.043,
+   "minus_profile": -1.096,
+   "minus_profile_se": 0.146,
+   "seconds": 64.0
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.0005,
+    "margin": -0.002
+   },
+   "J": 20.433,
+   "se": 0.312,
+   "J_worst_5pct": 37.72,
+   "minutes": 10.15,
+   "plating_min": 0.386,
+   "lithium": 8.34,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.3555,
+   "minus_profile": -0.771,
+   "minus_profile_se": 0.308,
+   "seconds": 77.0
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.004,
+    "margin": -0.002
+   },
+   "J": 20.512,
+   "se": 0.14,
+   "J_worst_5pct": 26.62,
+   "minutes": 11.88,
+   "plating_min": 0.017,
+   "lithium": 8.53,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.043,
+   "minus_profile": -0.692,
+   "minus_profile_se": 0.146,
+   "seconds": 67.7
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.004,
+    "margin": -0.001
+   },
+   "J": 20.707,
+   "se": 0.14,
+   "J_worst_5pct": 26.77,
+   "minutes": 12.07,
+   "plating_min": 0.014,
+   "lithium": 8.55,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0352,
+   "minus_profile": -0.497,
+   "minus_profile_se": 0.148,
+   "seconds": 60.9
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.004,
+    "margin": 0.0
+   },
+   "J": 20.912,
+   "se": 0.141,
+   "J_worst_5pct": 26.99,
+   "minutes": 12.25,
+   "plating_min": 0.014,
+   "lithium": 8.57,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0352,
+   "minus_profile": -0.292,
+   "minus_profile_se": 0.147,
+   "seconds": 57.5
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.004,
+    "margin": 0.001
+   },
+   "J": 21.124,
+   "se": 0.142,
+   "J_worst_5pct": 27.23,
+   "minutes": 12.44,
+   "plating_min": 0.014,
+   "lithium": 8.6,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0352,
+   "minus_profile": -0.08,
+   "minus_profile_se": 0.148,
+   "seconds": 62.3
+  },
+  {
+   "cfg": {
+    "every": 10,
+    "iters": 8,
+    "plan_members": 8,
+    "width": 0.004,
+    "margin": 0.002
+   },
+   "J": 21.344,
+   "se": 0.144,
+   "J_worst_5pct": 27.46,
+   "minutes": 12.64,
+   "plating_min": 0.014,
+   "lithium": 8.62,
+   "hot_min": 0.0026,
+   "not_charged": 0.0,
+   "charges_with_plating": 0.0352,
+   "minus_profile": 0.14,
+   "minus_profile_se": 0.149,
+   "seconds": 59.9
+  }
+ ],
+ "sig_v": 0.003,
+ "sig_T": 0.2,
+ "q_amb": 0.05,
+ "prior": {
+  "R_contact": [
+   0.0,
+   0.0008
+  ],
+  "dU_p": [
+   0.0,
+   0.008
+  ],
+  "m_p": [
+   0.0,
+   0.25
+  ],
+  "eps_s_n": [
+   0.0,
+   0.03
+  ],
+  "eps_s_p": [
+   0.0,
+   0.03
+  ],
+  "R_sa": [
+   0.0,
+   0.15
+  ],
+  "D_n": [
+   0.0,
+   0.69
+  ],
+  "R_cs": [
+   0.0,
+   0.35
+  ],
+  "excess": [
+   2.0,
+   2.0
+  ],
+  "E_D": [
+   9.63159919058329,
+   0.7374121804701063
+  ],
+  "k_sei": [
+   0.0,
+   0.0
+  ],
+  "i0_pl": [
+   0.0,
+   0.0
+  ],
+  "x0": [
+   0.0,
+   0.006
+  ],
+  "y0": [
+   0.0,
+   0.01
+  ],
+  "Tc": [
+   0.0,
+   0.3
+  ]
+ },
+ "device": "twin",
+ "start_profile": "twin"
+}

@@ -102,7 +102,9 @@ def _run(venv, policy, num_steps, params, policy_params, key, init):
         carry = tree_where(rs.done, policy.init_carry(n), rs.carry)
         action, carry = policy.apply(policy_params, carry, rs.obs, rs.done, k_pol)
         s, obs, r, d, info = venv.step(rs.env_state, action, k_env, params)
-        tr = Transition(rs.obs, action, r, d, rs.done, info)
+        # without auto-reset the policy keeps being told `done` after the end; the record marks only real starts
+        first = rs.done & ~info["frozen"] if "frozen" in info else rs.done
+        tr = Transition(rs.obs, action, r, d, first, info)
         return RolloutState(s, obs, d, carry), tr
 
     last, trans = jax.lax.scan(body, init, jax.random.split(k_loop, num_steps))

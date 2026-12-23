@@ -10,7 +10,7 @@ CLI example::
 
     python -m physical_gym.train.ppo --env toy-tank-v1 --obs-level sensors \\
         --recurrent --asymmetric --num-envs 16 --num-steps 64 --total-timesteps 32768 \\
-        --out-dir /tmp/ppo_tank
+        --out-dir runs/ppo_tank
 """
 from __future__ import annotations
 
@@ -333,7 +333,9 @@ def make_ppo(env: Env, params: Any, cfg: PPOConfig) -> PPOProgram:
         vmap_priv = None
 
     steps_per_update = cfg.num_envs * cfg.num_steps
-    num_updates = max(1, int(cfg.total_timesteps) // steps_per_update)
+    if cfg.total_timesteps < steps_per_update:
+        raise ValueError(f"budget of {cfg.total_timesteps} steps is less than one rollout of {steps_per_update}")
+    num_updates = int(cfg.total_timesteps) // steps_per_update
 
     if cfg.recurrent:
         eff_mb = _effective_minibatches(cfg.num_envs, cfg.num_minibatches)
@@ -698,6 +700,7 @@ def train_ppo(
     cfg: PPOConfig | None = None,
     *,
     deterministic: bool = True,
+    key: jax.Array | None = None,
 ) -> tuple[AgentParams, Policy, dict[str, Any]]:
     """Train a PPO agent end-to-end inside a single ``jax.jit`` + ``jax.lax.scan`` loop.
 
@@ -707,6 +710,7 @@ def train_ppo(
         cfg: :class:`PPOConfig` hyperparameters (defaults to ``PPOConfig()``).
         deterministic: the returned policy takes the mean action (the most likely one of a discrete
             action). False: it samples, as during training. Training itself does not depend on this.
+        key: random key of the run (default: made from ``cfg.seed``).
 
     Returns:
         ``(trained_params, policy, history)`` where ``policy`` is a
@@ -726,7 +730,7 @@ def train_ppo(
     _train_jitted = jax.jit(train)
 
     t0 = time.perf_counter()
-    trained_params, metrics_seq = _train_jitted(params, jax.random.PRNGKey(cfg.seed))
+    trained_params, metrics_seq = _train_jitted(params, jax.random.PRNGKey(cfg.seed) if key is None else key)
     jax.block_until_ready(trained_params)
     wall_s = time.perf_counter() - t0
 
@@ -778,7 +782,7 @@ def train_ppo(
             "device_platform": dev.platform,
             "device_kind": getattr(dev, "device_kind", str(dev)),
         },
-        "summary": {
+        "summary": {                              # returns here and in "curves": training episodes, with exploration noise; no score
             "nonfinite_update_fraction": _nonfinite,
             "initial_return": valid_rets[0] if valid_rets else None,
             "final_return": valid_rets[-1] if valid_rets else None,
@@ -798,6 +802,7 @@ def train_ppo(
     return trained_params, policy, history
 
 
+@full_precision
 def evaluate_policy(
     env: Env,
     params: Any,
@@ -1016,7 +1021,7 @@ def main(argv: list[str] | None = None) -> dict[str, Any]:
     )
     print(
         f"      episodes={s['total_episodes']} "
-        f"return: init={s['initial_return']} -> final={s['final_return']} (best={s['best_return']}) "
+        f"return while training, with exploration noise: init={s['initial_return']} -> final={s['final_return']} (best={s['best_return']}) "
         f"step_reward: {s['initial_step_reward']:.4f} -> {s['final_step_reward']:.4f}"
     )
 

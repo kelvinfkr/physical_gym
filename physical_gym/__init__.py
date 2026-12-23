@@ -19,14 +19,18 @@ from . import assim  # noqa: E402,F401
 from .core import Env, Policy, register, registered, spaces
 from .compat import *  # noqa: F401,F403  (make, make_vec, model_state, rollout, wrappers, ...)
 from .compat import __all__ as _compat_all
-from .envs import baselines, mismatch
-from .agents import learn
+from .envs import baselines, load_plugins, mismatch, register_env
+from .agents import learn, register_algo
 from .evaluate import evaluate
+from .check import CheckFailed, check_algo, check_env
+from .compare import compare, table
 from .planning import shooting_mpc, twin_mpc
+from .store import load, save
+from .surrogate import Surrogate, check_surrogate, fit_surrogate
 
-__version__ = "0.2.0"
-__all__ = [*_compat_all, "Env", "Policy", "assim", "baselines", "core", "envs", "evaluate", "learn", "mismatch", "register",
-           "registered", "shooting_mpc", "spaces", "twin_mpc"]
+__version__ = "0.3.0"
+__all__ = [*_compat_all, "CheckFailed", "Env", "Policy", "Surrogate", "assim", "baselines", "check_algo", "check_env", "check_surrogate", "compare", "core", "envs", "evaluate",
+           "fit_surrogate", "learn", "load", "load_plugins", "mismatch", "register", "register_algo", "register_env", "registered", "save", "shooting_mpc", "spaces", "table", "twin_mpc"]
 
 
 def __getattr__(name):

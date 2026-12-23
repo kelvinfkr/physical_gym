@@ -39,7 +39,7 @@ import numpy as np
 import jax.numpy as jnp
 
 from .common import (ObsFlattener, PolicyParams, TwinVec, adam_init, adam_update, mlp_apply, mlp_init,
-                     check_nonfinite, policy_act, policy_init, rms_normalize, rms_update, scan_with_checkpoints)
+                     check_nonfinite, keep_if, policy_act, policy_init, rms_normalize, rms_update, scan_with_checkpoints)
 from ..device import full_precision
 
 
@@ -150,8 +150,11 @@ def make_shac(pair, cfg: SHACConfig):
         ts, o_last, obs_seq, r_seq, d_seq, nv_seq = jax.tree.map(jax.lax.stop_gradient, aux)
         finite = jnp.all(jnp.asarray([jnp.all(jnp.isfinite(g)) for g in jax.tree.leaves(grads)]))
         grads = jax.tree.map(lambda g: jnp.where(finite, g, 0.0), grads)
-        actor, opt_actor, gnorm = adam_update(actor, grads, st.opt_actor, cfg.actor_lr * frac * (i >= cfg.critic_warmup),
+        actor, opt_actor, gnorm = adam_update(actor, grads, st.opt_actor, cfg.actor_lr * frac,
                                               b1=cfg.betas[0], b2=cfg.betas[1], max_grad_norm=cfg.grad_clip)
+        # a skipped update and the critic's warm-up leave the actor and its Adam moments as they were
+        actor, opt_actor = keep_if(finite & (i >= cfg.critic_warmup), (actor, opt_actor),
+                                   ((st.policy.net, st.policy.log_std), st.opt_actor))
 
         # critic: TD(lambda) targets (Eq. 7) from the same window, then Eq. (6)
         target_v = td_lambda(r_seq, d_seq, nv_seq, gamma, cfg.lam)
@@ -187,9 +190,25 @@ def make_shac(pair, cfg: SHACConfig):
     return init, update, window, flatten
 
 
+def refusal(cfg: SHACConfig) -> str | None:
+    """Why this setting cannot be trained, or None. The twin steps must pay for one iteration, and since the actor is frozen for
+    ``critic_warmup`` iterations, a run that is no longer than that would return the policy it started from."""
+    it = cfg.iterations or cfg.twin_steps // (cfg.num_envs * cfg.horizon)
+    if it < 1:
+        return f"SHAC: {cfg.twin_steps} twin steps do not pay for one iteration of {cfg.num_envs} x {cfg.horizon} steps"
+    if cfg.num_envs * cfg.horizon < cfg.critic_minibatches:
+        return f"SHAC: {cfg.num_envs} x {cfg.horizon} steps cannot be split into {cfg.critic_minibatches} minibatches for the critic"
+    it -= it % max(1, min(cfg.num_checkpoints, it))          # as ``resolve`` rounds it
+    if it <= cfg.critic_warmup:
+        return f"SHAC: {it} iterations, all of them inside the warm-up of the critic ({cfg.critic_warmup}); the actor would never be updated"
+    return None
+
+
 def resolve(cfg: SHACConfig) -> SHACConfig:
-    """Fill in ``iterations`` from ``twin_steps`` and round it to a multiple of the checkpoints."""
-    it = cfg.iterations or max(cfg.num_checkpoints, cfg.twin_steps // (cfg.num_envs * cfg.horizon))
+    """Fill in ``iterations`` from ``twin_steps`` and round it to a multiple of the checkpoints. Raises on a setting that is refused."""
+    if why := refusal(cfg):
+        raise ValueError(why)
+    it = cfg.iterations or cfg.twin_steps // (cfg.num_envs * cfg.horizon)
     ck = max(1, min(cfg.num_checkpoints, it))
     return replace(cfg, iterations=it - it % ck, num_checkpoints=ck)
 
@@ -215,7 +234,7 @@ def train_shac(pair, cfg: SHACConfig, key, budget: int = 0):
     usage = {"real_steps": 0, "twin_steps": cfg.iterations * per_iter, "num_checkpoints": cfg.num_checkpoints,
              "checkpoint_real_steps": [0] * cfg.num_checkpoints,
              "curves": {"twin_steps": [(c + 1) * per_ckpt for c in range(cfg.num_checkpoints)]},
-             "config": cfg}
+             "config": cfg, "reward_scale": float(pair.reward_scale)}
     if not isinstance(metrics["grad_finite"], jax.core.Tracer):      # under vmap the caller checks metrics["grad_finite"]
         bad = int(np.sum(~np.asarray(metrics["grad_finite"])))
         usage["nonfinite_updates"] = check_nonfinite("SHAC policy gradient through the twin", bad, cfg.iterations,

@@ -160,6 +160,40 @@ def trajectory(name, n=32, seed=0, double=True):
             "length_mismatches": int(np.sum((first != length) | (t.any(1) != end)))}
 
 
+def rounding_sensitivity(name, n=32, seed=0, repeats=8):
+    """How far Gymnasium's own episodes move when its state is changed by one unit in the last place after every step:
+    the episodes of `trajectory` with the same seed, the largest change of state and reward over ``repeats`` draws of the
+    signs. No other 64-bit program can be expected to follow it more closely than this over a whole episode."""
+    import gymnasium
+
+    genv = gymnasium.make(name)
+    limit = genv.spec.max_episode_steps
+    acts = random_actions(genv, (n, limit), np.random.default_rng(seed))
+
+    def episode(i, rng):
+        genv.reset(seed=seed + i)
+        x, out = np.asarray(genv.unwrapped.state, np.float64), []
+        for t in range(limit):
+            x, r, term = gym_step(genv, acts[i, t])
+            if rng is not None:
+                x = np.nextafter(x, np.where(rng.random(x.shape) < 0.5, -np.inf, np.inf))
+                gym_set_state(genv, x)
+            out.append(np.append(x, r))
+            if term:
+                break
+        return np.array(out)
+
+    state = reward = 0.0
+    for i in range(n):
+        ref = episode(i, None)
+        for k in range(repeats):
+            d = episode(i, np.random.default_rng((seed, i, k)))
+            m = min(len(d), len(ref))
+            d = np.abs(d[:m] - ref[:m])
+            state, reward = max(state, float(d[:, :-1].max())), max(reward, float(d[:, -1].max()))
+    return {"state": state, "reward": reward}
+
+
 def report(names=None, seed=0):
     """Largest differences from Gymnasium for every task."""
     import gymnasium

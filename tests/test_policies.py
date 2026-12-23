@@ -139,6 +139,12 @@ def test_command_line_ppo(env, tmp_path):
     assert (tmp_path / "metrics.json").exists()
 
 
+@pytest.mark.parametrize("config", [dict(algo="shac", num_envs=4, horizon=8), dict(algo="ppo", num_envs=4, num_steps=8, num_minibatches=1)])
+def test_learn_refuses_less_than_one_update(config):
+    with pytest.raises(ValueError, match="budget"):
+        pg.learn(ENV, steps=31, **config)
+
+
 @pytest.mark.parametrize("algo, budget", [("shac", 0), ("ppo", 2000), ("mpc", 0)])
 def test_command_line_mbrl(algo, budget, tmp_path):
     from physical_gym.mbrl.train import main
@@ -196,6 +202,20 @@ def test_evaluate_is_paired_and_reproducible():
     a, b = (pg.evaluate(env, rule, seed=3, episodes=8) for _ in range(2))
     np.testing.assert_array_equal(a["returns"], b["returns"])
     assert a["worst_5pct"] <= a["return_mean"]
+    assert a["scored_on"] == "plant" and a["complete"]
+
+
+def test_evaluate_says_what_it_scored():
+    rule = pg.baselines(ENV)["rule"]
+    with pytest.warns(UserWarning, match="is a twin"):
+        s = pg.evaluate("toy-tank-twin-v1", rule, episodes=2)
+    assert s["scored_on"] == "twin"
+    short = pg.evaluate(ENV, rule, episodes=2, max_steps=5)
+    assert not short["complete"] and short["length_mean"] == 5
+    env, _ = pg.make(ENV, randomize=True)
+    np.testing.assert_array_equal(pg.evaluate(env, rule, episodes=2)["returns"], pg.evaluate(ENV, rule, episodes=2)["returns"])
+    with pytest.raises(ValueError, match="ClipAction"):
+        pg.evaluate(pg.ClipAction(env), rule, episodes=2)
 
 
 @pytest.mark.parametrize("config", [CEMConfig(horizon=15, samples=64, elites=8, iterations=3),
@@ -207,3 +227,44 @@ def test_planning_through_the_wrong_twin_beats_random_on_the_pendulum(config):
     mpc = pg.evaluate("Pendulum-v1", pg.shooting_mpc(twin, config), seed=1, episodes=8)
     rand = pg.evaluate("Pendulum-v1", pg.baselines("Pendulum-v1")["random"], seed=1, episodes=8)
     assert mpc["return_mean"] > rand["return_mean"] + 200
+
+
+@pytest.mark.parametrize("n", [1, 8, 19])
+def test_mapping_in_blocks_allows_empty_results(n):
+    """``lax.map`` of JAX 0.5.0 divides by zero there; planners that keep no elites came to that point."""
+    from physical_gym.core.fast import map_batched
+    x = jnp.arange(n, dtype=jnp.float32)
+    y, empty = jax.jit(lambda v: map_batched(lambda a: (a * a, jnp.zeros((0, 3, 2))), v, 8))(x)
+    np.testing.assert_array_equal(y, np.arange(n) ** 2)
+    assert empty.shape == (n, 0, 3, 2)
+
+
+@pytest.mark.parametrize("episodes", [2, 5])
+def test_a_planner_without_kept_elites_searches_in_blocks(episodes):
+    whole, blocks = (pg.evaluate("toy-tank-v1", pg.learn("toy-tank-v1", "mppi", search_batch=b, horizon=5, samples=8, iterations=1)[0], episodes=episodes, max_steps=4)["returns"]
+                     for b in (0, 4))
+    np.testing.assert_allclose(whole, blocks, rtol=1e-4)
+
+
+def test_scoring_uses_full_matrix_precision_as_training_does():
+    """GPUs shorten matrix products by default; a precision chosen by the user stays."""
+    from physical_gym.core.registry import make
+    from physical_gym.core.rollout import random_policy
+    from physical_gym.train.ppo import evaluate_policy
+    env = make("Pendulum-v1")
+    params = env.default_params()
+    seen = []
+
+    def watched(policy):
+        def apply(*args):
+            seen.append(jax.config.jax_default_matmul_precision)
+            return policy.apply(*args)
+        return pg.core.Policy(apply, policy.init_carry)
+    ways = (lambda: pg.evaluate(ENV, watched(pg.baselines(ENV)["random"]), episodes=2, max_steps=2),
+            lambda: evaluate_policy(env, params, watched(random_policy(env, params)), None, jax.random.PRNGKey(0), 2, 2))
+    for chosen, used in ((None, "float32"), ("tensorfloat32", "tensorfloat32")):
+        for score in ways:
+            seen.clear()
+            with jax.default_matmul_precision(chosen):
+                score()
+            assert seen and set(seen) == {used}

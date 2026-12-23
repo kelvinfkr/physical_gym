@@ -1,0 +1,27 @@
+{
+ "tuned_on": "plant",
+ "rule": {
+  "knots_C": [
+   7.541,
+   7.989,
+   4.757,
+   4.267,
+   2.612,
+   1.52
+  ],
+  "k_T": 0.0252
+ },
+ "method": "cross-entropy, 3 restarts x 40 iterations x 64 candidates x 128 cells; selection on 1024 other tuning cells",
+ "tuning_keys": [
+  710001,
+  710002
+ ],
+ "check_mean_J_per_restart": [
+  22.186824798583984,
+  22.053895950317383,
+  22.117212295532227
+ ],
+ "check_mean_J_best_dataset_protocol": 32.637298583984375,
+ "plant_steps_used": 180011210,
+ "twin_steps_used": 0
+}

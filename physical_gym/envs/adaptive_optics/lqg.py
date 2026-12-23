@@ -1,9 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Kairui Feng
 # SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
-"""Linear-quadratic-Gaussian control with the average atmosphere of the twin: a steady-state Kalman filter of a second-order vector autoregression
-of the open-loop slopes, a prediction of one step, and the mirror fit of the scene inside the stroke. Plain JAX, differentiable in the observation and the memory.
+"""Two linear predictors with the average atmosphere of the twin, neither of which identifies the atmosphere of the episode. Plain JAX, differentiable in the observation and the memory.
 
-36 settings were tried on 128 episodes of the twin, no plant step: data/lqg_tuning_*.json has every one of them.
+lqg      linear-quadratic-Gaussian control: a steady-state Kalman filter of a second-order vector autoregression of the open-loop slopes, a prediction of one
+         step, and the mirror fit of the scene inside the stroke
+wiener   the same optimum from the readings of six frames, the present one and five before it: a fixed Wiener filter
+
+Each had 36 settings on 128 episodes: `lqg` on the twin, without a step of the plant, `wiener` on 4,608,000 steps of the plant.
+data/lqg_tuning_*.json and data/wiener_tuning_*.json have every setting.
 """
 from __future__ import annotations
 
@@ -80,6 +84,18 @@ class _VAR:
     def command(self, g, ahead, c):
         return P.solve_law(self.env, g["fit"], ahead, c)
 
+    def wiener(self, x, mem):
+        """Finite-memory optimum with the same nominal statistics; frames 0..mem-1."""
+        p, ts = self.S.shape[0], np.unique(np.round(np.geomspace(1, x["memory"] + 1, mem)).astype(int) - 1)
+        ts = np.concatenate([ts, ts[-1] + 1 + np.arange(mem - len(ts))])
+        cov = lambda t: x["strength"] * np.real((self.S * self.spec(t, x["wind"], x["boil"])) @ self.S.conj().T) + x["slow"] ** 2 * SLOW_SD ** 2 * np.exp(-17.0 * abs(t) / FS) * self.MM      # noqa: E731
+        c = {t: cov(t) for t in {int(abs(a - b)) for a in ts for b in ts}}
+        N = (x["noise"] * NOMINAL["noise"]) ** 2 * self.MM
+        Cyy = np.block([[c[int(abs(a - b))] + (N if a == b else 0) for b in ts] for a in ts])
+        Cyy += 1e-6 * np.trace(Cyy) / len(Cyy) * np.eye(len(Cyy))
+        X = np.concatenate([x["strength"] * np.real((self.Q * self.spec(1 + x["lead"] + t, x["wind"], x["boil"])) @ self.S.conj().T) for t in ts], 1)
+        return dict(K=np.linalg.solve(Cyy, X.T), ts=ts.astype(np.int32), lead=x["lead"], **self.fit(x))
+
 
 def lqg(env):
     """The control law as a function of its settings, its memory and the readings of the frame."""
@@ -95,9 +111,26 @@ def lqg(env):
     return _linear(env, law, lambda n: jnp.zeros((n, 2 * p))), v.lqg, space
 
 
-def tuned(env) -> Policy:
-    """The controller with the best setting of its search in the twin, as a policy without parameters: a baseline, or a base for learning."""
-    f = Path(__file__).parent / "data" / f"lqg_tuning_{'full' if env.n_modes is None else 'modal14'}.json"
-    policy, build, _ = lqg(env)
+def wiener(env, mem=6):
+    v = _VAR(env)
+    D, p, h = jnp.asarray(v.D, jnp.float32), v.S.shape[0], 40
+
+    def law(g, m, y, c, c1, first):
+        H, t = m
+        t = jnp.where(first, 0, t)
+        y0 = y - _mm((1 - g["lead"]) * c + g["lead"] * c1, D)
+        H = jnp.concatenate([y0[:, None], H[:, :-1]], 1)
+        i = jnp.minimum(g["ts"][None], t[:, None])
+        z = jnp.take_along_axis(H, i[:, :, None], 1).reshape(len(y), -1)
+        return v.command(g, _mm(z, g["K"]), c), (H, t + 1)
+    space = dict(strength=("log", 0.2, 5.0), wind=("log", 0.2, 3.0), boil=("log", 0.3, 100.0), noise=("log", 0.1, 10.0), slow=("u", 0.0, 2.0), lead=("u", 0.0, 0.9),
+                 memory=("log", 6, 38), mu=("log", 1e-6, 1e-2), rho=("log", 1e-6, 1.0))
+    return _linear(env, law, lambda n: (jnp.zeros((n, h, p)), jnp.zeros(n, jnp.int32))), lambda x: v.wiener(x, mem), space
+
+
+def tuned(env, law="lqg") -> Policy:
+    """`lqg` or `wiener` with the best setting of its search, as a policy without parameters: a baseline, or a base for learning."""
+    f = Path(__file__).parent / "data" / f"{law}_tuning_{'full' if env.n_modes is None else 'modal14'}.json"
+    policy, build, _ = {"lqg": lqg, "wiener": wiener}[law](env)
     g = jax.tree.map(lambda v: jnp.asarray(v, None if np.issubdtype(np.asarray(v).dtype, np.integer) else jnp.float32), build(json.loads(f.read_text())["best"]["setting"]))
     return Policy(lambda pp, m, obs, first, key: policy.apply(g, m, obs, first, key), policy.init_carry)

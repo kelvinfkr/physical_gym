@@ -67,8 +67,11 @@ class AutoReset(Wrapper):
         return AutoResetState(s, z, jnp.zeros((), jnp.int32)), obs
 
     def _finish(self, state, s1, o1, r, d, info, s0, o0):
-        ret = state.ep_return + r.astype(jnp.float32)
         length = state.ep_length + 1
+        if "frozen" in info:      # FreezeDone holds `done` up after the end: those steps are no episode
+            d = d & ~info["frozen"]
+            length = state.ep_length + (~info["frozen"]).astype(jnp.int32)
+        ret = state.ep_return + r.astype(jnp.float32)
         info = dict(info, terminal_obs=o1, episode_return=ret, episode_length=length)
         ns = AutoResetState(tree_where(d, s0, s1), jnp.where(d, 0.0, ret), jnp.where(d, 0, length))
         return ns, tree_where(d, o0, o1), r, d, info
@@ -149,8 +152,11 @@ class EpisodeStats(Wrapper):
 
     @staticmethod
     def _update(state, s1, r, d, info):
-        ret = state.ep_return + r.astype(jnp.float32)
         length = state.ep_length + 1
+        if "frozen" in info:      # FreezeDone holds `done` up after the end: those steps are no episode
+            d = d & ~info["frozen"]
+            length = state.ep_length + (~info["frozen"]).astype(jnp.int32)
+        ret = state.ep_return + r.astype(jnp.float32)
         rr = jnp.where(d, ret, state.returned_return)
         rl = jnp.where(d, length, state.returned_length)
         n = state.num_episodes + d.astype(jnp.int32)

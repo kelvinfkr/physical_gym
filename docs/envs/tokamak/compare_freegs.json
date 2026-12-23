@@ -1,0 +1,136 @@
+{
+ "reference": "FreeGS 0.8.2",
+ "shape": "lower single null",
+ "tolerances_set_before_the_run": {
+  "axis_mm": 5.0,
+  "lcfs_rms_mm": 5.0,
+  "lcfs_max_mm": 10.0,
+  "xpoint_mm": 10.0,
+  "psi_span_rel": 0.03,
+  "beta_p_rel": 0.05,
+  "li_rel": 0.05
+ },
+ "rule": "the finest pair of grids decides",
+ "rows": [
+  {
+   "freegs_grid": "129x257",
+   "model_grid": "33x65",
+   "d_axis_mm": 5.3067,
+   "lcfs_rms_mm": 4.7505,
+   "lcfs_max_mm": 6.4188,
+   "d_x_mm": 3.0984,
+   "psi_span_rel": 0.0085965,
+   "beta_p_rel": 0.0043232,
+   "li_rel": -0.0046043,
+   "pass": {
+    "axis": false,
+    "lcfs_rms": true,
+    "lcfs_max": true,
+    "psi_span": true,
+    "beta_p": true,
+    "li": true,
+    "xpoint": true
+   }
+  },
+  {
+   "freegs_grid": "257x513",
+   "model_grid": "33x65",
+   "d_axis_mm": 5.3049,
+   "lcfs_rms_mm": 4.7498,
+   "lcfs_max_mm": 6.4178,
+   "d_x_mm": 3.098,
+   "psi_span_rel": 0.0085966,
+   "beta_p_rel": 0.0043229,
+   "li_rel": -0.0046125,
+   "pass": {
+    "axis": false,
+    "lcfs_rms": true,
+    "lcfs_max": true,
+    "psi_span": true,
+    "beta_p": true,
+    "li": true,
+    "xpoint": true
+   }
+  },
+  {
+   "freegs_grid": "129x257",
+   "model_grid": "49x97",
+   "d_axis_mm": 5.2031,
+   "lcfs_rms_mm": 4.7057,
+   "lcfs_max_mm": 6.6662,
+   "d_x_mm": 2.9976,
+   "psi_span_rel": 0.0070434,
+   "beta_p_rel": 0.0027781,
+   "li_rel": -0.010691,
+   "pass": {
+    "axis": false,
+    "lcfs_rms": true,
+    "lcfs_max": true,
+    "psi_span": true,
+    "beta_p": true,
+    "li": true,
+    "xpoint": true
+   }
+  },
+  {
+   "freegs_grid": "257x513",
+   "model_grid": "49x97",
+   "d_axis_mm": 5.2025,
+   "lcfs_rms_mm": 4.7052,
+   "lcfs_max_mm": 6.6655,
+   "d_x_mm": 2.9972,
+   "psi_span_rel": 0.0070434,
+   "beta_p_rel": 0.0027784,
+   "li_rel": -0.01095,
+   "pass": {
+    "axis": false,
+    "lcfs_rms": true,
+    "lcfs_max": true,
+    "psi_span": true,
+    "beta_p": true,
+    "li": true,
+    "xpoint": true
+   }
+  },
+  {
+   "freegs_grid": "129x257",
+   "model_grid": "65x129",
+   "d_axis_mm": 5.1649,
+   "lcfs_rms_mm": 4.6841,
+   "lcfs_max_mm": 6.7025,
+   "d_x_mm": 2.9615,
+   "psi_span_rel": 0.0064989,
+   "beta_p_rel": 0.0024115,
+   "li_rel": -0.0082323,
+   "pass": {
+    "axis": false,
+    "lcfs_rms": true,
+    "lcfs_max": true,
+    "psi_span": true,
+    "beta_p": true,
+    "li": true,
+    "xpoint": true
+   }
+  },
+  {
+   "freegs_grid": "257x513",
+   "model_grid": "65x129",
+   "d_axis_mm": 5.1644,
+   "lcfs_rms_mm": 4.6837,
+   "lcfs_max_mm": 6.7019,
+   "d_x_mm": 2.9612,
+   "psi_span_rel": 0.0064991,
+   "beta_p_rel": 0.002412,
+   "li_rel": -0.008651,
+   "pass": {
+    "axis": false,
+    "lcfs_rms": true,
+    "lcfs_max": true,
+    "psi_span": true,
+    "beta_p": true,
+    "li": true,
+    "xpoint": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "opponents": {
+  "adaptive-optics-v1": {
+   "sensors": "twin_mpc",
+   "belief": "twin_mpc"
+  },
+  "adaptive-optics-modal14-v1": {
+   "sensors": "twin_mpc",
+   "belief": "twin_mpc"
+  },
+  "rocket-landing-v1": {
+   "sensors": "rule_over_cap",
+   "belief": "rule_over_cap"
+  },
+  "battery-fastcharge-v1": {
+   "sensors": "twin_mpc",
+   "belief": "twin_mpc"
+  },
+  "tokamak-v2": {
+   "sensors": "twin_mpc",
+   "belief": "twin_mpc"
+  },
+  "tokamak-lsn-v2": {
+   "sensors": "lqg",
+   "belief": "lqg"
+  },
+  "loon-balloon-v2": {
+   "sensors": "twin_mpc",
+   "belief": "twin_mpc"
+  }
+ },
+ "not_run": {
+  "adaptive-optics-v1": {
+   "shac_on_lqg_20m": "not tuned for this version, no compute time was spent on it",
+   "shac_on_lqg": "not tuned for this version, no compute time was spent on it"
+  }
+ }
+}

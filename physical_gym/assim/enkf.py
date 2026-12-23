@@ -22,6 +22,7 @@ import jax
 import jax.numpy as jnp
 
 from ..core.env import tree_where
+from ..core.twin import _split_time_f32
 from .protocol import BeliefEstimator, TwinModel, resample, usable
 
 
@@ -29,7 +30,16 @@ class EnsembleBelief(NamedTuple):
     """Belief of the ensemble Kalman filter: twin states and the readings they predicted lately."""
     ensemble: Any            # twin states, leading axis E
     past: jax.Array          # [E, max_lag, S] predicted readings 1..max_lag steps ago
-    t: jax.Array             # s
+    t: jax.Array             # s, high part
+    t_lo: jax.Array          # s, low part
+
+
+def _taper_between_sensors(taper):
+    """[S, S] factor on the reading predicted for sensor q when sensor s is assimilated: the smallest ratio
+    taper[i, s] / taper[i, q], at most 1, over the variables i that q moves. A later record of q then cannot
+    carry s to a variable from which s is excluded; with equal factors for all sensors it is 1."""
+    q, s = taper[:, :, None], taper[:, None, :]
+    return jnp.where(q > 0, jnp.minimum(s / jnp.where(q > 0, q, 1.0), 1.0), 1.0).min(0)
 
 
 class EnKF(BeliefEstimator):
@@ -37,8 +47,8 @@ class EnKF(BeliefEstimator):
 
     max_lag    longest measurement delay (control steps) that is assimilated at its own time
     inflation  factor on the prior anomalies (1 = none)
-    taper      optional [n, S] factors in [0, 1] on the gain of variable i for sensor s (0: sensor s must
-               not move variable i)
+    taper      optional [n, S] factors in [0, 1] on the gain of variable i for sensor s. 0: sensor s does not
+               move variable i, neither directly nor through the readings predicted for another sensor
     """
 
     def __init__(self, model: TwinModel, params, records_fn, dt_s: float, members: int = 64, max_lag: int = 0,
@@ -49,6 +59,7 @@ class EnKF(BeliefEstimator):
         self.members, self.max_lag, self.analysis = int(members), int(max_lag), analysis
         self.inflation, self.validate_fn = float(inflation), validate_fn
         self.taper = None if taper is None else jnp.asarray(taper, jnp.float32)
+        self.taper_read = None if taper is None else _taper_between_sensors(self.taper)
         self.fields = tuple(model.fields)
 
     # ---- protocol
@@ -59,7 +70,7 @@ class EnKF(BeliefEstimator):
         x = jax.vmap(lambda k: self.model.init(k, params, context))(jax.random.split(key, self.members))
         y = self._read(x, params)
         past = jnp.broadcast_to(y[:, None], (self.members, self.max_lag, self.model.n_sensors))
-        return EnsembleBelief(x, past, jnp.float32(0.0))
+        return EnsembleBelief(x, past, jnp.float32(0.0), jnp.float32(0.0))
 
     def _read(self, x, params):
         return jax.vmap(lambda s: self.model.sensors(s, params))(x)
@@ -74,11 +85,11 @@ class EnKF(BeliefEstimator):
         v = jax.eval_shape(jax.vmap(self.model.vec), belief.ensemble)
         w = jax.random.normal(key, (self.members, self.model.n_w), v.dtype)
         x = jax.vmap(lambda s, wi: self.model.step(s, applied_actions, wi, params))(belief.ensemble, w)
-        return EnsembleBelief(x, past, jnp.asarray(t_next, jnp.float32))
+        return EnsembleBelief(x, past, *_split_time_f32(t_next))
 
     def update(self, prior, observed, key, params):
         m, E, L, S = self.model, self.members, self.max_lag, self.model.n_sensors
-        ok, lag, sid, y, r = usable(observed, prior.t, self.dt_s, L, S)
+        ok, lag, sid, y, r = usable(observed, (prior.t, prior.t_lo), self.dt_s, L, S)
         X = jax.vmap(m.vec)(prior.ensemble)
         n, dt = X.shape[1], X.dtype
         H = jnp.concatenate([self._read(prior.ensemble, params)[:, None], prior.past], 1).astype(dt)   # [E, L+1, S]
@@ -91,7 +102,7 @@ class EnKF(BeliefEstimator):
         y, r = y.astype(dt), r.astype(dt)
         taper = None
         if self.taper is not None:
-            taper = jnp.concatenate([self.taper[:, sid].T, jnp.ones((sid.shape[0], (L + 1) * S), dt)], 1)  # [M, nz]
+            taper = jnp.concatenate([self.taper[:, sid].T, jnp.tile(self.taper_read[:, sid].T, (1, L + 1))], 1).astype(dt)   # [M, nz]
         Ay0 = A[:, n + cols]
         nis = jnp.where(ok, (y - zm[n + cols]) ** 2 / ((Ay0**2).sum(0) / (E - 1) + r), 0.0)
         if self.analysis == "stochastic":
@@ -104,7 +115,7 @@ class EnKF(BeliefEstimator):
         used = ok.sum()
         stats = {"n_used": used, "n_dropped": observed.valid.sum() - used,
                  "nis": nis.sum() / jnp.maximum(used, 1)}      # mean normalised innovation squared, about 1 if consistent
-        return EnsembleBelief(x, past, prior.t), dict(stats, **self.validate(x, params))
+        return EnsembleBelief(x, past, prior.t, prior.t_lo), dict(stats, **self.validate(x, params))
 
     def _stochastic(self, zm, A, cols, y, r, ok, key, taper):
         E, M = A.shape[0], cols.shape[0]
@@ -121,8 +132,10 @@ class EnKF(BeliefEstimator):
         else:
             G = jnp.linalg.cholesky(jnp.eye(M, dtype=A.dtype) + Sy.T @ Sy)
             Czy = Sy.T @ (A * c)                                                            # [M, nz]
-            Czy = Czy if taper is None else Czy * taper
-            inc = jax.scipy.linalg.cho_solve((G, True), D.T).T @ Czy
+            if taper is None:
+                inc = jax.scipy.linalg.cho_solve((G, True), D.T).T @ Czy
+            else:                                       # on the gain: after the solve, which mixes the sensors
+                inc = D @ (jax.scipy.linalg.cho_solve((G, True), Czy) * taper)
         return zm + A + inc
 
     def _serial(self, zm, A, cols, y, r, ok, taper):

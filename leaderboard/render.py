@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Kairui Feng
 # SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
-"""Write the tables of the leaderboard from leaderboard/LEADERBOARD.json, and the commands of its rows from leaderboard/settings.json.
+"""Write the tables of the leaderboard from leaderboard/LEADERBOARD.json, and the commands under each table from reproduce/rows/.
 
     python leaderboard/render.py
 
@@ -10,14 +10,15 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS, SETTINGS = ROOT / "leaderboard/LEADERBOARD.json", ROOT / "leaderboard/settings.json"
+RESULTS, ROWS = ROOT / "leaderboard/LEADERBOARD.json", ROOT / "reproduce/rows"
 SHORT = ("README.md", "README.zh.md")
 FULL = "leaderboard/README.md"
 BEGIN, END = "<!-- leaderboard:begin -->", "<!-- leaderboard:end -->"
-SCHEMA, PROTOCOL = "physical_gym.leaderboard.summary/1", 3
+SCHEMA, PROTOCOL = "physical_gym.leaderboard.summary/1", 4
 NONE = "*No official results yet.*"
 WORDS = re.compile(r"<!-- leaderboard words: (.*?) -->", re.S)          # "English = translation; ..." in a README of another language
 
@@ -48,6 +49,30 @@ def interval(v: dict | None) -> str:
     return f"{number(v['mean'], like)} [{number(v['ci'][0], like)}, {number(v['ci'][1], like)}]"
 
 
+PLANNERS = ("`cem` is iCEM: it applies the first action of the best candidate of its last iteration, MPPI the first action of the weighted mean of its plans. "
+            "Around a controller, that action is scaled and added to the controller's own. ")
+
+
+WAITS = "still being scored, comes with the next version"
+WAITS_NOTE = "Some rows are still being scored and come with the next version. First places and marks count the rows that have a score."
+UNFINISHED = "Seeds that finish fewer than half of the episodes"
+NO_FINISH = ("adaptive-optics-", "loon-balloon-")          # these tasks have no sign that tells when they are done
+
+
+def waits(d: dict, c: dict) -> bool:
+    return any(f"{c['env']} {c['method']} {c['obs']} {b}" in d.get("still_to_play", ()) for b in (0, c["budget"]))
+
+
+def unfinished(c: dict) -> str:
+    n = c.get("failed_seeds")
+    return "—" if c["env"].startswith(NO_FINISH) else f"{n['count']} of {n['of']}" if n else ""
+
+
+def share(c: dict) -> str:
+    v = c.get("violation_episode_rate")
+    return "" if v is None else f"{v['mean']:.1%}" + (" †" if c.get("exceeds_violation_limit") else "")
+
+
 def count(n: int | None) -> str:
     return "not declared" if n is None else f"{n:,}"
 
@@ -76,23 +101,39 @@ def table(d: dict, env: str, budget: int, full: bool, words: dict | None = None)
     for c in d["cells"]:
         if full and c["env"] == env and c["status"] == "run":
             metrics |= c.get("metrics") or {}
-    head = [w("Method"), w("Return"), f"{w('Minus')} {label[against]}"]
-    head += ["Worst 5%", *(f"{m.get('label', k)}" + (f", {m['unit']}" if m.get("unit") else "") for k, m in metrics.items())] if full else []
+    head = [w("Method"), w("Return"), f"{w('Minus')} {label[against]}", w("Episodes with a violation")]
+    head += ["Worst 5%", UNFINISHED, *(f"{m.get('label', k)}" + (f", {m['unit']}" if m.get("unit") else "") for k, m in metrics.items())] if full else []
     head += [w("Return on the reconstructed state"), w("Plant steps: training")] + (["Plant steps: tuning", "Twin steps: training"] if full else [])
     out = ["| " + " | ".join(head) + " |", "|---" * len(head) + "|"]
     for title, found in rows(d, env, budget):
-        out.append(f"| *{title}* |" + " |" * (len(head) - 1))
+        if not full:                                                 # the front pages show what was run or is being scored, leaderboard/README.md everything
+            found = [x for x in found if x[1]["status"] == "run" or waits(d, x[1])]
+        if not found:
+            continue
+        out.append(f"| *{w(title)}* |" + " |" * (len(head) - 1))
         for m, c, b in found:
             if c["status"] != "run":
-                line = [m["label"], w("not run") + (f": {c['reason']}" if c.get("reason") else "")]
+                line = [m["label"], w(WAITS) if waits(d, c) else w("not run") + (f": {c['reason'].replace('not run: ', '', 1)}" if c.get("reason") else "")]
             else:
                 best = "**" if c.get("shares_first") else ""
                 line = [best + m["label"] + best + (" ‡" if c["over_tuning_cap"] else "") + (f" ({w('added')} {c['added']})" if c.get("added") else ""), best + interval(c["return"]) + best, interval(c["minus_baseline"])]
-                line += [interval(c["worst_5pct_return"]), *(interval((c.get("metrics") or {}).get(k)) for k in metrics)] if full else []
+                line.append(share(c))
+                line += [interval(c["worst_5pct_return"]), unfinished(c), *(interval((c.get("metrics") or {}).get(k)) for k in metrics)] if full else []
                 line += [interval(b["return"]) if b and b["status"] == "run" else "", count(c["plant_steps"]["training"])]
                 line += [count(c["plant_steps"]["tuning"]), count(c["twin_steps"]["training"])] if full else []
             out.append("| " + " | ".join(line + [""] * (len(head) - len(line))) + " |")
     return "\n".join(out)
+
+
+def long(d: dict, env: str) -> str:
+    """Rows trained for longer than any budget of the tables."""
+    label = {m["id"]: m["label"] for m in d["methods"]}
+    found = sorted((c for c in d.get("long_runs", []) if c["env"] == env), key=lambda c: -c["return"]["mean"])
+    out = ["| Row | Method | Steps per seed | Seeds | Return | Episodes with a violation |", "|---" * 6 + "|"]
+    out += [f"| `{c['method']}` | {label.get(c['method'], c['method'])} | {count(c['steps'])} | {c['seeds']} | {interval(c['return'])} | {share(c)} |" for c in found]
+    notes = [f"`{c['method']}`: {c['remark']}" for c in found if c.get("remark")]
+    line = f"`python -m reproduce.train --env {env} --row ROW --obs sensors --budget long --out runs/` trains one of them."
+    return "\n\n".join(["\n".join(out), *notes, line]) if found else ""
 
 
 def scored(d: dict) -> list[dict]:
@@ -104,17 +145,50 @@ def legend(d: dict, env: str) -> str:
     c = next(c for c in d["cells"] if c["env"] == env and c["status"] == "run")
     p = d["protocol"]
     return (f"Mean with {p['interval_level']:.0%} interval over {p['training_seeds']} training seeds and {c['instances']} evaluation episodes, the same for every method. "
-            "**Bold**: shares the first place. ‡: this method, or the controller it builds on, was tuned with more than the ceiling allows.")
+            "**Bold**: shares the first place. †: violates in more episodes than the version of the rule that violates least, so it cannot take the first place. "
+            + (PLANNERS if any(c["env"] == env and c["status"] == "run" and c["method"].startswith(("cem", "mppi")) for c in d["cells"]) else "") + "‡: this method, or the controller it builds on, was tuned with more than the ceiling allows.")
 
 
-def short(d: dict, words: dict | None = None) -> str:
+def commands(d: dict, env: str, budget: int, entries: list[dict]) -> str:
+    """Group rows that take the same command. A zero budget applies at every table budget."""
+    have = {(r["row"], r["obs"], r["budget"]): r["kind"] for r in entries}
+    counts = Counter(r["row"] for r in entries)
+    groups = {}
+    for _, found in rows(d, env, budget):
+        for m, c, belief in found:
+            for cell in (c, belief):
+                if not cell or cell["status"] != "run":
+                    continue
+                name, obs = m["id"], cell["obs"]
+                steps = 0 if cell["any_budget"] else budget
+                kind = have[name, obs, steps]
+                action = "train" if kind == "learner" else "score"
+                flags = f" --obs {obs} --budget {steps}" if counts[name] > 1 else ""
+                groups.setdefault((action, flags), []).append(name)
+    lines = []
+    for (action, flags), names in groups.items():
+        row = names[0] if len(names) == 1 else "ROW"
+        choices = "" if len(names) == 1 else " (`ROW` = " + ", ".join(f"`{name}`" for name in names) + ")"
+        out = " --out runs/" if action == "train" else ""
+        lines.append(f"- `python -m reproduce.{action} --env {env} --row {row}{flags}{out}`{choices}")
+    return "\n".join(lines)
+
+
+def short(d: dict, settings: dict, words: dict | None = None) -> str:
     """The table of the README: the environments that rank methods, at the main budget."""
-    return "\n\n".join(f"### {e['title']} (`{e['id']}`)\n\n{table(d, e['id'], d['main_budget'], False, words)}" + ("" if words else f"\n\n{legend(d, e['id'])}")
-                       for e in scored(d) if e["role"] == "main") or NONE
-
-
-def command(env: str, method: str) -> str:
-    return f"python scripts/reproduce_row.py --env {env} --row {method}"
+    out = []
+    for e in scored(d):
+        if e["role"] == "main":
+            env, budget = e["id"], d["main_budget"]
+            title = (words or {}).get(e["title"], e["title"])
+            out.append(f"<details><summary><b>{title}</b> (<code>{env}</code>)</summary>\n\n{table(d, env, budget, False, words)}")
+            out.append(commands(d, env, budget, settings[env]))
+            if any(x.startswith(env + " ") for x in d.get("still_to_play", ())):
+                out.append((words or {}).get(WAITS_NOTE, WAITS_NOTE))
+            if not words:
+                out.append(legend(d, env))
+            out.append("</details>")
+    return "\n\n".join(filter(None, out)) or NONE
 
 
 def full(d: dict, settings: dict) -> str:
@@ -124,13 +198,13 @@ def full(d: dict, settings: dict) -> str:
         for budget in d["table_budgets"]:
             if budget == d["main_budget"] or any(c["env"] == e["id"] and c["budget"] == budget and c["status"] == "run" and not c["any_budget"] for c in d["cells"]):
                 out.append(f"### At most {budget:,} plant steps of training\n\n{table(d, e['id'], budget, True)}")
+                out.append(commands(d, e["id"], budget, settings[e["id"]]))
+        if runs := long(d, e["id"]):
+            out.append(f"### Long runs, not ranked\n\n{runs}")
         out.append(legend(d, e["id"]))
-        have = settings.get(e["id"], {})
-        ran = [m for _, found in rows(d, e["id"], d["main_budget"]) for m, c, _ in found if c["status"] == "run" and m["id"] in have]
-        if ran:
-            out.append("### Run a row yourself\n\nEach command trains the method once with the settings of the table, scores it on fresh episodes, and compares it with our "
-                       "training seeds.\n\n| Method | Command |\n|---|---|\n" + "\n".join(f"| {m['label']} | `{command(e['id'], m['id'])}` |" for m in ran))
-    return "\n\n".join(out) or NONE
+    if left := d.get("still_to_play"):
+        out.append(f"## Rows still being scored\n\n{WAITS_NOTE}\n\n" + "\n".join(f"- `{env}`: `{name}`, {obs}" + (", long run" if b == "long" else "") for env, name, obs, b in map(str.split, left)))
+    return "\n\n".join(filter(None, out)) or NONE
 
 
 def fill(text: str, block: str) -> str:
@@ -144,8 +218,9 @@ def words(name: str) -> dict[str, str]:
 
 
 def blocks() -> dict[str, str]:
-    d, settings = load(RESULTS), json.loads(SETTINGS.read_text(encoding="utf-8")) if SETTINGS.exists() else {}
-    return {FULL: full(d, settings), **{name: short(d, words(name)) for name in SHORT}}
+    d = load(RESULTS)
+    settings = {e["id"]: json.loads((ROWS / f"{e['id']}.json").read_text(encoding="utf-8"))["rows"] for e in scored(d)}
+    return {FULL: full(d, settings), **{name: short(d, settings, words(name)) for name in SHORT}}
 
 
 if __name__ == "__main__":

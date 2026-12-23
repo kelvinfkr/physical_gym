@@ -1,0 +1,421 @@
+{
+ "environment": "rocket-landing-v1",
+ "seeds": [
+  200000,
+  200255
+ ],
+ "policy": "rule",
+ "window": "5 s after the start to touchdown; ln_thrust: burn only",
+ "members": {
+  "16": {
+   "propellant_t": {
+    "rmse": 0.75634,
+    "rmse_no_assimilation": 0.94715,
+    "coverage90": 0.73648
+   },
+   "ln_axial": {
+    "rmse": 0.12452,
+    "rmse_no_assimilation": 0.13468,
+    "coverage90": 0.86742
+   },
+   "ln_normal": {
+    "rmse": 0.18928,
+    "rmse_no_assimilation": 0.1113,
+    "coverage90": 0.72361
+   },
+   "ln_thrust": {
+    "rmse": 0.017168,
+    "rmse_no_assimilation": 0.016167,
+    "coverage90": 0.43967
+   },
+   "wind_east_m_s": {
+    "rmse": 2.1411,
+    "rmse_no_assimilation": 1.8238,
+    "coverage90": 0.78467
+   },
+   "wind_north_m_s": {
+    "rmse": 1.9858,
+    "rmse_no_assimilation": 1.6039,
+    "coverage90": 0.80778
+   },
+   "slosh_x_m": {
+    "rmse": 0.067847,
+    "rmse_no_assimilation": 0.20945,
+    "coverage90": 0.72632
+   },
+   "slosh_y_m": {
+    "rmse": 0.067201,
+    "rmse_no_assimilation": 0.20123,
+    "coverage90": 0.72021
+   },
+   "slosh_vx_m_s": {
+    "rmse": 0.23071,
+    "rmse_no_assimilation": 0.51144,
+    "coverage90": 0.73512
+   },
+   "slosh_vy_m_s": {
+    "rmse": 0.23088,
+    "rmse_no_assimilation": 0.50349,
+    "coverage90": 0.73062
+   },
+   "pos_east_m": {
+    "rmse": 1.4378,
+    "rmse_no_assimilation": 1.4378,
+    "coverage90": 0.91439
+   },
+   "pos_north_m": {
+    "rmse": 1.4507,
+    "rmse_no_assimilation": 1.4507,
+    "coverage90": 0.91389
+   },
+   "pos_up_m": {
+    "rmse": 1.5248,
+    "rmse_no_assimilation": 1.5248,
+    "coverage90": 0.90036
+   },
+   "vel_east_m_s": {
+    "rmse": 0.035395,
+    "rmse_no_assimilation": 0.035395,
+    "coverage90": 0.98566
+   },
+   "vel_north_m_s": {
+    "rmse": 0.031293,
+    "rmse_no_assimilation": 0.031293,
+    "coverage90": 0.99364
+   },
+   "vel_up_m_s": {
+    "rmse": 0.073817,
+    "rmse_no_assimilation": 0.073817,
+    "coverage90": 0.80625
+   }
+  },
+  "32": {
+   "propellant_t": {
+    "rmse": 0.66275,
+    "rmse_no_assimilation": 0.94715,
+    "coverage90": 0.90212
+   },
+   "ln_axial": {
+    "rmse": 0.09378,
+    "rmse_no_assimilation": 0.13468,
+    "coverage90": 0.95255
+   },
+   "ln_normal": {
+    "rmse": 0.18129,
+    "rmse_no_assimilation": 0.1113,
+    "coverage90": 0.789
+   },
+   "ln_thrust": {
+    "rmse": 0.015341,
+    "rmse_no_assimilation": 0.016167,
+    "coverage90": 0.69095
+   },
+   "wind_east_m_s": {
+    "rmse": 2.1223,
+    "rmse_no_assimilation": 1.8238,
+    "coverage90": 0.84012
+   },
+   "wind_north_m_s": {
+    "rmse": 1.9407,
+    "rmse_no_assimilation": 1.6039,
+    "coverage90": 0.86227
+   },
+   "slosh_x_m": {
+    "rmse": 0.06577,
+    "rmse_no_assimilation": 0.20945,
+    "coverage90": 0.76602
+   },
+   "slosh_y_m": {
+    "rmse": 0.065275,
+    "rmse_no_assimilation": 0.20123,
+    "coverage90": 0.76079
+   },
+   "slosh_vx_m_s": {
+    "rmse": 0.2254,
+    "rmse_no_assimilation": 0.51144,
+    "coverage90": 0.76665
+   },
+   "slosh_vy_m_s": {
+    "rmse": 0.22549,
+    "rmse_no_assimilation": 0.50349,
+    "coverage90": 0.76263
+   },
+   "pos_east_m": {
+    "rmse": 1.4378,
+    "rmse_no_assimilation": 1.4378,
+    "coverage90": 0.91439
+   },
+   "pos_north_m": {
+    "rmse": 1.4507,
+    "rmse_no_assimilation": 1.4507,
+    "coverage90": 0.91389
+   },
+   "pos_up_m": {
+    "rmse": 1.5248,
+    "rmse_no_assimilation": 1.5248,
+    "coverage90": 0.90036
+   },
+   "vel_east_m_s": {
+    "rmse": 0.035395,
+    "rmse_no_assimilation": 0.035395,
+    "coverage90": 0.98566
+   },
+   "vel_north_m_s": {
+    "rmse": 0.031293,
+    "rmse_no_assimilation": 0.031293,
+    "coverage90": 0.99364
+   },
+   "vel_up_m_s": {
+    "rmse": 0.073817,
+    "rmse_no_assimilation": 0.073817,
+    "coverage90": 0.80625
+   }
+  },
+  "64": {
+   "propellant_t": {
+    "rmse": 0.62379,
+    "rmse_no_assimilation": 0.94715,
+    "coverage90": 0.95313
+   },
+   "ln_axial": {
+    "rmse": 0.079772,
+    "rmse_no_assimilation": 0.13468,
+    "coverage90": 0.98227
+   },
+   "ln_normal": {
+    "rmse": 0.17849,
+    "rmse_no_assimilation": 0.1113,
+    "coverage90": 0.82073
+   },
+   "ln_thrust": {
+    "rmse": 0.014448,
+    "rmse_no_assimilation": 0.016167,
+    "coverage90": 0.83108
+   },
+   "wind_east_m_s": {
+    "rmse": 2.1167,
+    "rmse_no_assimilation": 1.8238,
+    "coverage90": 0.86748
+   },
+   "wind_north_m_s": {
+    "rmse": 1.9624,
+    "rmse_no_assimilation": 1.6039,
+    "coverage90": 0.88527
+   },
+   "slosh_x_m": {
+    "rmse": 0.064578,
+    "rmse_no_assimilation": 0.20945,
+    "coverage90": 0.78628
+   },
+   "slosh_y_m": {
+    "rmse": 0.064088,
+    "rmse_no_assimilation": 0.20123,
+    "coverage90": 0.78015
+   },
+   "slosh_vx_m_s": {
+    "rmse": 0.22217,
+    "rmse_no_assimilation": 0.51144,
+    "coverage90": 0.78323
+   },
+   "slosh_vy_m_s": {
+    "rmse": 0.2224,
+    "rmse_no_assimilation": 0.50349,
+    "coverage90": 0.77858
+   },
+   "pos_east_m": {
+    "rmse": 1.4378,
+    "rmse_no_assimilation": 1.4378,
+    "coverage90": 0.91439
+   },
+   "pos_north_m": {
+    "rmse": 1.4507,
+    "rmse_no_assimilation": 1.4507,
+    "coverage90": 0.91389
+   },
+   "pos_up_m": {
+    "rmse": 1.5248,
+    "rmse_no_assimilation": 1.5248,
+    "coverage90": 0.90036
+   },
+   "vel_east_m_s": {
+    "rmse": 0.035395,
+    "rmse_no_assimilation": 0.035395,
+    "coverage90": 0.98566
+   },
+   "vel_north_m_s": {
+    "rmse": 0.031293,
+    "rmse_no_assimilation": 0.031293,
+    "coverage90": 0.99364
+   },
+   "vel_up_m_s": {
+    "rmse": 0.073817,
+    "rmse_no_assimilation": 0.073817,
+    "coverage90": 0.80625
+   }
+  },
+  "200": {
+   "propellant_t": {
+    "rmse": 0.5785,
+    "rmse_no_assimilation": 0.94715,
+    "coverage90": 0.98302
+   },
+   "ln_axial": {
+    "rmse": 0.071975,
+    "rmse_no_assimilation": 0.13468,
+    "coverage90": 0.99057
+   },
+   "ln_normal": {
+    "rmse": 0.17827,
+    "rmse_no_assimilation": 0.1113,
+    "coverage90": 0.83848
+   },
+   "ln_thrust": {
+    "rmse": 0.01347,
+    "rmse_no_assimilation": 0.016167,
+    "coverage90": 0.93409
+   },
+   "wind_east_m_s": {
+    "rmse": 2.1239,
+    "rmse_no_assimilation": 1.8238,
+    "coverage90": 0.88395
+   },
+   "wind_north_m_s": {
+    "rmse": 2.0141,
+    "rmse_no_assimilation": 1.6039,
+    "coverage90": 0.89837
+   },
+   "slosh_x_m": {
+    "rmse": 0.063928,
+    "rmse_no_assimilation": 0.20945,
+    "coverage90": 0.79913
+   },
+   "slosh_y_m": {
+    "rmse": 0.063406,
+    "rmse_no_assimilation": 0.20123,
+    "coverage90": 0.79254
+   },
+   "slosh_vx_m_s": {
+    "rmse": 0.22022,
+    "rmse_no_assimilation": 0.51144,
+    "coverage90": 0.79455
+   },
+   "slosh_vy_m_s": {
+    "rmse": 0.22045,
+    "rmse_no_assimilation": 0.50349,
+    "coverage90": 0.78979
+   },
+   "pos_east_m": {
+    "rmse": 1.4378,
+    "rmse_no_assimilation": 1.4378,
+    "coverage90": 0.91439
+   },
+   "pos_north_m": {
+    "rmse": 1.4507,
+    "rmse_no_assimilation": 1.4507,
+    "coverage90": 0.91389
+   },
+   "pos_up_m": {
+    "rmse": 1.5248,
+    "rmse_no_assimilation": 1.5248,
+    "coverage90": 0.90036
+   },
+   "vel_east_m_s": {
+    "rmse": 0.035395,
+    "rmse_no_assimilation": 0.035395,
+    "coverage90": 0.98566
+   },
+   "vel_north_m_s": {
+    "rmse": 0.031293,
+    "rmse_no_assimilation": 0.031293,
+    "coverage90": 0.99364
+   },
+   "vel_up_m_s": {
+    "rmse": 0.073817,
+    "rmse_no_assimilation": 0.073817,
+    "coverage90": 0.80625
+   }
+  },
+  "512": {
+   "propellant_t": {
+    "rmse": 0.57451,
+    "rmse_no_assimilation": 0.94715,
+    "coverage90": 0.98487
+   },
+   "ln_axial": {
+    "rmse": 0.070341,
+    "rmse_no_assimilation": 0.13468,
+    "coverage90": 0.99186
+   },
+   "ln_normal": {
+    "rmse": 0.17674,
+    "rmse_no_assimilation": 0.1113,
+    "coverage90": 0.84364
+   },
+   "ln_thrust": {
+    "rmse": 0.013249,
+    "rmse_no_assimilation": 0.016167,
+    "coverage90": 0.95127
+   },
+   "wind_east_m_s": {
+    "rmse": 2.1206,
+    "rmse_no_assimilation": 1.8238,
+    "coverage90": 0.8902
+   },
+   "wind_north_m_s": {
+    "rmse": 2.0059,
+    "rmse_no_assimilation": 1.6039,
+    "coverage90": 0.90279
+   },
+   "slosh_x_m": {
+    "rmse": 0.063749,
+    "rmse_no_assimilation": 0.20945,
+    "coverage90": 0.80212
+   },
+   "slosh_y_m": {
+    "rmse": 0.063122,
+    "rmse_no_assimilation": 0.20123,
+    "coverage90": 0.79621
+   },
+   "slosh_vx_m_s": {
+    "rmse": 0.21967,
+    "rmse_no_assimilation": 0.51144,
+    "coverage90": 0.79774
+   },
+   "slosh_vy_m_s": {
+    "rmse": 0.21961,
+    "rmse_no_assimilation": 0.50349,
+    "coverage90": 0.79283
+   },
+   "pos_east_m": {
+    "rmse": 1.4378,
+    "rmse_no_assimilation": 1.4378,
+    "coverage90": 0.91439
+   },
+   "pos_north_m": {
+    "rmse": 1.4507,
+    "rmse_no_assimilation": 1.4507,
+    "coverage90": 0.91389
+   },
+   "pos_up_m": {
+    "rmse": 1.5248,
+    "rmse_no_assimilation": 1.5248,
+    "coverage90": 0.90036
+   },
+   "vel_east_m_s": {
+    "rmse": 0.035395,
+    "rmse_no_assimilation": 0.035395,
+    "coverage90": 0.98566
+   },
+   "vel_north_m_s": {
+    "rmse": 0.031293,
+    "rmse_no_assimilation": 0.031293,
+    "coverage90": 0.99364
+   },
+   "vel_up_m_s": {
+    "rmse": 0.073817,
+    "rmse_no_assimilation": 0.073817,
+    "coverage90": 0.80625
+   }
+  }
+ }
+}

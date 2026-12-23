@@ -9,7 +9,7 @@ import jax
 
 import physical_gym as pg
 
-ENV, SEEDS = "toy-tank-v1", range(5)
+ENV, SEEDS = "toy-tank-v1", range(10, 15)
 LEARNERS = {"ppo": 500_000, "shac": 1_000_000}
 
 
@@ -27,6 +27,6 @@ for algo, steps in LEARNERS.items():
         runs.append({"seed": seed, **score(policy)})
         print(algo, runs[-1], flush=True)
     rows[algo] = {"plant_steps": log["plant_steps"], "twin_steps": log["twin_steps"], "runs": runs}
-out = {"what": "256 plant episodes, evaluation seed 1000, the same for every policy; learned policies take the mean action, training seeds 0 to 4; not a benchmark result",
+out = {"what": "256 plant episodes, evaluation seed 1000, the same for every policy; learned policies take the mean action, training seeds 10 to 14; not a benchmark result",
        "env": ENV, "version": pg.__version__, "jax": jax.__version__, "device": jax.devices()[0].device_kind, "rows": rows}
 (Path(__file__).resolve().parents[1] / "docs/envs/toy_tank/readme_table.json").write_text(json.dumps(out, indent=1) + "\n")

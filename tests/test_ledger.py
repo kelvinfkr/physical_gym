@@ -30,10 +30,12 @@ def test_vecplant_counts_every_step_across_resets():
 @pytest.mark.parametrize("budget", [1000, 4000, 10_000, 100_000])
 def test_plan_never_exceeds_budget(budget):
     for n in (1, 4, 16):
-        p = plan(MBPOConfig(num_envs=n), budget)
-        assert 0 < p["real_steps"] <= budget
-        assert p["warmup_iters"] * n <= budget // 10
-        assert p["epochs"] % p["num_checkpoints"] == 0
+        for free in (False, True):
+            p = plan(MBPOConfig(num_envs=n, model_free=free), budget)
+            assert 0 < p["real_steps"] <= budget
+            tenth = min(MBPOConfig().init_random_steps, budget // 10) // n
+            assert p["warmup_iters"] == (tenth if free else max(tenth, p["epoch_iters"]))      # no policy learns from a model that was never fitted
+            assert p["epochs"] % p["num_checkpoints"] == 0
 
 
 def test_buffer_ring_and_mask():
@@ -68,7 +70,7 @@ def test_cli_mbpo_respects_budget():
     assert d["curves"]["timesteps"][-1] == d["ledger"]["real_steps"]
 
 
-def test_cli_unimplemented_algorithm_says_so():
+def test_cli_unimplemented_algorithm_says_so(temporary_registrations):
     from physical_gym.mbrl.train import register_algo
     register_algo("planned-only", "T1", "not_written_yet")      # registered name, module not installed
     with pytest.raises(SystemExit) as e:
@@ -156,3 +158,52 @@ def test_shac_runs_under_vmap_over_seeds():
     assert metrics["grad_finite"].shape == (3, 4) and bool(metrics["grad_finite"].all())
     w = np.asarray(policy.net[0].w)
     assert w.shape[0] == 3 and not np.allclose(w[0], w[1])
+
+
+def _stub_learner(monkeypatch, reported=None):
+    import dataclasses
+    import sys
+    import types
+
+    @dataclasses.dataclass(frozen=True)
+    class Config:
+        gamma: float | None = None
+        reward_scale: float | None = None
+
+    def train(pair, cfg, key, budget):
+        usage = {"real_steps": 0, "num_checkpoints": 1, "checkpoint_real_steps": [0]}
+        if reported is not None:
+            usage["reward_scale"] = reported
+        return None, {"w": jnp.zeros((1, 1))}, {}, usage
+
+    mod = types.ModuleType("stub_learner")
+    mod.Config, mod.train = Config, train
+    mod.make_act = lambda pair, cfg: ((lambda pp, obs, key: jnp.zeros((1,))), None)
+    monkeypatch.setitem(sys.modules, "stub_learner", mod)
+    from physical_gym.mbrl import train as T
+    monkeypatch.setitem(T._ALGOS, "stub", T.AlgoSpec("T0", "stub_learner", "Config", "train", "make_act", True, ""))
+
+
+def test_saved_discount_and_reward_scale_are_the_ones_trained_with(monkeypatch):
+    pair = make_pair("lq-v0")
+    _stub_learner(monkeypatch)
+    c = run("lq-v0", "stub", 0, 0, eval_episodes=4, overrides=dict(gamma=0.5, reward_scale=2.0))["config"]
+    assert (c["gamma"], c["reward_scale"]) == (0.5, 2.0)                 # the learner's own settings, not the pair's
+    assert (c["pair_gamma"], c["pair_reward_scale"]) == (pair.gamma, pair.reward_scale)
+    c = run("lq-v0", "stub", 0, 0, eval_episodes=4)["config"]
+    assert (c["gamma"], c["reward_scale"]) == (pair.gamma, 1.0)          # says nothing: trained on the raw reward
+    _stub_learner(monkeypatch, reported=0.25)
+    assert run("lq-v0", "stub", 0, 0, eval_episodes=4)["config"]["reward_scale"] == 0.25
+
+
+def test_every_learner_that_scales_rewards_by_the_pair_says_so():
+    import importlib
+    import inspect
+    from physical_gym.mbrl.train import algorithms
+    for name, spec in algorithms().items():
+        try:
+            src = inspect.getsource(importlib.import_module(spec.module))
+        except ImportError:
+            continue
+        if "pair.reward_scale" in src:
+            assert '"reward_scale": float(pair.reward_scale)' in src, name

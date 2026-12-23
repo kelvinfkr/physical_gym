@@ -18,6 +18,22 @@ ALGOS = {"ppo": "model-free: learns on the plant", "shac": "model-based: learns 
          **dict.fromkeys(("mbpo", "tdmpc2", "dreamer", "pets"), "model-based: learns a model from plant data")}
 
 
+def register_algo(name: str, module, description: str = "", *, config: str = "Config", train: str = "train", make_act: str = "make_act",
+                  flat_obs: bool = True) -> None:
+    """Make your own learning method available as `learn(env, name, steps=...)`, without a change to the package.
+
+    `module` is an imported module, or its import path. It defines `Config`, `train` and `make_act` (or the names given here), see
+    docs/adding_an_algorithm.md. `flat_obs`: observations arrive as one vector. Then run `check_algo(name)`."""
+    from .mbrl.train import algorithms
+    from .mbrl.train import register_algo as add
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("a method needs a name")
+    if name in ALGOS or name in algorithms():
+        raise ValueError(f"there is already a method {name!r}. Choose a new name or restart the kernel and import the module once under one name.")
+    add(name, "own", module if isinstance(module, str) else module.__name__, config=config, train=train, make_act=make_act, flat_obs=flat_obs, note=description)
+    ALGOS[name] = description or "registered by the user"
+
+
 def _native(decode, policy: Policy) -> Policy:
     """A policy with flat actions in [-1, 1] as one with the plant's own actions."""
     def apply(theta, carry, obs, done, key):
@@ -26,7 +42,7 @@ def _native(decode, policy: Policy) -> Policy:
     return Policy(apply, policy.init_carry)
 
 
-def learn(env: str, algo: str, *, steps: int = 0, seed: int = 0, obs: str | None = None, on: str | None = None, scale: float = 1.0,
+def learn(env: str, algo: str, *, model=None, steps: int = 0, seed: int = 0, obs: str | None = None, on: str | None = None, scale: float = 1.0,
           stack: int = 1, reward_shift: float = 0.0, **config) -> tuple[Policy, dict]:
     """Train on environment `env`.
 
@@ -36,6 +52,11 @@ def learn(env: str, algo: str, *, steps: int = 0, seed: int = 0, obs: str | None
            "ppo_twin"  PPO in the twin with randomised parameters. `steps` counts twin steps.
            "cem", "mppi"  sampling MPC in the twin, from the state that the estimator of the environment reconstructs (`mbrl/planners.py`;
                    "cem" with the improvements of Pinneri et al., arXiv:2008.06389). Nothing is learned: leave `steps` out.
+    model  a neural surrogate (`fit_surrogate`, experimental) that takes the place of plant and twin: "ppo", "ppo_recurrent", "sac", "td3" and
+           "shac" train in it, as do methods of your own (`register_algo`), "cem" and "mppi" plan in it, each candidate averaged over its members. `steps` counts surrogate steps. The log
+           then holds the steps and the time of the fit in every run (`fit_id` tells whether two runs share a fit), `surrogate_steps` and
+           `range_check`: how often the policy leaves the range of the data. Fit and learn with the same `obs`. Or the name of an environment
+           whose physics is a network that comes with the package, `physical_gym.envs.NETWORKS` (docs/envs/pinn.md)
     obs    what the learner and its policy see: None, the readings (default of the environment), or "belief", the readings plus the
            reconstructed state. Score the policy with the same choice: `evaluate(env, policy, obs="belief")`.
     on     a controller of `baselines(env)`, e.g. "rule": the method learns a correction that is added to its action, and sees that
@@ -49,7 +70,8 @@ def learn(env: str, algo: str, *, steps: int = 0, seed: int = 0, obs: str | None
     sampling, so their actions still depend on the key.
 
     The plant is sealed during training: a new instance is drawn at every reset, and its state and
-    parameters cannot be read. `log` holds the step counts, the wall time and the learning curves. Updates with a NaN or
+    parameters cannot be read. `steps` is a ceiling: a method takes whole updates and stops below it, and refuses a budget that is too
+    small for one. `log` holds the steps taken, the wall time and the learning curves. Updates with a NaN or
     infinite gradient are skipped and counted (`log["nonfinite_updates"]` for SHAC, `log["nonfinite_update_fraction"]` for
     PPO); more than `max_nonfinite_fraction` (1 %) of them raise a `FloatingPointError`.
     """
@@ -58,19 +80,36 @@ def learn(env: str, algo: str, *, steps: int = 0, seed: int = 0, obs: str | None
     plans = algo in ("cem", "mppi")
     if plans and obs is not None:
         raise ValueError(f"{algo} reads the instruments and reconstructs the state itself: leave obs out")
-    if plans == (steps > 0):
+    if (plans and steps != 0) or (not plans and steps <= 0):
         raise ValueError(f"{algo} learns nothing: leave steps out" if plans else "steps must be positive")
     from .mbrl import make_pair
-    from .envs import learner_defaults
+    from .envs import NETWORKS, learner_defaults, learner_hooks
+    if env in NETWORKS:
+        plant = NETWORKS[env]
+        raise ValueError(f"{env} is a model: train in it with learn({plant!r}, {algo!r}, model={env!r}, ...) and score on {plant!r}")
+    if isinstance(model, str):
+        from .envs.pinn import Model
+        model = Model(model, obs)
     pair = make_pair(env) if obs is None else make_pair(env, obs_level=obs)
-    config = {**learner_defaults(env, "ppo" if algo == "ppo_twin" else algo), **config}
+    registered = pair.twin.env.sur if getattr(pair.twin.env, "is_surrogate", False) else None
+    source = registered.env if registered is not None else env
+    config = {**learner_defaults(source, "ppo" if algo == "ppo_twin" else algo, on), **config}
     if "gamma" in config:
         pair = pair._replace(gamma=float(config.pop("gamma")))              # the learners take the discount from the task
+    if model is not None:
+        if (model.env, model.obs) != (env, obs):
+            raise ValueError(f"this model stands for {model.env!r} with obs={model.obs!r}")
+        pair = model.attach(pair, algo)
+    elif registered is not None:
+        model = registered
+        pair.twin.env.task.gamma = pair.gamma
+        if algo == "shac":
+            model._check_gradient(pair.twin.env, pair.twin)
     decode, own = pair.twin.decode, pair.plant
     controller = None
     if on is not None:
         from .envs import baselines
-        offered = baselines(env)
+        offered = baselines(source)
         if on not in offered:
             raise ValueError(f"{env} has no controller {on!r}; it offers {sorted(offered)}")
         controller = offered[on]
@@ -80,12 +119,25 @@ def learn(env: str, algo: str, *, steps: int = 0, seed: int = 0, obs: str | None
         if stack != 1 or reward_shift:
             raise ValueError(f"{algo} plans from the reconstructed state: stack and reward_shift do not apply")
         cfg = planners.Config(planner="icem" if algo == "cem" else algo, **{**({} if on is None else {"base": on, "residual_scale": scale}), **config})
+        if model is not None and cfg.particles < model.members:
+            raise ValueError(f"every candidate is scored on all members: particles must be at least {model.members}")
+        if hasattr(pair.twin.env, "task"):
+            pair.twin.env.task.gamma = cfg.plan_gamma
         policy = planners.mpc_policy(pair, cfg, jax.random.PRNGKey(seed))
-        used = {"plant_steps": 0, "twin_steps": 0, "twin_steps_per_decision": cfg.samples * cfg.iterations * cfg.particles * (cfg.rollout or cfg.horizon * cfg.hold)}
+        used = {"plant_steps": 0, "twin_steps": 0, "twin_steps_per_decision": planners.make_planner(planners._planner_config(cfg), None, 1).samples_per_call * cfg.particles * (cfg.rollout or cfg.horizon * cfg.hold)}
+        if model is not None:
+            used = model.ledger(used, policy, pair, algo)
         return policy, {"env": env, "algo": algo, "seed": seed, "on": on, **used, "wall_time_s": time.perf_counter() - t0, "curves": {}}
     from .correction import plain, wrap
-    pair = wrap(pair, controller, scale=scale, stack=stack, reward_shift=reward_shift)
+    model_pair = pair
+    if algo == "shac":
+        from .mbrl.scenarios import smooth_costs
+        pair = pair._replace(twin=smooth_costs(pair.twin, True))                # gradients have to see the limits
+    pair = wrap(pair, controller, scale=scale, stack=stack, reward_shift=reward_shift, hooks=learner_hooks(source))
     finish = lambda flat: _native(decode, flat if pair.plant is own else plain(pair.plant, flat))
+    taken = {"ppo": ("total_timesteps", "seed"), "ppo_twin": ("total_timesteps", "seed"), "shac": ("iterations",)}.get(algo, ())
+    if set(taken) & set(config):
+        raise ValueError(f"{sorted(set(taken) & set(config))}: `steps` and `seed` of learn set this")
     if algo in ("ppo", "ppo_twin"):
         from .mbrl.plant import Plant
         from .train import PPOConfig, train_ppo
@@ -103,7 +155,9 @@ def learn(env: str, algo: str, *, steps: int = 0, seed: int = 0, obs: str | None
         from .mbrl.common import ObsFlattener, policy_act
         from .mbrl.shac import SHACConfig, train_shac
         cfg = SHACConfig(**{"num_checkpoints": 1, **config})
-        cfg.iterations = max(1, steps // (cfg.num_envs * cfg.horizon))
+        cfg.iterations = steps // (cfg.num_envs * cfg.horizon)
+        if not cfg.iterations:
+            raise ValueError(f"budget of {steps} steps is less than one update of {cfg.num_envs * cfg.horizon}")
         theta, _, curves, usage = train_shac(pair, cfg, jax.random.PRNGKey(seed))
         flatten = ObsFlattener(pair.twin.observation_space(pair.twin.default_params()))
 
@@ -117,8 +171,10 @@ def learn(env: str, algo: str, *, steps: int = 0, seed: int = 0, obs: str | None
         from .mbrl.common import ObsFlattener
         from .mbrl.train import load_algo
         spec, Config, train, make_act = load_algo(algo)
-        cfg = Config(**{**({"num_checkpoints": 1} if "num_checkpoints" in {f.name for f in dataclasses.fields(Config)} else {}), **config})
+        fields = {f.name for f in dataclasses.fields(Config)}
+        cfg = Config(**{**({"num_checkpoints": 1} if "num_checkpoints" in fields else {}), **({"seed": seed} if spec.tier == "own" and "seed" in fields else {}), **config})
         theta, _, curves, usage = train(pair, cfg, jax.random.PRNGKey(seed), steps)
+        curves = {**curves, **usage.get("curves", {})}
         act_one, memory = make_act(pair, usage.get("config", cfg))
         see = ObsFlattener(pair.plant.observation_space()) if spec.flat_obs else (lambda o: o)
 
@@ -132,7 +188,12 @@ def learn(env: str, algo: str, *, steps: int = 0, seed: int = 0, obs: str | None
             one = memory(theta) if callable(memory) else memory
             return () if one is None else jax.tree.map(lambda x: jnp.broadcast_to(x, (n,) + jnp.shape(x)), one)
         policy = finish(Policy(act, init_carry))
+        if usage["real_steps"] > steps:
+            raise RuntimeError(f"{algo} took {usage['real_steps']} plant steps, the budget is {steps}")
         used = {"plant_steps": int(usage["real_steps"]), "twin_steps": int(usage.get("twin_steps", 0)), "model_steps": int(usage.get("model_steps", 0)),
+                **({"state": usage["state"]} if "state" in usage else {}),
                 **{k: usage[k] for k in ("nonfinite_updates", "nonfinite_model_updates") if k in usage}}
+    if model is not None:
+        used = model.ledger(used, policy, model_pair, algo)
     return policy, {"env": env, "algo": algo, "seed": seed, "on": on, "gamma": pair.gamma, **used, "wall_time_s": time.perf_counter() - t0,
                     "curves": curves}

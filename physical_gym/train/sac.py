@@ -45,7 +45,8 @@ from physical_gym.device import full_precision
 from .action_codec import BoxCodec
 from .networks import (RunningNormState, adam_init, adam_update, dense_apply, dense_init, rms_init,
                        rms_normalize, rms_update)
-from .replay import check_replay, replay_add, replay_get, replay_get_n, replay_init, replay_lost
+from .replay import check_replay, replay_add, replay_get, replay_get_n, replay_path, replay_init, replay_lost
+from .schedule import UpdateSchedule, random_rounds
 from .spaces_util import ObsFlattener
 
 LOG_STD_MIN, LOG_STD_MAX = -5.0, 2.0
@@ -56,7 +57,7 @@ class SACConfig:
     """Settings of the trainer."""
     total_steps: int = 100_000
     num_envs: int = 1
-    grad_steps: int = 1              # gradient steps per environment step
+    grad_steps: float = 1  # gradient steps per environment step; below 1: one update for several steps, at least one per round of the environments
     batch_size: int = 256
     buffer_size: int = 1_000_000
     hidden: int = 256
@@ -151,6 +152,17 @@ def make_policy(env: Env, params, cfg: SACConfig, deterministic: bool = True) ->
     return Policy(apply, lambda n: ())
 
 
+def path_entropy(weight, log_prob, alpha):
+    """Entropy bonus of the actions between the first one and the bootstrap, ``[..., steps]`` -> ``[...]``. The log probabilities are
+    those of fresh actions of the current policy in the stored states; the stored rewards still come from the policy that acted."""
+    return -alpha * jnp.sum(jnp.where(weight > 0, weight * log_prob, 0.0), -1)
+
+
+def path_noise(key, batch: int, steps: int, dim: int):
+    """[batch, steps, dim]. One key per step, so the draws of a step do not depend on how many steps other runs of the same program have."""
+    return jax.vmap(lambda j: jax.random.normal(jax.random.fold_in(key, j), (batch, dim)), out_axes=1)(jnp.arange(steps))
+
+
 def sac_losses(nets: Nets, hyper, batch, target_entropy, key):
     """One round of Algorithm 1 gradients is taken from these three losses."""
     o, a, r, o2, term = batch
@@ -190,15 +202,18 @@ def train_sac(env: Env, params, cfg: SACConfig, seeds: Sequence[int] | jax.Array
     ``(policy, policy_params, log)``; the leaves of ``policy_params`` have a leading axis of
     ``len(seeds)``. ``log["env_steps"]`` is the number of environment steps of ONE run."""
     n = int(cfg.num_envs)
-    iters = max(1, int(cfg.total_steps) // n)
+    if cfg.total_steps < n:
+        raise ValueError(f"budget of {cfg.total_steps} steps is less than one step of {n} environments")
+    iters = int(cfg.total_steps) // n
     steps = iters * n
     start = min(1000, steps // 10) if cfg.start_steps is None else int(cfg.start_steps)
-    start_iters = max(1, start // n)
+    start_iters = random_rounds(start, n)
     cap = max(1, min(int(cfg.buffer_size), steps) // n) * n
     flat, codec = ObsFlattener(env.observation_space(params)), BoxCodec(env.action_space(params))
     venv = VecEnv(AutoReset(env, no_grad_reset=costly_reset(env)), n)
     od, ad = flat.dim, codec.dim
-    n_updates = n * int(cfg.grad_steps)
+    sched = UpdateSchedule(n, cfg.grad_steps)
+    n_updates = sched.most
     ov = list(overrides) if overrides is not None else [{}] * len(seeds)
     n_max = max(int(o.get("n_step", cfg.n_step)) for o in ov)          # 1: the usual target, same program as without the option
 
@@ -220,11 +235,16 @@ def train_sac(env: Env, params, cfg: SACConfig, seeds: Sequence[int] | jax.Array
             idx = jax.random.randint(k_idx, (cfg.batch_size,), 0, size)
             if n_max > 1:
                 o, a, r, o2, term, disc = replay_get_n(buf, idx, n_max, hyper["n_step"], hyper["gamma"])
+                mid, w = replay_path(buf, idx, n_max, hyper["n_step"], hyper["gamma"])
             else:
                 (o, a, r, o2, term), disc = replay_get(buf, idx), hyper["gamma"]
             if cfg.norm_obs:
                 o, o2 = rms_normalize(rms, o), rms_normalize(rms, o2)
             r = r * jnp.where(hyper["norm_reward"], 1.0 / jnp.sqrt(r2 + 1e-12), 1.0)
+            if n_max > 1:
+                m, ls = actor_dist(nets.actor, rms_normalize(rms, mid) if cfg.norm_obs else mid)
+                k_path = jax.random.fold_in(k, 2)       # not from k_loss: fold_in(key, 1) equals split(key)[1], the key of the policy loss
+                r = r + path_entropy(w, squashed_sample(m, ls, path_noise(k_path, *m.shape))[1], jnp.exp(nets.log_alpha))
             ql, pl, al = sac_losses(nets, {**hyper, "gamma": disc}, (o, a, r, o2, term), target_entropy, k_loss)
             lr = hyper["lr"]
             upd = lambda p, g, s: adam_update(p, g, s, lr, eps=1e-8, max_grad_norm=0.0)[:2]
@@ -256,8 +276,13 @@ def train_sac(env: Env, params, cfg: SACConfig, seeds: Sequence[int] | jax.Array
             size = jnp.minimum((t + 1) * n, cap)
 
             def learn(c):
-                (nets, opt, *_), (lq, ent) = jax.lax.scan(update, c, jax.random.split(k_upd, n_updates))
-                return nets, opt, jnp.mean(lq), jnp.mean(ent)
+                if sched.whole:
+                    (nets, opt, *_), (lq, ent) = jax.lax.scan(update, c, jax.random.split(k_upd, n_updates))
+                    return nets, opt, jnp.mean(lq), jnp.mean(ent)
+                due = sched.after(t)
+                (nets, opt, *_), (lq, ent) = jax.lax.scan(lambda c, x: jax.lax.cond(x[0] < due, update, lambda c, k: (c, (jnp.float32(0), jnp.float32(0))), c, x[1]),
+                                                          c, (jnp.arange(n_updates), jax.random.split(k_upd, n_updates)))
+                return nets, opt, jnp.sum(lq) / due, jnp.sum(ent) / due
 
             nets, opt, lq, ent = jax.lax.cond(t + 1 >= start_iters, learn,
                                               lambda c: (c[0], c[1], jnp.float32(0), jnp.float32(0)),
@@ -288,5 +313,5 @@ def train_sac(env: Env, params, cfg: SACConfig, seeds: Sequence[int] | jax.Array
         episodes.append({"env_step": ((t + 1) * n).tolist(), "return": ret[i][t, e].astype(float).tolist(),
                          "length": length[i][t, e].tolist()})
     return make_policy(env, params, cfg), pp, {
-        "env_steps": steps, "start_steps": start_iters * n, "wall_s": wall, "episodes": episodes, "nets": nets,
+        "env_steps": steps, "start_steps": start_iters * n, "updates": sched.total(start_iters, iters), "wall_s": wall, "episodes": episodes, "nets": nets,
         "q_loss": lq, "entropy": ent, "alpha": alpha}

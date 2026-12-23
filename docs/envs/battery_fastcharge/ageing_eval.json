@@ -1,0 +1,19 @@
+{
+ "batch": "b3",
+ "model": {
+  "n_cells": 44,
+  "n_points": 363,
+  "rmse_mAh": 16.30504708509454,
+  "bias_mAh": 3.075891832896543,
+  "measured_loss_sd_mAh": 23.3588845557142,
+  "measured_loss_mean_mAh": 19.087667307577842,
+  "spearman_last_kept_cycle_loss": 0.2132487667371388,
+  "spearman_model_loss_rate_cycle100_vs_measured_life": 0.14672304439746298,
+  "spearman_model_plating_per_cycle_at_cycle100_vs_measured_life": 0.10782241014799154,
+  "spearman_model_sei_per_cycle_at_cycle100_vs_measured_life": 0.13023255813953488,
+  "plating_share_of_loss_per_cycle_at_cycle100_median": 0.7886121289041202,
+  "model_loss_per_cycle_at_cycle100_uAh_median": 59.64880572242675
+ },
+ "no_ageing_model_rmse_mAh": 30.165817259473666,
+ "note": "no_ageing_model_rmse = sqrt(mean^2 + sd^2) of the measured loss over the same points"
+}

@@ -170,3 +170,19 @@ def test_ensemble_step_equals_loop(counter):
     cb = CounterBatch()
     out2 = ensemble_step(cb, states, jnp.float32(1.0), keys, p)
     np.testing.assert_allclose(out2[0].x, states.x + 1.0)
+
+
+def test_statistics_of_a_frozen_rollout_count_each_episode_once():
+    """Without auto-reset `done` stays up after the end. Those steps are no episodes: the count, the last
+    return and the last length stay those of the one episode, and the record marks one first observation."""
+    from physical_gym.core.rollout import rollout
+    env = Counter()
+    params = CounterParams(jnp.int32(1), jnp.float32(1.0))              # every episode: one step that pays 1
+    tr, _ = rollout(env, params, lambda key, obs: jnp.zeros(2), jax.random.PRNGKey(0), 3, 2,
+                    auto_reset=False, episode_stats=True)
+    assert np.asarray(tr.done).all()                                    # what FreezeDone promises its callers
+    np.testing.assert_array_equal(tr.info["num_episodes"][:, 0], [1, 1, 1])
+    np.testing.assert_array_equal(tr.info["returned_episode_return"][:, 0], [1.0, 1.0, 1.0])
+    np.testing.assert_array_equal(tr.info["returned_episode_length"][:, 0], [1, 1, 1])
+    np.testing.assert_array_equal(tr.info["returned_episode"][:, 0], [True, False, False])
+    np.testing.assert_array_equal(tr.first[:, 0], [True, False, False])

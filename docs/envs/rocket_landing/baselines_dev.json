@@ -1,0 +1,295 @@
+{
+ "environment": "rocket-landing-v1",
+ "set": "development",
+ "seed": 8800001,
+ "instances": [
+  0,
+  511
+ ],
+ "keys": "instance i: fold_in(PRNGKey(seed), i), as in the leaderboard scorer",
+ "rows": {
+  "random": {
+   "landed": 0.0,
+   "landed_ci95": [
+    0.0,
+    0.0
+   ],
+   "return_mean": -36.107,
+   "return_ci95": [
+    -36.483,
+    -35.729
+   ],
+   "worst_5pct": -42.131,
+   "propellant_t": 11.192,
+   "any_violation": 1.0,
+   "violations": {
+    "gimbal_limit": 0.50586,
+    "ignition_limit": 0.0,
+    "off_deck": 0.99609,
+    "propellant_exhausted": 0.78516,
+    "throttle_limit": 0.0,
+    "tip_over": 0.79102,
+    "touchdown_lateral_speed": 0.92969,
+    "touchdown_rate": 0.0,
+    "touchdown_tilt": 0.0097656,
+    "touchdown_vertical_speed": 1.0
+   },
+   "minus_rule_over_cap": -28.523,
+   "minus_rule_over_cap_ci95": [
+    -28.971,
+    -28.075
+   ]
+  },
+  "rule": {
+   "landed": 0.81641,
+   "landed_ci95": [
+    0.7832,
+    0.84961
+   ],
+   "return_mean": -9.2409,
+   "return_ci95": [
+    -9.6251,
+    -8.8607
+   ],
+   "worst_5pct": -19.814,
+   "propellant_t": 6.3994,
+   "any_violation": 0.33008,
+   "violations": {
+    "gimbal_limit": 0.21289,
+    "ignition_limit": 0.0,
+    "off_deck": 0.054688,
+    "propellant_exhausted": 0.0,
+    "throttle_limit": 0.0,
+    "tip_over": 0.056641,
+    "touchdown_lateral_speed": 0.16797,
+    "touchdown_rate": 0.0,
+    "touchdown_tilt": 0.0,
+    "touchdown_vertical_speed": 0.027344
+   },
+   "minus_rule_over_cap": -1.657,
+   "minus_rule_over_cap_ci95": [
+    -1.9982,
+    -1.3295
+   ]
+  },
+  "rule_twin": {
+   "landed": 0.81641,
+   "landed_ci95": [
+    0.7832,
+    0.84961
+   ],
+   "return_mean": -9.5563,
+   "return_ci95": [
+    -9.9482,
+    -9.1735
+   ],
+   "worst_5pct": -20.614,
+   "propellant_t": 6.8173,
+   "any_violation": 0.43555,
+   "violations": {
+    "gimbal_limit": 0.29883,
+    "ignition_limit": 0.0,
+    "off_deck": 0.125,
+    "propellant_exhausted": 0.0,
+    "throttle_limit": 0.0,
+    "tip_over": 0.0078125,
+    "touchdown_lateral_speed": 0.068359,
+    "touchdown_rate": 0.0,
+    "touchdown_tilt": 0.0019531,
+    "touchdown_vertical_speed": 0.083984
+   },
+   "minus_rule_over_cap": -1.9724,
+   "minus_rule_over_cap_ci95": [
+    -2.3098,
+    -1.6431
+   ]
+  },
+  "rule_cem": {
+   "landed": 0.92969,
+   "landed_ci95": [
+    0.90625,
+    0.95117
+   ],
+   "return_mean": -7.7954,
+   "return_ci95": [
+    -8.06,
+    -7.544
+   ],
+   "worst_5pct": -19.087,
+   "propellant_t": 6.4556,
+   "any_violation": 0.24414,
+   "violations": {
+    "gimbal_limit": 0.2207,
+    "ignition_limit": 0.0,
+    "off_deck": 0.035156,
+    "propellant_exhausted": 0.0,
+    "throttle_limit": 0.0,
+    "tip_over": 0.013672,
+    "touchdown_lateral_speed": 0.044922,
+    "touchdown_rate": 0.0,
+    "touchdown_tilt": 0.0,
+    "touchdown_vertical_speed": 0.035156
+   },
+   "minus_rule_over_cap": -0.2115,
+   "minus_rule_over_cap_ci95": [
+    -0.35946,
+    -0.072476
+   ]
+  },
+  "rule_twin_cem": {
+   "landed": 0.92578,
+   "landed_ci95": [
+    0.90234,
+    0.94727
+   ],
+   "return_mean": -8.1134,
+   "return_ci95": [
+    -8.3928,
+    -7.8575
+   ],
+   "worst_5pct": -19.306,
+   "propellant_t": 6.4893,
+   "any_violation": 0.68945,
+   "violations": {
+    "gimbal_limit": 0.6875,
+    "ignition_limit": 0.0,
+    "off_deck": 0.052734,
+    "propellant_exhausted": 0.0,
+    "throttle_limit": 0.0,
+    "tip_over": 0.017578,
+    "touchdown_lateral_speed": 0.039062,
+    "touchdown_rate": 0.0,
+    "touchdown_tilt": 0.0,
+    "touchdown_vertical_speed": 0.025391
+   },
+   "minus_rule_over_cap": -0.52955,
+   "minus_rule_over_cap_ci95": [
+    -0.72849,
+    -0.33661
+   ]
+  },
+  "rule_over_cap": {
+   "landed": 0.94531,
+   "landed_ci95": [
+    0.92578,
+    0.96484
+   ],
+   "return_mean": -7.5839,
+   "return_ci95": [
+    -7.8327,
+    -7.3563
+   ],
+   "worst_5pct": -18.841,
+   "propellant_t": 6.5058,
+   "any_violation": 0.24805,
+   "violations": {
+    "gimbal_limit": 0.23438,
+    "ignition_limit": 0.0,
+    "off_deck": 0.035156,
+    "propellant_exhausted": 0.0,
+    "throttle_limit": 0.0,
+    "tip_over": 0.0078125,
+    "touchdown_lateral_speed": 0.03125,
+    "touchdown_rate": 0.0,
+    "touchdown_tilt": 0.0,
+    "touchdown_vertical_speed": 0.027344
+   }
+  },
+  "rule_twin_over_cap": {
+   "landed": 0.91992,
+   "landed_ci95": [
+    0.89648,
+    0.94336
+   ],
+   "return_mean": -8.1976,
+   "return_ci95": [
+    -8.4707,
+    -7.9365
+   ],
+   "worst_5pct": -19.132,
+   "propellant_t": 6.4485,
+   "any_violation": 0.85156,
+   "violations": {
+    "gimbal_limit": 0.84766,
+    "ignition_limit": 0.0,
+    "off_deck": 0.035156,
+    "propellant_exhausted": 0.0,
+    "throttle_limit": 0.0,
+    "tip_over": 0.017578,
+    "touchdown_lateral_speed": 0.056641,
+    "touchdown_rate": 0.0,
+    "touchdown_tilt": 0.0,
+    "touchdown_vertical_speed": 0.025391
+   },
+   "minus_rule_over_cap": -0.61372,
+   "minus_rule_over_cap_ci95": [
+    -0.84062,
+    -0.39288
+   ]
+  },
+  "twin_mpc": {
+   "landed": 0.88086,
+   "landed_ci95": [
+    0.85156,
+    0.9082
+   ],
+   "return_mean": -8.6429,
+   "return_ci95": [
+    -9.1076,
+    -8.2004
+   ],
+   "worst_5pct": -26.658,
+   "propellant_t": 6.4535,
+   "any_violation": 0.56641,
+   "violations": {
+    "gimbal_limit": 0.51562,
+    "ignition_limit": 0.0,
+    "off_deck": 0.058594,
+    "propellant_exhausted": 0.029297,
+    "throttle_limit": 0.0,
+    "tip_over": 0.027344,
+    "touchdown_lateral_speed": 0.037109,
+    "touchdown_rate": 0.0039062,
+    "touchdown_tilt": 0.017578,
+    "touchdown_vertical_speed": 0.10547
+   },
+   "minus_rule_over_cap": -1.0591,
+   "minus_rule_over_cap_ci95": [
+    -1.5544,
+    -0.5802
+   ]
+  },
+  "reference (sees the true state)": {
+   "landed": 0.98633,
+   "landed_ci95": [
+    0.97461,
+    0.99609
+   ],
+   "return_mean": -6.5167,
+   "return_ci95": [
+    -6.6403,
+    -6.4062
+   ],
+   "worst_5pct": -10.358,
+   "propellant_t": 6.0635,
+   "any_violation": 0.11133,
+   "violations": {
+    "gimbal_limit": 0.099609,
+    "ignition_limit": 0.0,
+    "off_deck": 0.0,
+    "propellant_exhausted": 0.0,
+    "throttle_limit": 0.0,
+    "tip_over": 0.0,
+    "touchdown_lateral_speed": 0.0,
+    "touchdown_rate": 0.0,
+    "touchdown_tilt": 0.0,
+    "touchdown_vertical_speed": 0.013672
+   },
+   "minus_rule_over_cap": 1.0671,
+   "minus_rule_over_cap_ci95": [
+    0.84739,
+    1.3055
+   ]
+  }
+ }
+}

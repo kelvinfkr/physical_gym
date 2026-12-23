@@ -1,0 +1,14 @@
+{
+ "about": "development scores, not official: sampling planners in the twin on `sensors`, the return of a flight averaged over ten seeds of the search noise; differences are paired on the same flights, intervals by drawing flights again",
+ "env": "loon-balloon-v2",
+ "wind": "synthetic",
+ "seed": 5550001,
+ "rows": [
+  {"policy": "rule", "flights": 512, "ret": 32.81, "ret_se": 0.96, "any_violation": 0.0},
+  {"policy": "rule_over_cap", "flights": 512, "ret": 32.91, "ret_se": 0.99, "any_violation": 0.0},
+  {"policy": "cem", "settings": {"plan": ["time", 24, 1], "plan_gamma": 0.96, "search": [512, 6], "particles": 32, "init_std": 1.0, "noise_beta": 1.0}, "flights": 512, "planner_seeds": [101, 110], "ret": 36.2, "ret_se": 1.04, "ret_of_each_seed": [36.08, 36.33, 36.3, 36.0, 35.98, 36.36, 36.3, 36.29, 36.22, 36.17], "change_of_one_flight_between_seeds_sd": 5.87, "any_violation": 0.0, "at_edge_of_the_search": ["particles=32"], "minus_rule": {"mean": 3.39, "se": 0.46, "ci95": [2.5, 4.31]}, "minus_rule_over_cap": {"mean": 3.3, "se": 0.47, "ci95": [2.39, 4.23]}},
+  {"policy": "cem_on_rule", "settings": {"plan": ["time", 48, 1], "plan_gamma": 0.78, "search": [128, 4], "particles": 32, "init_std": 1.5, "noise_beta": 2.0, "residual_scale": 0.435}, "flights": 512, "planner_seeds": [101, 110], "ret": 34.5, "ret_se": 1.0, "ret_of_each_seed": [34.14, 34.57, 34.39, 34.45, 34.46, 34.27, 34.11, 34.43, 35.07, 35.12], "change_of_one_flight_between_seeds_sd": 5.76, "any_violation": 0.0, "at_edge_of_the_search": ["plan_gamma=0.78", "particles=32", "init_std=1.5"], "minus_rule": {"mean": 1.69, "se": 0.37, "ci95": [0.96, 2.42]}, "minus_rule_over_cap": {"mean": 1.59, "se": 0.39, "ci95": [0.84, 2.34]}},
+  {"policy": "mppi", "settings": {"plan": ["time", 48, 1], "plan_gamma": 0.96, "search": [128, 4], "particles": 32, "init_std": 1.0, "temperature": 0.082}, "flights": 512, "planner_seeds": [101, 110], "ret": 33.93, "ret_se": 0.99, "ret_of_each_seed": [34.26, 34.16, 34.59, 33.7, 33.51, 33.68, 33.65, 34.21, 33.91, 33.67], "change_of_one_flight_between_seeds_sd": 6.32, "any_violation": 0.0, "at_edge_of_the_search": ["particles=32"], "minus_rule": {"mean": 1.12, "se": 0.45, "ci95": [0.25, 2.01]}, "minus_rule_over_cap": {"mean": 1.02, "se": 0.45, "ci95": [0.13, 1.93]}},
+  {"policy": "mppi_on_rule", "settings": {"plan": ["time", 96, 1], "plan_gamma": 0.92, "search": [128, 4], "particles": 32, "init_std": 0.4, "temperature": 0.0259, "residual_scale": 0.169}, "flights": 512, "planner_seeds": [101, 110], "ret": 33.93, "ret_se": 0.96, "ret_of_each_seed": [33.48, 34.13, 33.93, 33.94, 34.14, 33.59, 34.2, 33.94, 34.14, 33.81], "change_of_one_flight_between_seeds_sd": 5.64, "any_violation": 0.0, "at_edge_of_the_search": ["particles=32"], "minus_rule": {"mean": 1.12, "se": 0.33, "ci95": [0.47, 1.78]}, "minus_rule_over_cap": {"mean": 1.02, "se": 0.37, "ci95": [0.3, 1.76]}}
+ ]
+}

@@ -231,11 +231,18 @@ class NormalizeRewardState(NamedTuple):
 
 
 class NormalizeReward(Wrapper):
-    """reward / sqrt(var + epsilon), var being the running variance of the discounted return."""
+    """reward / sqrt(var + epsilon), var being the running variance of a discounted sum of rewards.
 
-    def __init__(self, env: FunctionalEnv, gamma: float = 0.99, epsilon: float = 1e-8, update: bool = True):
+    By default the sum is Gymnasium's, number for number: a termination drops the sum built so far before the
+    terminal reward is added, and with next-step autoreset the sum is carried into the next episode. Neither is
+    the discounted return of an episode. ``episodic=True`` keeps the terminal step in the sum and starts every
+    episode from zero, in both autoreset modes."""
+
+    def __init__(self, env: FunctionalEnv, gamma: float = 0.99, epsilon: float = 1e-8, update: bool = True,
+                 episodic: bool = False):
         super().__init__(env)
         self.gamma, self.epsilon, self.update = float(gamma), float(epsilon), bool(update)
+        self.episodic = bool(episodic)
 
     def reset(self, key, params=None, rms: RunningMeanStd | None = None):
         obs, s = self.env.reset(key, params)
@@ -248,13 +255,16 @@ class NormalizeReward(Wrapper):
         same = self.autoreset_mode == "same_step"
         active = jnp.ones_like(term) if same else ~state.prev_done
         acc = state.accumulated_reward
-        acc = jnp.where(active, acc * self.gamma * (1.0 - term) + r, acc).astype(jnp.float32)
+        if self.episodic:
+            acc = jnp.where(active, acc * self.gamma + r, 0.0).astype(jnp.float32)
+        else:
+            acc = jnp.where(active, acc * self.gamma * (1.0 - term) + r, acc).astype(jnp.float32)
         rms = state.rms
         if self.update:
             rms = rms.update(jnp.atleast_1d(acc), jnp.atleast_1d(active))
         done = term | trunc
         r = (r / jnp.sqrt(rms.var + self.epsilon)).astype(jnp.float32)
-        if same:
+        if same or self.episodic:
             acc = jnp.where(done, 0.0, acc)
         return obs, NormalizeRewardState(s, rms, acc, done), r, term, trunc, info
 

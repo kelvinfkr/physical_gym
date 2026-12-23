@@ -1,7 +1,7 @@
 {
- "what": "256 plant episodes, evaluation seed 1000, the same for every policy; learned policies take the mean action, training seeds 0 to 4; not a benchmark result",
+ "what": "256 plant episodes, evaluation seed 1000, the same for every policy; learned policies take the mean action, training seeds 10 to 14; not a benchmark result",
  "env": "toy-tank-v1",
- "version": "0.1.1",
+ "version": "0.3.0",
  "jax": "0.12.2",
  "device": "cpu",
  "rows": {
@@ -37,34 +37,34 @@
    "twin_steps": 0,
    "runs": [
     {
-     "seed": 0,
-     "return": -8.445,
-     "worst_5pct": -49.85,
+     "seed": 10,
+     "return": -8.738,
+     "worst_5pct": -49.03,
+     "overflow": 0.2148
+    },
+    {
+     "seed": 11,
+     "return": -8.9,
+     "worst_5pct": -49.05,
      "overflow": 0.2109
     },
     {
-     "seed": 1,
-     "return": -7.831,
-     "worst_5pct": -48.81,
-     "overflow": 0.1914
+     "seed": 12,
+     "return": -9.239,
+     "worst_5pct": -49.22,
+     "overflow": 0.2188
     },
     {
-     "seed": 2,
-     "return": -13.019,
-     "worst_5pct": -50.04,
-     "overflow": 0.2891
+     "seed": 13,
+     "return": -9.34,
+     "worst_5pct": -49.15,
+     "overflow": 0.2383
     },
     {
-     "seed": 3,
-     "return": -10.946,
-     "worst_5pct": -49.37,
-     "overflow": 0.2695
-    },
-    {
-     "seed": 4,
-     "return": -8.632,
-     "worst_5pct": -49.84,
-     "overflow": 0.2305
+     "seed": 14,
+     "return": -7.997,
+     "worst_5pct": -49.03,
+     "overflow": 0.1797
     }
    ]
   },
@@ -73,34 +73,34 @@
    "twin_steps": 999424,
    "runs": [
     {
-     "seed": 0,
-     "return": -7.417,
-     "worst_5pct": -49.01,
+     "seed": 10,
+     "return": -7.537,
+     "worst_5pct": -49.13,
+     "overflow": 0.1797
+    },
+    {
+     "seed": 11,
+     "return": -7.435,
+     "worst_5pct": -48.79,
+     "overflow": 0.1719
+    },
+    {
+     "seed": 12,
+     "return": -7.414,
+     "worst_5pct": -49.09,
      "overflow": 0.168
     },
     {
-     "seed": 1,
-     "return": -7.428,
-     "worst_5pct": -49.0,
-     "overflow": 0.1719
+     "seed": 13,
+     "return": -7.525,
+     "worst_5pct": -49.06,
+     "overflow": 0.1797
     },
     {
-     "seed": 2,
-     "return": -7.455,
-     "worst_5pct": -49.17,
-     "overflow": 0.1719
-    },
-    {
-     "seed": 3,
-     "return": -7.418,
-     "worst_5pct": -49.05,
-     "overflow": 0.1719
-    },
-    {
-     "seed": 4,
-     "return": -7.47,
-     "worst_5pct": -49.07,
-     "overflow": 0.1758
+     "seed": 14,
+     "return": -7.372,
+     "worst_5pct": -49.11,
+     "overflow": 0.1641
     }
    ]
   }

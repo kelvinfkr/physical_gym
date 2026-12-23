@@ -229,6 +229,52 @@ def test_limit_margin_is_measured_in_the_twin_and_keeps_the_distance():
     assert float(held) < float(free)
 
 
+def test_battery_limits_are_those_the_environment_counts():
+    """The signs of the declared limits agree with the violations of the plant, whose diffusion depends on temperature."""
+    from physical_gym import core as pg
+    from physical_gym.mbrl.planners import limits_of
+    env = pg.make("battery-fastcharge-v1", obs_level="sensors")
+    A = __import__(type(env.unwrapped).__module__, fromlist=["x"])
+    p, g = env.default_params(), limits_of(env.unwrapped)
+    s, _ = env.reset(jax.random.PRNGKey(3), p)
+    step = jax.jit(env.step)
+    a = jax.tree.map(lambda x: jnp.ones_like(x), env.action_space(p).sample(jax.random.PRNGKey(0)))
+    for t in range(40):
+        s, *_ = step(s, a, jax.random.PRNGKey(t), p)
+    st = s
+    want = A.M.algebraic(A.true_params(st.cell, st.amb, st.s["Tc"]), st.s, -st.i)["phi_sep"]
+    wrong = A.M.algebraic(A.cell_params(st.cell, st.amb), st.s, -st.i)["phi_sep"]
+    assert abs(float(g(st, p)[0]) + float(want) / 0.05) < 1e-4
+    assert abs(float(want - wrong)) > 1e-4          # the temperature factor matters
+
+
+def test_battery_steps_are_judged_as_the_environment_counts_them():
+    """Over whole charges: the signs of the limits a plan uses equal the violations of the step, and the plating limit equals the margin
+    the plant reports. The environment judges a step by the state at its start; judged by the state at its end the check is one step late."""
+    from physical_gym import core as pg
+    from physical_gym.mbrl.planners import limits_of, step_limits_of
+    env = pg.make("battery-fastcharge-v1", obs_level="sensors")
+    p, g, late = env.default_params(), step_limits_of(env.unwrapped), limits_of(env.unwrapped)
+    space = env.action_space(p)
+
+    def charge(key):
+        k0, k1 = jax.random.split(key)
+
+        def f(c, k):
+            s, alive = c
+            a = jax.tree.map(lambda x: jnp.abs(x), space.sample(k))
+            s2, _, _, d, info = env.step(s, a, k, p)
+            v = info["violations"]
+            return (s2, alive & ~d), (alive, jnp.stack([v["plating_margin"], v["overtemperature"]]), info["diagnostics"]["plating_margin_V"], g(s, s2, p), late(s2, p))
+        return jax.lax.scan(f, (env.reset(k0, p)[0], jnp.bool_(True)), jax.random.split(k1, 330))[1]
+
+    alive, counted, phi, ours, after = (np.asarray(x) for x in jax.jit(jax.vmap(charge))(jax.random.split(jax.random.PRNGKey(3), 32)))
+    assert counted[alive][:, 0].sum() > 20 and (~counted[alive][:, 0]).sum() > 20
+    np.testing.assert_array_equal(ours[alive][:, :2] > 0, counted[alive])
+    np.testing.assert_allclose(-0.05 * ours[alive][:, 0], phi[alive], atol=2e-6)
+    assert ((after[alive][:, :2] > 0) != counted[alive]).any()          # the state after the step gives another verdict
+
+
 def test_margin_does_not_count_the_belief_twice_nor_steps_far_from_the_limit():
     """Records with a known miss of 0.05 near the limit, belief draws scattered by 0.3 and a large miss far away from the limit at the
     start: only the first belongs into the margin."""

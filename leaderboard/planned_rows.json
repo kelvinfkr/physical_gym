@@ -1,0 +1,2922 @@
+{
+ "changes": [
+  {
+   "when": "2026-12-23 16:50 +08:00, 18:12 +08:00",
+   "what": "The rows that are scored after the main round are named: PETS; two more long runs on the rocket; eight rows with physics-informed networks and their counterparts in the twin; and 60 longer trainings, 50 with 1,000,000 plant steps and 10 with 20 million twin steps. The ranges, seeds and rules of the 60 were written at 16:45; at 18:09 the candidates of three rows were entered and two rows of the adaptive optics, which had no training at that length yet, were changed to the setting of the shorter length. The settings of most are still being searched on tuning episodes. No score on the sealed set existed"
+  },
+  {
+   "when": "2026-12-23 15:58 +08:00",
+   "what": "battery: CEM and MPPI as corrections of the rule that was tuned in the twin are listed beside those on the rule, CEM after its development score was known, MPPI while its search was still running. No score on the sealed set existed"
+  },
+  {
+   "when": "2026-12-23 14:50 +08:00",
+   "what": "adaptive optics: PPO on top of the rule, trained in the randomised twin, is listed at 4 million twin steps beside the 20 million of the list, after its development score was known. No score on the sealed set existed"
+  },
+  {
+   "when": "2026-12-23 14:45 +08:00",
+   "what": "Two long runs of PPO on the rocket are listed, outside the ranking. The one of 2 billion steps with a constant learning rate was the planned one and is scored with the seeds that have finished when the list is closed; the one of 800 million steps with a falling rate was added after its development scores had been seen. No score on the sealed set existed"
+  },
+  {
+   "when": "2026-12-23 12:15 +08:00",
+   "what": "One more rule on the battery, the setting [7, 10, 1] of the same 36, which keeps to the limit on violations. It is shown for the reader, has no rank, does not set the limit and changes no choice. Added after the instances on which settings are chosen had been seen. No score on the sealed set existed"
+  },
+  {
+   "when": "2026-12-23 11:55 +08:00",
+   "what": "PPO in the randomised twin is repaired and measured and is back in the list; rows trained or planned in a physics-informed network, and their counterparts in the twin, are added on the battery and the tokamak. No score on the sealed set existed"
+  },
+  {
+   "when": "2026-12-23 10:15 +08:00",
+   "what": "adaptive optics: SHAC has two rows, 4 and 20 million twin steps; the first was added after the development score of the second was known. Corrects the entry of 09:50, which had replaced the second by the first"
+  },
+  {
+   "when": "2026-12-23 10:15 +08:00",
+   "what": "every row says what was known about the plant when it was designed (design_access); the battery rule without gradients of the plant was already in the list (rule_taper_over_cap), as were the rocket rules with the tables of the twin; all adaptive optics rows are scored once more on other phase screens after the main table"
+  },
+  {
+   "when": "2026-12-23 09:50 +08:00",
+   "what": "the four adaptive optics rows on top of the MPC are not run; the duplicate of sysid_mpc without plant steps is gone"
+  }
+ ],
+ "rows": [
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "random",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "idle",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "rule_over_cap",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "rule_taper_over_cap",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "twin_mpc",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "twin_mpc_cautious",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "oracle",
+   "obs": "full",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "random",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "idle",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "rule_over_cap",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "rule_forecast_only",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "station_seeker",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "twin_mpc",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "random",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "idle",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "rule_cem",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "rule_over_cap",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "rule_twin",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "rule_twin_cem",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "rule_twin_over_cap",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "twin_mpc",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "random",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "idle",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "rule_more_tuning",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "integrator",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "wiener",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "lqg",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "twin_mpc",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "random",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "idle",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "rule_over_cap",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "lqg",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "twin_mpc",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-lsn-v2",
+   "policy": "random",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-lsn-v2",
+   "policy": "idle",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-lsn-v2",
+   "policy": "rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-lsn-v2",
+   "policy": "rule_over_cap",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-lsn-v2",
+   "policy": "lqg",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-lsn-v2",
+   "policy": "twin_mpc",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ppo",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ppo",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ppo_recurrent",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo_recurrent",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo_recurrent",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo_recurrent",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ppo_recurrent",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "sac",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "sac",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "sac",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "sac",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "sac",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "td3",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "td3",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "td3",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "td3",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "td3",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "residual",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "residual",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "residual",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "residual",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "residual",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ppo_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ppo_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "sac_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "sac_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "sac_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "sac_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "sac_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "shac",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "shac_20m",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "shac",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "shac_20m",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "shac",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "shac_20m",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "shac",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "shac_20m",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "mbpo",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "mbpo",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "mbpo",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "mbpo",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "mbpo",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "dreamer",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "dreamer",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "dreamer",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "dreamer",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "dreamer",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "tdmpc2",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "tdmpc2",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "tdmpc2",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "tdmpc2",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "tdmpc2",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "pets",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "pets",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "pets",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "pets",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "pets",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "cem",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "cem",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "cem_on_rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "cem_on_twin_rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "mppi_on_twin_rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "cem_on_rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "cem_on_rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "mppi",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "mppi",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "mppi_on_rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "mppi_on_rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "mppi_on_rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "sysid_mpc",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "sysid_mpc+nocal",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "twin_residual",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "shac_on_rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "shac_on_rule_20m",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo_recurrent_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ppo_recurrent_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "mbpo_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "dreamer_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "pets_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "tdmpc2_on_rule",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo_on_lqg",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo_recurrent_on_lqg",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "sac_on_lqg",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "residual_on_lqg",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "shac_on_lqg",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "shac_on_lqg_20m",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ppo_on_twin_mpc",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ppo_on_rule_over_cap",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "sac_on_rule_over_cap",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo",
+   "obs": "belief",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo_recurrent",
+   "obs": "belief",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "residual",
+   "obs": "belief",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo_on_rule",
+   "obs": "belief",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "mbpo",
+   "obs": "belief",
+   "budget": 100000,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "grad_mpc",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ilqr",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "oracle_mpc",
+   "obs": "full",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "shac_20m",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "searched_before_repairs": true,
+   "note": "Searched with 16 million twin steps per setting, before the repairs of the code review and not again."
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "shac_on_rule_20m",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "searched_before_repairs": true,
+   "note": "Searched with 16 million twin steps per setting, before the repairs of the code review and not again."
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "shac",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "searched_before_repairs": false,
+   "note": "Added after the score of the row with 20 million twin steps on development instances was known; searched from scratch."
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "shac_on_rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "searched_before_repairs": false,
+   "note": "Added after the score of the row with 20 million twin steps on development instances was known; searched from scratch."
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ppo_dr",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ppo_dr_20m",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo_dr",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo_dr_20m",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo_dr",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo_dr_20m",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo_dr",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo_dr_20m",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ppo_dr_20m",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ppo_dr_on_rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ppo_dr_on_rule_20m",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ppo_dr_on_rule",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ppo_dr_on_rule_20m",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ppo_dr",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ppo_in_pinn",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ppo_in_twin",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "sac_in_pinn",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "sac_in_twin",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "shac_in_pinn",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "mppi_in_pinn",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo_in_pinn",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo_in_twin",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "sac_in_pinn",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "sac_in_twin",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "shac_in_pinn",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "mppi_on_lqg_in_pinn",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "rule_within_limit",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "note": "Shown so that the reader sees what a rule reaches that keeps to the limit on violations. Added after the instances on which settings are chosen had been seen; no rank, no part of the limit, changes no choice."
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo",
+   "obs": "sensors",
+   "budget": "long",
+   "stage": "later",
+   "config": {
+    "hidden_dim": 512,
+    "init_log_std": 0.0,
+    "action_repeat": 5,
+    "history": 1,
+    "lr": 0.000451,
+    "anneal_lr": false,
+    "gae_lambda": 0.95,
+    "clip_eps": 1.2,
+    "num_epochs": 2,
+    "ent_coef": 0.0,
+    "gamma": 0.9995
+   },
+   "cap": 1992294400,
+   "seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    210
+   ]
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo+falling_rate",
+   "obs": "sensors",
+   "budget": "long",
+   "stage": "later",
+   "config": {
+    "hidden_dim": 512,
+    "init_log_std": 0.0,
+    "action_repeat": 5,
+    "history": 1,
+    "lr": 0.000451,
+    "anneal_lr": true,
+    "gae_lambda": 0.95,
+    "clip_eps": 1.2,
+    "num_epochs": 2,
+    "ent_coef": 0.0,
+    "gamma": 0.9995
+   },
+   "cap": 796917760,
+   "seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210
+   ]
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo+falling_rate_2b",
+   "obs": "sensors",
+   "budget": "long",
+   "stage": "later",
+   "config": {
+    "hidden_dim": 512,
+    "init_log_std": 0.0,
+    "action_repeat": 5,
+    "history": 1,
+    "lr": 0.000451,
+    "anneal_lr": true,
+    "gae_lambda": 0.95,
+    "clip_eps": 1.2,
+    "num_epochs": 2,
+    "ent_coef": 0.0,
+    "gamma": 0.9995
+   },
+   "cap": 1992294400,
+   "seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210
+   ]
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo+all_seeds",
+   "obs": "sensors",
+   "budget": "long",
+   "stage": "later",
+   "config": {
+    "hidden_dim": 512,
+    "init_log_std": 0.0,
+    "action_repeat": 5,
+    "history": 1,
+    "lr": 0.000451,
+    "anneal_lr": false,
+    "gae_lambda": 0.95,
+    "clip_eps": 1.2,
+    "num_epochs": 2,
+    "ent_coef": 0.0,
+    "gamma": 0.9995
+   },
+   "cap": 1992294400,
+   "seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210
+   ]
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ppo_in_pinn",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ppo_in_twin",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo_in_pinn",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo_in_twin",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo_in_pinn",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo_in_twin",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ppo",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ppo_recurrent",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "sac",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "td3",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "residual",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ppo_on_rule",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "sac_on_rule",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "shac_20m+searched_at_length",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "ppo_dr_20m+searched_at_length",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "mbpo",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "second look at 1,000,000 steps, no search"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "dreamer",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "second look at 1,000,000 steps, no search"
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "tdmpc2",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "second look at 1,000,000 steps, no search"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo_recurrent",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "sac",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "td3",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "residual",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo_on_rule",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "sac_on_rule",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "shac_20m+searched_at_length",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo_dr_20m+searched_at_length",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "mbpo",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "fixed"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "dreamer",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "second look at 1,000,000 steps, no search"
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "tdmpc2",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "second look at 1,000,000 steps, no search"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo_recurrent",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "sac",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "td3",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "residual",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo_on_rule",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "sac_on_rule",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "shac_20m+searched_at_length",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo_dr_20m+searched_at_length",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "mbpo",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "fixed"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "dreamer",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "second look at 1,000,000 steps, no search"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "tdmpc2",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "second look at 1,000,000 steps, no search"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo_recurrent",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "sac",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "td3",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "fixed"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "residual",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo_on_rule",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "sac_on_rule",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo_dr_20m+searched_at_length",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "mbpo",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "fixed"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "dreamer",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "second look at 1,000,000 steps, no search"
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "tdmpc2",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "second look at 1,000,000 steps, no search"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ppo",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ppo_recurrent",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "sac",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "td3",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "residual",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ppo_on_rule",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "sac_on_rule",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "shac_20m+searched_at_length",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ppo_dr_20m+searched_at_length",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "settings_from": "search at this length: 24 settings with 2 seeds, 12 with 4 seeds, the best eight again with 5 new seeds"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "mbpo",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "fixed"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "dreamer",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "second look at 1,000,000 steps, no search"
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "tdmpc2",
+   "obs": "sensors",
+   "budget": 1000000,
+   "stage": "later",
+   "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+   ],
+   "cap": 1000000,
+   "settings_from": "fixed"
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "cem",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "cem",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "cem_on_rule",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "cem_on_rule",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "mppi",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "mppi",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "mppi_on_rule",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "mppi_on_rule",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "sysid_mpc",
+   "obs": "sensors",
+   "budget": 100000
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "sysid_mpc",
+   "obs": "sensors",
+   "budget": 100000
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "sysid_mpc",
+   "obs": "sensors",
+   "budget": 100000
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "sysid_mpc",
+   "obs": "sensors",
+   "budget": 100000
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "twin_residual",
+   "obs": "sensors",
+   "budget": 100000
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "twin_residual",
+   "obs": "sensors",
+   "budget": 100000
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "twin_residual",
+   "obs": "sensors",
+   "budget": 100000
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "twin_residual",
+   "obs": "sensors",
+   "budget": 100000
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo_dr_on_rule",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo_dr_on_rule_20m",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo_dr_on_rule",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo_dr_on_rule_20m",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo_dr_on_rule",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ppo_dr_on_rule_20m",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "shac_on_rule",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "shac_on_rule_20m",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "shac_on_rule",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "shac_on_rule_20m",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "shac_on_rule",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "shac_on_rule_20m",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "sac_on_twin_mpc",
+   "obs": "sensors",
+   "budget": 100000
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ppo_on_rule_over_cap",
+   "obs": "sensors",
+   "budget": 100000
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ppo_recurrent_on_rule",
+   "obs": "sensors",
+   "budget": 100000
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "mbpo_on_rule",
+   "obs": "sensors",
+   "budget": 100000
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "dreamer_on_rule",
+   "obs": "sensors",
+   "budget": 100000
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "pets_on_rule",
+   "obs": "sensors",
+   "budget": 100000
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "tdmpc2_on_rule",
+   "obs": "sensors",
+   "budget": 100000
+  },
+  {
+   "env": "battery-fastcharge-v1",
+   "policy": "lqr",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "grad_mpc",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "ilqr",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "grad_mpc",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "loon-balloon-v2",
+   "policy": "oracle_mpc",
+   "obs": "full",
+   "budget": 0
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "ilqr",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "grad_mpc",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "rocket-landing-v1",
+   "policy": "oracle_mpc",
+   "obs": "full",
+   "budget": 0
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ilqr",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "grad_mpc",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "oracle_mpc",
+   "obs": "full",
+   "budget": 0
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "ilqr",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "tokamak-v2",
+   "policy": "oracle_mpc",
+   "obs": "full",
+   "budget": 0
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "shac_on_lqg_20m",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "ppo_on_twin_mpc",
+   "obs": "belief",
+   "budget": 100000
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "sac_on_twin_mpc",
+   "obs": "belief",
+   "budget": 100000
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "residual_on_twin_mpc",
+   "obs": "belief",
+   "budget": 100000
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "shac_on_twin_mpc_20m",
+   "obs": "belief",
+   "budget": 0
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "cem",
+   "obs": "sensors",
+   "budget": 0
+  },
+  {
+   "env": "adaptive-optics-v1",
+   "policy": "mppi",
+   "obs": "sensors",
+   "budget": 0
+  }
+ ]
+}

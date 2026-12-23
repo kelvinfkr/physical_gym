@@ -46,6 +46,7 @@ from .action_codec import BoxCodec
 from .networks import RunningNormState, adam_init, adam_update, rms_init, rms_normalize, rms_update
 from .replay import check_replay, replay_add, replay_get, replay_get_n, replay_init, replay_lost
 from .sac import _mlp, _mlp_init, critic
+from .schedule import UpdateSchedule, random_rounds
 from .spaces_util import ObsFlattener
 
 
@@ -54,7 +55,7 @@ class TD3Config:
     """Settings of the trainer."""
     total_steps: int = 100_000
     num_envs: int = 1
-    grad_steps: int = 1              # critic updates per environment step
+    grad_steps: float = 1  # critic updates per environment step; below 1: one update for several steps, at least one per round of the environments
     policy_delay: int = 2
     batch_size: int = 256
     buffer_size: int = 1_000_000
@@ -123,18 +124,21 @@ def train_td3(env: Env, params, cfg: TD3Config, seeds: Sequence[int] | jax.Array
     policy_params, log)``; the leaves of ``policy_params`` have a leading axis of ``len(seeds)``.
     ``log["env_steps"]`` is the number of environment steps of ONE run."""
     n = int(cfg.num_envs)
-    iters = max(1, int(cfg.total_steps) // n)
+    if cfg.total_steps < n:
+        raise ValueError(f"budget of {cfg.total_steps} steps is less than one step of {n} environments")
+    iters = int(cfg.total_steps) // n
     steps = iters * n
     start = min(1000, steps // 10) if cfg.start_steps is None else int(cfg.start_steps)
-    start_iters = max(1, start // n)
+    start_iters = random_rounds(start, n)
     cap = max(1, min(int(cfg.buffer_size), steps) // n) * n
     flat, codec = ObsFlattener(env.observation_space(params)), BoxCodec(env.action_space(params))
     venv = VecEnv(AutoReset(env, no_grad_reset=costly_reset(env)), n)
     od, ad = flat.dim, codec.dim
-    n_updates = max(1, n * int(cfg.grad_steps))
+    sched = UpdateSchedule(n, cfg.grad_steps)
+    n_updates = sched.most
     ov = list(overrides) if overrides is not None else [{}] * len(seeds)
     n_max = max(int(o.get("n_step", cfg.n_step)) for o in ov)      # 1: the usual target, same program as without the option
-    first_policy = int(cfg.policy_start) // n * n_updates          # in critic updates
+    first_policy = int(sched.before(int(cfg.policy_start) // n))          # in critic updates
 
     def one_run(key, hyper):
         k_net, k_env, k_loop = jax.random.split(key, 3)
@@ -172,7 +176,7 @@ def train_td3(env: Env, params, cfg: TD3Config, seeds: Sequence[int] | jax.Array
                 soft = lambda t, x: jax.tree.map(lambda u, v: (1 - hyper["tau"]) * u + hyper["tau"] * v, t, x)
                 return actor, op, soft(nets.actor_target, actor), soft(nets.q_target, q)
 
-            actor, op, a_t, q_t = jax.lax.cond((i % cfg.policy_delay == 0) & (i >= first_policy), delayed,
+            actor, op, a_t, q_t = jax.lax.cond((oq.step % cfg.policy_delay == 0) & (i >= first_policy), delayed,
                                                lambda _: (nets.actor, opt[0], nets.actor_target, nets.q_target), None)
             return (Nets(actor, q, a_t, q_t), (op, oq), buf, size, rms, r2), lq
 
@@ -193,9 +197,13 @@ def train_td3(env: Env, params, cfg: TD3Config, seeds: Sequence[int] | jax.Array
             size = jnp.minimum((t + 1) * n, cap)
 
             def learn(c):
-                (nets, opt, *_), lq = jax.lax.scan(update, c, (jax.random.split(k_upd, n_updates),
-                                                               t * n_updates + jnp.arange(n_updates)))
-                return nets, opt, jnp.mean(lq)
+                inp = jax.random.split(k_upd, n_updates), sched.before(t) + jnp.arange(n_updates)
+                if sched.whole:
+                    (nets, opt, *_), lq = jax.lax.scan(update, c, inp)
+                    return nets, opt, jnp.mean(lq)
+                due = sched.after(t)
+                (nets, opt, *_), lq = jax.lax.scan(lambda c, x: jax.lax.cond(x[0] < due, update, lambda c, k: (c, jnp.float32(0)), c, x[1]), c, (jnp.arange(n_updates), inp))
+                return nets, opt, jnp.sum(lq) / due
 
             nets, opt, lq = jax.lax.cond(t + 1 >= start_iters, learn, lambda c: (c[0], c[1], jnp.float32(0)),
                                          (nets, opt, buf, size, rms, r2))
@@ -220,5 +228,5 @@ def train_td3(env: Env, params, cfg: TD3Config, seeds: Sequence[int] | jax.Array
     for i in range(len(seeds)):
         t, e = np.nonzero(done[i])
         episodes.append({"env_step": ((t + 1) * n).tolist(), "return": ret[i][t, e].astype(float).tolist()})
-    return make_policy(env, params, cfg), pp, {"env_steps": steps, "start_steps": start_iters * n, "wall_s": wall,
+    return make_policy(env, params, cfg), pp, {"env_steps": steps, "start_steps": start_iters * n, "updates": sched.total(start_iters, iters), "wall_s": wall,
                                                "episodes": episodes, "nets": nets, "q_loss": lq}

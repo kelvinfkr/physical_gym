@@ -13,6 +13,7 @@ import jax.numpy as jnp
 
 from ..train.sac import SACConfig as Config
 from ..train.sac import actor_dist, squashed_sample, train_sac
+from ..train.action_codec import BoxCodec
 from ..train.networks import rms_normalize
 from ..device import full_precision
 
@@ -34,9 +35,12 @@ def train(pair, cfg: Config, key, budget: int):
 
 def make_act(pair, cfg: Config, deterministic: bool = True):
     """Mean action; ``deterministic=False`` samples from the policy."""
+    codec = BoxCodec(pair.plant.action_space())
+    out = codec.decode if codec.discrete else lambda a: a            # bins, as in training
+
     def act(pp, obs, key):
         o = rms_normalize(pp.obs_rms, obs) if cfg.norm_obs else obs
         mean, log_std = actor_dist(pp.actor, o)
-        return jnp.tanh(mean) if deterministic else squashed_sample(mean, log_std, jax.random.normal(key, mean.shape))[0]
+        return out(jnp.tanh(mean) if deterministic else squashed_sample(mean, log_std, jax.random.normal(key, mean.shape))[0])
 
     return act, None

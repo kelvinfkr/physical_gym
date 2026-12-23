@@ -14,7 +14,9 @@ import physical_gym as pg
 from physical_gym.agents import ALGOS
 from physical_gym.core.rollout import Policy
 from physical_gym.correction import plain, wrap
-from physical_gym.mbrl import make_pair, ppo_recurrent
+from physical_gym.envs import LearnerHooks
+from physical_gym.mbrl import PrivilegedAccessError, make_pair, ppo_recurrent
+from physical_gym.mbrl.planners import encode_action
 from physical_gym.mbrl.train import algorithms, load_algo, main
 from physical_gym.train.networks import DenseParams
 from physical_gym.train.td3 import Nets, td3_target
@@ -111,24 +113,64 @@ def test_a_correction_of_zero_is_the_controller_itself(env):
     np.testing.assert_allclose(pg.evaluate(env, flat, seed=3, episodes=4, max_steps=40)["returns"], alone, rtol=1e-4)
 
 
+def _play(env, policy, theta, steps=30):
+    """(rewards, actions) of one episode, drawn with the same keys for every policy."""
+    def body(c, t):
+        state, o, mem, first = c
+        a, mem = policy.apply(theta, mem, jax.tree.map(lambda x: x[None], o), first[None], jax.random.fold_in(KEY, t))
+        state, o, r, _, _ = env.step(state, a[0], jax.random.fold_in(KEY, 100 + t))
+        return (state, o, mem, jnp.bool_(False)), (r, a[0])
+    state, o = env.reset(KEY)
+    return jax.lax.scan(body, (state, o, policy.init_carry(1), jnp.bool_(True)), jnp.arange(steps))[1]
+
+
+def _numbers(o):
+    return jnp.concatenate([jnp.ravel(x).astype(jnp.float32) for x in jax.tree.leaves(o)])
+
+
+HOOKS = {"none": LearnerHooks(),
+         "view": LearnerHooks(view=lambda o: jnp.tanh(_numbers(o))[:2]),
+         "action": LearnerHooks(action=lambda u, o: jnp.where(jnp.sum(jnp.tanh(_numbers(o))) > 0.5, -u, 0.5 * u))}
+
+
+@pytest.mark.parametrize("hooks, on", [("none", True), ("view", True), ("view", False), ("action", False)])
 @pytest.mark.parametrize("obs", [None, "belief"])
-def test_the_policy_comes_back_out_of_the_wrapper_unchanged(obs):
+def test_the_policy_comes_back_out_of_the_wrapper_unchanged(obs, hooks, on):
     """A policy on the wrapped plant and its translation for the bare plant play the same episode."""
     pair = make_pair(ENV) if obs is None else make_pair(ENV, obs_level=obs)
-    inside = wrap(pair, pg.baselines(ENV)["rule"], scale=0.3, stack=3, reward_shift=0.5).plant
+    inside = wrap(pair, pg.baselines(ENV)["rule"] if on else None, scale=0.3, stack=3, reward_shift=0.5, hooks=HOOKS[hooks]).plant
     w = 0.01 * jax.random.normal(KEY, (inside.observation_space().shape[0], pair.plant.act_dim))
     policy = Policy(lambda theta, c, o, first, key: (jnp.tanh(o @ theta), c), lambda n: ())
-    translated = plain(inside, policy)
+    np.testing.assert_allclose(_play(inside, policy, w)[0] + 0.5, _play(pair.plant, plain(inside, policy), w)[0], rtol=1e-4, atol=1e-4)
 
-    def play(env, pol):
-        def body(c, t):
-            state, o, mem, first = c
-            a, mem = pol.apply(w, mem, jax.tree.map(lambda x: x[None], o), first[None], jax.random.fold_in(KEY, t))
-            state, o, r, _, _ = env.step(state, a[0], jax.random.fold_in(KEY, 100 + t))
-            return (state, o, mem, jnp.bool_(False)), r
-        state, o = env.reset(KEY)
-        return jax.lax.scan(body, (state, o, pol.init_carry(1), jnp.bool_(True)), jnp.arange(30))[1]
-    np.testing.assert_allclose(play(inside, policy) + 0.5, play(pair.plant, translated), rtol=1e-4, atol=1e-4)
+
+def test_a_learner_sees_the_view_and_acts_through_the_map():
+    pair, u = make_pair(ENV), jnp.array([0.4])
+    _, o = pair.plant.reset(KEY)
+    assert wrap(pair, None, hooks=HOOKS["none"]) is pair
+    np.testing.assert_allclose(wrap(pair, None, hooks=HOOKS["view"]).plant.reset(KEY)[1], HOOKS["view"].view(o))
+    mapped = wrap(pair, None, hooks=HOOKS["action"]).plant
+    r = mapped.step(mapped.reset(KEY)[0], u, KEY)[2]
+    s, _ = pair.plant.reset(KEY)
+    np.testing.assert_allclose(r, pair.plant.step(s, HOOKS["action"].action(u, o), KEY)[2], rtol=1e-6)
+
+
+def test_a_controller_with_a_filter_hears_which_action_was_taken():
+    """The memory of this controller is the last action it was told of. Its own proposal is always 0.2 in the units of the learner."""
+    pair = make_pair(ENV)
+    own = pair.twin.decode(jnp.array([0.2]))
+    controller = Policy(lambda theta, c, o, first, key: (jax.tree.map(lambda x: x[None], own), c), lambda n: jnp.zeros((n, 1)))
+    hooks = LearnerHooks(executed=lambda memory, action: jnp.ravel(encode_action(pair.twin, action)))
+    inside = wrap(pair, controller, scale=0.3, hooks=hooks).plant
+    state, _ = inside.reset(KEY)
+    state = inside.step(state, jnp.array([1.0]), KEY)[0]
+    memory = [x for x in jax.tree.leaves(state[3])]
+    np.testing.assert_allclose(memory[0], [[0.5]], rtol=1e-5)
+    constant = Policy(lambda theta, c, o, first, key: (jnp.ones((len(first), 1)), c), lambda n: ())
+    back = plain(inside, constant)
+    a, carry = back.apply(None, back.init_carry(2), jax.tree.map(lambda x: jnp.stack([x, x]), pair.plant.reset(KEY)[1]), jnp.ones(2, bool), KEY)
+    np.testing.assert_allclose(a, [[0.5], [0.5]], rtol=1e-5)
+    np.testing.assert_allclose(jnp.ravel(carry[1]), [0.5, 0.5], rtol=1e-5)
 
 
 @pytest.mark.parametrize("algo", ["sac", "shac"])
@@ -154,10 +196,29 @@ def test_learn_on_the_lqg_controller():
 def test_planners_need_no_training(env, on, algo):
     kw = {} if on is None else {"on": on, "scale": 0.1}
     policy, log = pg.learn(env, algo, horizon=2, samples=16, iterations=1, particles=2, **({"elites": 4} if algo == "cem" else {}), **kw)
-    assert log["plant_steps"] == log["twin_steps"] == 0 and log["twin_steps_per_decision"] == 64
+    scored = 16 if algo == "mppi" else 16 + 1 + 1 + (on is not None)        # iCEM also scores a kept elite, the mean, and the controller itself
+    assert log["plant_steps"] == log["twin_steps"] == 0 and log["twin_steps_per_decision"] == scored * 2 * 2
     assert np.isfinite(pg.evaluate(env, policy, seed=1, episodes=2, max_steps=10)["return_mean"])
     with pytest.raises(ValueError, match="learns nothing"):
         pg.learn(env, algo, steps=100)
+
+
+def test_the_wrapper_opens_no_way_to_the_state_of_the_plant():
+    """The critic of an asymmetric PPO asks for `privileged`: frames and a controller around the plant must not make it answer."""
+    pair = make_pair(ENV)
+    inside = wrap(pair, pg.baselines(ENV)["rule"], stack=2)
+    state, _ = inside.plant.reset(KEY)
+    with pytest.raises(PrivilegedAccessError):
+        inside.plant.privileged(state, ())
+    params = pair.twin.default_params()
+    assert set(inside.twin.privileged(inside.twin.reset(KEY, params)[0], params)) == {"level", "inflow", "z", "leak"}
+    with pytest.raises(PrivilegedAccessError):
+        pg.learn(ENV, "ppo", steps=256, stack=2, asymmetric=True, num_envs=8, num_steps=32, num_minibatches=1, num_epochs=1)
+
+
+def test_episode_curves_of_the_off_policy_learners_are_returned():
+    _, log = pg.learn(ENV, "sac", steps=600, **OFF)
+    assert "train_episode_return" in log["curves"]
 
 
 def test_ppo_in_the_twin_spends_no_plant_step():
@@ -177,3 +238,50 @@ def test_the_discount_reaches_the_learner(algo, monkeypatch):
         assert log["gamma"] == gamma
         return jnp.concatenate([jnp.ravel(x) for x in jax.tree.leaves(policy.apply(None, policy.init_carry(1), obs, jnp.ones(1, bool), KEY)[0])])
     assert not np.allclose(action(0.0), action(0.99), atol=1e-7)
+
+
+def test_stacked_plant_stays_sealed():
+    from physical_gym.core.wrappers import WithPrivileged
+    env = WithPrivileged(wrap(make_pair(ENV), None, stack=2).plant)
+    with pytest.raises(PrivilegedAccessError):
+        env.privileged_of(env.reset(KEY, ())[0], ())
+
+
+@pytest.mark.parametrize("algo", ["sac", "td3", "mbpo", "shac"])
+def test_no_forced_first_update(algo):
+    with pytest.raises(ValueError, match="steps|budget"):
+        pg.learn(ENV, algo, steps=1, num_envs=2)
+
+
+def test_ppo_stays_within_a_small_budget():
+    size = dict(num_envs=4, num_minibatches=1, num_epochs=1)
+    assert pg.learn(ENV, "ppo", steps=30, num_steps=4, **size)[1]["plant_steps"] == 16
+    with pytest.raises(ValueError, match="less than one rollout"):
+        pg.learn(ENV, "ppo", steps=16, num_steps=8, **size)
+
+
+@pytest.fixture(scope="module")
+def neural_model():
+    from examples import physics_pendulum as demo
+    return demo.fit(iterations=4, batch=8)[0]
+
+
+@pytest.fixture
+def neural_task(neural_model, temporary_registrations):
+    name = "LearnerSmokePendulum-v1"
+    neural_model.register(name)
+    return name
+
+
+@pytest.mark.parametrize("algo", sorted(SMALL))
+def test_other_learners_accept_a_network_by_name(neural_task, algo):
+    steps = STEPS.get(algo, 96)
+    policy, log = pg.learn(neural_task, algo, seed=405, steps=steps, **SMALL[algo])
+    assert log["plant_steps"] == log["twin_steps"] == 0
+    assert 0 < log["surrogate_steps"] <= steps
+    if algo in ("sac", "td3"):
+        assert "train_episode_end_steps" in log["curves"]
+    if algo == "mbpo":
+        assert log["model_steps"] > 0
+    score = pg.evaluate("Pendulum-v1", policy, seed=9003, episodes=2, max_steps=5)
+    assert np.isfinite(score["return_mean"])

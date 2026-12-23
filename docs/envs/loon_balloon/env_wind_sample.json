@@ -1,0 +1,42 @@
+{
+ "boxes": [
+  {
+   "station": "Kenya",
+   "start": "20201103"
+  },
+  {
+   "station": "Congo",
+   "start": "20201106"
+  },
+  {
+   "station": "Indian Ocean",
+   "start": "20201109"
+  },
+  {
+   "station": "Sumatra",
+   "start": "20201117"
+  },
+  {
+   "station": "New Guinea",
+   "start": "20201123"
+  },
+  {
+   "station": "Central Pacific",
+   "start": "20201103"
+  },
+  {
+   "station": "Peru",
+   "start": "20201106"
+  },
+  {
+   "station": "Atlantic",
+   "start": "20201109"
+  }
+ ],
+ "bytes": 1638869,
+ "rms_component_error_of_thinning_ms": {
+  "era5": 0.62129,
+  "gefs_mean": 0.25685
+ },
+ "rms_component_wind_ms": 6.97489
+}

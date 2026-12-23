@@ -13,13 +13,14 @@ References (equation, algorithm and table numbers of the arXiv versions):
   environment steps per epoch, M = 400 rollouts per step, G = 20-40 updates per step.
 * K. Chua, R. Calandra, R. McAllister, S. Levine, "Deep Reinforcement Learning in a Handful of
   Trials using Probabilistic Dynamics Models", NeurIPS 2018 (arXiv:1805.12114): each member
-  outputs a diagonal Gaussian, is trained by negative log-likelihood on its own bootstrap sample,
-  and has learned soft bounds on the log-variance.
+  outputs a diagonal Gaussian, is trained by negative log-likelihood and has learned soft bounds on the log-variance.
 * T. Haarnoja et al., "Soft Actor-Critic Algorithms and Applications" (arXiv:1812.05905): the
   policy optimiser (twin Q-functions, tanh-Gaussian actor, automatic temperature with target
   entropy -dim(A)).
 
 What differs from the papers (all of it is reported with the results):
+* no bootstrap data sets: every member draws its own independent minibatches from all plant data. In Chua et al. each member has a fixed
+  data set, resampled with replacement; here the members differ by initial weights and by the order of the minibatches only;
 * the model is trained for a fixed number of gradient steps per epoch (no hold-out early stopping),
   so that the whole run is one jit-compiled program;
 * episode termination is not known to the learner: the model has a termination head (logistic)
@@ -42,6 +43,7 @@ from .buffer import Buffer, buffer_add, buffer_init, buffer_sample, buffer_valid
 from .common import (ObsFlattener, all_finite, check_nonfinite, keep_if, adam_init, adam_update, mlp_apply, mlp_init, rms_init, rms_normalize,
                      rms_update, scan_with_checkpoints)
 from .plant import VecPlant
+from ..train.sac import squashed_sample
 from ..device import full_precision
 
 
@@ -51,8 +53,8 @@ class MBPOConfig:
     num_envs: int = 1                 # plants stepped in parallel
     epoch_steps: int = 1000           # E: plant steps between model fits
     init_random_steps: int = 5000     # uniform-random warm-up (shortened for small budgets)
-    rollouts_per_step: int = 400      # M
-    updates_per_step: int = 20        # G
+    rollouts_per_step: int = 400      # M, per plant step: ``num_envs`` times as many per vector step
+    updates_per_step: int = 20        # G, per plant step: ``num_envs`` times as many per vector step
     rollout_schedule: tuple = (1, 1, 0, 1)   # (k_min, k_max, epoch_a, epoch_b), linear in between
     real_ratio: float = 0.05
     ensemble: int = 7                 # B
@@ -126,11 +128,7 @@ def actor_sample(actor: ActorParams, obs, key):
     out = mlp_apply(actor.net, rms_normalize(actor.obs_rms, obs), jax.nn.relu)
     mean, log_std = jnp.split(out, 2, axis=-1)
     log_std = jnp.clip(log_std, -5.0, 2.0)
-    u = mean + jnp.exp(log_std) * jax.random.normal(key, mean.shape)
-    a = jnp.tanh(u)
-    logp = jnp.sum(-0.5 * ((u - mean) / jnp.exp(log_std)) ** 2 - log_std - 0.9189385332
-                   - jnp.log(1.0 - a**2 + 1e-6), axis=-1)
-    return a, logp
+    return squashed_sample(mean, log_std, jax.random.normal(key, mean.shape))
 
 
 def actor_act(actor: ActorParams, obs, key, deterministic: bool = False):
@@ -215,7 +213,7 @@ def model_predict(model: Model, obs, act, key):
 
 def model_fit(model: Model, opt, d_env: Buffer, key, cfg: MBPOConfig):
     """Refresh the normalisers from the data, then ``model_train_steps`` likelihood steps; every
-    member sees its own bootstrap minibatches."""
+    member draws its own minibatches from all the data (no bootstrap data sets)."""
     w = buffer_valid(d_env).astype(jnp.float32)[:, None]
     nv = jnp.maximum(jnp.sum(w), 1.0)
     data = d_env.data
@@ -259,14 +257,20 @@ def model_fit(model: Model, opt, d_env: Buffer, key, cfg: MBPOConfig):
 # ---- training loop -----------------------------------------------------------------------------
 def plan(cfg: MBPOConfig, budget: int) -> dict:
     """Static schedule for a plant-step budget. Small budgets shorten the epoch (at least 8 model
-    fits per run) and the random warm-up (at most a tenth of the budget)."""
+    fits per run) and the random warm-up (at most a tenth of the budget). With a model the warm-up lasts at least
+    one epoch: the model is first fitted at the start of the second epoch, and before that there is no model data
+    for the policy to learn from."""
     n = cfg.num_envs
     iters = budget // n
     epoch_iters = max(1, min(cfg.epoch_steps, max(budget // 8, n)) // n)
     epochs = max(1, iters // epoch_iters)
     ckpt = max(1, min(cfg.num_checkpoints, epochs))
-    epochs -= epochs % ckpt
+    ckpt = max(c for c in range(1, ckpt + 1) if epochs % c == 0)       # equal blocks, without giving up an epoch
     warm = min(cfg.init_random_steps, budget // 10) // n
+    if not cfg.model_free:
+        if epochs < 2:
+            raise ValueError("budget too small: the model is fitted for the first time after one epoch")
+        warm = max(warm, epoch_iters)
     return {"iters": epochs * epoch_iters, "epoch_iters": epoch_iters, "epochs": epochs,
             "num_checkpoints": ckpt, "warmup_iters": warm, "real_steps": epochs * epoch_iters * n}
 
@@ -280,9 +284,9 @@ def make_train(pair, cfg: MBPOConfig, budget: int, real: Any = None):
     pl = plan(cfg, budget)
     k_min, k_max, ep_a, ep_b = cfg.rollout_schedule
     use_model = not cfg.model_free
-    g_updates = 1 if cfg.model_free else cfg.updates_per_step
+    g_updates = n * (1 if cfg.model_free else cfg.updates_per_step)
     n_real = cfg.batch if cfg.model_free else max(1, int(round(cfg.batch * cfg.real_ratio)))
-    m_roll = cfg.rollouts_per_step
+    m_roll = n * cfg.rollouts_per_step
 
     def init(key):
         ks = jax.random.split(key, 6)
@@ -317,7 +321,8 @@ def make_train(pair, cfg: MBPOConfig, budget: int, real: Any = None):
         d_env = buffer_add(st.d_env, tr)
         sac = st.sac._replace(actor=st.sac.actor._replace(obs_rms=rms_update(st.sac.actor.obs_rms, st.obs)))
         d_model, model_steps = st.d_model, st.model_steps
-        # 2. branched model rollouts (Algorithm 2)
+        # 2. branched model rollouts (Algorithm 2), from the first fit on
+        fitted = it >= pl["epoch_iters"]
         if use_model:
             start = buffer_sample(d_env, k_roll, m_roll).obs
 
@@ -327,7 +332,7 @@ def make_train(pair, cfg: MBPOConfig, budget: int, real: Any = None):
                 ka, kp = jax.random.split(k)
                 a = actor_act(sac.actor, o, ka)
                 o2, rew, term = model_predict(st.model, o, a, kp)
-                ok = alive & (j < k_now) & jnp.all(jnp.isfinite(o2), -1) & jnp.isfinite(rew)
+                ok = alive & fitted & (j < k_now) & jnp.all(jnp.isfinite(o2), -1) & jnp.isfinite(rew)
                 dm = buffer_add(dm, Transition(o, a, rew, o2, term.astype(jnp.float32)), ok)
                 return (o2, ok & ~term, dm, cnt + jnp.sum(ok)), None
 
@@ -348,6 +353,8 @@ def make_train(pair, cfg: MBPOConfig, budget: int, real: Any = None):
 
         (sac_new, opt_new), m = jax.lax.scan(upd, (sac, st.opt), jax.random.split(k_upd, g_updates))
         learn = it >= pl["warmup_iters"]
+        if use_model and n_real < cfg.batch:
+            learn = learn & (d_model.size > 0)      # every rollout so far may have been non-finite
         sac, opt = jax.tree.map(lambda a, b: jnp.where(learn, a, b), (sac_new, opt_new), (sac, st.opt))
         metrics = {"q_loss": m["q_loss"][-1], "step_reward": jnp.mean(r), "alpha": jnp.exp(sac.log_alpha),
                    "policy_updates_skipped": jnp.where(learn, jnp.sum(~m["finite"]), 0),
@@ -361,6 +368,7 @@ def make_train(pair, cfg: MBPOConfig, budget: int, real: Any = None):
         if use_model:
             model, opt_model, (mse, fit_bad) = model_fit(st.model, st.opt_model, st.d_env, k_fit, cfg)
             has = st.d_env.size > 0      # before the first plant data exists there is nothing to fit
+            fit_bad = jnp.where(has, fit_bad, 0)
             model, opt_model = jax.tree.map(lambda a, b: jnp.where(has, a, b), (model, opt_model),
                                             (st.model, st.opt_model))
             st = st._replace(model=model, opt_model=opt_model)
@@ -382,6 +390,12 @@ def make_train(pair, cfg: MBPOConfig, budget: int, real: Any = None):
     return run, pl
 
 
+def check_model_fit(cfg: MBPOConfig, pl: dict, skipped) -> dict:
+    """``skipped``: [epoch] model updates dropped because of a non-finite gradient. The fit of the first epoch has no data, is discarded
+    and does not count. Raises above ``max_nonfinite_fraction``."""
+    return check_nonfinite("MBPO model fit", np.sum(np.asarray(skipped)), (pl["epochs"] - 1) * cfg.model_train_steps, cfg.max_nonfinite_fraction)
+
+
 @full_precision
 def train_mbpo(pair, cfg: MBPOConfig, key, budget: int, real: Any = None):
     """One jit-compiled run. ``real`` defaults to ``VecPlant(pair.plant, cfg.num_envs)``; tests pass a
@@ -396,14 +410,12 @@ def train_mbpo(pair, cfg: MBPOConfig, key, budget: int, real: Any = None):
     per_ckpt = pl["epochs"] // pl["num_checkpoints"] * pl["epoch_iters"] * n
     usage = {"real_steps": counted, "model_steps": int(model_steps), "num_checkpoints": pl["num_checkpoints"],
              "checkpoint_real_steps": [(c + 1) * per_ckpt for c in range(pl["num_checkpoints"])],
-             "plan": pl, "final_plant_state": plant_state}
+             "plan": pl, "final_plant_state": plant_state, "reward_scale": float(pair.reward_scale)}
     usage["nonfinite_updates"] = check_nonfinite("MBPO policy and value gradients",
                                                  np.sum(np.asarray(metrics["policy_updates_skipped"])),
                                                  np.sum(np.asarray(metrics["policy_updates"])), cfg.max_nonfinite_fraction)
-    if "model_updates_skipped" in metrics:
-        usage["nonfinite_model_updates"] = check_nonfinite(
-            "MBPO model fit", np.sum(np.asarray(metrics["model_updates_skipped"])),
-            np.asarray(metrics["model_updates_skipped"]).size * cfg.model_train_steps, cfg.max_nonfinite_fraction)
+    if not cfg.model_free:
+        usage["nonfinite_model_updates"] = check_model_fit(cfg, pl, metrics["model_updates_skipped"])
     return actor, snaps, metrics, usage
 
 

@@ -158,3 +158,47 @@ def test_action_wrappers():
     v = RescaleAction(make_vec("Pendulum-v1", 3)[0])
     a = v.sample_action(KEY, params)
     assert a.shape == (3, 1) and bool(v.action_space(params).contains(a))
+
+
+class _Scripted:
+    """Two parallel copies of a stream of unit rewards whose second step terminates the episode."""
+
+    def __init__(self, mode):
+        self.autoreset_mode, self.batch_shape, self.num_envs = mode, (2,), 2
+        # next-step autoreset spends one step, with no reward, on the reset
+        self.reward = (1.0, 1.0, 1.0) if mode == "same_step" else (1.0, 1.0, 0.0, 1.0)
+
+    def reset(self, key, params=None):
+        return jnp.zeros((2, 1)), jnp.int32(0)
+
+    def step(self, key, state, action, params=None):
+        r = jnp.full((2,), jnp.asarray(self.reward)[state], jnp.float32)
+        end = jnp.full((2,), state == 1)
+        return jnp.zeros((2, 1)), state + 1, r, end, jnp.zeros((2,), bool), {}
+
+
+@pytest.mark.parametrize("mode", ["same_step", "next_step"])
+def test_episodic_reward_normalisation_keeps_the_terminal_step_and_starts_each_episode_from_zero(mode):
+    """Discount 0.5: the discounted sums seen are 1, 1.5 (the terminal step) and, in the new episode, 1."""
+    env = NormalizeReward(_Scripted(mode), gamma=0.5, episodic=True)
+    _, s = env.reset(KEY)
+    seen, variances = [], []
+    for _ in env.env.reward:
+        s = env.step(KEY, s, jnp.zeros((2, 1)))[1]
+        variances.append(float(s.rms.var))
+        seen.append(float(s.rms.count))
+    after_end = 1 if mode == "same_step" else 2
+    np.testing.assert_allclose(variances[1], np.var([1.0, 1.5]), rtol=1e-3)
+    np.testing.assert_allclose(variances[-1], np.var([1.0, 1.5, 1.0]), rtol=1e-3)
+    np.testing.assert_allclose(seen[-1], 6.0, rtol=1e-3)            # two copies, three steps that pay
+    assert float(s.accumulated_reward[0]) == 1.0 and after_end < len(seen)
+
+
+@pytest.mark.parametrize("mode", ["same_step", "next_step"])
+def test_default_reward_normalisation_is_gymnasiums_and_is_not_the_return_of_an_episode(mode):
+    """The default copies Gymnasium: a termination drops the sum before the terminal reward is added."""
+    env = NormalizeReward(_Scripted(mode), gamma=0.5)
+    _, s = env.reset(KEY)
+    for _ in range(2):
+        s = env.step(KEY, s, jnp.zeros((2, 1)))[1]
+    np.testing.assert_allclose(float(s.rms.var), 0.0, atol=1e-3)     # sums seen: 1 and 1, not 1 and 1.5

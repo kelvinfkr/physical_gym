@@ -9,10 +9,11 @@
     pair.mismatch      # registered list of differences between plant and twin
     pair.violations    # referee: full info -> {name: bool}
 
-Every environment of the package has a pair; `register_pair` adds your own.
+Every environment has a pair, those added with `register_env` too; `register_pair` is for a task without an environment of that kind.
 """
 from __future__ import annotations
 
+import copy
 from typing import Any, Callable, NamedTuple
 
 import jax.numpy as jnp
@@ -46,18 +47,27 @@ def register_pair(name: str, factory: Callable[..., Pair]) -> None:
 
 def make_pair(name: str, **kw) -> Pair:
     """The pair registered under `name`; options go to its factory."""
+    return pair_factory(name)(**kw)
+
+
+def pair_factory(name: str) -> Callable[..., Pair]:
+    """What `make_pair` calls."""
+    if name not in _PAIRS:
+        _register_environments()
     if name not in _PAIRS:
         raise KeyError(f"no plant/twin pair for {name!r}; available: {sorted(_PAIRS)}")
-    return _PAIRS[name](**kw)
+    return _PAIRS[name]
 
 
 def available() -> list[str]:
     """Names of all pairs."""
+    _register_environments()
     return sorted(_PAIRS)
 
 
 # ---- environments of the package ---------------------------------------------------------------
-REWARD_SCALE = {"Pendulum-v1": 0.1, "adaptive-optics-v1": 0.1, "adaptive-optics-modal14-v1": 0.1}
+REWARD_SCALE = {"Pendulum-v1": 0.1, "adaptive-optics-v1": 0.1, "adaptive-optics-modal14-v1": 0.1,
+                "rocket-landing-v1": 0.1, "tokamak-v2": 0.01, "tokamak-lsn-v2": 0.01}
 
 
 def _registered_pair(name: str, obs_level: str | None = None, **kw) -> Pair:
@@ -65,7 +75,10 @@ def _registered_pair(name: str, obs_level: str | None = None, **kw) -> Pair:
 
     obs_level: None, the default of the environment; "sensors"; or "belief", the readings plus the state that the
     estimator of the environment, built from the twin, reconstructs from them (options as in ``assim.make``)."""
-    from ..envs import FULLY_OBSERVED, episode_steps, mismatch, training_twin, twin_name
+    from ..envs import FULLY_OBSERVED, episode_steps, mismatch, twin_name
+
+    if "role" in kw:
+        raise ValueError("the pair sets the roles of plant and twin: leave out role")
 
     def build(which, **options):
         if obs_level in (None, "sensors", "sensors_ideal", "full"):
@@ -74,26 +87,23 @@ def _registered_pair(name: str, obs_level: str | None = None, **kw) -> Pair:
         return with_estimator(which, obs=obs_level, **options)
 
     plant, twin = build(name, **kw), build(twin_name(name), **kw)
-    smooth = build(twin_name(name), **{**kw, **training_twin(name)})     # model used for learning
     sealed = Plant(ContinuousAction(plant), plant.sample_params, allow_oracle=name in FULLY_OBSERVED)
-    return Pair(name, sealed, ContinuousAction(smooth), twin.sample_params, mismatch(name),
+    return Pair(name, sealed, ContinuousAction(twin), twin.sample_params, mismatch(name),
                 lambda info: info.get("violations", {}), bool(twin.differentiable),
-                float(getattr(plant, "gamma", 0.99)), episode_steps(plant.default_params()),
+                float(getattr(plant, "gamma", 0.99)), episode_steps(plant),
                 float(getattr(plant, "reward_scale", REWARD_SCALE.get(name, 1.0))))
 
 
 def _register_environments() -> None:
+    """A pair for every environment that has none yet, those of `register_env` included."""
     import functools
 
     from ..envs import FULLY_OBSERVED, PLANTS, RENAMED
 
-    for name in (*PLANTS, *FULLY_OBSERVED):
-        register_pair(name, functools.partial(_registered_pair, name))
-    for old, name in RENAMED.items():
-        register_pair(old, functools.partial(_registered_pair, name))
+    for name, now in (*((n, n) for n in (*PLANTS, *FULLY_OBSERVED)), *RENAMED.items()):
+        if name not in _PAIRS:
+            register_pair(name, functools.partial(_registered_pair, now))
 
-
-_register_environments()
 
 
 # ---- linear-quadratic check problem ----------------------------------------------------------
@@ -107,3 +117,21 @@ def _lq_pair(mismatch: float = 0.0, sigma: float = 0.0) -> Pair:
 
 
 register_pair("lq-v0", _lq_pair)
+
+
+def smooth_costs(env, on: bool):
+    """The same twin, wrappers included, with the smoothed indicator costs of its environment switched on or off (attribute ``smooth``);
+    ``env`` itself where the environment has no such switch. On: only for methods that differentiate the twin. Every other method, and
+    every score, uses the costs of the environment."""
+    if "smooth" in env.__dict__:
+        if env.smooth == on:
+            return env
+        out = copy.copy(env)
+        out.smooth = on
+        return out
+    inner = env.__dict__.get("env")
+    if inner is None or (new := smooth_costs(inner, on)) is inner:
+        return env
+    out = copy.copy(env)
+    out.env = new
+    return out

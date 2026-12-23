@@ -39,7 +39,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from ..core.twin import Estimator, ObsBatch
+from ..core.twin import Estimator, ObsBatch, _split_time_f32, visible
 
 
 @dataclass(frozen=True)
@@ -135,25 +135,29 @@ class TwinModel(NamedTuple):
 
 def dense_records(values, sd, valid, t, delay_s=0.0) -> ObsBatch:
     """ObsBatch for a fixed set of channels read together (sensor_id = position). ``delay_s`` is the time
-    between the measurement and its arrival at ``t`` (scalar or per channel)."""
+    between the measurement and its arrival at ``t`` (scalar or per channel). ``t``: s, or a pair from
+    ``core.twin.split_time`` for a clock whose seconds do not fit in float32."""
     v = jnp.atleast_1d(jnp.asarray(values, jnp.float32))
     m = v.shape[0]
     i = jnp.arange(m, dtype=jnp.int32)
-    t = jnp.broadcast_to(jnp.asarray(t, jnp.float32), (m,))
-    ob = t - jnp.broadcast_to(jnp.asarray(delay_s, jnp.float32), (m,))
+    t, t_lo = (jnp.broadcast_to(x, (m,)) for x in _split_time_f32(t))
+    back = t_lo - jnp.broadcast_to(jnp.asarray(delay_s, jnp.float32), (m,))
+    ob = t + back
+    ob_lo = back - (ob - t)                                                  # what the rounding of ob lost
     ok = jnp.broadcast_to(jnp.asarray(valid, bool), (m,)) & (ob >= 0.0)
-    z = jnp.zeros(m, jnp.float32)
     return ObsBatch(i, i, v, ob, t, jnp.ones(m, jnp.float32),
-                    jnp.broadcast_to(jnp.asarray(sd, jnp.float32), (m,)), ok, z, z)
+                    jnp.broadcast_to(jnp.asarray(sd, jnp.float32), (m,)), ok, ob_lo, t_lo)
 
 
 def usable(b: ObsBatch, t, dt_s: float, max_lag: int, n_sensors: int):
     """Split records into (mask, lag, sensor, value, variance): lag = whole control steps between the
-    measurement and the decision time ``t``. Records that have not arrived, are older than ``max_lag``
-    steps, or are not finite are masked out, with neutral numbers in their place."""
-    lag_s = t - b.observed_at
+    measurement and the decision time ``t`` (s, or a (high, low) pair). Records that have not arrived, were
+    measured after ``t``, are older than ``max_lag`` steps, or are not finite are masked out, with neutral
+    numbers in their place. Arrival is compared exactly, as in ``core.twin.visible``."""
+    hi, lo = _split_time_f32(t)
+    lag_s = (hi - b.observed_at) + (lo - (0.0 if b.observed_at_lo is None else b.observed_at_lo))
     lag = jnp.round(lag_s / dt_s)
-    ok = (b.valid & (b.arrived_at <= t + 1e-3 * dt_s) & (lag >= 0) & (lag <= max_lag)
+    ok = (visible(b, (hi, lo))[0] & (lag_s >= 0) & (lag <= max_lag)
           & (b.sensor_id >= 0) & (b.sensor_id < n_sensors) & jnp.isfinite(b.value)
           & jnp.isfinite(b.observation_error) & (b.observation_error > 0) & (b.quality > 0) & (b.quality <= 1))
     var = jnp.where(ok, b.observation_error**2 / jnp.where(ok, b.quality, 1.0), 1.0)

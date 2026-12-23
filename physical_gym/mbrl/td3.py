@@ -14,6 +14,7 @@ import dataclasses
 
 import jax
 
+from ..train.action_codec import BoxCodec
 from ..train.networks import rms_normalize
 from ..train.td3 import TD3Config as Config
 from ..train.td3 import TRACED, actor_mean, train_td3
@@ -45,7 +46,10 @@ def train(pair, cfg: Config, key, budget: int):
 
 def make_act(pair, cfg: Config):
     """The deterministic policy, without memory."""
+    codec = BoxCodec(pair.plant.action_space())
+    out = codec.decode if codec.discrete else lambda a: a            # bins, as in training
+
     def act(pp, obs, key):
-        return actor_mean(pp.actor, rms_normalize(pp.obs_rms, obs) if cfg.norm_obs else obs)
+        return out(actor_mean(pp.actor, rms_normalize(pp.obs_rms, obs) if cfg.norm_obs else obs))
 
     return act, None

@@ -1,0 +1,81 @@
+{
+ "registered": "2026-12-23, before any policy was run on the confirmation cells",
+ "confirmation_key": 710003,
+ "cells": 1024,
+ "runs": "once, after all settings of twin_mpc and of the filter are frozen in a commit",
+ "comparison": "twin_mpc minus rule (best single profile), paired cell by cell on the same rollout key",
+ "reported": [
+  "cost J, mean and paired difference with 95 % interval",
+  "charges with any violation, each violation separately, paired",
+  "minutes in violation, each separately",
+  "minutes, lithium loss inside the model, worst 5 %"
+ ],
+ "twin_mpc_wins_if": [
+  "the 95 % interval of the paired cost difference is below 0",
+  "the share of charges with any violation is not higher than that of rule",
+  "both hold for every prior in priors_that_must_agree"
+ ],
+ "otherwise": "the page says that the result depends on the prior, or that the MPC does not win",
+ "tuning": "error levels of the filter: likelihood of the readings 40 s ahead on key 710001 (40,960 device steps, readings only; the criterion was chosen on the twin). Planner settings: lowest cost on 256 charges of the twin (key 710001) among settings whose share of charges with plating is not above that of the twin's best single profile. Stage 1: width 0.5, 1, 2, 4 mV x margin -2, -1, 0, 1, 2 mV at 40 s between plans, 8 iterations, 8 members. Stage 2: width 0.5, 1, 2 mV x margin -1, 0, 1 mV x 8, 16 iterations at 12 s between plans, 32 members. The choice is over both stages. Settings are not retuned for the other priors or the wrong temperature law",
+ "priors_that_must_agree": {
+  "default": {
+   "E_D_mean_sd_J_mol": [
+    20000,
+    17000
+   ],
+   "D_n_log_sd": 0.69
+  },
+  "D_n_narrow": {
+   "E_D_mean_sd_J_mol": [
+    20000,
+    17000
+   ],
+   "D_n_log_sd": 0.35
+  },
+  "D_n_wide": {
+   "E_D_mean_sd_J_mol": [
+    20000,
+    17000
+   ],
+   "D_n_log_sd": 1.4
+  },
+  "E_D_20_narrow": {
+   "E_D_mean_sd_J_mol": [
+    20000,
+    10000
+   ],
+   "D_n_log_sd": 0.69
+  },
+  "E_D_40": {
+   "E_D_mean_sd_J_mol": [
+    40000,
+    17000
+   ],
+   "D_n_log_sd": 0.69
+  },
+  "E_D_wide": {
+   "E_D_mean_sd_J_mol": [
+    20000,
+    34000
+   ],
+   "D_n_log_sd": 0.69
+  }
+ },
+ "also_reported": "a filter and planner with the wrong form of the temperature law: only the graphite diffusivity depends on temperature",
+ "amended": "2026-12-23, before any policy was run on the confirmation cells: planner settings are chosen on charges of the twin instead of the device; every row states the device steps used; stage 2 changed from one-at-a-time to a full grid after stage 1 on the twin",
+ "disclosure": "before the amendment the authors had tried 30 planner settings on development cells of the device; those results are not used for the choice, but the authors knew them",
+ "thermal_priors_reported": {
+  "R_cs_centre_1.7": {
+   "R_cs_log_shift": -0.588,
+   "start_profile": "env_profile_twin_v1_shift_R_cs_-0.588.json"
+  },
+  "R_cs_centre_5.4": {
+   "R_cs_log_shift": 0.568,
+   "start_profile": "env_profile_twin_v1_shift_R_cs_0.568.json"
+  }
+ },
+ "amended_2": "2026-12-23, before any policy was run on the confirmation cells: the environment's parameters were fitted again because the core-surface resistance and the heat capacity were outside published values (cellsim/params_env.json); all rules, profiles, error levels and planner settings were chosen again by the procedures above; two rows added that centre the prior of the core-surface resistance at 1.7 and 5.4 K/W instead of the device's 3.06 K/W. They are reported and do not decide whether twin_mpc wins",
+ "amended_3": "2026-12-23, before any policy was run on the confirmation cells, after the default twin_mpc had been run on the development cells (cost 1.09 below rule, but plating in 14.5 % of the charges against 3.7 %): a second setting is added, twin_mpc_cautious. Chosen from the same grid on the twin with a stricter condition: share of charges with plating not above one third of the twin's best single profile. The default setting, its criteria and its priors are unchanged. twin_mpc_cautious is judged by the same two conditions for the default prior and for every prior in priors_that_must_agree, separately from the default, and its device steps include the 158,362 steps of that development run",
+ "amended_4": "2026-12-23, before any policy was run on the confirmation cells: names changed to those used across the environments. What this plan calls rule (best single profile) is now rule_over_cap, because it was tuned with far more than 36 settings; rule_taper is rule_taper_over_cap. rule is a new, weaker rule with three numbers chosen from 36 settings. All criteria stay relative to the best single profile, rule_over_cap",
+ "amended_5": "2026-12-23, before any policy was run on the confirmation cells: twin_mpc_cautious is the main candidate. It wins if its cost is lower than that of rule_over_cap (95 % interval of the paired difference below 0) and its share of charges with plating is not higher than that of rule_over_cap; both are needed, with the default prior. Whether both also hold for each of the other diffusion priors is stated next to it; if not, the page says that the result depends on the prior. twin_mpc is listed with the same two tests. The fitted parameters were changed a last time (results/env_graphite_rate_plan.json) and all tuning was repeated"
+}

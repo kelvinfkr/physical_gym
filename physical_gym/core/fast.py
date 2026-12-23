@@ -18,7 +18,7 @@ from __future__ import annotations
 import jax
 import jax.numpy as jnp
 
-__all__ = ["run_if", "interp", "bracket", "cho_factor_small", "cho_solve_small", "solve_spd_small"]
+__all__ = ["run_if", "map_batched", "interp", "bracket", "cho_factor_small", "cho_solve_small", "solve_spd_small"]
 
 
 def run_if(pred, fn, default=None):
@@ -32,6 +32,22 @@ def run_if(pred, fn, default=None):
     default = jax.lax.stop_gradient(default)
     cast = lambda new: jax.tree.map(lambda n, d: jax.lax.stop_gradient(jnp.asarray(n, jnp.result_type(d))), new, default)
     return jax.lax.while_loop(lambda c: c[0], lambda c: (jnp.zeros_like(c[0]), cast(fn())), (jnp.asarray(pred, bool), default))[1]
+
+
+def map_batched(fn, xs, batch_size=None):
+    """``jax.lax.map(fn, xs, batch_size=batch_size)``. That of JAX 0.5.0 divides by zero if ``fn`` returns an empty array."""
+    if not batch_size:
+        return jax.lax.map(fn, xs)
+    n = jax.tree.leaves(xs)[0].shape[0]
+    m = n // batch_size * batch_size
+    parts = []
+    if m:
+        blocks = jax.tree.map(lambda x: x[:m].reshape(m // batch_size, batch_size, *x.shape[1:]), xs)
+        out = jax.lax.scan(lambda _, x: ((), jax.vmap(fn)(x)), (), blocks)[1]
+        parts.append(jax.tree.map(lambda y: y.reshape(m, *y.shape[2:]), out))
+    if m < n:
+        parts.append(jax.vmap(fn)(jax.tree.map(lambda x: x[m:], xs)))
+    return parts[0] if len(parts) == 1 else jax.tree.map(lambda a, b: jnp.concatenate([a, b]), *parts)
 
 
 def bracket(x, xp):

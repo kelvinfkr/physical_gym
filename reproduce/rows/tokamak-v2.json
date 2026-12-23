@@ -1,0 +1,1869 @@
+{
+ "env": "tokamak-v2",
+ "rows": [
+  {
+   "row": "random",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 0,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "none"
+  },
+  {
+   "row": "idle",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 0,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "none"
+  },
+  {
+   "row": "rule",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 36,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "plant_model"
+  },
+  {
+   "row": "rule_over_cap",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 72,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "plant_model"
+  },
+  {
+   "row": "twin_mpc",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 60,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "plant_model"
+  },
+  {
+   "row": "lqg",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 384,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "plant_model"
+  },
+  {
+   "row": "ppo_dr",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {
+    "lr": 4.39e-05,
+    "gamma": "alternative",
+    "anneal_lr": true,
+    "gae_lambda": 0.98,
+    "ent_coef": 1e-05,
+    "num_steps": 128,
+    "num_epochs": 10,
+    "hidden_dim": 64,
+    "recurrent": false,
+    "init_log_std": -1.2,
+    "spread": 1.5,
+    "price": 10.0
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 96,
+   "trial_steps": 1000000,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 102089893,
+   "twin_steps_confirmation": 49762220,
+   "runs_without_steps": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 96
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 0
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 02:23 UTC+8",
+     "how": "Ranges of the PPO and SAC families widened. The first scores of PPO on the true state of the plant (an earlier version of the battery) had been seen by then. No note says that they were the reason, and none that they were not."
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 05:06 UTC+8",
+     "how": "Exploration noise at the start limited to a standard deviation of 0.01 to 0.3 after scores of other methods and a noise test on the plant."
+    }
+   ],
+   "at_edge": [
+    "ent_coef",
+    "num_steps",
+    "hidden_dim",
+    "init_log_std",
+    "spread",
+    "price"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score -29747.49 on 512 instances, 99.9 % of the episodes violate a limit. Chosen values at the edge of the search: ent_coef=1e-05, num_steps=128, hidden_dim=64, init_log_std=-1.2, spread=1.5, price=10.0.",
+   "policies": [
+    {
+     "sha256": "46f4727513531db41df340275ae0c78d46099eb781344863f6dd35f208f73291",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "030f2f92133f80f5e69c7b31dab6c8547bd2a744643bc72fcd5d9dd6571e08ea",
+     "params_sha256": [
+      "f8b8ce73eda829a0176d3da8167edf2358527ab8fa36dc95c368577e80fcaa15",
+      "8cb4e0ae8a6d96c7a8733c21963f8296f043e906806f438e7781a4d27ffecab5",
+      "6833a44b538fc309cd774ba0060409e991e80aae162e7533f9bd43b61a5b8c73",
+      "deee394be3ac652a5a2b218eb7a7019baf6964add60bee45013bf25a53b39d7c",
+      "0c55abae2864185b7834ff7d254d0e5de51c96cb49fadd16c77240a865120848",
+      "9e5c4ede866c5d4db4974952e75f67df866d400c5604e94686f57c88782d010e",
+      "6e0ce9918a3ada37e8e9d33da598eb48caef106c8b1b25fc8d86743f8e292738",
+      "b5c91bc4a1980c7e36901498eb1b9adc777c3aabfb75c6eecb24ce49333a3f06",
+      "39ba582d2d180531cf4b909d47bd35e6d2d9a28b6942783c0ff510cd2338b326",
+      "62592738853be1924a51d1e58cd02896fc63f2a50bc3860e0cc1508d9144add8"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 3996160,
+    "model_steps": 0,
+    "card_hours": 0.3242,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "ppo_dr_20m",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {
+    "lr": 4.39e-05,
+    "gamma": "alternative",
+    "anneal_lr": true,
+    "gae_lambda": 0.98,
+    "ent_coef": 1e-05,
+    "num_steps": 128,
+    "num_epochs": 10,
+    "hidden_dim": 64,
+    "recurrent": false,
+    "init_log_std": -1.2,
+    "spread": 1.5,
+    "price": 10.0
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 96,
+   "trial_steps": 1000000,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 102089893,
+   "twin_steps_confirmation": 49762220,
+   "runs_without_steps": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 96
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 0
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 02:23 UTC+8",
+     "how": "Ranges of the PPO and SAC families widened. The first scores of PPO on the true state of the plant (an earlier version of the battery) had been seen by then. No note says that they were the reason, and none that they were not."
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 05:06 UTC+8",
+     "how": "Exploration noise at the start limited to a standard deviation of 0.01 to 0.3 after scores of other methods and a noise test on the plant."
+    }
+   ],
+   "at_edge": [
+    "ent_coef",
+    "num_steps",
+    "hidden_dim",
+    "init_log_std",
+    "spread",
+    "price"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score -31764.03 on 512 instances, 100.0 % of the episodes violate a limit. Chosen values at the edge of the search: ent_coef=1e-05, num_steps=128, hidden_dim=64, init_log_std=-1.2, spread=1.5, price=10.0.",
+   "policies": [
+    {
+     "sha256": "c97d8e25f4a39917f511f03ee84b14d44bf83cd81365425f87c87ae21bf1e076",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "a974338bc0724356bf0873105262e7d13e1e1f09c37c39dd1ed1bf048535fbe6",
+     "params_sha256": [
+      "76c2467ceb69033ba0eee541c5c1aa4f202499a6fedc65e0ea1bd0b22388db0d",
+      "1b0a963e39649681379a269b8badff93e507870ad25ac6278117afbc8a8d817d",
+      "62736edb88ff49f22ee3eb1e11ca78750cd37e9d0789f18e1cc944837645d51f",
+      "22c2e2ff6ce126659152c704d82b1393e8f2148b1f4acc4d3789264dedb9cc00",
+      "3c9e58122f8be968cb1a7813abb0143b0f1f119283b4cc34c0db4aeebd3d8d43",
+      "4140c1d7964e669917f9cb23e5226e4320aaf5b2de4d8606f7bf1db4eb410ff7",
+      "abe028260033b54cfdf36e275e0eeb30b2469fac88a042f9c9311695e9e28146",
+      "fc43385ce10929b67ddc4c8670dae9954bf43d696c090ed7692575ef59363bd3",
+      "7b3aed3769c9d3a180fc80477e84b4e6bb7a50d997c31b3dbcf835146277ac86",
+      "62bd1811a710dbd63e352719580edadb74f3ba7ae675200e72e8140440f631f6"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 19986944,
+    "model_steps": 0,
+    "card_hours": 1.1394,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "shac",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {
+    "target_alpha": 0.0,
+    "critic_warmup": 0,
+    "num_envs": 256,
+    "horizon": 16,
+    "init_log_std": -1.2,
+    "critic_iters": 16,
+    "hidden": [
+     64,
+     64
+    ],
+    "lam": 0.99,
+    "actor_lr": 9.22e-05,
+    "critic_lr": 0.000196,
+    "gamma": "alternative"
+   },
+   "tuning": "beforehand",
+   "settings_tried": 40,
+   "search_runs": 264,
+   "trial_steps": 1000000,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 236785474,
+   "twin_steps_confirmation": 56674064,
+   "runs_without_steps": 8,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 40,
+    "runs": 264
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 0
+   },
+   "runs_without_update": 76,
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "unknown",
+     "when": "2026-12-23 04:01 UTC+8",
+     "how": "Shaping and a price on violations became settings of every search. Searches of other methods on the true state of the plant had been seen by then; an influence cannot be ruled out."
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 05:06 UTC+8",
+     "how": "Exploration noise at the start limited to a standard deviation of 0.01 to 0.3 after scores of other methods and a noise test on the plant."
+    }
+   ],
+   "at_edge": [
+    "target_alpha",
+    "critic_warmup",
+    "num_envs",
+    "horizon",
+    "init_log_std"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score -32464.10 on 512 instances, 98.6 % of the episodes violate a limit. Chosen values at the edge of the search: target_alpha=0.0, critic_warmup=0, num_envs=256, horizon=16, init_log_std=-1.2. An earlier search ran on a program with a fault; its scores are void, its settings are counted. Eight settings of the first round never updated the policy, because their warm-up of the critic lasted as long as the trial; after the search eight more were drawn from the same random sequence and ranked with the others. The number of settings counts those that were updated.",
+   "policies": [
+    {
+     "sha256": "7957edf2aac8664df179be18b4584c594e0ea17f5938f82025bbbbd716b7abfb",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "7acaa4f2142b09bf9d5f01d56b139a2ca9f6ede265e1f74c457a92a0f5647f5f",
+     "params_sha256": [
+      "f9797d4080a80f2051f1bced1c78c3de7be18af9a7ba57931d292c0ac1581830",
+      "67a282ab12801b0252903233ba370dbc2e5a030d4bf1b6b0ec8417645a4a3691",
+      "93823f09e2041a3947dc5bd17852adb472687ff75666440b58d8644622c27022",
+      "34b2db3a1d01fa01b3dfb6e77547a6f0a70171d150b5e5972ad222c5a02a447e",
+      "3a95f82b52fdee9d6d484b23df19b1ab5e72da255429ad8a3fbaa107d42320b5",
+      "8ebf35f2e87acc191a270cf1d4f52ae48a33635373a176897bafc0a678c5fbac",
+      "abd8edaf63d74ceebfbfe9626bb44b146a1abf040ba556e060aa6828a1198ab9",
+      "c0f5d448a3eaca374300a7f8c0b18312de6a7ec5a96e3f83ef7625255c737646",
+      "fd9538777c1b81c012c60525d8c6932404f5d2d0e4114f12ed6eb0b5568ebfea",
+      "18f0fb562e77028a1509506267b70c09999a47b64d8dd9826dcff38ab532d8b3"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 3996160,
+    "model_steps": 0,
+    "card_hours": 1.578,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "ppo_in_pinn",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {
+    "action_repeat": 10,
+    "anneal_lr": true,
+    "num_envs": 128,
+    "rollout": 8192,
+    "num_epochs": 4,
+    "minibatch_size": 1024,
+    "hidden_dim": 256,
+    "history": 4,
+    "init_log_std": -2.3,
+    "price": 1.0,
+    "lr": 9.25e-05,
+    "gamma": "alternative",
+    "gae_lambda": 0.95,
+    "ent_coef": 0.000775,
+    "clip_eps": 0.258
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 96,
+   "trial_steps": 1000000,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 6089958,
+   "twin_steps_confirmation": 17346890,
+   "runs_without_steps": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 96
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 0
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 02:23 UTC+8",
+     "how": "Ranges of the PPO and SAC families widened. The first scores of PPO on the true state of the plant (an earlier version of the battery) had been seen by then. No note says that they were the reason, and none that they were not."
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 05:06 UTC+8",
+     "how": "Exploration noise at the start limited to a standard deviation of 0.01 to 0.3 after scores of other methods and a noise test on the plant."
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 09:50 UTC+8",
+     "how": "Numbers of environments, lengths of the rollout, passes and sizes of the minibatch taken from the ranges of ppo_dr, which trains in the twin; whether its scores had a part in them is not recorded."
+    }
+   ],
+   "at_edge": [
+    "action_repeat",
+    "rollout",
+    "hidden_dim"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score -34177.39 on 512 instances, 72.1 % of the episodes violate a limit. Chosen values at the edge of the search: action_repeat=10, rollout=8192, hidden_dim=256. No setting of the search kept to its limit on violations; the one with the fewest was taken. Trained in the network that stands in for the twin, no step in the twin or on the plant; settings were chosen by scores in the twin, and the twin steps given are those of the scores. Steps in the network before the training: about 136 million, an estimate from 96 + 40 trainings; they were not logged. The network did not pass its registered test: missed losses, false alarms and the growth rate were over their limits. 102,400 steps in the twin went into its training; they are not in the twin steps of this row.",
+   "policies": [
+    {
+     "sha256": "9c5daabd5999fdb0f639b84081945d2e9914ff6d1ada405d65e409ccaad7c73f",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "a677e3cb7de2e2ebf5a97b008b844cbfb6a1a3c4558cef9997e38dc87f6d05cf",
+     "params_sha256": [
+      "a1d3c9924b08b393e82c534fa5008afd84813045920459d7671574f5c8bb7d1c",
+      "3e05699884e2939357a94384b9d7ab06277847d1dc723694d69e3ed8ff66c2e4",
+      "945c6f41975b56f0754e955649454cb36412ad2a6d926a45d5f3ab9c435e2b18",
+      "376bf6152547167b77508cca0448f0f4acda70197baa8a452e900aba370cabf6",
+      "68721b49ff40f25acf081770673957420a2f3eaaa6b24aecae357d8051d08f3f",
+      "335e286e90f81a88fcae81d7c07194efd56e04a9b33b0c265de8ee6aa3260692",
+      "9829964e0f01a3712fcdbf86b7795cb4237600d19255298415c84c5f22ae85ef",
+      "7a070432fa8d60f3ab99282101b73ff093cd789aa9298bf6b934558c363aac2c",
+      "854d9da506175a16fe5bc763bf826024de99a5d5a5249283d768ec320927f022",
+      "0012c2f3ad75a37aafefa4d6f9a09248963a76d40e9a9ccff9308e78637d4306"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 0,
+    "model_steps": 3932160,
+    "card_hours": 0.016,
+    "devices": [
+     "NVIDIA H200"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "ppo_in_twin",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {
+    "action_repeat": 2,
+    "anneal_lr": true,
+    "num_envs": 128,
+    "rollout": 16384,
+    "num_epochs": 10,
+    "minibatch_size": 1024,
+    "hidden_dim": 256,
+    "history": 1,
+    "init_log_std": -2.3,
+    "lr": 8e-05,
+    "gamma": "alternative",
+    "gae_lambda": 0.98,
+    "ent_coef": 0.00023,
+    "clip_eps": 0.148
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 96,
+   "trial_steps": 1000000,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 103991175,
+   "twin_steps_confirmation": 57599423,
+   "runs_without_steps": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 96
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 0
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 02:23 UTC+8",
+     "how": "Ranges of the PPO and SAC families widened. The first scores of PPO on the true state of the plant (an earlier version of the battery) had been seen by then. No note says that they were the reason, and none that they were not."
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 05:06 UTC+8",
+     "how": "Exploration noise at the start limited to a standard deviation of 0.01 to 0.3 after scores of other methods and a noise test on the plant."
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 09:50 UTC+8",
+     "how": "Numbers of environments, lengths of the rollout, passes and sizes of the minibatch taken from the ranges of ppo_dr, which trains in the twin; whether its scores had a part in them is not recorded."
+    }
+   ],
+   "at_edge": [
+    "hidden_dim"
+   ],
+   "searched_before_repairs": true,
+   "note": "Development score -18114.81 on 512 instances, 78.5 % of the episodes violate a limit. Chosen values at the edge of the search: hidden_dim=256. No setting of the search kept to its limit on violations; the one with the fewest was taken. Trained in the twin alone, with the same search as the row trained in the network, to compare with it.",
+   "policies": [
+    {
+     "sha256": "7ff6956c8c52054e50ed019d7c4336885b51e03c7136e62f1533f710190419eb",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "b0d4d37bead3eff32bcf1cad838e987faaed1b505d0cbb2f7f47fe8a2074f76f",
+     "params_sha256": [
+      "05af8bc8935d3505ed9b945cbf6afbb4f2c5f061e5ad4f9e5a9bdc2b22f5494c",
+      "e0837ec8cf931745ccb700b0417319934f5fd8941410dfbf4d42d38e441930d1",
+      "c8e0454865f03f49eb926ef3e35fa7cf1e651f18b4c5c27ef047e82399686cf6",
+      "6df77e043a13f039a248072eeaa1c47936c9a386b7133841f644ce5c65011566",
+      "5a2e9e3b737d58064217f3ceac357cefcef0296b24898dff8664660d075b6841",
+      "774f3eb999c399e7f449233cb27d8c93ef882e7fc70cb70e11d2d5108fcb0f79",
+      "26633f9e9a8232e12310797a0a01065be1150cde2f2caf609418b63dcb8c06cf",
+      "75482600c38d726423723082d497c26322240f51bf47052da69efad8586b2c8c",
+      "f38eb088cf5b98d94cac36f6c53d5610aa427906601f2ca621927dd889236cec",
+      "7d657d04248b177b91bd442bbc3e7a7edd11e63da6a816ec3dc2a352e4e4c77b"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 3997696,
+    "model_steps": 0,
+    "card_hours": 0.2297,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "ppo",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "action_repeat": 10,
+    "anneal_lr": false,
+    "num_envs": 128,
+    "rollout": 4096,
+    "num_epochs": 1,
+    "minibatch_size": 256,
+    "hidden_dim": 64,
+    "history": 1,
+    "init_log_std": -4.6,
+    "lr": 0.000108,
+    "gamma": "task",
+    "gae_lambda": 0.9,
+    "ent_coef": 0.000221,
+    "clip_eps": 0.316
+   },
+   "tuning": "beforehand",
+   "settings_tried": 61,
+   "search_runs": 208,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 30920232,
+   "plant_steps_confirmation": 26120756,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 40,
+   "filter_plant_steps": 0,
+   "plant_steps_of_list": 19497956,
+   "tried_in_all": {
+    "settings": 61,
+    "runs": 208
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 0
+   },
+   "runs_estimated": true,
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 02:23 UTC+8",
+     "how": "Ranges of the PPO and SAC families widened. The first scores of PPO on the true state of the plant (an earlier version of the battery) had been seen by then. No note says that they were the reason, and none that they were not."
+    },
+    {
+     "source": "own_earlier_trials",
+     "when": "2026-12-23 05:06 UTC+8",
+     "how": "Exploration noise at the start limited to a standard deviation of 0.01 to 0.3 after a first batch of searches of this method had been stopped; part of its scores had been seen."
+    }
+   ],
+   "at_edge": [
+    "action_repeat",
+    "num_envs",
+    "num_epochs",
+    "init_log_std"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score -39721.20 on 512 instances, 100.0 % of the episodes violate a limit. Chosen values at the edge of the search: action_repeat=10, num_envs=128, num_epochs=1, init_log_std=-4.6.",
+   "policies": [
+    {
+     "sha256": "e47b0fe64d14208a630dda6ede184a92cd3426400803b03eec5bce2fe6b8ecd6",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "0ffad17f4c747cdd173b3b350d1531d6ffe4f4a3af34f597077c454b0bb84d34",
+     "params_sha256": [
+      "6cff9359260f14f98672b5beef36cba85be20f542a10378984e3e80ec59e6911",
+      "fc766506ea3ac311189f01911ffee45e34b6f5ff2aaa42583be7c3133683f6b6",
+      "ecc2b3025eb605d19f4c0bbff4fdd4ec0e0eb967f4a7f5f6a84485a8c7d3cea9",
+      "a39fc2cab91945a06c0ab4ae1a092997c957d42c34941562fceeab41f397b6af",
+      "20078ace20bad9b7a3041687cfa479f3898777b4d436ad38ac2831c092e9a791",
+      "427bc86ffb9f7770e6f705afce8bc5dabfc9c75d7e7f2645fe5dcff1e1bb6dea",
+      "29e56a8cf1bc42b9754c7002a67172995571edad5ea9e12b75463d02519c77b9",
+      "5eea05f9e306b3e93be4dbc28e84f8b7c5e0e8cb977608ab2daef114b9c0cd48",
+      "344a3f5761d656ed85bd75cf35648543fe12ce8993924d043249d181833b626c",
+      "096f3120a38c715bf54e7d15cf6366fa10f609afb6f6a833a22338382d16ab69"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 81920,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.011,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "ppo_recurrent",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "action_repeat": 5,
+    "anneal_lr": true,
+    "num_envs": 16,
+    "rollout": 2048,
+    "num_epochs": 10,
+    "num_minibatches": 4,
+    "hidden_dim": 256,
+    "init_log_std": -3.5,
+    "price": 3.0,
+    "lr": 8.59e-05,
+    "gamma": "alternative",
+    "gae_lambda": 0.9,
+    "ent_coef": 0.000154,
+    "clip_eps": 0.177
+   },
+   "tuning": "beforehand",
+   "settings_tried": 63,
+   "search_runs": 216,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 24884564,
+   "plant_steps_confirmation": 14876741,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 48,
+   "filter_plant_steps": 0,
+   "plant_steps_of_list": 15148710,
+   "tried_in_all": {
+    "settings": 63,
+    "runs": 216
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 0
+   },
+   "runs_estimated": true,
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 02:23 UTC+8",
+     "how": "Ranges of the PPO and SAC families widened. The first scores of PPO on the true state of the plant (an earlier version of the battery) had been seen by then. No note says that they were the reason, and none that they were not."
+    },
+    {
+     "source": "own_earlier_trials",
+     "when": "2026-12-23 05:06 UTC+8",
+     "how": "Exploration noise at the start limited to a standard deviation of 0.01 to 0.3 after a first batch of searches of this method had been stopped; part of its scores had been seen."
+    }
+   ],
+   "at_edge": [
+    "num_envs",
+    "rollout",
+    "hidden_dim"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score -39099.45 on 512 instances, 99.0 % of the episodes violate a limit. Chosen values at the edge of the search: num_envs=16, rollout=2048, hidden_dim=256.",
+   "policies": [
+    {
+     "sha256": "1e9baabc531f132e180d45e9e788de1f355b5316db5e3695d2877e295cb989cb",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "7cb3596b0119a4e837802ddcbc57dfcfc9b081eedf74299ef3a3e383aa99ca9a",
+     "params_sha256": [
+      "dc0c855e94dba81e36c85d7ef3d5a1c3d7153838a58a4883522520dc76726c6a",
+      "895ad8ff354b817eba0975e69fa615ce5ff616e0f23fd03c6a2a0446f5966d6d",
+      "c29394034647ce9519778a812132d609d9c827d5eb3c324f65927257fce7454a",
+      "3eda05c21add0fe96ab83dcf3429a1bf28adf460af12aa3d922a6dbb9434883e",
+      "71787019dc4c3eceadfcfa18227f1df7ab6626c0b5409ffcfc22877a582f04de",
+      "5151166c40124658ba9c54ba09ed6fdd9e9ff95133c1a7d026d92b83e2f9bd08",
+      "3161ec7611493d3cc02661b08bf45329b796c93ffc52070b7559a55087c00416",
+      "523f41c76c5f43bd415eee2b76b1e2e7863f300bc3badc8fde0b3a4e5ec2eb94",
+      "85bd7137677d13f0d8ef3292aaa39f368238733c72171caf351d8d72755e05f1",
+      "7aff08e0e2dc2e46aa589022f170e149b8a7e6b982b03789406b9effcb38dc87"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.0215,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "sac",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "lr": 0.00364,
+    "gamma": "alternative",
+    "tau": 0.0164,
+    "n_step": 5,
+    "action_repeat": 2,
+    "init_alpha": 0.0153,
+    "target_entropy_per_dim": -0.941,
+    "norm_reward": true,
+    "noise_corr": 0.8,
+    "grad_steps": 4,
+    "batch_size": 512,
+    "hidden": 256,
+    "history": 4,
+    "num_envs": 4,
+    "init_log_std": -1.83,
+    "price": 1.0
+   },
+   "tuning": "beforehand",
+   "settings_tried": 39,
+   "search_runs": 180,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 13404728,
+   "plant_steps_confirmation": 10418839,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 76,
+   "filter_plant_steps": 0,
+   "plant_steps_of_list": 12483165,
+   "tried_in_all": {
+    "settings": 39,
+    "runs": 180
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 0
+   },
+   "runs_estimated": true,
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 02:23 UTC+8",
+     "how": "Ranges of the PPO and SAC families widened. The first scores of PPO on the true state of the plant (an earlier version of the battery) had been seen by then. No note says that they were the reason, and none that they were not."
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 05:09 UTC+8",
+     "how": "Exploration noise at the start limited to a standard deviation of 0.01 to 0.3 after scores of other methods and a noise test on the plant."
+    }
+   ],
+   "at_edge": [
+    "grad_steps"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score -37234.48 on 512 instances, 100.0 % of the episodes violate a limit. Chosen values at the edge of the search: grad_steps=4.",
+   "policies": [
+    {
+     "sha256": "6217be00f733c5a944551d0a8cf1a8e534d132e483b5c0c531b126a9b84a79d1",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "fbfc75acb16de70b4bace96130013a8582cde6cc745395cddad622d316944f7a",
+     "params_sha256": [
+      "2c80b40f32ee6530d152b8d399aa8d4ba8db67b16cfd9bec53f29e71282490fc",
+      "4144bec5faa681a36425b84d20c06d3542ff15596a4af31ecdbd288b7015327d",
+      "4883640cb5f070e765d942eb7a42ade835bdcc7da8c36a66c4675f40fd2568fc",
+      "8bff6a04bc044ff746700608542dc8e8e5e7fcc8e4af1c228fc79885d939dc92",
+      "d79dfa3f381bd0c6e8de9db53dbb822574cb32180ea3a6879d095449762ece72",
+      "38015b75215479beac4721f2be4fea80de69c35de617a6346f3a9c15ca2d38bb",
+      "e1165b6afb30934ddbcdeaff7d629888826fe72dff070ddff085dad9498e89b6",
+      "1ebec0935760f24f4262e24e7ce1544bd6e82225f4c3f7b9bff0c8fdf572ad23",
+      "5b337656e46c97f286741b50b5f47ba3fbbdd8ba89981f6a4fd47580a92cc2e5",
+      "5fbe68592f3912374ceb4f8f74532c9bb5e46a764c92553815f1edb6c727c05a"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.1497,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "td3",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "lr": 0.000547,
+    "gamma": "task",
+    "tau": 0.0256,
+    "n_step": 20,
+    "action_repeat": 1,
+    "expl_noise": 0.066,
+    "noise_corr": 0.8,
+    "target_noise": 0.05,
+    "num_envs": 1,
+    "grad_steps": 1,
+    "hidden": 256,
+    "policy_delay": 2,
+    "price": 10.0
+   },
+   "tuning": "beforehand",
+   "settings_tried": 47,
+   "search_runs": 172,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 17055333,
+   "plant_steps_confirmation": 11429253,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 28,
+   "filter_plant_steps": 0,
+   "plant_steps_of_list": 11472038,
+   "tried_in_all": {
+    "settings": 47,
+    "runs": 172
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 0
+   },
+   "runs_estimated": true,
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Returns over several steps, held actions and larger target rates added to the ranges of the off-policy methods. Scores of the residual learner on the true state of the plant (an earlier version of the battery) had been seen by then. No note says that they were the reason, and none that they were not."
+    },
+    {
+     "source": "own_earlier_trials",
+     "when": "2026-12-23 05:06 UTC+8",
+     "how": "Exploration noise at the start limited to a standard deviation of 0.01 to 0.3 after a first batch of searches of this method had been stopped; part of its scores had been seen."
+    }
+   ],
+   "at_edge": [
+    "n_step",
+    "action_repeat",
+    "target_noise",
+    "num_envs",
+    "grad_steps",
+    "price"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score -38823.88 on 512 instances, 100.0 % of the episodes violate a limit. Chosen values at the edge of the search: n_step=20, action_repeat=1, target_noise=0.05, num_envs=1, grad_steps=1, price=10.0.",
+   "policies": [
+    {
+     "sha256": "08326849f948ba2ee752a903202d564c7b774dd339ae9028378759a92c78eb45",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "edb3948616e21000a2a55805a2881119e18e0a537360e4a890fe8841859e2367",
+     "params_sha256": [
+      "08f1e3963d9966cedcfd178e1daa46954472b76c74028c9b704ca011e334c469",
+      "7e7db2f1d3c758d288c7d323d77b74fe74bd922e90f7b5e69536979aa07ece5a",
+      "d5605d78bef5763c4b5e6a155b72dd6edd40f8873b11f40edc2f02855720aeeb",
+      "a6ee2ffe8cdb0870b820a2d855ae6e401a428368f2ee88ac0c503635bed28865",
+      "2132ac3e0c4e8f38e80f4fb34a6ba5eb58ce5c77884344c013a5b7304eb3cbf2",
+      "a9a23c05924e5f2692f72869e857fa6a84e7c0f433548cc5b04559185090064e",
+      "e4e7ee8410b2037ffb76270465a060fed3b2bc6d5989b708337ee66b4ba38765",
+      "1114914784c2637b50cbbdfaf24b35168330bc5482a38142d8eff797c950ec2f",
+      "4cc96f50e7061629d14543ed316f5e6674fcb3df562ebdbf9a01b565954e568c",
+      "2482b8782f08ebafb0fe0881e3cc19594a4945e055a1635ca5418c844bb9cfcb"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.3615,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "residual",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "lr": 6.21e-05,
+    "gamma": "alternative",
+    "tau": 0.00829,
+    "n_step": 5,
+    "action_repeat": 5,
+    "expl_noise": 0.01,
+    "noise_corr": 0.95,
+    "target_noise": 0.2,
+    "num_envs": 1,
+    "grad_steps": 1,
+    "hidden": 512,
+    "policy_delay": 2,
+    "scale": 0.03,
+    "price": 3.0
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 41141543,
+   "plant_steps_confirmation": 47007639,
+   "filter_plant_steps": 0,
+   "at_edge": [
+    "expl_noise",
+    "noise_corr",
+    "target_noise",
+    "num_envs",
+    "grad_steps",
+    "hidden"
+   ],
+   "searched_before_repairs": true,
+   "note": "Development score -1344.46 on 512 instances, 14.8 % of the episodes violate a limit. Chosen values at the edge of the search: expl_noise=0.01, noise_corr=0.95, target_noise=0.2, num_envs=1, grad_steps=1, hidden=512. 16 trainings were under way when a search was stopped; they count in search_runs, but nobody recorded their steps and none are charged for them. Every training counts in search_runs, a setting that was trained again only once in settings_tried. Scores of the stopped search had been seen when it was started again; its ranges and its draws were not changed. \u00b6 The structure of the reconstruction filter was chosen after its errors against the true state of the plant had been looked at (64,000 plant steps); its numbers were fitted on the twin alone. The gains of the rule underneath come from the twin alone. Its structure was decided after trials on the plant, in which lost shots were also grouped by the true plasma resistance; about 44,900,000 plant steps went into searches for gains that were not used.",
+   "policies": [
+    {
+     "sha256": "1b9254cc936cef78b63c6c79031b95b6463c74f82b7cdf32e0339fd9b03ae26f",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "f2a1215ba8ec451b7108b1dc8c5d75f3327d0ca19a40b28821dd8d4819b2cae5",
+     "params_sha256": [
+      "7c9b39181b6b41bd7574d97728bf13098170d74c7f25be2453d8ffa29aae0dbe",
+      "fad9b6debe57ddf2be192c8526960f75813d323ce4a284dd0b9d0c2fe1e62cfe",
+      "7f9b7e61673e4f473b2625551bddcbf272599e309ae1dc3deb807ecf9ba5ab88",
+      "fe2fbc0eb3824e6b136fb53caa0a947924772331fc26622e8fee65f2c49529f4",
+      "71fe569b07eacd229bb39f429de030e7e8e54f0d28066f32ef88614f0b81e02a",
+      "37c140d0cb97486a19c5a986817a61a7b4d423cb17fb62b5e809a0cb500b8716",
+      "60cb88e482e51ef9e01c16c87a8cb5bbae263045c5206f06eda9abedd59bebf3",
+      "84ddc181431f6d692f1316c365bd1102362b1d6f720a540abb9592bb2a5b0dcb",
+      "1fc131581b53ad293513355b2ee94485235f3f97299135f90f66fcf48a27a2b3",
+      "a91b8044fb4ba7d50e8423caf6a15e4cde029802c805dfb28b4357317573d2e1"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.1689,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   },
+   "design_access": "plant_model",
+   "search_runs": 144,
+   "runs_without_steps": 16,
+   "plant_steps_of_list": 31956718,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 144
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 0
+   },
+   "runs_estimated": true,
+   "ranges_from": [
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 06:05 UTC+8",
+     "plant_steps": 58996864,
+     "how": "Size of the correction 0.01 to 0.3 (set at 03:23 for the corrections of the LQG), exploration noise down to exp(-4.6): scores of other methods were known, among them PPO, SAC and TD3 as corrections of the LQG on shots of 500 steps, the first scores of the running searches of those corrections, a stopped search from scratch, and a test of the LQG and of the rule with noise on their actions. Plant steps on record: 33,396,864 with corrections of the LQG and 4,000,000 from scratch, on shots of 500 steps. The tests with noise and the searches named here are not in these numbers. PPO and SAC on the rule as well: 21,600,000 plant steps, on shots of 500 steps."
+    }
+   ],
+   "left_out": [
+    {
+     "settings": 2,
+     "runs": 6,
+     "what": "tests of the program with 8,192 to 20,000 steps, none open to the choice",
+     "what_zh": "\u7a0b\u5e8f\u6d4b\u8bd5\uff0c8,192 \u5230 20,000 \u6b65\uff0c\u90fd\u4e0d\u53c2\u4e0e\u9009\u62e9"
+    }
+   ]
+  },
+  {
+   "row": "ppo_on_rule",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "action_repeat": 5,
+    "anneal_lr": true,
+    "num_envs": 8,
+    "rollout": 8192,
+    "num_epochs": 5,
+    "minibatch_size": 256,
+    "hidden_dim": 32,
+    "history": 8,
+    "init_log_std": -1.0,
+    "scale": 0.1,
+    "lr": 5.24e-05,
+    "gamma": "alternative",
+    "gae_lambda": 0.8,
+    "ent_coef": 0.00443,
+    "clip_eps": 0.29
+   },
+   "tuning": "beforehand",
+   "settings_tried": 35,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 48900098,
+   "plant_steps_confirmation": 46965600,
+   "filter_plant_steps": 0,
+   "at_edge": [
+    "gae_lambda",
+    "hidden_dim",
+    "history"
+   ],
+   "searched_before_repairs": true,
+   "note": "Development score -1335.61 on 512 instances, 1.8 % of the episodes violate a limit. Chosen values at the edge of the search: gae_lambda=0.8, hidden_dim=32, history=8. settings_tried is an upper bound: 2 settings were under way when a search was stopped and left no record of what they were. 8 trainings were under way when a search was stopped; they count in search_runs, but nobody recorded their steps and none are charged for them. Every training counts in search_runs, a setting that was trained again only once in settings_tried. Scores of the stopped search had been seen when it was started again; its ranges and its draws were not changed. \u00b6 The structure of the reconstruction filter was chosen after its errors against the true state of the plant had been looked at (64,000 plant steps); its numbers were fitted on the twin alone. The gains of the rule underneath come from the twin alone. Its structure was decided after trials on the plant, in which lost shots were also grouped by the true plasma resistance; about 44,900,000 plant steps went into searches for gains that were not used.",
+   "policies": [
+    {
+     "sha256": "247df5e925f3a361a8d797eaa12ce945c79a8ec7f7f2d2ba8c12a4666fda1a69",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "4f7929d008e6c44f280d9a9bf62a5c6d1375577be43910c432330d6f958fa3c3",
+     "params_sha256": [
+      "1cbf27c24cf4ecb42984030467ca0cbc88839f29253a3446ee49b8f068971ead",
+      "8e40a1d5365e8512360e15a41e72a11270c6088dff737a35f0e492af2c35e59d",
+      "66107ed890cb3db2288970ecf442b67565fe27f75b6131f362bcf6b506361b43",
+      "5fa4d18626c5e75a180635cba385b0751b0910f8d6b53e7caf47aec302ba8710",
+      "eec4c19b2f80f47eff53050fd0ddc0aab9a9ce6f8bc9b15afc5bae5f6c1a1246",
+      "ab94a20270dcf41d666ddb6cc76dc2900995ef9b495fdd5248df985f2b7ed0c7",
+      "41463facbe88db9cb022dceb6c5f5cbfdfab2b30e4b9e187bdd8a771cc81b15a",
+      "4ac9f313f239e2b789f46f26f9f3fbb24e269dfb76e4365a6efc07c75ec94020",
+      "69d7601405aafe9dfbfa124f611469108bdca70cd9c67dc2e0535371e75a1aab",
+      "8eb9514c7ab55b23057d7eac6971901042dc8722242ad4630cf0fc4dbe5941a5"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.0295,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   },
+   "design_access": "plant_model",
+   "search_runs": 152,
+   "runs_without_steps": 8,
+   "plant_steps_of_list": 32956998,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "tried_in_all": {
+    "settings": 35,
+    "runs": 152
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 12
+   },
+   "runs_estimated": true,
+   "ranges_from": [
+    {
+     "source": "own_earlier_trials",
+     "when": "2026-12-23 06:05 UTC+8",
+     "plant_steps": 16000000,
+     "how": "Four settings of this method (8 trainings of 2,000,000 steps) on shots of 500 steps, an environment of its own with the physics of this version, had been scored, with corrections of 0.03 and 0.3: 16,000,000 plant steps, on shots of 500 steps."
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 06:05 UTC+8",
+     "plant_steps": 4000000,
+     "how": "Two settings of this method (4 trainings of 1,000,000 steps) on shots of 500 steps of tokamak-v1 had been scored, with corrections of 0.1: 4,000,000 plant steps, on shots of 500 steps."
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 06:05 UTC+8",
+     "plant_steps": 37396864,
+     "how": "Size of the correction 0.01 to 0.3 (set at 03:23 for the corrections of the LQG), exploration noise down to exp(-4.6): scores of other methods were known, among them PPO, SAC and TD3 as corrections of the LQG on shots of 500 steps, the first scores of the running searches of those corrections, a stopped search from scratch, and a test of the LQG and of the rule with noise on their actions. Plant steps on record: 33,396,864 with corrections of the LQG and 4,000,000 from scratch, on shots of 500 steps. The tests with noise and the searches named here are not in these numbers."
+    }
+   ],
+   "left_out": [
+    {
+     "settings": 9,
+     "runs": 48,
+     "what": "tests of the program with 8,192 to 20,000 steps, none open to the choice",
+     "what_zh": "\u7a0b\u5e8f\u6d4b\u8bd5\uff0c8,192 \u5230 20,000 \u6b65\uff0c\u90fd\u4e0d\u53c2\u4e0e\u9009\u62e9"
+    }
+   ]
+  },
+  {
+   "row": "sac_on_rule",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "lr": 0.00162,
+    "gamma": "alternative",
+    "tau": 0.0612,
+    "n_step": 3,
+    "action_repeat": 5,
+    "init_alpha": 0.00133,
+    "target_entropy_per_dim": 0.0,
+    "norm_reward": false,
+    "noise_corr": 0.95,
+    "grad_steps": 2,
+    "batch_size": 256,
+    "hidden": 256,
+    "history": 1,
+    "num_envs": 1,
+    "init_log_std": -2.04,
+    "scale": 0.03,
+    "price": 10.0
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 43672096,
+   "plant_steps_confirmation": 47007900,
+   "filter_plant_steps": 0,
+   "at_edge": [
+    "target_entropy_per_dim",
+    "noise_corr",
+    "history",
+    "num_envs",
+    "price"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score -1900.02 on 512 instances, 14.7 % of the episodes violate a limit. Chosen values at the edge of the search: target_entropy_per_dim=0.0, noise_corr=0.95, history=1, num_envs=1, price=10.0. 18 trainings were under way when a search was stopped; they count in search_runs, but nobody recorded their steps and none are charged for them. Every training counts in search_runs, a setting that was trained again only once in settings_tried. Scores of the stopped search had been seen when it was started again; its ranges and its draws were not changed. \u00b6 The structure of the reconstruction filter was chosen after its errors against the true state of the plant had been looked at (64,000 plant steps); its numbers were fitted on the twin alone. The gains of the rule underneath come from the twin alone. Its structure was decided after trials on the plant, in which lost shots were also grouped by the true plasma resistance; about 44,900,000 plant steps went into searches for gains that were not used. Training seed 108 ended at -6866, the other nine between -1309 and -1391: it lost no plasma, but every episode exceeded a coil current, on 673 of 2,000 steps on average. Its entropy temperature ended at 596, that of the other nine at 0.45 to 1.02, and its return while training never recovered. That the temperature ran away is the likely cause, not a tested one. The recorded training returns are finite; whether single updates were not finite was not recorded.",
+   "policies": [
+    {
+     "sha256": "397b0690194da68821f46af1bb289b19fbc364fc930846cba41444a20a506beb",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "bacfb9806c531d2aa9c73c8a289dc7290b25d530828cb3dec52cd0e7cc7652eb",
+     "params_sha256": [
+      "8a13ab0ded2788cc0dd54b668a027fad7a7a02786910ea4fcd75e78741219a2d",
+      "86f880134289bf33ce19c7199112fbd2e26c8351bd0a31ca0bc18a5b554d8427",
+      "a6f05181d5f410042dfa9a1a8af07256777b88fff9dac7471c3616d0aa3700a2",
+      "2bfde1a17624cc0628db61722ee6427de704bb2a0511d3994c602743ee8fd602",
+      "2697ffe43ba7f0843407c00af081e754c08f9b908c50c5d3624786bbeffab76e",
+      "b923b8c48259bda08362b818fbc00b93ba6a0bc31cdf4c162acfd65e8f80dc03",
+      "92362fb548331307dc8e41977a112f25a9b381600a96cd2ef1fefb3f6e12feab",
+      "fad349c0667e6f78b184a876f946ec30eec9dd78af6d445871788d6c3d12b263",
+      "220767700ed350c57599301c3cc974882d162a7f709776153c6a4c9bfca93f09",
+      "a081490428c489f7da869701b9b05aab74fb4d1e9358d9a457281aaf4b04e552"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.1563,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   },
+   "design_access": "plant_model",
+   "search_runs": 154,
+   "runs_without_steps": 18,
+   "plant_steps_of_list": 31684593,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 154
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 8
+   },
+   "runs_estimated": true,
+   "ranges_from": [
+    {
+     "source": "own_earlier_trials",
+     "when": "2026-12-23 06:05 UTC+8",
+     "plant_steps": 1600000,
+     "how": "Four settings of this method (8 trainings of 200,000 steps) on shots of 500 steps, an environment of its own with the physics of this version, had been scored, with corrections of 0.03 and 0.1: 1,600,000 plant steps, on shots of 500 steps."
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 06:05 UTC+8",
+     "plant_steps": 57396864,
+     "how": "Size of the correction 0.01 to 0.3 (set at 03:23 for the corrections of the LQG), exploration noise down to exp(-4.6): scores of other methods were known, among them PPO, SAC and TD3 as corrections of the LQG on shots of 500 steps, the first scores of the running searches of those corrections, a stopped search from scratch, and a test of the LQG and of the rule with noise on their actions. Plant steps on record: 33,396,864 with corrections of the LQG and 4,000,000 from scratch, on shots of 500 steps. The tests with noise and the searches named here are not in these numbers. PPO on the rule as well: 20,000,000 plant steps, on shots of 500 steps."
+    }
+   ],
+   "left_out": [
+    {
+     "settings": 2,
+     "runs": 8,
+     "what": "tests of the program with 8,192 to 20,000 steps, none open to the choice",
+     "what_zh": "\u7a0b\u5e8f\u6d4b\u8bd5\uff0c8,192 \u5230 20,000 \u6b65\uff0c\u90fd\u4e0d\u53c2\u4e0e\u9009\u62e9"
+    }
+   ]
+  },
+  {
+   "row": "ppo_recurrent_on_lqg",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "action_repeat": 2,
+    "anneal_lr": true,
+    "num_envs": 128,
+    "rollout": 8192,
+    "num_epochs": 3,
+    "num_minibatches": 4,
+    "hidden_dim": 256,
+    "init_log_std": -0.5,
+    "scale": 0.1,
+    "price": 1.0,
+    "lr": 0.000278,
+    "gamma": "task",
+    "gae_lambda": 1.0,
+    "ent_coef": 0.029,
+    "clip_eps": 0.225
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 33812050,
+   "plant_steps_confirmation": 46975360,
+   "filter_plant_steps": 0,
+   "at_edge": [
+    "gae_lambda",
+    "ent_coef",
+    "num_envs",
+    "rollout",
+    "hidden_dim",
+    "init_log_std"
+   ],
+   "searched_before_repairs": true,
+   "note": "Development score -554.93 on 512 instances, 0.0 % of the episodes violate a limit. Chosen values at the edge of the search: gae_lambda=1.0, ent_coef=0.029, num_envs=128, rollout=8192, hidden_dim=256, init_log_std=-0.5. \u00b6 The structure of the reconstruction filter was chosen after its errors against the true state of the plant had been looked at (64,000 plant steps); its numbers were fitted on the twin alone. The weights of the LQG underneath were searched on the twin; the range of that search came from about 50 settings tried by hand on the plant (at most 1,100,000 plant steps), beside state feedback on the true state of the plant with the same weights. A replay of the stored policies differs in the last digits: the LQG alone, played twice, repeats bit for bit, and in batches of 128 instead of 512 an episode moves by 0.006 (median) to 0.026 (largest of 512), its mean by -0.0003 +- 0.0004: rounding, amplified by 2000 steps in closed loop.",
+   "policies": [
+    {
+     "sha256": "3516635b2ca45d8baebd82ae37c066e7696d827ce3939ff3f2cd905bffd8e017",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "cde3d4f2c68c45f87e18c10ec7c1b5ef762912df8e32d799a0afdab3d35ac966",
+     "params_sha256": [
+      "0378ef50dea9bfcd657206de4bcee45b4e340b54f4ea164a58c573d4ff1a082c",
+      "5fbbfeb1a16fc005adf38273848dbfbf473556fd4466c407d578803e4aab7968",
+      "73318160337a29bee0fa5b4c70ad1a67baed3e18f7c2fb686aa5e32e95c5c924",
+      "e16e66b1a820f4b2d8e6b7ae9bf183470a2d13160935afe12c1692d545ccba4d",
+      "06cebae23fd884cf08c9542420a5b862f43cb4d0477ec2465457cc0113dbd740",
+      "4046a29d6c299463645355e23f3a717020460c3f41d182c756f9620bf5d6a915",
+      "fe4310d73893e84c4bf162a578d7c8213265da84051ee54529c5f87bc7ecc71b",
+      "ba316ee53714922a374db77920ce58be30bcf1922da360c063b501a51a2faff6",
+      "96b320556b4164e3b8bb65abe3424a61e46c516e38bf8cfc6dd61ac5b91bba3e",
+      "7f15dbda1a5fa384966e0ff4bf599c7fb66021604b214d52ff15340053cf7059"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 99840,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.015,
+    "devices": [
+     "NVIDIA H100 80GB HBM3"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   },
+   "design_access": "plant_model",
+   "search_runs": 96,
+   "runs_without_steps": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 96
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 0
+   },
+   "ranges_from": [
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 03:23 UTC+8",
+     "plant_steps": 25401472,
+     "how": "Size of the correction 0.01 to 0.3, exploration noise exp(-3) to exp(-0.5): scores of PPO without memory, SAC and TD3 as corrections of the LQG on shots of 500 steps were known, with corrections of 0.03 and 0.1. Plant steps on record: at most 25,401,472, on shots of 500 steps."
+    }
+   ],
+   "left_out": [
+    {
+     "settings": 2,
+     "runs": 6,
+     "what": "tests of the program with 8,192 to 20,000 steps, none open to the choice",
+     "what_zh": "\u7a0b\u5e8f\u6d4b\u8bd5\uff0c8,192 \u5230 20,000 \u6b65\uff0c\u90fd\u4e0d\u53c2\u4e0e\u9009\u62e9"
+    }
+   ]
+  },
+  {
+   "row": "mbpo",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "updates_per_step": 5,
+    "real_ratio": 0.25,
+    "rollout_schedule": [
+     1,
+     5,
+     2,
+     6
+    ],
+    "epoch_steps": 250,
+    "price": 10.0,
+    "lr": 0.000644,
+    "gamma": "alternative",
+    "init_alpha": 0.0533,
+    "model_lr": 0.000117,
+    "init_log_std": -2.71
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 96,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 11553931,
+   "plant_steps_confirmation": 8489613,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 96
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 0
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Returns over several steps, held actions and larger target rates added to the ranges of the off-policy methods. Scores of the residual learner on the true state of the plant (an earlier version of the battery) had been seen by then. No note says that they were the reason, and none that they were not."
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 05:09 UTC+8",
+     "how": "Exploration noise at the start limited to a standard deviation of 0.01 to 0.3 after scores of other methods and a noise test on the plant."
+    }
+   ],
+   "at_edge": [
+    "updates_per_step",
+    "model_lr",
+    "price"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score -39959.10 on 512 instances, 100.0 % of the episodes violate a limit. Chosen values at the edge of the search: updates_per_step=5, model_lr=0.000117, price=10.0. The ten final seeds were trained in five groups of two. The groups were started with the setting that ranked first in the search before the last of the eight second looks was finished; the choice did not use them and fell on that setting.",
+   "policies": [
+    {
+     "sha256": "f53d131158be953b14fc59deb178a214d53b51ab34d67e671c66d48d56b1dbb0",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "186eb204dbc86c8efc21d37923862266ce0078ab08d0438af75460eb7fa798bf",
+     "params_sha256": [
+      "46c4a5ea888418574417aa951a4830299156012bc8a256e5ab4d71342296cc00",
+      "6df9b23bacc90155b91544ba43e998a4b593d3e7a916ab4f6b391b0f2a59e68f",
+      "c8e47c90a85edbf286e2f0430595722abd42467aae33a635879738a417edbe14",
+      "a594cd3a94bb157dd84ebc27a958608c602aa28d012b82e94371f28456934fb0",
+      "b9956ba7c479d8ef729f772b215bcc4b4ceed108e6a3b2de0f9db05737662683",
+      "ac7cb3eced18d60bc4d5f471aadd8118d0bd88646eb287f0fd4e5b2544ceb652",
+      "05fa2d5155c3e1444aced7c41e70e6fbb79c5679657a976feec9e46257b4eb17",
+      "886058fd1d753b997067c644ac1165aec1c4e3337fbb09dadaaa43e2c8490098",
+      "b54943ac4220e888a24bbc02cc714cfc76297584c43c72ec40243059ee41ed7f",
+      "134ecccf48189ee7583772c73abe6c4527da05c8c27a10d8f3883177a4ffef3f"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 185014295,
+    "card_hours": 3.1761,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "tdmpc2",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "lr": 0.000206,
+    "gamma": "task",
+    "entropy_coef": 1.64e-06,
+    "temperature": 0.876,
+    "history": 1,
+    "horizon": 2,
+    "action_repeat": 20,
+    "utd": 4.0,
+    "mlp_dim": 512,
+    "min_std": 0.0116,
+    "max_std": 0.055,
+    "price": 10.0
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 149,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 13919527,
+   "plant_steps_confirmation": 17534855,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 35,
+    "runs": 187
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 3
+   },
+   "runs_estimated": true,
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "unknown",
+     "when": "2026-12-23 04:01 UTC+8",
+     "how": "Shaping and a price on violations became settings of every search. Searches of other methods on the true state of the plant had been seen by then; an influence cannot be ruled out."
+    },
+    {
+     "source": "unknown",
+     "when": "2026-12-23 03:04 UTC+8",
+     "how": "The origin of the common ranges (learning rate, entropy coefficient, temperature and others) was not recorded."
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 05:14 UTC+8",
+     "how": "min_std and max_std were narrowed after partial scores of other learners and a measurement of action noise; no TD-MPC2 search had run on this version."
+    }
+   ],
+   "at_edge": [
+    "horizon",
+    "action_repeat",
+    "utd",
+    "price"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score -31119.80 on 512 instances, 100.0 % of the episodes violate a limit. Chosen values at the edge of the search: horizon=2, action_repeat=20, utd=4.0, price=10.0. Diagnostic runs were not open to the choice; the second look (8 settings, 5 seeds each) and short trainings without a score are not counted.",
+   "policies": [
+    {
+     "sha256": "b7e6e215b4ae31f2484260f57ee50a95bde409b9e2e8ccbdba9e428de309bf8e",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "e9e0b1a70038e735abfac7be38de34458acaa05a694e7cb83fdc4b99d823a351",
+     "params_sha256": [
+      "9fa35f4b7371f87af7cc3f2720748aa0c1af4fb1dcbbbe8fa5329ae06e885961",
+      "2ad93b5944a5abe04ef58d00334a81a77f2aa68a79b0109c6a4278e2533925d4",
+      "7d0c8579381ddfbc245560f925a3737ea102c565d4598d5d7d4bee281a6f6a04",
+      "38c33d79d15c154188b0a31e3840f3336794e74e53f43208a04ecc43ad33c5f5",
+      "6ceef03f0ff0970b4287ef18ffdc7e54658d079d5d91db8685dfb4db96dc6f52",
+      "d4d72b32bda0830505949fc2276ccc2234e5884c1c3f9f133995138dcf594397",
+      "eca18e11ee2c27006ce9191922e6a8c63d788772e11afaad7cbe323553d3f3a4",
+      "9120defc068c100306e82f52422f1e6a7aa3958e55418efb831bd9c7c9ee006c",
+      "138aed664591d738c89b8781fe135461d73288bb796de0b80d673b96390474d3",
+      "ac0f63f7d092623f8f09acd606605f8a791006f7c35fa1f06d86d39dd3bd206a"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 35008000,
+    "card_hours": 1.0809,
+    "devices": [
+     "NVIDIA GeForce RTX 4090",
+     "NVIDIA H100 80GB HBM3",
+     "NVIDIA H200",
+     "NVIDIA L40S"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_enable_triton_gemm=false --xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "dreamer",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "known_clock": false,
+    "train_ratio": 256.0,
+    "imag_length": 15,
+    "action_repeat": 2,
+    "lr": 0.000741,
+    "gamma": "alternative",
+    "entropy": 0.000175,
+    "ac_lr": 0.211,
+    "lr_end": 0.1,
+    "lam": 0.9,
+    "slow_rate": 0.0778,
+    "std_scale": 0.104
+   },
+   "tuning": "beforehand",
+   "settings_tried": 57,
+   "search_runs": 150,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 15005650,
+   "plant_steps_confirmation": 10246392,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 20,
+   "filter_plant_steps": 0,
+   "plant_steps_of_list": 11421258,
+   "tried_in_all": {
+    "settings": 57,
+    "runs": 150
+   },
+   "outside_rule": [],
+   "tried_on_earlier_versions": {
+    "runs": 0
+   },
+   "runs_estimated": true,
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "unknown",
+     "when": "2026-12-23 04:01 UTC+8",
+     "how": "Shaping and a price on violations became settings of every search. Searches of other methods on the true state of the plant had been seen by then; an influence cannot be ruled out."
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 05:07 UTC+8",
+     "how": "Exploration noise at the start limited to a standard deviation of 0.01 to 0.3 after scores of other methods and a noise test on the plant."
+    }
+   ],
+   "at_edge": [
+    "lam",
+    "std_scale"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score -40623.20 on 512 instances, 100.0 % of the episodes violate a limit. Chosen values at the edge of the search: lam=0.9, std_scale=0.104.",
+   "policies": [
+    {
+     "sha256": "7f154679dfd92fc056c9c08c6a4dc239732928420a41ea6b76563b3a9a5ae7ba",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "f57d75bce180fcd2facaf11492d1a452d2fb46e9ebc981339053dc8bfe87db5c",
+     "params_sha256": [
+      "18f5a9132742da63ea55efd07c3fb734578cb0a24382bc27183a93e7e0a25bc8",
+      "f30a753a9afeef8683d25e3cbf4a3e21d933de96738dcd43da815cc24fb3aacf",
+      "c3f336700715a4841ddc7897c87218c6446b250d2b2b173ba1b7ab2f5baa982b",
+      "8f4f305cd9263a4c18983b8174dbeb49b6bbfb6a6b03187517539d6314a943ae",
+      "032632a6caa62e37cbc58c783e040d307e373716e3ba54c75a3a85cc5f02f2e1",
+      "ab902a4e1c760bcb47b873ec040407ce77797b7745592980b0f30071edff9d61",
+      "122cca7f533985676b2434c489f8f77d4999e9fcd610164aa6007555fb057ce0",
+      "c4d20eb5d8b76430af5c5110c46442017c3aed981623d37645ea3db3411c9730",
+      "c12989fe5855194151d235b808a64054ee2283e430a727651ae7dfdb6e795494",
+      "8674f8a2d999d42dd0648f8b2d5ab6279c555295b77e33cc94523188415d45e8"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 43200000,
+    "card_hours": 0.2661,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_enable_triton_gemm=false --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  }
+ ]
+}

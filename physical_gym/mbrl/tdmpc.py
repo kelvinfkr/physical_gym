@@ -20,7 +20,11 @@ References (equation, table and algorithm numbers of the arXiv versions):
 Details the papers leave open follow the authors' code (github.com/nicklashansen/tdmpc2, MIT licence,
 notice below): loss normalisation and coefficients, two-hot targets, the initialisation, the running
 percentile scale of the policy loss, the entropy term (Gaussian before the tanh, times the action
-dimension), the average of two random Q-functions as planning value, and the termination head.
+dimension), the average of two random Q-functions as planning value, the termination head, and the action
+that is executed: one of the elites of the last iteration, drawn with their weights. Training adds noise of
+the planner's standard deviation to it, scoring adds none. Their ``_plan`` draws in evaluation too
+(tdmpc2/tdmpc2.py at commit 332f19e4), although its docstring speaks of the mean; ``act_mean=True`` executes
+the mean of the final plan in scoring.
 
     MIT License. Copyright (c) Nicklas Hansen (2023).
     Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
@@ -43,11 +47,21 @@ What differs from the paper:
   physical units that differ by many orders of magnitude;
 * rewards are divided by their median size over the random phase (``reward_scale=None``), because the
   planning temperature and the bins are made for rewards of order one. The median, because a single charge
-  for an early end can be a thousand times a normal step; scores always use raw rewards;
+  for an early end can be a thousand times a normal step; scores always use raw rewards. The unit is at least
+  1/2000 of the largest reward seen (``typical_reward``), so that this charge stays inside the bins. It is
+  computed once, from the plant steps of the random phase, and then fixed;
 * the termination head is on by default (``episodic``): plants can fail. It has no equation in the paper;
 * ``action_repeat`` > 1 holds a decision for several plant steps, as the paper does through its environment
-  wrappers; the rewards inside a held action are discounted per plant step. After an episode end inside a held action, the plant steps that remain are counted, not learned from;
+  wrappers; the rewards inside a held action are discounted per plant step. After an episode end inside a held action
+  the plant waits: the next episode begins with a decision of its own, as in the evaluation, and the plant steps saved go
+  into further decisions and updates at the end of the budget. Up to 0.2.x the old action ran on into the new episode;
 * ``history`` > 1 feeds the last observations and actions to the encoder, for partially observed plants;
+  The random phase counts decisions, as in the authors' code, and an episode end inside a held action discounts what
+  follows by the plant steps that were taken;
+* training windows are drawn uniformly from all windows of the replay buffer, those of the running episode included. The
+  authors draw a finished episode first and then a start inside it, all episodes with the same weight. Here an episode
+  weighs in proportion to its length, so where episodes end early the long ones, which are the successful ones on most
+  plants, are seen more often than in the authors' code. With episodes of equal length the two agree;
 * small budgets shorten the random phase to a quarter of the budget (see ``plan``);
 * a candidate with a non-finite value is ranked last (the authors' code gives it the value zero, which
   is the best possible value of a task whose rewards are costs);
@@ -78,11 +92,14 @@ trains several seeds at once. The plant is touched only through ``VecPlant.reset
 """
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Any, NamedTuple
 
 import jax
 import jax.numpy as jnp
+import numpy as np
 
 from .buffer import Buffer, buffer_add, buffer_init
 from .common import ObsFlattener, adam_init, adam_update, rms_init, rms_normalize, rms_update
@@ -98,8 +115,8 @@ class Config:
     """Defaults: Table 8 (5M-parameter model). ``Config(**SMALL)`` is the 1M model of Table 9."""
     num_envs: int = 1                 # plants stepped in parallel
     utd: float = 1.0                  # gradient updates per decision
-    action_repeat: int = 1            # plant steps for which a decision is held (all of them are counted)
-    seed_steps: int | None = None     # random phase; None: Eq. 8, max(5 T, 1000)
+    action_repeat: int = 1            # plant steps for which a decision is held (or until the episode ends)
+    seed_steps: int | None = None     # random phase in plant steps; None: Eq. 8, max(5 T, 1000) decisions, T per episode
     # planning
     horizon: int = 3
     iterations: int = 6               # + 2 when the action has 20 or more dimensions
@@ -122,8 +139,8 @@ class Config:
     num_q: int = 5
     dropout: float = 0.01
     num_bins: int = 101
-    vmin: float = -10.0               # range of the bins in symlog units
-    vmax: float = 10.0
+    vmin: float = -10.0               # range of the bins in symlog units: 10 stands for 22025 times the typical reward.
+    vmax: float = 10.0                # Larger costs look alike (metric clipped_targets); 161 bins to 16 keep the spacing
     # optimisation
     batch: int = 256
     lr: float = 3e-4
@@ -375,19 +392,23 @@ def _stack_push(x, a, o, meta: Meta):
 
 
 # ---- planning ----------------------------------------------------------------------------------------
+def _iterations(c: Config, act_dim: int) -> int:
+    return c.iterations + 2 * int(act_dim >= 20)
+
+
 def _latent_plan(pol: TDMPCPolicy, x, mean0, key, explore: bool):
     """Plan for one plant from encoder input ``x``. ``mean0`` [H, A] is the shifted previous solution.
     Returns (action, final mean)."""
     c, act_dim, gamma = pol.meta.cfg, pol.meta.act_dim, pol.gamma
     H, n_pi, n = c.horizon, c.pi_samples, c.samples
-    iters = c.iterations + 2 * int(act_dim >= 20)
+    iters = _iterations(c, act_dim)
     k_pi, k_it, k_pick, k_noise = jax.random.split(key, 4)
     z0 = _encode(pol.nets, pol.rms, x, c)
 
     def value(acts, k):                                        # Eq. 6; acts [H, n, A]
         def step(carry, a):
             z, g, disc, alive = carry
-            g = g + disc * alive * _reward(pol.nets, z, a, c)
+            g = g + jnp.where(alive > 0.0, disc * _reward(pol.nets, z, a, c), 0.0)
             z = _next(pol.nets, z, a, c)
             if c.episodic:
                 alive = alive * (_net_apply(pol.nets.term, z)[..., 0] <= 0.0)
@@ -398,7 +419,7 @@ def _latent_plan(pol: TDMPCPolicy, x, mean0, key, explore: bool):
         (z, g, disc, alive), _ = jax.lax.scan(step, (z, 0.0 * one, jnp.float32(1.0), one), acts, unroll=H)
         k1, k2 = jax.random.split(k)
         a, _ = _pi(pol.pi, z, k1, c)
-        return g + disc * alive * _q_two(pol.nets.q, z, a, k2, c, jnp.mean)
+        return g + jnp.where(alive > 0.0, disc * _q_two(pol.nets.q, z, a, k2, c, jnp.mean), 0.0)
 
     pi_acts = jnp.zeros((H, 0, act_dim))
     if n_pi:
@@ -499,6 +520,7 @@ class Batch(NamedTuple):
     rew: jax.Array     # [H, B]
     x1: jax.Array      # [H, B, X]   encoder input after each action (the terminal one at an episode end)
     term: jax.Array    # [H, B]      1.0 at a true termination, 0.0 at a time limit
+    discount: Any = None    # [H, B] of what follows each transition; None: that of a full decision
 
 
 class Learner(NamedTuple):
@@ -520,7 +542,7 @@ def learner_init(key, meta: Meta, hyper: Hyper | None = None) -> Learner:
 
 def model_loss(nets: Nets, pol: TDMPCPolicy, q_target, b: Batch, key):
     """Eq. 3. Returns (loss, (latents [H+1, B, Z], parts))."""
-    c, gamma = pol.meta.cfg, pol.gamma
+    c, gamma = pol.meta.cfg, pol.gamma if b.discount is None else b.discount
     k_a, k_q, k_drop = jax.random.split(key, 3)
     H = b.act.shape[0]
     z1 = jax.lax.stop_gradient(_encode(pol.nets, pol.rms, b.x1, c))
@@ -543,10 +565,11 @@ def model_loss(nets: Nets, pol: TDMPCPolicy, q_target, b: Batch, key):
     if c.episodic:
         tl = _net_apply(nets.term, zs[1:])[..., 0]
         term = jnp.mean(jax.nn.softplus(tl) - b.term * tl)
+    beyond = lambda v: jnp.mean(((symlog(v) < c.vmin) | (symlog(v) > c.vmax)).astype(jnp.float32))
     loss = (c.consistency_coef * consistency + c.reward_coef * reward + c.value_coef * value
             + c.termination_coef * term)
     return loss, (zs, {"consistency_loss": consistency, "reward_loss": reward, "value_loss": value,
-                       "termination_loss": term})
+                       "termination_loss": term, "model_loss": loss, "clipped_rewards": beyond(b.rew), "clipped_targets": beyond(y)})
 
 
 def update(ln: Learner, b: Batch, key):
@@ -587,6 +610,7 @@ class Replay(NamedTuple):
     rew: jax.Array
     x1: jax.Array
     term: jax.Array
+    discount: jax.Array  # of what follows: a hold cut short by the time limit has fewer plant steps
     starts: Buffer       # int32 rows
     ends: Buffer         # those of them whose window finishes an episode
     run: jax.Array       # [N] steps of the current episode already stored
@@ -596,10 +620,10 @@ def replay_init(steps: int, n: int, x_dim: int, act_dim: int) -> Replay:
     """Empty replay for `steps` decisions of `n` plants."""
     m = steps * n
     return Replay(jnp.zeros((m, x_dim)), jnp.zeros((m, act_dim)), jnp.zeros(m), jnp.zeros((m, x_dim)),
-                  jnp.zeros(m), buffer_init(jnp.int32(0), m), buffer_init(jnp.int32(0), m), jnp.zeros(n, jnp.int32))
+                  jnp.zeros(m), jnp.zeros(m), buffer_init(jnp.int32(0), m), buffer_init(jnp.int32(0), m), jnp.zeros(n, jnp.int32))
 
 
-def replay_add(rp: Replay, t, x, act, rew, x1, term, done, horizon: int) -> Replay:
+def replay_add(rp: Replay, t, x, act, rew, x1, term, discount, done, horizon: int) -> Replay:
     """Store step ``t`` of all plants. ``t`` must count up from 0."""
     n = rew.shape[0]
     put = lambda buf, v: jax.lax.dynamic_update_slice_in_dim(buf, v.astype(buf.dtype), t * n, axis=0)
@@ -608,7 +632,7 @@ def replay_add(rp: Replay, t, x, act, rew, x1, term, done, horizon: int) -> Repl
     starts = buffer_add(rp.starts, row, run >= horizon)
     ends = buffer_add(rp.ends, row, (run >= horizon) & done)
     return Replay(put(rp.x, x), put(rp.act, act), put(rp.rew, rew), put(rp.x1, x1), put(rp.term, term),
-                  starts, ends, jnp.where(done, 0, run))
+                  put(rp.discount, discount), starts, ends, jnp.where(done, 0, run))
 
 
 def replay_sample(rp: Replay, key, batch: int, horizon: int, end_fraction: float = 0.0) -> Batch:
@@ -621,7 +645,44 @@ def replay_sample(rp: Replay, key, batch: int, horizon: int, end_fraction: float
         last = jax.random.randint(jax.random.fold_in(key, 1), (m,), 0, jnp.maximum(rp.ends.size, 1))
         row = row.at[:m].set(jnp.where(rp.ends.size > 0, rp.ends.data[last], row[:m]))
     rows = row[None] + n * jnp.arange(horizon, dtype=jnp.int32)[:, None]
-    return Batch(rp.x[row], rp.act[rows], rp.rew[rows], rp.x1[rows], rp.term[rows])
+    return Batch(rp.x[row], rp.act[rows], rp.rew[rows], rp.x1[rows], rp.term[rows], rp.discount[rows])
+
+
+LARGEST = 2000.0
+"""Largest reward of the random phase in units of the typical one. The bins end at 22025; this leaves a factor of 11
+for returns and for costs that the random phase has not shown. Chosen from the bins, not from scores."""
+
+
+def typical_reward(rew):
+    """Median size of the nonzero rewards, but at least 1/2000 of the largest: on a plant that mostly coasts the
+    median can be a rounding residue, and every real cost would lie beyond the bins."""
+    size = jnp.abs(rew)
+    median = jnp.nan_to_num(jnp.nanmedian(jnp.where(size > 0.0, size, jnp.nan)), nan=1.0)
+    return jnp.maximum(jnp.maximum(median, jnp.max(size) / LARGEST), 1e-6)
+
+
+CLIPPED = ("clipped_rewards", "clipped_targets")
+SUMS = ("skipped_updates", "done_updates", *CLIPPED)      # over updates; ``CLIPPED`` become shares at every checkpoint
+
+
+def loss_burst(loss):
+    """Largest over median model loss after the first quarter of the iterations, both of means over up to 100 iterations. With
+    learning rates of 3e-3 and more the loss of a fixed batch returns now and then almost to its start; this records it."""
+    tail = loss[loss.shape[0] // 4:]
+    size = max(1, min(100, tail.shape[0] // 30))
+    blocks = jnp.nanmean(tail[:tail.shape[0] // size * size].reshape(-1, size), 1)
+    return jnp.nanmax(blocks) / jnp.nanmedian(blocks)
+
+
+def learn_step(ln: Learner, rp: Replay, key, cfg: Config):
+    """One update from the replay buffer. Without a complete window (every episode so far was shorter than the
+    horizon) nothing is learned and the update is counted in ``skipped_updates``."""
+    k1, k2 = jax.random.split(key)
+    new, m = update(ln, replay_sample(rp, k1, cfg.batch, cfg.horizon, cfg.end_fraction), k2)
+    ok = rp.starts.size > 0
+    keep = lambda a, b: jax.tree.map(lambda x, y: jnp.where(ok, x, y), a, b)
+    return keep(new, ln), {**keep(m, jax.tree.map(lambda v: jnp.full_like(v, jnp.nan), m)),
+                           "skipped_updates": 1.0 - ok.astype(jnp.float32)}
 
 
 # ---- training loop -------------------------------------------------------------------------------------
@@ -635,20 +696,25 @@ def _step_discount(cfg: Config, pair) -> float:
     return float(pair.gamma if cfg.discount is None else cfg.discount)
 
 
-def plan(cfg: Config, budget: int, episode_steps: int) -> dict:
+def plan(cfg: Config, budget: int, episode_steps: int, act_dim: int = 1) -> dict:
     """Static schedule for a plant-step budget: a random phase, then planning with updates."""
     n = cfg.num_envs * cfg.action_repeat     # plant steps per iteration
     iters = budget // n
-    want = cfg.seed_steps if cfg.seed_steps is not None else max(5 * episode_steps, 1000)   # Eq. 8
+    decisions = -(-episode_steps // cfg.action_repeat)                                      # T of the learner, per episode
+    want = cfg.seed_steps if cfg.seed_steps is not None else max(5 * decisions, 1000) * cfg.action_repeat      # Eq. 8
     warm = min(want, budget // 4) // n
     if warm < cfg.horizon:
         raise ValueError(f"budget {budget} is too small: {n} plant steps per iteration, horizon {cfg.horizon}")
-    ckpt = max(1, min(cfg.num_checkpoints, iters - warm))
-    per = (iters - warm) // ckpt
-    updates = max(1, int(round(cfg.utd * cfg.num_envs)))
-    return {"warmup_iters": warm, "main_iters": per * ckpt, "iters_per_checkpoint": per, "num_checkpoints": ckpt,
-            "updates_per_iter": updates, "warmup_updates": max(1, int(round(cfg.utd * warm * cfg.num_envs))),
-            "iters": warm + per * ckpt, "real_steps": (warm + per * ckpt) * n}
+    main = iters - warm
+    # at most ``num_checkpoints``, evenly spaced: the training does not depend on how often it is saved
+    ckpt = max(c for c in range(1, max(1, min(cfg.num_checkpoints, main)) + 1) if main % c == 0)
+    ratio = Fraction(cfg.utd * cfg.num_envs).limit_denominator(100)     # updates per iteration
+    if ratio <= 0 or abs(float(ratio) - cfg.utd * cfg.num_envs) > 1e-9:
+        raise ValueError(f"utd * num_envs = {cfg.utd * cfg.num_envs}: not a positive fraction with a denominator up to 100")
+    first, later = max(1, int(round(cfg.utd * warm * cfg.num_envs))), main * ratio.numerator // ratio.denominator
+    return {"warmup_iters": warm, "main_iters": main, "iters_per_checkpoint": main // ckpt, "num_checkpoints": ckpt,
+            "updates_per_iter": int(ratio) if ratio.denominator == 1 else float(ratio), "warmup_updates": first,
+            "updates": first + later, "iters": iters, "real_steps": iters * n, "planner_iterations": _iterations(cfg, act_dim)}
 
 
 class TrainState(NamedTuple):
@@ -683,8 +749,10 @@ def make_train(pair, cfg: Config, budget: int, real: Any = None):
     flatten = ObsFlattener(real.observation_space())
     meta = Meta(cfg, flatten.dim, pair.plant.act_dim, _step_discount(cfg, pair), int(pair.episode_steps))
     n, H = cfg.num_envs, cfg.horizon
-    pl = plan(cfg, budget, pair.episode_steps)
+    pl = plan(cfg, budget, pair.episode_steps, meta.act_dim)
     potential = _potential(pair, cfg)
+
+    rows = pl["iters"] if cfg.action_repeat == 1 else pl["real_steps"] // n      # every decision takes one step of every plant at least
 
     def interact(st: TrainState, t, random: bool) -> tuple[TrainState, dict]:
         k_act, k_env, key = jax.random.split(st.key, 3)
@@ -700,16 +768,21 @@ def make_train(pair, cfg: Config, budget: int, real: Any = None):
         x = carry.x
         last = lambda info: (flatten(info["terminal_obs"]), info["episode_return"], potential(info["terminal_obs"], n))
         cut = lambda info, d: jnp.asarray(info["truncated"], bool) & d
-        ps, obs2, r, d, info = real.step(st.plant, act, k_env)
+        # a held action derives every key: a parent key must not be used next to its children
+        k_first = jax.random.fold_in(k_env, 0) if cfg.action_repeat > 1 else k_env
+        ps, obs2, r, d, info = real.step(st.plant, act, k_first)
         age = st.carry.age + 1                       # of the episode that this transition belongs to
         now = (ps, obs2, r, d, cut(info, d), last(info), age, jnp.where(d, 0, age))
 
-        def hold(c, i):                              # the same action again; an episode end closes the transition
-            ps, _, r, d, trunc, end, age, new = c
-            ps, obs2, r2, d2, info = real.step(ps, act, jax.random.fold_in(k_env, i))
-            end = jax.tree.map(lambda a, b: jnp.where(d.reshape((n,) + (1,) * (a.ndim - 1)), a, b), end, last(info))
-            return (ps, obs2, r + jnp.where(d, 0.0, pol.hyper.discount**i * r2), d | d2, trunc | (~d & cut(info, d2)), end,
-                    jnp.where(d, age, age + 1), jnp.where(d2, 0, new + 1)), None
+        def hold(c, i):
+            """The same action again. An episode end closes the transition, and the plant waits for the next decision: an
+            episode begins with a decision of its own, as in the evaluation. So does the end of the budget."""
+            ps, *before = c
+            _, r, d, trunc, _, age, new = before
+            wait = d | (ps.real_steps + jnp.sum(~d) > pl["real_steps"])
+            ps, obs2, r2, d2, info = real.step(ps, act, jax.random.fold_in(k_env, i), wait)
+            after = [obs2, r + pol.hyper.discount**i * r2, d2, cut(info, d2), last(info), age + 1, jnp.where(d2, 0, new + 1)]
+            return (ps, *jax.tree.map(lambda a, b: jnp.where(wait.reshape((n,) + (1,) * (jnp.ndim(b) - 1)), a, b), before, after)), None
 
         if cfg.action_repeat > 1:                    # one compiled copy of the plant, however long the hold
             now, _ = jax.lax.scan(hold, now, jnp.arange(1, cfg.action_repeat))
@@ -717,8 +790,10 @@ def make_train(pair, cfg: Config, budget: int, real: Any = None):
         x1 = _stack_push(x, act, _with_clock(end[0], age, meta), meta)
         carry = carry._replace(age=new)
         term = (d & ~trunc).astype(jnp.float32)
-        shaped = r + pol.gamma * (1.0 - term) * end[2] - st.phi
-        rp = replay_add(st.replay, t, x, act, shaped * st.r_scale, x1, term, d, H)
+        steps = age - st.carry.age                   # plant steps that this decision was held
+        disc = jnp.where(steps == cfg.action_repeat, pol.gamma, pol.hyper.discount**steps)
+        shaped = r + disc * (1.0 - term) * end[2] - st.phi
+        rp = replay_add(st.replay, t, x, act, shaped * st.r_scale, x1, term, disc, d, H)
         ln = st.ln._replace(policy=TDMPCPolicy(pol.nets, pol.pi, rms_update(pol.rms, x), pol.hyper, meta))
         m = {"step_reward": jnp.mean(r), "episodes": jnp.sum(d).astype(jnp.float32),
              "return_sum": jnp.sum(jnp.where(d, end[1], 0.0)),
@@ -726,20 +801,34 @@ def make_train(pair, cfg: Config, budget: int, real: Any = None):
         return TrainState(ln, rp, ps, flatten(obs2), d, carry, key, st.r_scale, potential(obs2, n)), m
 
     def learn(st: TrainState, count: int):
-        def one(ln, k):
-            k1, k2 = jax.random.split(k)
-            return update(ln, replay_sample(st.replay, k1, cfg.batch, H, cfg.end_fraction), k2)
-
         k_upd, key = jax.random.split(st.key)
-        ln, m = jax.lax.scan(one, st.ln, jax.random.split(k_upd, count))
-        return st._replace(ln=ln, key=key), jax.tree.map(lambda v: v[-1], m)
+        ln, m = jax.lax.scan(lambda ln, k: learn_step(ln, st.replay, k, cfg), st.ln, jax.random.split(k_upd, count))
+        skipped = jnp.sum(m["skipped_updates"])
+        return st._replace(ln=ln, key=key), {**jax.tree.map(lambda v: v[-1], m), "skipped_updates": skipped,
+                                             "done_updates": count - skipped, **{k: jnp.nansum(m[k]) for k in CLIPPED}}
+
+    ratio = Fraction(pl["updates_per_iter"]).limit_denominator(100)
+    whole, part = int(ratio), ratio - int(ratio)      # updates of every iteration, and the share of iterations with one more
+
+    def learn_some(st: TrainState, i):
+        """The updates of iteration ``i`` after the random phase; a ratio of 0.5 makes one update every second time."""
+        if not part:
+            return learn(st, whole)
+        due = lambda i: i * part.numerator // part.denominator
+
+        def rest(s):
+            if whole:
+                return learn(s, whole)
+            m = jax.eval_shape(lambda s: learn(s, 1)[1], s)
+            return s, {k: jnp.full(v.shape, 0.0 if k in SUMS else jnp.nan, v.dtype) for k, v in m.items()}
+        return jax.lax.cond(due(i + 1) > due(i), lambda s: learn(s, whole + 1), rest, st)
 
     def random_phase(key, hyper: Hyper | None = None) -> tuple[TrainState, dict]:
         k_net, k_plant, k_loop = jax.random.split(key, 3)
         ln = learner_init(k_net, meta, hyper)
         ps, obs = real.reset(k_plant)
         phi = potential(obs, n)
-        st = TrainState(ln, replay_init(pl["iters"], n, _stack_dim(meta), meta.act_dim), ps, flatten(obs),
+        st = TrainState(ln, replay_init(rows, n, _stack_dim(meta), meta.act_dim), ps, flatten(obs),
                         jnp.ones(n, bool), jax.vmap(lambda _: init_carry(ln.policy))(jnp.arange(n)), k_loop,
                         jnp.float32(1.0 if cfg.reward_scale is None else cfg.reward_scale), phi)
         return jax.lax.scan(lambda s, t: interact(s, t, True), st, jnp.arange(pl["warmup_iters"]))
@@ -748,29 +837,43 @@ def make_train(pair, cfg: Config, budget: int, real: Any = None):
         st, warm = random_phase(key, hyper)
         if cfg.reward_scale is None:
             seen = pl["warmup_iters"] * n
-            size = jnp.abs(st.replay.rew[:seen])
-            typical = jnp.nan_to_num(jnp.nanmedian(jnp.where(size > 0.0, size, jnp.nan)), nan=1.0)
-            scale = 1.0 / jnp.maximum(typical, 1e-6)
+            scale = 1.0 / typical_reward(st.replay.rew[:seen])
             st = st._replace(r_scale=scale, replay=st.replay._replace(rew=st.replay.rew * scale))
-        st, _ = learn(st, pl["warmup_updates"])
+        st, before = learn(st, pl["warmup_updates"])
 
         def body(s, t):
             s, m1 = interact(s, t, False)
-            s, m2 = learn(s, pl["updates_per_iter"])
+            s, m2 = learn_some(s, t - pl["warmup_iters"])
             return s, {**m1, **m2}
 
         def chunk(s, j):
             t = pl["warmup_iters"] + j * pl["iters_per_checkpoint"] + jnp.arange(pl["iters_per_checkpoint"])
             s, m = jax.lax.scan(body, s, t)
-            eps = jnp.sum(m["episodes"])
-            out = {k: jnp.mean(v) for k, v in m.items() if k not in ("episodes", "return_sum", "terminations")}
-            out.update(episodes=eps, terminations=jnp.sum(m["terminations"]),
-                       train_return=jnp.where(eps > 0, jnp.sum(m["return_sum"]) / jnp.maximum(eps, 1.0), jnp.nan))
+            out = {k: jnp.nanmean(v) if part else jnp.mean(v)
+                   for k, v in m.items() if k not in ("episodes", "return_sum", "terminations", *SUMS)}
+            out.update(episodes=jnp.sum(m["episodes"]), terminations=jnp.sum(m["terminations"]), **{k: jnp.sum(m[k]) for k in SUMS}, loss_burst=loss_burst(m["model_loss"]), plant_steps=s.plant.real_steps,
+                       return_sum=jnp.sum(m["return_sum"]))
             return s, (out, s.ln.policy)
 
         st, (metrics, snaps) = jax.lax.scan(chunk, st, jnp.arange(pl["num_checkpoints"]))
+        counts = (*SUMS, "episodes", "terminations", "return_sum")
+        t, extra = jnp.int32(pl["iters"]), {k: jnp.float32(0.0) for k in counts}
+        if cfg.action_repeat > 1:                     # the plant steps not taken while waiting: further decisions, with updates at the same ratio
+            def more(c):
+                s, m = body(c[0], c[1])
+                return s, c[1] + 1, {k: c[2][k] + m[k] for k in counts}
+            st, t, extra = jax.lax.while_loop(lambda c: c[0].plant.real_steps + n <= pl["real_steps"], more, (st, t, extra))
+            snaps = jax.tree.map(lambda a, b: a.at[-1].set(b), snaps, st.ln.policy)
+            metrics["plant_steps"] = metrics["plant_steps"].at[-1].set(st.plant.real_steps)
+        metrics.update({k: metrics[k].at[-1].add(extra[k]) for k in counts})
+        eps = metrics["episodes"]
+        metrics["train_return"] = jnp.where(eps > 0, metrics.pop("return_sum") / jnp.maximum(eps, 1.0), jnp.nan)
+        metrics["decisions"] = t * n
+        metrics["updates"] = jnp.sum(metrics["done_updates"] + metrics["skipped_updates"]) + before["done_updates"] + before["skipped_updates"]
         eps = jnp.sum(warm["episodes"])
         metrics["reward_scale"] = st.r_scale
+        for m, name in ((metrics, ""), (before, "warmup_")):
+            metrics.update({name + k: m[k] / jnp.maximum(m["done_updates"], 1.0) for k in CLIPPED} | {name + k: m[k] for k in SUMS[:2]})
         metrics["random_return"] = jnp.where(eps > 0, jnp.sum(warm["return_sum"]) / jnp.maximum(eps, 1.0), jnp.nan)
         return st.ln.policy, snaps, metrics, st.plant
 
@@ -778,19 +881,38 @@ def make_train(pair, cfg: Config, budget: int, real: Any = None):
     return run, pl
 
 
-def _usage(cfg, pl, plant_state, counted: int) -> dict:
-    if counted != pl["real_steps"]:
+def report(metrics) -> dict:
+    """Shares of the training targets beyond the bins, updates without data and the largest burst of the loss, over the
+    whole training, one number per seed. Warns where a share exceeds 1 % or an update was skipped."""
+    first = lambda k: np.atleast_1d(np.asarray(metrics["warmup_" + k], np.float64))
+    later = lambda k: np.atleast_2d(np.asarray(metrics[k], np.float64))
+    done = lambda k: first(k) * first("done_updates") + (later(k) * later("done_updates")).sum(-1)
+    out = {k: done(k) / np.maximum(first("done_updates") + later("done_updates").sum(-1), 1) for k in CLIPPED}
+    out["skipped_updates"] = np.atleast_2d(np.asarray(metrics["skipped_updates"])).sum(-1) + np.asarray(metrics["warmup_skipped_updates"])
+    out["loss_burst"] = np.nanmax(np.atleast_2d(np.asarray(metrics["loss_burst"])), axis=-1)
+    for k in CLIPPED:
+        if (out[k] > 0.01).any():
+            warnings.warn(f"TD-MPC2: {k} {np.round(out[k], 4).tolist()} of the training targets lie beyond the bins")
+    if (out["skipped_updates"] > 0).any():
+        warnings.warn(f"TD-MPC2: updates without a complete window of the horizon: {out['skipped_updates'].tolist()}")
+    out["decisions"], out["updates"] = (np.atleast_1d(np.asarray(metrics[k], np.float64)) for k in ("decisions", "updates"))
+    return out
+
+
+def _usage(cfg, pl, plant_state, metrics) -> dict:
+    """What a training used; of several seeds, the largest number."""
+    n, most = cfg.num_envs, lambda v: int(np.max(np.asarray(v)))
+    counted = sorted({int(v) for v in np.ravel(plant_state.real_steps)})
+    left = n if cfg.action_repeat > 1 else 1          # with held actions fewer steps than plants can remain
+    if not all(pl["real_steps"] - left < v <= pl["real_steps"] for v in counted):
         raise RuntimeError(f"plant-step ledger mismatch: counted {counted}, planned {pl['real_steps']}")
-    n = cfg.num_envs
-    first = pl["warmup_iters"] * n * cfg.action_repeat
-    per = pl["iters_per_checkpoint"] * n * cfg.action_repeat
-    rows = cfg.batch * cfg.horizon
-    c_plan = pl["main_iters"] * n * (cfg.samples * cfg.iterations + cfg.pi_samples) * cfg.horizon
-    return {"real_steps": counted, "num_checkpoints": pl["num_checkpoints"],
-            "checkpoint_real_steps": [first + (c + 1) * per for c in range(pl["num_checkpoints"])],
+    decisions, updates = most(metrics["decisions"]), most(metrics["updates"])
+    searched = decisions - pl["warmup_iters"] * n
+    return {"real_steps": counted[-1], "num_checkpoints": pl["num_checkpoints"],
+            "checkpoint_real_steps": np.atleast_2d(np.asarray(metrics["plant_steps"])).max(0).tolist(),
             # latent steps imagined: by the planner and in the training windows
-            "model_steps": c_plan + rows * (pl["warmup_updates"] + pl["main_iters"] * pl["updates_per_iter"]),
-            "updates": pl["warmup_updates"] + pl["main_iters"] * pl["updates_per_iter"],
+            "model_steps": searched * (cfg.samples * pl["planner_iterations"] + cfg.pi_samples) * cfg.horizon + cfg.batch * cfg.horizon * updates,
+            "updates": updates, "decisions": decisions,
             "plan": pl, "final_plant_state": plant_state}
 
 
@@ -801,7 +923,8 @@ def train(pair, cfg: Config, key, budget: int, real: Any = None):
     usage)."""
     run, pl = make_train(pair, cfg, budget, real)
     policy, snaps, metrics, ps = jax.jit(run)(key)
-    return policy, snaps, metrics, _usage(cfg, pl, ps, int(ps.real_steps))
+    report(metrics)
+    return policy, snaps, metrics, _usage(cfg, pl, ps, metrics)
 
 
 @full_precision
@@ -810,7 +933,5 @@ def train_seeds(pair, cfg: Config, keys, budget: int):
     and the ledger are per seed."""
     run, pl = make_train(pair, cfg, budget)
     policy, snaps, metrics, ps = jax.jit(jax.vmap(run))(keys)
-    counted = {int(v) for v in ps.real_steps}
-    if len(counted) != 1:
-        raise RuntimeError(f"plant-step ledgers differ between seeds: {sorted(counted)}")
-    return policy, snaps, metrics, _usage(cfg, pl, ps, counted.pop())
+    report(metrics)
+    return policy, snaps, metrics, _usage(cfg, pl, ps, metrics)

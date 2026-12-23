@@ -1,0 +1,102 @@
+{
+ "environment": "rocket-landing-twin-v2",
+ "episodes": 32,
+ "commands": [
+  "tilt east",
+  "tilt north",
+  "throttle"
+ ],
+ "same_policy": {
+  "return_scored": -11.17,
+  "return_smooth": -11.769,
+  "landed_scored": 0.78125,
+  "landed_smooth": 0.78125,
+  "median_abs_return_difference": 0.12126
+ },
+ "rows": [
+  {
+   "twin": "smooth",
+   "first_decision": 560,
+   "decisions": 200,
+   "finite": true,
+   "median_abs_gradient": [
+    4.758,
+    6.051,
+    55.71
+   ],
+   "sign_agreement": [
+    1.0,
+    0.969,
+    0.906
+   ],
+   "median_relative_error": [
+    0.017,
+    0.021,
+    0.211
+   ]
+  },
+  {
+   "twin": "smooth",
+   "first_decision": 400,
+   "decisions": 400,
+   "finite": true,
+   "median_abs_gradient": [
+    6.842,
+    7.169,
+    55.052
+   ],
+   "sign_agreement": [
+    1.0,
+    0.969,
+    0.875
+   ],
+   "median_relative_error": [
+    0.061,
+    0.041,
+    0.272
+   ]
+  },
+  {
+   "twin": "scored",
+   "first_decision": 560,
+   "decisions": 200,
+   "finite": true,
+   "median_abs_gradient": [
+    2.091,
+    2.478,
+    11.55
+   ],
+   "sign_agreement": [
+    0.969,
+    0.906,
+    0.781
+   ],
+   "median_relative_error": [
+    0.03,
+    0.029,
+    0.746
+   ]
+  },
+  {
+   "twin": "scored",
+   "first_decision": 400,
+   "decisions": 400,
+   "finite": true,
+   "median_abs_gradient": [
+    3.483,
+    2.322,
+    15.449
+   ],
+   "sign_agreement": [
+    0.875,
+    0.844,
+    0.781
+   ],
+   "median_relative_error": [
+    0.133,
+    0.22,
+    0.759
+   ]
+  }
+ ]
+}

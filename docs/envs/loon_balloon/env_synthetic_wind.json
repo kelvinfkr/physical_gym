@@ -1,0 +1,122 @@
+{
+ "large_scale": {
+  "ERA5, November (fitted)": {
+   "rms u": 9.94601,
+   "rms v": 4.67646,
+   "change over 1 level (0.054 in ln p)": 3.38642,
+   "change over 5 levels (0.27 in ln p)": 12.64063,
+   "change in 3 h": 3.06658,
+   "change in 12 h": 6.19698,
+   "change in 24 h": 7.81359,
+   "change over 1 deg east": 1.97109,
+   "change over 5 deg east": 5.44023,
+   "change over 5 deg north": 6.88445,
+   "slowest wind in the column": 2.27381,
+   "distinct 45-deg wind directions in the column (of 8)": 5.56711,
+   "columns with at least 5 directions": 0.79211,
+   "rms speed at 56 / 75 / 93 / 115 / 134 hPa": [10.7, 6.5, 9.47, 14.14, 13.13]
+  },
+  "ERA5, December (not used)": {
+   "rms u": 10.83155,
+   "rms v": 4.50934,
+   "change over 1 level (0.054 in ln p)": 3.35221,
+   "change over 5 levels (0.27 in ln p)": 12.79055,
+   "change in 3 h": 2.90826,
+   "change in 12 h": 5.87541,
+   "change in 24 h": 7.33717,
+   "change over 1 deg east": 1.83507,
+   "change over 5 deg east": 5.21757,
+   "change over 5 deg north": 7.14956,
+   "slowest wind in the column": 2.27217,
+   "distinct 45-deg wind directions in the column (of 8)": 5.39408,
+   "columns with at least 5 directions": 0.76842,
+   "rms speed at 56 / 75 / 93 / 115 / 134 hPa": [10.7, 6.97, 9.42, 14.33, 16.05]
+  },
+  "synthetic": {
+   "rms u": 9.80884,
+   "rms v": 4.91846,
+   "change over 1 level (0.054 in ln p)": 3.27683,
+   "change over 5 levels (0.27 in ln p)": 10.73728,
+   "change in 3 h": 3.13435,
+   "change in 12 h": 6.58131,
+   "change in 24 h": 8.45419,
+   "change over 1 deg east": 1.81943,
+   "change over 5 deg east": 5.2971,
+   "change over 5 deg north": 6.8001,
+   "slowest wind in the column": 2.47023,
+   "distinct 45-deg wind directions in the column (of 8)": 4.95395,
+   "columns with at least 5 directions": 0.62789,
+   "rms speed at 56 / 75 / 93 / 115 / 134 hPa": [10.37, 7.6, 10.09, 13.17, 13.49]
+  }
+ },
+ "spread_of_40_box_samples (sd)": {
+  "rms u": 0.338,
+  "rms v": 0.166,
+  "change in 12 h": 0.139,
+  "slowest wind in the column": 0.121
+ },
+ "unresolved_wind": {
+  "real balloons minus ERA5, November and December": {
+   "rms_u": 3.508,
+   "rms_v": 2.939,
+   "rms_vector": 4.577,
+   "increments": {
+    "same place, below 1 h": {
+     "rms": 2.522,
+     "pairs": 148065
+    },
+    "same place, 3-6 h": {
+     "rms": 4.19,
+     "pairs": 205548
+    },
+    "same place, 12-24 h": {
+     "rms": 5.199,
+     "pairs": 172930
+    },
+    "0.1-0.2 in ln p, below 1.5 h, below 100 km": {
+     "rms": 6.766,
+     "pairs": 140616
+    },
+    "200-400 km, same level, below 1.5 h": {
+     "rms": 4.339,
+     "pairs": 88530
+    },
+    "800-1200 km, same level, below 1.5 h": {
+     "rms": 5.798,
+     "pairs": 43185
+    }
+   }
+  },
+  "synthetic at the same points": {
+   "rms_u": 3.872,
+   "rms_v": 3.597,
+   "rms_vector": 5.285,
+   "increments": {
+    "same place, below 1 h": {
+     "rms": 2.585,
+     "pairs": 148065
+    },
+    "same place, 3-6 h": {
+     "rms": 4.36,
+     "pairs": 205548
+    },
+    "same place, 12-24 h": {
+     "rms": 5.896,
+     "pairs": 172930
+    },
+    "0.1-0.2 in ln p, below 1.5 h, below 100 km": {
+     "rms": 5.994,
+     "pairs": 140616
+    },
+    "200-400 km, same level, below 1.5 h": {
+     "rms": 4.742,
+     "pairs": 88530
+    },
+    "800-1200 km, same level, below 1.5 h": {
+     "rms": 6.012,
+     "pairs": 43185
+    }
+   }
+  }
+ }
+}

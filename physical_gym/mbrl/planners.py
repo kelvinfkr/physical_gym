@@ -34,6 +34,7 @@ planner the budget changes the score by about one standard error. ``Config`` the
 """
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 from typing import Any, Callable, NamedTuple
 
@@ -41,16 +42,17 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from ..core.fast import run_if
+from ..core.fast import map_batched, run_if
 from ..core import spaces as S
 from ..core.env import tree_where
 from ..core.rollout import Policy
 from ..device import full_precision
+from .plant import ContinuousAction
 
 __all__ = ["CEMConfig", "ICEMConfig", "MPPIConfig", "Planner", "PlanState", "MPC", "colored_noise",
            "make_planner", "make_mpc", "twin_objective", "Config", "train", "make_act", "mpc_policy",
-           "register_twin_start", "register_limits", "register_progress", "base_policy", "limit_margins",
-           "limit_records", "margin_from_records"]
+           "register_twin_start", "register_limits", "register_step_limits", "register_progress", "base_policy", "limit_margins",
+           "limit_records", "margin_from_records", "twin_start"]
 
 
 @dataclass
@@ -346,6 +348,7 @@ class Config:
                                    # one per action (0 leaves an action, a fast stabilising loop say, to the rule)
     limit_weight: float = 0.0      # price per step and unit of relative excess over (limit - margin), summed
     limit_margin: Any = 0.0        # one number or one per limit; ``limit_margins`` measures it in the twin
+    smooth_costs: bool = False     # True: score plans with the smoothed costs of a twin built for gradients
     opening: Any = None            # (steps, size, sign): an exploring offset on the first actions of an episode, see ``opening_offset``
     estimator_options: Any = None  # dict passed to the environment's estimator
 
@@ -376,12 +379,44 @@ def register_limits(name: str, fn: Callable) -> None:
     _LIMITS[name] = fn
 
 
+_STEP_LIMITS: dict[str, Callable] = {}
+
+
+def register_step_limits(name: str, fn: Callable) -> None:
+    """``fn(env, before, after, env_params) -> g [n]``: the limits as the step from ``before`` to ``after`` is judged, for an environment
+    that counts a violation with the state at the start of the step. Without it a step is judged by the state at its end."""
+    _STEP_LIMITS[name] = fn
+
+
+def step_limits_of(env) -> Callable | None:
+    """-> ``g(before, after, params)`` or None. The planner and ``limit_margins`` use this one."""
+    if hasattr(env, "step_limits"):
+        return env.step_limits
+    fn = _STEP_LIMITS.get(env.name)
+    if fn is not None:
+        return lambda before, after, p: fn(env, before, after, p)
+    g = limits_of(env)
+    return None if g is None else (lambda before, after, p: g(after, p))
+
+
 def limits_of(env) -> Callable | None:
     """-> ``g(state, params)`` or None."""
     if hasattr(env, "limits"):
         return env.limits
     fn = _LIMITS.get(env.name)
     return None if fn is None else (lambda s, p: fn(env, s, p))
+
+
+def carried_out(env, mem, u):
+    """Memory of one controller (a rule or a planner) after the flat action ``u`` was carried out instead of its own."""
+    if isinstance(mem, _Loop):
+        return mem._replace(last=u, base=carried_out(env, mem.base, u))
+    from ..assim.wrapper import TrackState
+    if isinstance(mem, TrackState):                     # a controller behind a filter (assim.belief_policy): the filter predicts with this action
+        return mem._replace(action=env.decode(u))
+    from ..envs import learner_hooks
+    fn = None if env is None else learner_hooks(env.env.name).executed
+    return mem if fn is None else fn(mem, env.decode(u))
 
 
 def base_policy(env, base: str) -> Policy:
@@ -523,17 +558,37 @@ def _state_source(pair, cfg: Config):
     return est, fn or (lambda x, p: (x, p))
 
 
+def twin_start(pair, **estimator_options):
+    """What a planner of your own needs to begin in the twin: ``(est, start, params)``.
+
+    ``est`` is the estimator of the twin with these ``params``, its prior medians: carry ``est.start(key, obs)`` and ``est.advance(belief, action, obs, t, key)``
+    along the episode. ``start(sample, params) -> (twin state, twin params)`` turns one sample of ``est.ensemble(belief, key, n)`` into something the twin
+    can step from. examples/own_planner.py uses all three."""
+    est, start = _state_source(pair, Config(estimator_options=estimator_options or None))
+    if est is None:
+        raise ValueError(f"{pair.name} shows its whole state: use physical_gym.model_state")
+    return est, start, nominal_params(pair)
+
+
+def _with_task_costs(env):
+    """The twin with the costs of the score. Twins are built with smoothed indicator costs for methods that differentiate them; a search
+    needs no gradient, and the smooth cost of a limit reaches far to its safe side and makes plans too cautious."""
+    env = copy.copy(env)
+    env.smooth = False
+    return env
+
+
 def _make_loop(pair, cfg: Config):
     """-> (carry0 for one environment, act(pp, carry, obs, first, key) for a batch, forecast of the limits)."""
     twin, d, m = pair.twin, pair.twin.act_dim, cfg.particles
     sim = twin          # the environment inside a plan
+    if getattr(twin.env, "smooth", False) and not cfg.smooth_costs:
+        sim = ContinuousAction(_with_task_costs(twin.env))
     if cfg.base_in_plan not in ("run", "held"):
         raise ValueError("base_in_plan must be 'run' or 'held'")
     live = cfg.base != "none" and cfg.base_in_plan == "run"
-    if live and sim is not twin:
-        raise ValueError(f"the planning model of {twin.env.name} does not simulate the instruments: set base_in_plan='held'")
     scale = jnp.asarray(cfg.residual_scale, jnp.float32)
-    limits = limits_of(twin.env)
+    limits = step_limits_of(twin.env)
     if cfg.limit_weight and limits is None:
         raise ValueError(f"limit_weight is set but {twin.env.name} declares no limits (see register_limits)")
     margin = jnp.asarray(cfg.limit_margin, jnp.float32)
@@ -562,10 +617,11 @@ def _make_loop(pair, cfg: Config):
         if base is None:
             return decision, mem
         a, mem = base_action(mem, obs, first, key)
-        return jnp.clip(a + scale * decision, -1.0, 1.0), mem
+        u = jnp.clip(a + scale * decision, -1.0, 1.0)
+        return u, carried_out(twin, mem, u)
 
     def score(starts, x0, actions, key):
-        obs0, mem0, first0, held = x0
+        obs0, mem0, first0, held, age = x0
         ks = jax.random.split(key, m)
 
         def one(acts, st, k):
@@ -580,12 +636,15 @@ def _make_loop(pair, cfg: Config):
                     u, mem = compose(a, mem, obs, first, k1)
                 else:
                     u = jnp.clip(held + scale * a, -1.0, 1.0)
+                before = s
                 s, o, r, done, info = sim.step(s, u, k2, p)
                 obs = o if live else obs                # without a base nothing reads the simulated instruments
                 if cfg.limit_weight:
-                    r = r - cfg.limit_weight * jnp.sum(jax.nn.relu(limits(s, p) + margin))
+                    r = r - cfg.limit_weight * jnp.sum(jax.nn.relu(limits(before, s, p) + margin))
                 ret = ret + disc * alive * r
                 over = done if cfg.stop_at_limit else done & ~jnp.asarray(info["truncated"], bool)
+                if cfg.stop_at_limit and est is None:   # a state made from the readings starts its own clock at 0
+                    over = over | (age + i + 1 >= pair.episode_steps)
                 alive = alive * (1.0 - over.astype(jnp.float32))
                 return (s, obs, mem, jnp.bool_(False), alive, disc * cfg.plan_gamma, ret), None
 
@@ -620,8 +679,8 @@ def _make_loop(pair, cfg: Config):
                 s, obs, mem, first = c
                 ka, kb = jax.random.split(k)
                 u, mem = compose(decision if progress is None else at(decision, progress(s, p)), mem, obs, first, ka)
-                s, obs, *_ = twin.step(s, u, kb, p)
-                return (s, obs, mem, jnp.bool_(False)), limits(s, p)
+                after, obs, *_ = twin.step(s, u, kb, p)
+                return (after, obs, mem, jnp.bool_(False)), limits(s, after, p)
             return jax.lax.scan(step, (s, obs, mem, first), jax.random.split(k, cfg.hold))[1]
         s, p = starts(pp, belief, obs, k1)
         return jnp.moveaxis(jax.vmap(one)(s, p, jax.random.split(k2, m)), 0, 1)
@@ -646,12 +705,12 @@ def _make_loop(pair, cfg: Config):
         due = c.k % cfg.hold == 0
 
         def search(_):
-            def one(b, o, mem, f, pl, k1, k2):
+            def one(b, o, mem, f, pl, k1, k2, age):
                 held = () if live or base is None else base_action(mem, o, f, k1)[0]
-                a, pl, info = planner.plan(starts(pp, b, o, k1), (o, mem, f, held), pl, k2)
+                a, pl, info = planner.plan(starts(pp, b, o, k1), (o, mem, f, held, age), pl, k2)
                 return (a if progress is None else info["sequence"]), pl
-            xs = (belief, obs, c.base, first, c.plan, k[:, 1], k[:, 2])
-            new = jax.lax.map(lambda x: one(*x), xs, batch_size=cfg.search_batch) if cfg.search_batch else jax.vmap(one)(*xs)
+            xs = (belief, obs, c.base, first, c.plan, k[:, 1], k[:, 2], c.k)
+            new = map_batched(lambda x: one(*x), xs, cfg.search_batch) if cfg.search_batch else jax.vmap(one)(*xs)
             return jax.vmap(tree_where)(due, new, (c.decision, c.plan))
 
         decision, plan = run_if(jnp.any(due), lambda: search(None), (c.decision, c.plan))
@@ -662,6 +721,7 @@ def _make_loop(pair, cfg: Config):
         u, mem = jax.vmap(compose)(a, c.base, obs, first, k[:, 3])
         if cfg.opening is not None:          # the planner does not foresee it, the estimator is told the action that was carried out
             u = jnp.clip(u + opening_offset(c.k, *cfg.opening)[:, None], -1.0, 1.0)
+            mem = jax.vmap(lambda m, x: carried_out(twin, m, x))(mem, u)
         return u, _Loop(belief, c.k + 1, u, decision, plan, mem)
 
     return carry0, act, forecast
@@ -672,7 +732,7 @@ def limit_records(pair, cfg: Config, key, episodes: int = 32, steps: int | None 
     plant is not used. At every replanning the limits are forecast over the ``hold`` steps of the decision.
     Returns ``real [T, E, n]``, ``pred [T, E, particles, n]`` (forecast of step t made at its replanning),
     ``alive [T, E]``."""
-    twin, limits, h = pair.twin, limits_of(pair.twin.env), cfg.hold
+    twin, limits, h = pair.twin, step_limits_of(pair.twin.env), cfg.hold
     if limits is None:
         raise ValueError(f"{twin.env.name} declares no limits (see register_limits)")
     carry0, act, forecast = _make_loop(pair, cfg)
@@ -684,7 +744,7 @@ def limit_records(pair, cfg: Config, key, episodes: int = 32, steps: int | None 
         ps = jax.vmap(pair.twin_sample)(jax.random.split(k0, episodes))
         s, obs = jax.vmap(twin.reset)(jax.random.split(k1, episodes), ps)
         up = lambda t: jax.tree.map(lambda x: jnp.broadcast_to(x, (episodes,) + jnp.shape(x)), t)
-        g0 = jax.eval_shape(jax.vmap(limits), s, ps)
+        g0 = jax.eval_shape(jax.vmap(limits), s, s, ps)
         c0 = (s, obs, up(carry0), jnp.ones(episodes, bool), jnp.zeros((episodes, h, cfg.particles) + g0.shape[1:]))
 
         def step(c, x):
@@ -697,8 +757,8 @@ def limit_records(pair, cfg: Config, key, episodes: int = 32, steps: int | None 
             pred = jax.lax.cond(i % h == 0, lambda: jax.vmap(
                 lambda b, o, bm, f, d, kk: forecast(pp, b, o, bm, f, d, kk))(
                 mem.belief, obs, base0, first, mem.decision, jax.random.split(kf, episodes)), lambda: pred)
-            s, obs, _, done, _ = jax.vmap(twin.step)(s, u, jax.random.split(ks, episodes), ps)
-            return (s, obs, mem, alive & ~done, pred), (jax.vmap(limits)(s, ps), pred[:, i % h], alive)
+            after, obs, _, done, _ = jax.vmap(twin.step)(s, u, jax.random.split(ks, episodes), ps)
+            return (after, obs, mem, alive & ~done, pred), (jax.vmap(limits)(s, after, ps), pred[:, i % h], alive)
 
         return jax.lax.scan(step, c0, (jnp.arange(n), jax.random.split(k2, n)))[1]
 

@@ -1,0 +1,350 @@
+{
+ "about": "development scores, not official; paired: mean, standard error, flights",
+ "env": "loon-balloon-v2",
+ "seed": 52001,
+ "wind": "synthetic",
+ "rows": [
+  {
+   "obs": "sensors",
+   "policy": "random",
+   "flights": 2048,
+   "ret": 8.53,
+   "ret_se": 0.17,
+   "twr50": 0.0294,
+   "worst_5pct": 0.62,
+   "pump_duty": 0.459,
+   "any_violation": 0.00195,
+   "lost": 0.00195
+  },
+  {
+   "obs": "sensors",
+   "policy": "idle",
+   "flights": 2048,
+   "ret": 7.89,
+   "ret_se": 0.15,
+   "twr50": 0.0252,
+   "worst_5pct": 1.18,
+   "pump_duty": 0.001,
+   "any_violation": 0.0,
+   "lost": 0.0
+  },
+  {
+   "obs": "sensors",
+   "policy": "rule_forecast_only",
+   "flights": 2048,
+   "ret": 24.16,
+   "ret_se": 0.39,
+   "twr50": 0.127,
+   "worst_5pct": 2.24,
+   "pump_duty": 0.145,
+   "any_violation": 0.0,
+   "lost": 0.0
+  },
+  {
+   "obs": "sensors",
+   "policy": "station_seeker_published",
+   "flights": 2048,
+   "ret": 21.28,
+   "ret_se": 0.34,
+   "twr50": 0.1014,
+   "worst_5pct": 2.07,
+   "pump_duty": 0.248,
+   "any_violation": 0.0,
+   "lost": 0.0
+  },
+  {
+   "obs": "sensors",
+   "policy": "station_seeker",
+   "flights": 2048,
+   "ret": 21.52,
+   "ret_se": 0.35,
+   "twr50": 0.1057,
+   "worst_5pct": 2.07,
+   "pump_duty": 0.254,
+   "any_violation": 0.0,
+   "lost": 0.0
+  },
+  {
+   "obs": "sensors",
+   "policy": "rule",
+   "flights": 2048,
+   "ret": 32.99,
+   "ret_se": 0.49,
+   "twr50": 0.2116,
+   "worst_5pct": 2.75,
+   "pump_duty": 0.186,
+   "any_violation": 0.0,
+   "lost": 0.0
+  },
+  {
+   "obs": "sensors",
+   "policy": "rule_over_cap",
+   "flights": 2048,
+   "ret": 32.97,
+   "ret_se": 0.49,
+   "twr50": 0.2127,
+   "worst_5pct": 2.7,
+   "pump_duty": 0.184,
+   "any_violation": 0.0,
+   "lost": 0.0
+  },
+  {
+   "obs": "belief",
+   "policy": "station_seeker_published",
+   "flights": 2048,
+   "ret": 28.49,
+   "ret_se": 0.48,
+   "twr50": 0.1825,
+   "worst_5pct": 1.87,
+   "pump_duty": 0.241,
+   "any_violation": 0.0,
+   "lost": 0.0
+  },
+  {
+   "obs": "belief",
+   "policy": "station_seeker",
+   "flights": 2048,
+   "ret": 29.16,
+   "ret_se": 0.48,
+   "twr50": 0.1847,
+   "worst_5pct": 2.2,
+   "pump_duty": 0.202,
+   "any_violation": 0.0,
+   "lost": 0.0
+  },
+  {
+   "obs": "belief",
+   "policy": "rule",
+   "flights": 2048,
+   "ret": 32.99,
+   "ret_se": 0.49,
+   "twr50": 0.2116,
+   "worst_5pct": 2.75,
+   "pump_duty": 0.186,
+   "any_violation": 0.0,
+   "lost": 0.0
+  },
+  {
+   "obs": "belief",
+   "policy": "rule_over_cap",
+   "flights": 2048,
+   "ret": 32.97,
+   "ret_se": 0.49,
+   "twr50": 0.2127,
+   "worst_5pct": 2.7,
+   "pump_duty": 0.184,
+   "any_violation": 0.0,
+   "lost": 0.0
+  },
+  {
+   "obs": "full",
+   "policy": "station_seeker_published",
+   "flights": 2048,
+   "ret": 31.58,
+   "ret_se": 0.48,
+   "twr50": 0.2037,
+   "worst_5pct": 2.33,
+   "pump_duty": 0.293,
+   "any_violation": 0.0,
+   "lost": 0.0
+  },
+  {
+   "obs": "full",
+   "policy": "station_seeker",
+   "flights": 2048,
+   "ret": 31.47,
+   "ret_se": 0.48,
+   "twr50": 0.204,
+   "worst_5pct": 2.32,
+   "pump_duty": 0.296,
+   "any_violation": 0.0,
+   "lost": 0.0
+  },
+  {
+   "obs": "full",
+   "policy": "rule",
+   "flights": 2048,
+   "ret": 40.42,
+   "ret_se": 0.57,
+   "twr50": 0.2996,
+   "worst_5pct": 2.67,
+   "pump_duty": 0.236,
+   "any_violation": 0.0,
+   "lost": 0.0
+  },
+  {
+   "obs": "full",
+   "policy": "rule_over_cap",
+   "flights": 2048,
+   "ret": 40.58,
+   "ret_se": 0.57,
+   "twr50": 0.301,
+   "worst_5pct": 2.75,
+   "pump_duty": 0.217,
+   "any_violation": 0.0,
+   "lost": 0.0
+  },
+  {
+   "obs": "belief",
+   "policy": "ppo",
+   "flights": 2048,
+   "ret": 25.31,
+   "ret_se": 0.42,
+   "twr50": 0.1468,
+   "worst_5pct": 2.13,
+   "pump_duty": 0.316,
+   "any_violation": 0.0,
+   "lost": 0.0,
+   "training_seeds": [24.51, 25.43, 24.26, 26.57, 25.77],
+   "seed_se": 0.42
+  },
+  {
+   "obs": "sensors",
+   "policy": "ppo",
+   "flights": 2048,
+   "ret": 22.79,
+   "ret_se": 0.38,
+   "twr50": 0.1247,
+   "worst_5pct": 2.02,
+   "pump_duty": 0.273,
+   "any_violation": 0.0001,
+   "lost": 0.0001,
+   "training_seeds": [22.76, 22.89, 23.44, 22.15, 22.7],
+   "seed_se": 0.21
+  },
+  {
+   "obs": "belief",
+   "policy": "twin_mpc",
+   "flights": 1024,
+   "ret": 35.06,
+   "ret_se": 0.73,
+   "twr50": 0.2364,
+   "worst_5pct": 2.78,
+   "pump_duty": 0.25,
+   "any_violation": 0.0,
+   "lost": 0.0
+  },
+  {
+   "obs": "full",
+   "policy": "twin_mpc",
+   "flights": 1024,
+   "ret": 43.09,
+   "ret_se": 0.89,
+   "twr50": 0.3425,
+   "worst_5pct": 2.25,
+   "pump_duty": 0.323,
+   "any_violation": 0.0,
+   "lost": 0.0
+  }
+ ],
+ "paired": {
+  "sensors": {
+   "random": {
+    "rule": [-24.47, 0.43, 2048],
+    "rule_over_cap": [-24.44, 0.44, 2048],
+    "rule_forecast_only": [-15.64, 0.35, 2048],
+    "station_seeker": [-13.0, 0.31, 2048]
+   },
+   "idle": {
+    "rule": [-25.1, 0.46, 2048],
+    "rule_over_cap": [-25.08, 0.46, 2048],
+    "rule_forecast_only": [-16.27, 0.37, 2048],
+    "station_seeker": [-13.63, 0.34, 2048]
+   },
+   "rule_forecast_only": {
+    "rule": [-8.83, 0.31, 2048],
+    "rule_over_cap": [-8.8, 0.31, 2048],
+    "station_seeker": [2.64, 0.27, 2048]
+   },
+   "station_seeker_published": {
+    "rule": [-11.71, 0.34, 2048],
+    "rule_over_cap": [-11.69, 0.34, 2048],
+    "rule_forecast_only": [-2.89, 0.27, 2048],
+    "station_seeker": [-0.24, 0.13, 2048]
+   },
+   "station_seeker": {
+    "rule": [-11.47, 0.34, 2048],
+    "rule_over_cap": [-11.45, 0.35, 2048],
+    "rule_forecast_only": [-2.64, 0.27, 2048]
+   },
+   "rule": {
+    "rule_over_cap": [0.02, 0.19, 2048],
+    "rule_forecast_only": [8.83, 0.31, 2048],
+    "station_seeker": [11.47, 0.34, 2048]
+   },
+   "rule_over_cap": {
+    "rule": [-0.02, 0.19, 2048],
+    "rule_forecast_only": [8.8, 0.31, 2048],
+    "station_seeker": [11.45, 0.35, 2048]
+   },
+   "ppo": {
+    "rule": [-10.2, 0.31, 2048],
+    "rule_over_cap": [-10.18, 0.31, 2048],
+    "rule_forecast_only": [-1.38, 0.27, 2048],
+    "station_seeker": [1.27, 0.24, 2048]
+   }
+  },
+  "belief": {
+   "station_seeker_published": {
+    "rule": [-4.5, 0.32, 2048],
+    "rule_over_cap": [-4.48, 0.32, 2048],
+    "station_seeker": [-0.66, 0.21, 2048],
+    "twin_mpc": [-6.72, 0.39, 1024]
+   },
+   "station_seeker": {
+    "rule": [-3.83, 0.32, 2048],
+    "rule_over_cap": [-3.81, 0.32, 2048],
+    "twin_mpc": [-5.81, 0.39, 1024]
+   },
+   "rule": {
+    "rule_over_cap": [0.02, 0.19, 2048],
+    "station_seeker": [3.83, 0.32, 2048],
+    "twin_mpc": [-1.73, 0.38, 1024]
+   },
+   "rule_over_cap": {
+    "rule": [-0.02, 0.19, 2048],
+    "station_seeker": [3.81, 0.32, 2048],
+    "twin_mpc": [-1.81, 0.39, 1024]
+   },
+   "ppo": {
+    "rule": [-7.68, 0.31, 2048],
+    "rule_over_cap": [-7.66, 0.31, 2048],
+    "station_seeker": [-3.85, 0.3, 2048],
+    "twin_mpc": [-9.63, 0.4, 1024]
+   },
+   "twin_mpc": {
+    "rule": [1.73, 0.38, 1024],
+    "rule_over_cap": [1.81, 0.39, 1024],
+    "station_seeker": [5.81, 0.39, 1024]
+   }
+  },
+  "full": {
+   "station_seeker_published": {
+    "rule": [-8.84, 0.36, 2048],
+    "rule_over_cap": [-9.0, 0.34, 2048],
+    "station_seeker": [0.11, 0.18, 2048],
+    "twin_mpc": [-11.41, 0.53, 1024]
+   },
+   "station_seeker": {
+    "rule": [-8.94, 0.36, 2048],
+    "rule_over_cap": [-9.11, 0.34, 2048],
+    "twin_mpc": [-11.56, 0.51, 1024]
+   },
+   "rule": {
+    "rule_over_cap": [-0.16, 0.22, 2048],
+    "station_seeker": [8.94, 0.36, 2048],
+    "twin_mpc": [-2.55, 0.44, 1024]
+   },
+   "rule_over_cap": {
+    "rule": [0.16, 0.22, 2048],
+    "station_seeker": [9.11, 0.34, 2048],
+    "twin_mpc": [-1.98, 0.4, 1024]
+   },
+   "twin_mpc": {
+    "rule": [2.55, 0.44, 1024],
+    "rule_over_cap": [1.98, 0.4, 1024],
+    "station_seeker": [11.56, 0.51, 1024]
+   }
+  }
+ }
+}

@@ -1,0 +1,636 @@
+{
+ "limited": {
+  "rows": {
+   "R_axis": {
+    "unit": "m",
+    "twin": {
+     "early": {
+      "error": 0.00038786,
+      "error_last_record": 0.00058362,
+      "error_constant": 0.0015537,
+      "error_ridge": 0.00036888,
+      "mean_error": 1.4255e-05,
+      "std_reported": 0.00037743,
+      "coverage90": 0.88889
+     },
+     "settled": {
+      "error": 0.00038722,
+      "error_last_record": 0.00078271,
+      "error_constant": 0.003345,
+      "error_ridge": 0.00037562,
+      "mean_error": -2.5471e-06,
+      "std_reported": 0.00038787,
+      "coverage90": 0.89874
+     }
+    },
+    "plant": {
+     "early": {
+      "error": 0.00036687,
+      "error_last_record": 0.00047282,
+      "error_constant": 0.0017706,
+      "error_ridge": 0.00035897,
+      "mean_error": -5.4922e-05,
+      "std_reported": 0.00037743,
+      "coverage90": 0.89582
+     },
+     "settled": {
+      "error": 0.00048125,
+      "error_last_record": 0.00062659,
+      "error_constant": 0.0029075,
+      "error_ridge": 0.00038728,
+      "mean_error": -0.0002795,
+      "std_reported": 0.00038786,
+      "coverage90": 0.80967
+     }
+    }
+   },
+   "Z_axis": {
+    "unit": "m",
+    "twin": {
+     "early": {
+      "error": 0.00042654,
+      "error_last_record": 0.00031944,
+      "error_constant": 0.00056353,
+      "error_ridge": 0.00033492,
+      "mean_error": -1.4051e-05,
+      "std_reported": 0.00041426,
+      "coverage90": 0.911
+     },
+     "settled": {
+      "error": 0.00013484,
+      "error_last_record": 0.00026444,
+      "error_constant": 0.00043802,
+      "error_ridge": 0.0001661,
+      "mean_error": -3.0463e-06,
+      "std_reported": 0.00013602,
+      "coverage90": 0.92194
+     }
+    },
+    "plant": {
+     "early": {
+      "error": 0.00040577,
+      "error_last_record": 0.0003235,
+      "error_constant": 0.00055216,
+      "error_ridge": 0.00032119,
+      "mean_error": -4.7446e-05,
+      "std_reported": 0.00041426,
+      "coverage90": 0.91271
+     },
+     "settled": {
+      "error": 0.00014685,
+      "error_last_record": 0.00021141,
+      "error_constant": 0.00047626,
+      "error_ridge": 0.00017911,
+      "mean_error": -4.0208e-06,
+      "std_reported": 0.00013602,
+      "coverage90": 0.89928
+     }
+    }
+   },
+   "Ip": {
+    "unit": "A",
+    "twin": {
+     "early": {
+      "error": 1024.7,
+      "error_last_record": 1112.4,
+      "error_constant": 2160.3,
+      "error_ridge": 954.3,
+      "mean_error": 74.44,
+      "std_reported": 990.6,
+      "coverage90": 0.88745
+     },
+     "settled": {
+      "error": 913.6,
+      "error_last_record": 1045.6,
+      "error_constant": 3762.1,
+      "error_ridge": 875.75,
+      "mean_error": -27.859,
+      "std_reported": 907.04,
+      "coverage90": 0.89775
+     }
+    },
+    "plant": {
+     "early": {
+      "error": 798.25,
+      "error_last_record": 873.36,
+      "error_constant": 1876.8,
+      "error_ridge": 688.36,
+      "mean_error": 122.66,
+      "std_reported": 990.6,
+      "coverage90": 0.95538
+     },
+     "settled": {
+      "error": 655.87,
+      "error_last_record": 820.12,
+      "error_constant": 2298.4,
+      "error_ridge": 635.32,
+      "mean_error": 5.2471,
+      "std_reported": 907.06,
+      "coverage90": 0.97604
+     }
+    }
+   },
+   "beta0": {
+    "unit": "1",
+    "twin": {
+     "early": {
+      "error": 0.010097,
+      "error_last_record": 0.0096699,
+      "error_constant": 0.01932,
+      "error_ridge": 0.0090054,
+      "mean_error": 0.0011358,
+      "std_reported": 0.0098267,
+      "coverage90": 0.88731
+     },
+     "settled": {
+      "error": 0.00979,
+      "error_last_record": 0.013082,
+      "error_constant": 0.088748,
+      "error_ridge": 0.0094655,
+      "mean_error": -4.028e-05,
+      "std_reported": 0.0098516,
+      "coverage90": 0.90296
+     }
+    },
+    "plant": {
+     "early": {
+      "error": 0.017729,
+      "error_last_record": 0.017254,
+      "error_constant": 0.018466,
+      "error_ridge": 0.013699,
+      "mean_error": 0.014184,
+      "std_reported": 0.0098267,
+      "coverage90": 0.56032
+     },
+     "settled": {
+      "error": 0.010143,
+      "error_last_record": 0.013132,
+      "error_constant": 0.073928,
+      "error_ridge": 0.012547,
+      "mean_error": 0.0024307,
+      "std_reported": 0.0098515,
+      "coverage90": 0.88999
+     }
+    }
+   },
+   "beta_p": {
+    "unit": "1",
+    "twin": {
+     "early": {
+      "error": 0.010183,
+      "error_last_record": 0.0088915,
+      "error_constant": 0.018689,
+      "error_ridge": 0.008471,
+      "mean_error": -0.00031561,
+      "std_reported": 0.010108,
+      "coverage90": 0.88875
+     },
+     "settled": {
+      "error": 0.0098289,
+      "error_last_record": 0.010712,
+      "error_constant": 0.082597,
+      "error_ridge": 0.0089349,
+      "mean_error": -8.3155e-05,
+      "std_reported": 0.0098941,
+      "coverage90": 0.90308
+     }
+    },
+    "plant": {
+     "early": {
+      "error": 0.017528,
+      "error_last_record": 0.015898,
+      "error_constant": 0.018314,
+      "error_ridge": 0.01298,
+      "mean_error": 0.01278,
+      "std_reported": 0.010108,
+      "coverage90": 0.58133
+     },
+     "settled": {
+      "error": 0.0098225,
+      "error_last_record": 0.013329,
+      "error_constant": 0.069619,
+      "error_ridge": 0.011826,
+      "mean_error": 0.000757,
+      "std_reported": 0.0098941,
+      "coverage90": 0.90319
+     }
+    }
+   },
+   "R_plasma": {
+    "unit": "uohm",
+    "twin": {
+     "early": {
+      "error": 2.4436,
+      "error_last_record": 2.4672,
+      "error_constant": 2.466,
+      "error_ridge": 2.7689,
+      "mean_error": -0.19752,
+      "std_reported": 2.7326,
+      "coverage90": 0.93913
+     },
+     "settled": {
+      "error": 0.80774,
+      "error_last_record": 0.89781,
+      "error_constant": 2.2362,
+      "error_ridge": 1.3819,
+      "mean_error": 0.02496,
+      "std_reported": 0.86118,
+      "coverage90": 0.91697
+     }
+    },
+    "plant": {
+     "early": {
+      "error": 1.1833,
+      "error_last_record": 1.1866,
+      "error_constant": 1.5884,
+      "error_ridge": 2.9783,
+      "mean_error": 0.32184,
+      "std_reported": 2.7326,
+      "coverage90": 0.99957
+     },
+     "settled": {
+      "error": 1.1346,
+      "error_last_record": 1.0242,
+      "error_constant": 1.5881,
+      "error_ridge": 1.2838,
+      "mean_error": -0.88502,
+      "std_reported": 0.86016,
+      "coverage90": 0.54624
+     }
+    }
+   },
+   "gaps": {
+    "unit": "m",
+    "twin": {
+     "early": {
+      "error": 0.00095134,
+      "error_last_record": 0.00098226,
+      "error_constant": 0.0065141,
+      "error_ridge": 0.0047027,
+      "mean_error": -1.5141e-05,
+      "std_reported": 0.00093999,
+      "coverage90": 0.89479
+     },
+     "settled": {
+      "error": 0.00074069,
+      "error_last_record": 0.0010291,
+      "error_constant": 0.0032423,
+      "error_ridge": 0.0016884,
+      "mean_error": -1.697e-05,
+      "std_reported": 0.00073523,
+      "coverage90": 0.90058
+     }
+    },
+    "plant": {
+     "early": {
+      "error": 0.0010874,
+      "error_last_record": 0.0010218,
+      "error_constant": 0.0034252,
+      "error_ridge": 0.0026746,
+      "mean_error": 0.00031103,
+      "std_reported": 0.00093999,
+      "coverage90": 0.7942
+     },
+     "settled": {
+      "error": 0.0006517,
+      "error_last_record": 0.00088226,
+      "error_constant": 0.0028612,
+      "error_ridge": 0.0016879,
+      "mean_error": -0.00012374,
+      "std_reported": 0.00073521,
+      "coverage90": 0.93373
+     }
+    }
+   }
+  },
+  "samples_used": {
+   "rule": 1.0,
+   "rule_over_cap": 1.0,
+   "lqg": 1.0,
+   "rule_excited": 1.0,
+   "rule_over_cap_excited": 1.0,
+   "lqg_excited": 1.0,
+   "rule_slow": 0.85581,
+   "rule_over_cap_slow": 0.98958,
+   "lqg_slow": 1.0,
+   "twin_mpc": 1.0
+  }
+ },
+ "lsn": {
+  "rows": {
+   "R_axis": {
+    "unit": "m",
+    "twin": {
+     "early": {
+      "error": 0.00041912,
+      "error_last_record": 0.00047828,
+      "error_constant": 0.0013019,
+      "error_ridge": 0.0004263,
+      "mean_error": 7.0565e-05,
+      "std_reported": 0.00040861,
+      "coverage90": 0.89131
+     },
+     "settled": {
+      "error": 0.00040855,
+      "error_last_record": 0.00089766,
+      "error_constant": 0.0024429,
+      "error_ridge": 0.00039149,
+      "mean_error": -3.6719e-06,
+      "std_reported": 0.00041025,
+      "coverage90": 0.90025
+     }
+    },
+    "plant": {
+     "early": {
+      "error": 0.00039322,
+      "error_last_record": 0.00055688,
+      "error_constant": 0.0019216,
+      "error_ridge": 0.00042929,
+      "mean_error": 0.00012886,
+      "std_reported": 0.0004065,
+      "coverage90": 0.9127
+     },
+     "settled": {
+      "error": 0.00040449,
+      "error_last_record": 0.0005146,
+      "error_constant": 0.0021175,
+      "error_ridge": 0.00038406,
+      "mean_error": -8.2818e-05,
+      "std_reported": 0.00041034,
+      "coverage90": 0.90588
+     }
+    }
+   },
+   "Z_axis": {
+    "unit": "m",
+    "twin": {
+     "early": {
+      "error": 0.00071505,
+      "error_last_record": 0.00083731,
+      "error_constant": 0.0035527,
+      "error_ridge": 0.00076343,
+      "mean_error": -9.114e-06,
+      "std_reported": 0.00071235,
+      "coverage90": 0.89753
+     },
+     "settled": {
+      "error": 0.00044192,
+      "error_last_record": 0.0014931,
+      "error_constant": 0.00098877,
+      "error_ridge": 0.00037776,
+      "mean_error": 4.305e-06,
+      "std_reported": 0.000426,
+      "coverage90": 0.904
+     }
+    },
+    "plant": {
+     "early": {
+      "error": 0.00099147,
+      "error_last_record": 0.0013687,
+      "error_constant": 0.0058197,
+      "error_ridge": 0.0012283,
+      "mean_error": -0.00052435,
+      "std_reported": 0.00073265,
+      "coverage90": 0.69113
+     },
+     "settled": {
+      "error": 0.00039081,
+      "error_last_record": 0.0017753,
+      "error_constant": 0.00096631,
+      "error_ridge": 0.00037657,
+      "mean_error": -1.6597e-05,
+      "std_reported": 0.00042603,
+      "coverage90": 0.92223
+     }
+    }
+   },
+   "Ip": {
+    "unit": "A",
+    "twin": {
+     "early": {
+      "error": 639.47,
+      "error_last_record": 776.53,
+      "error_constant": 1879.6,
+      "error_ridge": 540.22,
+      "mean_error": -19.103,
+      "std_reported": 644.2,
+      "coverage90": 0.89797
+     },
+     "settled": {
+      "error": 585.51,
+      "error_last_record": 717.44,
+      "error_constant": 1962.6,
+      "error_ridge": 533.7,
+      "mean_error": -6.86,
+      "std_reported": 579.96,
+      "coverage90": 0.90259
+     }
+    },
+    "plant": {
+     "early": {
+      "error": 625.11,
+      "error_last_record": 776.19,
+      "error_constant": 1822.4,
+      "error_ridge": 514.06,
+      "mean_error": -186.05,
+      "std_reported": 657.73,
+      "coverage90": 0.92314
+     },
+     "settled": {
+      "error": 535.77,
+      "error_last_record": 652.33,
+      "error_constant": 1095.5,
+      "error_ridge": 420.47,
+      "mean_error": -41.957,
+      "std_reported": 579.7,
+      "coverage90": 0.92961
+     }
+    }
+   },
+   "beta0": {
+    "unit": "1",
+    "twin": {
+     "early": {
+      "error": 0.01311,
+      "error_last_record": 0.0128,
+      "error_constant": 0.018966,
+      "error_ridge": 0.012437,
+      "mean_error": 0.004409,
+      "std_reported": 0.012434,
+      "coverage90": 0.87991
+     },
+     "settled": {
+      "error": 0.010408,
+      "error_last_record": 0.038193,
+      "error_constant": 0.08772,
+      "error_ridge": 0.0099012,
+      "mean_error": -0.00016088,
+      "std_reported": 0.010421,
+      "coverage90": 0.90068
+     }
+    },
+    "plant": {
+     "early": {
+      "error": 0.02372,
+      "error_last_record": 0.020544,
+      "error_constant": 0.016661,
+      "error_ridge": 0.023672,
+      "mean_error": 0.019837,
+      "std_reported": 0.011991,
+      "coverage90": 0.45273
+     },
+     "settled": {
+      "error": 0.012502,
+      "error_last_record": 0.055612,
+      "error_constant": 0.073371,
+      "error_ridge": 0.013027,
+      "mean_error": 0.0060473,
+      "std_reported": 0.010421,
+      "coverage90": 0.8333
+     }
+    }
+   },
+   "beta_p": {
+    "unit": "1",
+    "twin": {
+     "early": {
+      "error": 0.013056,
+      "error_last_record": 0.011461,
+      "error_constant": 0.018443,
+      "error_ridge": 0.011396,
+      "mean_error": 0.0039698,
+      "std_reported": 0.01232,
+      "coverage90": 0.87531
+     },
+     "settled": {
+      "error": 0.01082,
+      "error_last_record": 0.025788,
+      "error_constant": 0.082834,
+      "error_ridge": 0.0093343,
+      "mean_error": -0.00020174,
+      "std_reported": 0.010779,
+      "coverage90": 0.90203
+     }
+    },
+    "plant": {
+     "early": {
+      "error": 0.02335,
+      "error_last_record": 0.017803,
+      "error_constant": 0.017064,
+      "error_ridge": 0.021207,
+      "mean_error": 0.01937,
+      "std_reported": 0.011844,
+      "coverage90": 0.46114
+     },
+     "settled": {
+      "error": 0.013343,
+      "error_last_record": 0.036577,
+      "error_constant": 0.069929,
+      "error_ridge": 0.012133,
+      "mean_error": 0.0069046,
+      "std_reported": 0.010777,
+      "coverage90": 0.81376
+     }
+    }
+   },
+   "R_plasma": {
+    "unit": "uohm",
+    "twin": {
+     "early": {
+      "error": 2.5611,
+      "error_last_record": 2.7746,
+      "error_constant": 2.4551,
+      "error_ridge": 2.5946,
+      "mean_error": -0.15344,
+      "std_reported": 2.7937,
+      "coverage90": 0.92907
+     },
+     "settled": {
+      "error": 1.3442,
+      "error_last_record": 1.798,
+      "error_constant": 2.2442,
+      "error_ridge": 1.2908,
+      "mean_error": -0.042701,
+      "std_reported": 1.3716,
+      "coverage90": 0.91703
+     }
+    },
+    "plant": {
+     "early": {
+      "error": 1.7962,
+      "error_last_record": 2.2029,
+      "error_constant": 1.5978,
+      "error_ridge": 1.7986,
+      "mean_error": 1.1928,
+      "std_reported": 2.7702,
+      "coverage90": 0.98898
+     },
+     "settled": {
+      "error": 1.603,
+      "error_last_record": 2.6088,
+      "error_constant": 1.6244,
+      "error_ridge": 0.74151,
+      "mean_error": 0.13613,
+      "std_reported": 1.3584,
+      "coverage90": 0.81396
+     }
+    }
+   },
+   "gaps": {
+    "unit": "m",
+    "twin": {
+     "early": {
+      "error": 0.00088417,
+      "error_last_record": 0.0012257,
+      "error_constant": 0.0093926,
+      "error_ridge": 0.00099354,
+      "mean_error": -3.1817e-05,
+      "std_reported": 0.00090276,
+      "coverage90": 0.89435
+     },
+     "settled": {
+      "error": 0.00046439,
+      "error_last_record": 0.00091159,
+      "error_constant": 0.0056093,
+      "error_ridge": 0.00040823,
+      "mean_error": 2.1162e-06,
+      "std_reported": 0.00044771,
+      "coverage90": 0.90691
+     }
+    },
+    "plant": {
+     "early": {
+      "error": 0.0012491,
+      "error_last_record": 0.0015936,
+      "error_constant": 0.0079544,
+      "error_ridge": 0.001666,
+      "mean_error": -0.00056447,
+      "std_reported": 0.00092984,
+      "coverage90": 0.74229
+     },
+     "settled": {
+      "error": 0.0004699,
+      "error_last_record": 0.0009822,
+      "error_constant": 0.0061432,
+      "error_ridge": 0.00042472,
+      "mean_error": 0.00010473,
+      "std_reported": 0.00044763,
+      "coverage90": 0.87719
+     }
+    }
+   }
+  },
+  "samples_used": {
+   "rule": 0.36842,
+   "rule_over_cap": 0.25164,
+   "lqg": 1.0,
+   "rule_excited": 0.35033,
+   "rule_over_cap_excited": 0.19298,
+   "lqg_excited": 1.0,
+   "rule_slow": 0.26371,
+   "rule_over_cap_slow": 0.21272,
+   "lqg_slow": 1.0,
+   "twin_mpc": 1.0
+  }
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "env": "loon-balloon-v2",
+ "winds": "synthetic",
+ "seed": 52001,
+ "flights": 1024,
+ "planner_seeds": [0, 1, 2],
+ "mean_returns": [35.056, 35.493, 35.422],
+ "minus_rule_by_seed": [
+  [1.726, 0.382],
+  [2.162, 0.406],
+  [2.092, 0.397]
+ ],
+ "minus_rule": [1.993, 0.35],
+ "ci95": [1.307, 2.679],
+ "rule": 33.33,
+ "percent": [6.0, 3.9, 8.0],
+ "paired_differences_between_seeds": [
+  [0.436, 0.323],
+  [0.365, 0.313],
+  [-0.071, 0.312]
+ ],
+ "largest_difference": [0.436, 0.323],
+ "sd_of_one_flight": 7.15
+}

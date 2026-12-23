@@ -7,7 +7,7 @@ was used. Data files are listed in [DATA_LICENSES.md](DATA_LICENSES.md).
 
 ## DreamerV3 (MIT): adapted
 
-`physical_gym/mbrl/dreamer.py` is adapted from https://github.com/danijar/dreamerv3. Changes: written again as pure JAX functions without the network
+`physical_gym/mbrl/dreamer.py` and its earlier version `reproduce/exam/mbrl/dreamer.py` are adapted from https://github.com/danijar/dreamerv3. Changes: written again as pure JAX functions without the network
 library of the original; vector observations only; a smaller model, other batch shapes, learning rate and schedule; optional held actions, known clock and
 smaller action noise. The docstring of the file has the full list.
 
@@ -35,7 +35,7 @@ SOFTWARE.
 
 ## TD-MPC2 (MIT): adapted
 
-`physical_gym/mbrl/tdmpc.py` is adapted from https://github.com/nicklashansen/tdmpc2. Changes: written again in JAX (the original uses PyTorch); one task
+`physical_gym/mbrl/tdmpc.py` and its earlier version `reproduce/exam/mbrl/tdmpc.py` are adapted from https://github.com/nicklashansen/tdmpc2. Changes: written again in JAX (the original uses PyTorch); one task
 only; standardised observations and scaled rewards; the discount of the environment; optional held actions, history, clock and shaping. The docstring of the
 file has the full list.
 
@@ -63,6 +63,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Balloon Learning Environment (Apache-2.0): adapted
+
+The physical constants of the balloon and its safety layers (`physical_gym/envs/loon_balloon/params.py`, `balloon.py`, `solar.py`), the reward (`service_value` in `env.py`) and
+the score and default parameters of StationSeeker (`seeker.py`) follow https://github.com/google/balloon-learning-environment, Copyright The Balloon Learning
+Environment Authors, licensed under the Apache License, Version 2.0 ([full text](LICENSES/Apache-2.0.txt)). Changes: written again in JAX; the altitude
+is solved as an equilibrium; some constants were calibrated on recorded flights; StationSeeker reads the winds of this environment and can be tuned.
+
 ## Rewritten code
 
 | Part (below `physical_gym/`) | Follows | Implementations we know of | Relation |
@@ -85,6 +92,48 @@ SOFTWARE.
 ## Packages installed separately
 
 [JAX](https://github.com/jax-ml/jax) (Apache-2.0), [NumPy](https://numpy.org) (BSD-3-Clause) and [SciPy](https://scipy.org) (BSD-3-Clause).
-The tests and the NumPy adapters also use Gymnasium (MIT), the tests pytest (MIT), and the script that draws the film Matplotlib (its own BSD-style licence).
+The tests and the NumPy adapters also use Gymnasium (MIT), the tests pytest (MIT), and the script that draws the film Matplotlib (its own BSD-style licence)
+and Pillow (MIT-CMU licence).
 None of them is included here.
 
+## FreeGS and FreeGSNKE (LGPL-3.0): not included
+
+[FreeGS](https://github.com/freegs-plasma/freegs) 0.8.2 and FreeGSNKE 4.0.0 (N. C. Amorisco et al., Physics of Plasmas 31, 042517 (2024), doi:10.1063/5.0188467) were run
+as independent references for `physical_gym/envs/tokamak`. Only the numbers of the comparison are here (`docs/envs/tokamak/`). No code, machine description or example
+data of theirs is included or was adapted. The form of the current profile is that of Jeon 2015 (arXiv:1503.03135), written from the publication.
+
+## PyBaMM (BSD-3-Clause)
+
+`envs/battery_fastcharge/data/params_base.json`, the open-circuit, conductivity and exchange-current functions in
+`envs/battery_fastcharge/model.py`, and `docs/envs/battery_fastcharge/pybamm_prada2013_params.json` contain values and formulas from the
+parameter sets Prada2013, Chen2020 and OKane2022 of [PyBaMM](https://github.com/pybamm-team/PyBaMM).
+
+```
+Copyright (c) 2018, the PyBaMM team.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```

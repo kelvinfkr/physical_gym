@@ -21,6 +21,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
+from ...core.fast import map_batched
 from . import control as C, optsim as O, turb as T
 from .env import FS, NOMINAL, _mm
 
@@ -186,7 +187,7 @@ def _on_hit(fresh, chunk):
         hit, args = jax.tree.map(full, tuple(batched), (hit, args))
 
         def go(a):
-            new = jax.lax.map(fresh, a, batch_size=chunk)
+            new = map_batched(fresh, a, chunk)
             return jax.tree.map(lambda x, y: jnp.where(hit.reshape((n,) + (1,) * (x.ndim - 1)), x, y), new, a["old"])
         out = jax.lax.cond(hit.any(), go, lambda a: a["old"], args)
         return out, jax.tree.map(lambda _: True, out)
@@ -254,7 +255,8 @@ def make_estimator(env, params=None, fits=(50, 100, 200, 400, 700), chunk=64, **
             rec = s["rec"].at[:, (t - 1) % span].set(jnp.stack([y0, dd]))
             count = jnp.maximum(t - lags - 12, 0).astype(jnp.float32)
             hit = (t == fits_).any()
-            fit = refit(hit, dict(rec=rec, t=t, count=count, lat=lat, old=s["fit"]))
+            # the atmosphere does not depend on the commands: for gradients the fit is a constant.  Otherwise a read noise fitted to exactly 0 (sqrt in `physical`) makes them NaN
+            fit = jax.lax.stop_gradient(refit(hit, jax.lax.stop_gradient(dict(rec=rec, t=t, count=count, lat=lat, old=s["fit"]))))
             m = jnp.minimum(mem, t - 1)                                                   # before the memory is full, repeat the oldest frame
             mean = _mm(fit["K"], hist[m].ravel())
             s = dict(t=t, y0=H0, dd=Hd, rec=rec, num=num, den=den, lat=lat, fit=fit, mean=mean, c=c, c1=c1)
@@ -271,7 +273,7 @@ def make_estimator(env, params=None, fits=(50, 100, 200, 400, 700), chunk=64, **
             corrected by the difference between the recorded and the simulated slopes (conditional simulation, exact for the drawn winds)."""
             y = (s["y0"] - s["lat"] * s["dd"])[mem]
             c, c1 = _mm(s["c"], to_cmd), _mm(s["c1"], to_cmd)
-            return jax.lax.map(lambda k: twin_sample(twin, mod, s["fit"]["w"], y, c, c1, s["t"] - 1, k), jax.random.split(key, n), batch_size=chunk)
+            return map_batched(lambda k: twin_sample(twin, mod, s["fit"]["w"], y, c, c1, s["t"] - 1, k), jax.random.split(key, n), chunk)
     return AOEstimator()
 
 
@@ -312,6 +314,10 @@ def twin_sample(twin, mod, w, y, c, c1, t, key):
     bl = {int(q): cyy(float(q)) for q in np.unique(np.abs(mod.memory[:, None] - mod.memory[None]))}
     L = mod.memory
     Cyy = jnp.block([[(bl[int(b - a)] if b >= a else bl[int(a - b)].T) + (inst.noise ** 2 * mod.MM if a == b else 0.0) for b in L] for a in L])
+    # before the memory is full the older rows of y are padding, not readings: they must not correct the sample
+    there = jnp.asarray(L) <= t
+    pair = jnp.repeat(there, mod.p)[:, None] & jnp.repeat(there, mod.p)[None]
+    Cyy, y = jnp.where(pair, Cyy, jnp.eye(Cyy.shape[0], dtype=Cyy.dtype)), jnp.where(there[:, None], y, path)
     z = jax.scipy.linalg.cho_solve(jax.scipy.linalg.cho_factor(Cyy, lower=True), (y - path).ravel()).reshape(mod.nm, mod.p)
     x = turb[0] + sum(_mm(X[i][0], z[i]) for i in range(mod.nm))
     slow = turb[1] + sum(_mm(X[i][1], z[i]) for i in range(mod.nm))

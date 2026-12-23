@@ -48,6 +48,12 @@ class BoxCodec:
             return ("int", *self._take(sp.shape), sp.shape, (hi - lo + 1).astype(int), lo.astype(int), sp.dtype)
         raise TypeError(f"unsupported action leaf {name!r}: {type(sp)}")
 
+    @property
+    def discrete(self) -> bool:
+        """Whether any coordinate is cut into bins."""
+        find = lambda node: any(find(v[1] if node[0] == "dict" else v) for v in node[1]) if node[0] in ("dict", "tuple") else node[0] == "int"
+        return find(self._plan)
+
     def decode(self, u: jax.Array):
         """``u [..., dim]`` in [-1, 1] -> action pytree with the same leading axes."""
         u = jnp.clip(u, -1.0, 1.0)

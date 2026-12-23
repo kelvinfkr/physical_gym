@@ -48,6 +48,10 @@ def _obs_leaf_dim(space: S.Space, one_hot_discrete: bool) -> int:
     raise TypeError(f"Unsupported observation space type: {type(space)}")
 
 
+_x, _w = np.polynomial.hermite.hermgauss(16)
+_NORMAL_NODES = [(float(x * np.sqrt(2.0)), float(w / np.sqrt(np.pi))) for x, w in zip(_x, _w)]      # E f(z), z standard normal
+
+
 class ObsFlattener:
     """Flatten any ``physical_gym.core.spaces.Space`` observation pytree to a float32 vector.
 
@@ -156,6 +160,7 @@ class _BoxLeaf:
         self.fin_lo = jnp.asarray(fin_lo, jnp.bool_)
         self.fin_hi = jnp.asarray(fin_hi, jnp.bool_)
         self.active = jnp.asarray(~degenerate, jnp.bool_)
+        self.unbounded = not (fin_lo | fin_hi)[~degenerate].any()
         self.lo = jnp.asarray(safe_lo, jnp.float32)
         self.hi = jnp.asarray(safe_hi, jnp.float32)
         self.mid = jnp.asarray(mid, jnp.float32)
@@ -229,6 +234,11 @@ class _BoxLeaf:
         std = jnp.exp(log_std)
         # Base Gaussian log density
         lp_gauss = -0.5 * jnp.square((u - mean) / std) - log_std - 0.5 * _LOG_2PI
+        lp = jnp.where(self.active, lp_gauss - self._log_det(u), 0.0)
+        return jnp.sum(lp, axis=-1)
+
+    def _log_det(self, u: jax.Array) -> jax.Array:
+        """log |d action / d u| per dimension."""
         # Stable tanh Jacobian: log(1 - tanh(u)^2) = 2 * (log 2 - u - softplus(-2u))
         log_det_tanh = 2.0 * (_LOG_2 - u - jax.nn.softplus(-2.0 * u)) + self.log_half
         # Softplus Jacobian for half-bounded dims: log(sigmoid(u)) = -softplus(-u)
@@ -238,12 +248,16 @@ class _BoxLeaf:
         log_det = jnp.where(self.fin_lo & ~self.fin_hi, log_det_lo, log_det)
         log_det = jnp.where(~self.fin_lo & self.fin_hi, log_det_hi, log_det)
         log_det = jnp.where(self.both_fin, log_det_tanh, log_det)
-        lp = jnp.where(self.active, lp_gauss - log_det, 0.0)
-        return jnp.sum(lp, axis=-1)
+        return log_det
 
     def entropy(self, dp: DistParams) -> jax.Array:
-        _, log_std = self._slice(dp)
+        """Differential entropy of the action: that of the Gaussian plus the mean log derivative of the squashing (Gauss-Hermite
+        quadrature). The Gaussian part alone does not depend on the mean and pays for noise that the bounds swallow."""
+        mean, log_std = self._slice(dp)
         ent = 0.5 * (1.0 + _LOG_2PI) + log_std
+        if not self.unbounded:
+            std = jnp.exp(log_std)
+            ent = ent + sum(w * self._log_det(mean + std * x) for x, w in _NORMAL_NODES)
         return jnp.sum(jnp.where(self.active, ent, 0.0), axis=-1)
 
 

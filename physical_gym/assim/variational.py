@@ -25,6 +25,7 @@ import jax.numpy as jnp
 from jax.scipy.sparse.linalg import cg
 
 from ..core.env import tree_where
+from ..core.twin import _split_time_f32
 from .ekf import gaussian_sample, gaussian_summary, kalman_update, linear_step, psd_factor
 from .protocol import BeliefEstimator, TwinModel, usable
 
@@ -40,7 +41,8 @@ class WindowBelief(NamedTuple):
     m: jax.Array             # slot of the present (0..W)
     x: Any                   # analysis at the present
     P: jax.Array             # its covariance
-    t: jax.Array
+    t: jax.Array             # s, high part
+    t_lo: jax.Array          # s, low part
 
 
 class Variational(BeliefEstimator):
@@ -68,7 +70,7 @@ class Variational(BeliefEstimator):
         x, P = self.model.mean_prior(params, context)
         sh = (self.window + 1, self.model.n_sensors)
         return WindowBelief(x, P, self._a0, jnp.zeros(sh, P.dtype), jnp.ones(sh, P.dtype), jnp.zeros(sh, bool),
-                            jnp.int32(0), x, P, jnp.float32(0.0))
+                            jnp.int32(0), x, P, jnp.float32(0.0), jnp.float32(0.0))
 
     # ---- sliding
     def _slide(self, b, params):
@@ -88,8 +90,8 @@ class Variational(BeliefEstimator):
         b = tree_where(belief.m >= self.window, self._slide(belief, params), belief)
         acts = jax.tree.map(lambda s, a: s.at[b.m].set(jnp.asarray(a, s.dtype)), b.actions, applied_actions)
         x = self.model.step(b.x, applied_actions, jnp.zeros(self.model.n_w, b.P.dtype), params)
-        return b._replace(actions=acts, ok=b.ok.at[b.m + 1].set(False), m=b.m + 1, x=x,
-                          t=jnp.asarray(t_next, jnp.float32))
+        t, t_lo = _split_time_f32(t_next)
+        return b._replace(actions=acts, ok=b.ok.at[b.m + 1].set(False), m=b.m + 1, x=x, t=t, t_lo=t_lo)
 
     # ---- analysis
     def _run(self, b, u, params):
@@ -150,7 +152,7 @@ class Variational(BeliefEstimator):
         return self._run(b, u, params)[1], 0.5 * (P + P.T), c
 
     def update(self, prior, observed, key, params):
-        ok, lag, sid, y, r = usable(observed, prior.t, self.dt_s, self.window, self.model.n_sensors)
+        ok, lag, sid, y, r = usable(observed, (prior.t, prior.t_lo), self.dt_s, self.window, self.model.n_sensors)
         slot = prior.m - lag
         ok = ok & (slot >= 0)
         s = jnp.where(ok, slot, self.window + 1)                     # out of range = dropped by the scatter

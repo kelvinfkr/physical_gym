@@ -1,0 +1,165 @@
+{
+ "tolerances": {
+  "lam": 0.005,
+  "mass": 0.02,
+  "eta": 0.02,
+  "shape": 0.01,
+  "period": 0.001,
+  "amp": 0.01
+ },
+ "part_a": [
+  {
+   "h_over_r": 0.15,
+   "lambda_fem": [
+    0.271046,
+    0.2710276,
+    0.2710143
+   ],
+   "lambda_model": 0.2710098,
+   "rel_lambda": 1.641453e-05,
+   "order_self": 0.4614281,
+   "mass_ratio_fem": 0.8162298,
+   "mass_ratio_model": 0.8161883,
+   "rel_mass": 5.085618e-05,
+   "eta_ratio_fem": 0.4150376,
+   "eta_ratio_model": 0.4150266,
+   "rel_eta": 2.659811e-05,
+   "shape07_fem": 0.892921,
+   "shape07_model": 0.8929185,
+   "rel_shape": 2.804182e-06,
+   "pass": true
+  },
+  {
+   "h_over_r": 0.25,
+   "lambda_fem": [
+    0.4330425,
+    0.4329825,
+    0.4329621
+   ],
+   "lambda_model": 0.4329553,
+   "rel_lambda": 1.574701e-05,
+   "order_self": 1.551732,
+   "mass_ratio_fem": 0.7823866,
+   "mass_ratio_model": 0.7823473,
+   "rel_mass": 5.018863e-05,
+   "eta_ratio_fem": 0.6630483,
+   "eta_ratio_model": 0.6630311,
+   "rel_eta": 2.593058e-05,
+   "shape07_fem": 0.892921,
+   "shape07_model": 0.8929185,
+   "rel_shape": 2.804182e-06,
+   "pass": true
+  },
+  {
+   "h_over_r": 0.38,
+   "lambda_fem": [
+    0.6079821,
+    0.6078737,
+    0.6078465
+   ],
+   "lambda_model": 0.6078376,
+   "rel_lambda": 1.453853e-05,
+   "order_self": 1.989913,
+   "mass_ratio_fem": 0.7226397,
+   "mass_ratio_model": 0.7226043,
+   "rel_mass": 4.898011e-05,
+   "eta_ratio_fem": 0.9308703,
+   "eta_ratio_model": 0.9308473,
+   "rel_eta": 2.472209e-05,
+   "shape07_fem": 0.892921,
+   "shape07_model": 0.8929185,
+   "rel_shape": 2.804182e-06,
+   "pass": true
+  },
+  {
+   "h_over_r": 0.6,
+   "lambda_fem": [
+    0.807249,
+    0.8071275,
+    0.8070971
+   ],
+   "lambda_model": 0.807087,
+   "rel_lambda": 1.254446e-05,
+   "order_self": 2.000158,
+   "mass_ratio_fem": 0.6076956,
+   "mass_ratio_model": 0.6076671,
+   "rel_mass": 4.698598e-05,
+   "eta_ratio_fem": 1.236007,
+   "eta_ratio_model": 1.235979,
+   "rel_eta": 2.272801e-05,
+   "shape07_fem": 0.892921,
+   "shape07_model": 0.8929185,
+   "rel_shape": 2.804182e-06,
+   "pass": true
+  },
+  {
+   "h_over_r": 1.0,
+   "lambda_fem": [
+    0.9568727,
+    0.9567582,
+    0.9567295
+   ],
+   "lambda_model": 0.95672,
+   "rel_lambda": 9.973965e-06,
+   "order_self": 2.000087,
+   "mass_ratio_fem": 0.4322159,
+   "mass_ratio_model": 0.4321967,
+   "rel_mass": 4.441539e-05,
+   "eta_ratio_fem": 1.465158,
+   "eta_ratio_model": 1.465128,
+   "rel_eta": 2.015748e-05,
+   "shape07_fem": 0.892921,
+   "shape07_model": 0.8929185,
+   "rel_shape": 2.804182e-06,
+   "pass": true
+  },
+  {
+   "h_over_r": 2.0,
+   "lambda_fem": [
+    1.004975,
+    1.004872,
+    1.004847
+   ],
+   "lambda_model": 1.004838,
+   "rel_lambda": 8.492197e-06,
+   "order_self": 2.000067,
+   "mass_ratio_fem": 0.2269767,
+   "mass_ratio_model": 0.226967,
+   "rel_mass": 4.293358e-05,
+   "eta_ratio_fem": 1.538846,
+   "eta_ratio_model": 1.538817,
+   "rel_eta": 1.86757e-05,
+   "shape07_fem": 0.892921,
+   "shape07_model": 0.8929185,
+   "rel_shape": 2.804182e-06,
+   "pass": true
+  }
+ ],
+ "part_b": [
+  {
+   "dt": 0.02,
+   "period": 14.94867,
+   "period_ref": 14.94872,
+   "rel_period": 3.318825e-06,
+   "amp_drift": 2.459728e-07
+  },
+  {
+   "dt": 0.01,
+   "period": 14.94867,
+   "period_ref": 14.94872,
+   "rel_period": 3.318805e-06,
+   "amp_drift": 2.459528e-07
+  },
+  {
+   "dt": 0.005,
+   "period": 14.94867,
+   "period_ref": 14.94872,
+   "rel_period": 3.318789e-06,
+   "amp_drift": 2.459523e-07
+  }
+ ],
+ "pass_a": true,
+ "pass_b": true,
+ "note_b": "The slosh mass rides on a body of finite mass (shell set to 1e9 kg), so the reference is the fixed-tank period.",
+ "pass": true
+}

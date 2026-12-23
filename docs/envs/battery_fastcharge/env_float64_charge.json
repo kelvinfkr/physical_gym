@@ -1,0 +1,158 @@
+{
+ "question": "does adding up the charge in float32 change whether a cell counts as charged? Stored episodes replayed, the applied currents added up again in float64",
+ "episodes_of": "learners: 512 development instances x 10 training seeds each, from their stored parameters; the others: 1024 cells, key 710002",
+ "rows": {
+  "ppo__sensors__1000000": {
+   "episodes": 5120,
+   "not_charged": 7,
+   "penalised_but_charged_in_float64": 0,
+   "accepted_at_the_deadline_but_short_in_float64": 0,
+   "accepted_earlier_but_short_in_float64": 1,
+   "would_have_ended_earlier_in_float64": 0,
+   "largest_counter_error_Ah": 1.7249584195466738e-06,
+   "smallest_shortfall_of_the_penalised_Ah": 0.0026595342159269064,
+   "same_length_as_stored": 5120,
+   "same_success_as_stored": 5120,
+   "largest_return_difference": 0.0001333435058583632
+  },
+  "ppo__sensors__100000": {
+   "episodes": 5120,
+   "not_charged": 195,
+   "penalised_but_charged_in_float64": 0,
+   "accepted_at_the_deadline_but_short_in_float64": 0,
+   "accepted_earlier_but_short_in_float64": 0,
+   "would_have_ended_earlier_in_float64": 0,
+   "largest_counter_error_Ah": 2.1441777551256536e-06,
+   "smallest_shortfall_of_the_penalised_Ah": 7.258799341025579e-05,
+   "same_length_as_stored": 5120,
+   "same_success_as_stored": 5120,
+   "largest_return_difference": 0.00019793701171977318
+  },
+  "ppo_recurrent__sensors__1000000": {
+   "episodes": 5120,
+   "not_charged": 1488,
+   "penalised_but_charged_in_float64": 0,
+   "accepted_at_the_deadline_but_short_in_float64": 0,
+   "accepted_earlier_but_short_in_float64": 0,
+   "would_have_ended_earlier_in_float64": 0,
+   "largest_counter_error_Ah": 1.5045536898572465e-06,
+   "smallest_shortfall_of_the_penalised_Ah": 4.037539164059023e-05,
+   "same_length_as_stored": 5120,
+   "same_success_as_stored": 5120,
+   "largest_return_difference": 0.0006720880126955819
+  },
+  "ppo_recurrent__sensors__100000": {
+   "episodes": 5120,
+   "not_charged": 834,
+   "penalised_but_charged_in_float64": 0,
+   "accepted_at_the_deadline_but_short_in_float64": 0,
+   "accepted_earlier_but_short_in_float64": 0,
+   "would_have_ended_earlier_in_float64": 0,
+   "largest_counter_error_Ah": 1.2074576484222277e-06,
+   "smallest_shortfall_of_the_penalised_Ah": 0.00012190606859030506,
+   "same_length_as_stored": 5120,
+   "same_success_as_stored": 5120,
+   "largest_return_difference": 0.3333429882812524
+  },
+  "random": {
+   "episodes": 1024,
+   "not_charged": 0,
+   "penalised_but_charged_in_float64": 0,
+   "accepted_at_the_deadline_but_short_in_float64": 0,
+   "accepted_earlier_but_short_in_float64": 0,
+   "would_have_ended_earlier_in_float64": 0,
+   "largest_counter_error_Ah": 5.941092968697603e-07,
+   "smallest_shortfall_of_the_penalised_Ah": null
+  },
+  "rule": {
+   "episodes": 1024,
+   "not_charged": 0,
+   "penalised_but_charged_in_float64": 0,
+   "accepted_at_the_deadline_but_short_in_float64": 0,
+   "accepted_earlier_but_short_in_float64": 0,
+   "would_have_ended_earlier_in_float64": 0,
+   "largest_counter_error_Ah": 1.0768572500374773e-07,
+   "smallest_shortfall_of_the_penalised_Ah": null
+  },
+  "rule_over_cap": {
+   "episodes": 1024,
+   "not_charged": 0,
+   "penalised_but_charged_in_float64": 0,
+   "accepted_at_the_deadline_but_short_in_float64": 0,
+   "accepted_earlier_but_short_in_float64": 0,
+   "would_have_ended_earlier_in_float64": 0,
+   "largest_counter_error_Ah": 1.507335239958607e-07,
+   "smallest_shortfall_of_the_penalised_Ah": null
+  },
+  "rule_taper_over_cap": {
+   "episodes": 1024,
+   "not_charged": 0,
+   "penalised_but_charged_in_float64": 0,
+   "accepted_at_the_deadline_but_short_in_float64": 0,
+   "accepted_earlier_but_short_in_float64": 0,
+   "would_have_ended_earlier_in_float64": 0,
+   "largest_counter_error_Ah": 6.196233963695619e-07,
+   "smallest_shortfall_of_the_penalised_Ah": null
+  },
+  "rule_dataset": {
+   "episodes": 1024,
+   "not_charged": 0,
+   "penalised_but_charged_in_float64": 0,
+   "accepted_at_the_deadline_but_short_in_float64": 0,
+   "accepted_earlier_but_short_in_float64": 0,
+   "would_have_ended_earlier_in_float64": 0,
+   "largest_counter_error_Ah": 1.4040205228438296e-06,
+   "smallest_shortfall_of_the_penalised_Ah": null
+  },
+  "rule_8C": {
+   "episodes": 1024,
+   "not_charged": 0,
+   "penalised_but_charged_in_float64": 0,
+   "accepted_at_the_deadline_but_short_in_float64": 0,
+   "accepted_earlier_but_short_in_float64": 0,
+   "would_have_ended_earlier_in_float64": 0,
+   "largest_counter_error_Ah": 6.069077389536659e-07,
+   "smallest_shortfall_of_the_penalised_Ah": null
+  },
+  "twin_mpc_script": {
+   "episodes": 1024,
+   "not_charged": 0,
+   "penalised_but_charged_in_float64": 0,
+   "accepted_at_the_deadline_but_short_in_float64": 0,
+   "accepted_earlier_but_short_in_float64": 0,
+   "would_have_ended_earlier_in_float64": 0,
+   "largest_counter_error_Ah": 2.1537144963001964e-06,
+   "smallest_shortfall_of_the_penalised_Ah": null
+  },
+  "twin_mpc": {
+   "episodes": 1024,
+   "not_charged": 0,
+   "penalised_but_charged_in_float64": 0,
+   "accepted_at_the_deadline_but_short_in_float64": 0,
+   "accepted_earlier_but_short_in_float64": 0,
+   "would_have_ended_earlier_in_float64": 0,
+   "largest_counter_error_Ah": 6.008148196734453e-07,
+   "smallest_shortfall_of_the_penalised_Ah": null
+  },
+  "twin_mpc_cautious": {
+   "episodes": 1024,
+   "not_charged": 0,
+   "penalised_but_charged_in_float64": 0,
+   "accepted_at_the_deadline_but_short_in_float64": 0,
+   "accepted_earlier_but_short_in_float64": 0,
+   "would_have_ended_earlier_in_float64": 0,
+   "largest_counter_error_Ah": 7.006857124514099e-07,
+   "smallest_shortfall_of_the_penalised_Ah": null
+  },
+  "oracle": {
+   "episodes": 1024,
+   "not_charged": 0,
+   "penalised_but_charged_in_float64": 0,
+   "accepted_at_the_deadline_but_short_in_float64": 0,
+   "accepted_earlier_but_short_in_float64": 0,
+   "would_have_ended_earlier_in_float64": 0,
+   "largest_counter_error_Ah": 5.348523457460175e-07,
+   "smallest_shortfall_of_the_penalised_Ah": null
+  }
+ }
+}

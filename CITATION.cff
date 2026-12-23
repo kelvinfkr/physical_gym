@@ -1,10 +1,14 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below, together with the sources listed on the page of the environment you used."
-title: "Physical Gym: physics environments in pure JAX for model-based and model-free reinforcement learning"
+title: "Physical Gym: a GPU-native training ground for control with hidden state and an imperfect twin"
 type: software
 authors:
   - family-names: Feng
     given-names: Kairui
-version: 0.2.0
+  - family-names: Yuan
+    given-names: Zihao
+  - family-names: He
+    given-names: Bin
+version: 0.3.0
 license-url: "https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE"
 repository-code: "https://github.com/kelvinfkr/physical_gym"

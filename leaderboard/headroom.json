@@ -1,0 +1,456 @@
+{
+ "adaptive-optics-v1": {
+  "instances": 512,
+  "rule": -402.44802265625003,
+  "strongest_rule": "rule_more_tuning",
+  "rules": {
+   "rule": -410.201383203125,
+   "rule_more_tuning": -402.44802265625003
+  },
+  "controllers": {
+   "twin_mpc": -376.227436328125,
+   "integrator": -447.883183203125,
+   "wiener tuned on twin": -394.92498808593746,
+   "lqg tuned on twin": -396.9220982421875
+  },
+  "opponent": "twin_mpc",
+  "over_rule": {
+   "twin_mpc": {
+    "difference": 26.220586328125023,
+    "ci": [
+     25.22671311035164,
+     27.26721333984369
+    ]
+   },
+   "integrator": {
+    "difference": -45.435160546874954,
+    "ci": [
+     -47.001884545898484,
+     -43.96037614257816
+    ]
+   },
+   "wiener tuned on twin": {
+    "difference": 7.523034570312575,
+    "ci": [
+     6.32036039550779,
+     8.708295722656354
+    ]
+   },
+   "lqg tuned on twin": {
+    "difference": 5.525924414062558,
+    "ci": [
+     4.177114228515538,
+     6.839004257812483
+    ]
+   }
+  },
+  "references": {
+   "LQG, true parameters": {
+    "knows": "the true parameters of the atmosphere and of the noise; sees the same readings",
+    "over_rule": {
+     "difference": 47.41722949218757,
+     "ci": [
+      45.97027564941405,
+      48.915262163085885
+     ]
+    },
+    "over_opponent": {
+     "difference": 21.19664316406255,
+     "ci": [
+      20.601284150390615,
+      21.825483120117077
+     ]
+    }
+   },
+   "next wavefront known": {
+    "knows": "the wavefront of the next frame, which no controller can have",
+    "over_rule": {
+     "difference": 87.69300058593751,
+     "ci": [
+      85.45792984863282,
+      90.0035644433593
+     ]
+    },
+    "over_opponent": {
+     "difference": 61.47241425781249,
+     "ci": [
+      59.970005659179634,
+      63.00515022460936
+     ]
+    }
+   }
+  },
+  "best_reference": "next wavefront known",
+  "share": 0.2178989475638206
+ },
+ "rocket-landing-v0": {
+  "instances": 256,
+  "rule": -7.7452499999999995,
+  "strongest_rule": "rule_over_cap",
+  "rules": {
+   "rule": -9.303749999999999,
+   "rule_cem": -7.8420859375,
+   "rule_over_cap": -7.7452499999999995
+  },
+  "controllers": {
+   "rule_twin": -9.68586328125,
+   "rule_twin_cem": -8.233652343749998,
+   "rule_twin_over_cap": -8.130765625
+  },
+  "opponent": "rule_over_cap",
+  "over_rule": {
+   "rule_twin": {
+    "difference": -1.940613281250001,
+    "ci": [
+     -2.40300849609375,
+     -1.4990591796875026
+    ]
+   },
+   "rule_twin_cem": {
+    "difference": -0.4884023437499989,
+    "ci": [
+     -0.7336415039062522,
+     -0.25536464843749834
+    ]
+   },
+   "rule_twin_over_cap": {
+    "difference": -0.3855156250000009,
+    "ci": [
+     -0.6336594726562531,
+     -0.1308702148437489
+    ]
+   }
+  },
+  "references": {
+   "truth": {
+    "knows": "the equations of the plant, its whole state, thrust multipliers, density error, true mean wind at all heights, the present gust, and the deck motion including its future; not future gusts",
+    "over_rule": {
+     "difference": 1.1851406249999998,
+     "ci": [
+      0.7926709960937508,
+      1.6048867187500016
+     ]
+    },
+    "over_opponent": {
+     "difference": 1.1851406249999998,
+     "ci": [
+      0.7926709960937508,
+      1.6048867187500016
+     ]
+    }
+   },
+   "twin": {
+    "knows": "the whole true state, but plans with the equations of the twin",
+    "over_rule": {
+     "difference": 1.0689453125000004,
+     "ci": [
+      0.7006205078125013,
+      1.4739478515624997
+     ]
+    },
+    "over_opponent": {
+     "difference": 1.0689453125000004,
+     "ci": [
+      0.7006205078125013,
+      1.4739478515624997
+     ]
+    }
+   }
+  },
+  "best_reference": "truth",
+  "share": 0.15301515444950128
+ },
+ "battery-fastcharge-v1": {
+  "instances": 1024,
+  "rule": -21.174567801877856,
+  "strongest_rule": "rule_over_cap",
+  "rules": {
+   "rule": -24.556530840694904,
+   "rule_over_cap": -21.174567801877856,
+   "rule_taper_over_cap": -22.161585787311196
+  },
+  "controllers": {
+   "twin_mpc": -20.251882201991975,
+   "twin_mpc_cautious": -20.48711735289544
+  },
+  "opponent": "twin_mpc",
+  "over_rule": {
+   "twin_mpc": {
+    "difference": 0.922685599885881,
+    "ci": [
+     0.8271970530506223,
+     1.0470018124207854
+    ]
+   },
+   "twin_mpc_cautious": {
+    "difference": 0.6874504489824176,
+    "ci": [
+     0.5915493311826141,
+     0.8131455544847994
+    ]
+   }
+  },
+  "references": {
+   "oracle": {
+    "knows": "all true parameters and the true state of each cell; one charging profile optimised per cell; not the later drift of the ambient temperature",
+    "over_rule": {
+     "difference": 1.3999263532459736,
+     "ci": [
+      1.3029079809319228,
+      1.5254281521309165
+     ]
+    },
+    "over_opponent": {
+     "difference": 0.47724075336009264,
+     "ci": [
+      0.46070997884962706,
+      0.4943681263132021
+     ]
+    }
+   }
+  },
+  "best_reference": "oracle",
+  "share": 0.0661135739035874,
+  "comment": "There is hardly any room above the MPC on the twin. A reasonable aim for a learning method is to match it without plating lithium in more charges, and to beat the strongest version of the rule clearly."
+ },
+ "tokamak-v2": {
+  "instances": 128,
+  "rule": -1155.24703125,
+  "strongest_rule": "rule_over_cap",
+  "rules": {
+   "rule": -1331.92390625,
+   "rule_over_cap": -1155.24703125
+  },
+  "controllers": {
+   "lqg": -554.4933593750001,
+   "twin_mpc": -551.604140625
+  },
+  "opponent": "twin_mpc",
+  "over_rule": {
+   "lqg": {
+    "difference": 600.7536718749999,
+    "ci": [
+     590.26634765625,
+     611.64119140625
+    ]
+   },
+   "twin_mpc": {
+    "difference": 603.642890625,
+    "ci": [
+     593.5796679687498,
+     614.1287421874997
+    ]
+   }
+  },
+  "references": {
+   "truth": {
+    "knows": "the true state and the parameters of the machine, not the future disturbances; shown to exist, not shown to be within reach of the instruments",
+    "over_rule": {
+     "difference": 740.0110156249999,
+     "ci": [
+      730.6355800781251,
+      749.5001406250002
+     ]
+    },
+    "over_opponent": {
+     "difference": 136.36812499999996,
+     "ci": [
+      132.67287695312498,
+      140.13618554687505
+     ]
+    }
+   }
+  },
+  "best_reference": "truth",
+  "share": 0.6405651740340709
+ },
+ "loon-balloon-v1": {
+  "instances": 1024,
+  "rule": 32.463876953125,
+  "strongest_rule": "rule_over_cap",
+  "rules": {
+   "rule": 32.36330380859375,
+   "rule_over_cap": 32.463876953125
+  },
+  "controllers": {
+   "twin_mpc": 35.90997421875,
+   "icem": 33.691044921875005
+  },
+  "opponent": "twin_mpc",
+  "over_rule": {
+   "twin_mpc": {
+    "difference": 3.4460972656249993,
+    "ci": [
+     2.7098359594726467,
+     4.178630063476559
+    ]
+   },
+   "icem": {
+    "difference": 1.2271679687500026,
+    "ci": [
+     0.4422980957031267,
+     2.036261718750009
+    ]
+   }
+  },
+  "references": {
+   "column_now": {
+    "knows": "the true wind of the present moment in the column of air at the balloon, beside the instruments; the wind elsewhere and later is forecast from it; settings of the planner not searched",
+    "over_rule": {
+     "difference": 13.260371093750003,
+     "ci": [
+      12.317821777343747,
+      14.20533764648438
+     ]
+    },
+    "over_opponent": {
+     "difference": 9.814273828125003,
+     "ci": [
+      8.956785981445336,
+      10.673345031738288
+     ]
+    }
+   },
+   "twin_mpc + optimal": {
+    "knows": "all own readings of the last 24 hours and the true error statistics of the forecast, which the twin does not know exactly",
+    "over_rule": {
+     "difference": 3.6296922851562456,
+     "ci": [
+      2.8928284033202956,
+      4.379288581542963
+     ]
+    },
+    "over_opponent": {
+     "difference": 0.18359501953124635,
+     "ci": [
+      -0.35618794189452324,
+      0.7162819067382745
+     ]
+    }
+   }
+  },
+  "best_reference": "column_now",
+  "share": 0.40846541874517384,
+  "comment": "MPC on the twin, which reads the instruments alone, already gains 3.4 over the strongest version of the rule. Knowing the present wind is worth much more, a better reconstruction from the same readings hardly anything. How much the instruments allow at best is not known."
+ },
+ "rocket-landing-v1": {
+  "instances": 512,
+  "rule": -7.695138853043318,
+  "strongest_rule": "rule_over_cap",
+  "rules": {
+   "rule": -9.10407355800271,
+   "rule_cem": -7.772200065664947,
+   "rule_over_cap": -7.695138853043318
+  },
+  "controllers": {
+   "rule_twin": -9.612051964737475,
+   "rule_twin_cem": -8.4354752227664,
+   "rule_twin_over_cap": -8.479066516272724
+  },
+  "opponent": "rule_over_cap",
+  "over_rule": {
+   "rule_twin": {
+    "difference": -1.9169131116941571,
+    "ci": [
+     -2.236108699161559,
+     -1.6067935805767775
+    ]
+   },
+   "rule_twin_cem": {
+    "difference": -0.7403363697230816,
+    "ci": [
+     -1.0014204672304914,
+     -0.4819586694473401
+    ]
+   },
+   "rule_twin_over_cap": {
+    "difference": -0.7839276632294059,
+    "ci": [
+     -1.052588776894845,
+     -0.5183941296534617
+    ]
+   }
+  },
+  "references": {
+   "truth": {
+    "knows": "the equations of the plant, its whole state, thrust multipliers, density error, true mean wind at all heights, the present gust, and the deck motion including its future; not future gusts",
+    "over_rule": {
+     "difference": 1.116338417865336,
+     "ci": [
+      0.8576038375962527,
+      1.395436725532636
+     ]
+    },
+    "over_opponent": {
+     "difference": 1.116338417865336,
+     "ci": [
+      0.8576038375962527,
+      1.395436725532636
+     ]
+    }
+   }
+  },
+  "best_reference": "truth",
+  "share": 0.14507060095788135
+ },
+ "loon-balloon-v2": {
+  "instances": 512,
+  "rule": 32.9090234375,
+  "strongest_rule": "rule_over_cap",
+  "rules": {
+   "rule": 32.809375,
+   "rule_over_cap": 32.9090234375
+  },
+  "controllers": {
+   "twin_mpc": 35.84640625
+  },
+  "opponent": "twin_mpc",
+  "over_rule": {
+   "twin_mpc": {
+    "difference": 2.9373828125000045,
+    "ci": [
+     2.0190781249999943,
+     3.8827641601562366
+    ]
+   }
+  },
+  "references": {
+   "column_now": {
+    "knows": "the true wind of the present moment in the column of air at the balloon, beside the instruments; the wind elsewhere and later is forecast from it; settings of the planner not searched",
+    "over_rule": {
+     "difference": 11.924628906250007,
+     "ci": [
+      10.663881835937492,
+      13.2277333984375
+     ]
+    },
+    "over_opponent": {
+     "difference": 8.987246093750002,
+     "ci": [
+      7.823188964843749,
+      10.215944824218749
+     ]
+    }
+   },
+   "rule on the true state": {
+    "knows": "the whole true state of the present moment, which the rule reads in place of its estimate; its settings are those chosen on the instruments",
+    "over_rule": {
+     "difference": 7.331962896427143,
+     "ci": [
+      6.185464116877186,
+      8.543872949008364
+     ]
+    },
+    "over_opponent": {
+     "difference": 4.3945800839271385,
+     "ci": [
+      3.253960631619441,
+      5.590348058493807
+     ]
+    }
+   }
+  },
+  "best_reference": "column_now",
+  "share": 0.36235134503146127
+ }
+}

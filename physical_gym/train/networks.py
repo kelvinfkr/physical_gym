@@ -28,6 +28,7 @@ class RunningNormState(NamedTuple):
     mean: jax.Array
     var: jax.Array
     count: jax.Array
+    rest: jax.Array | None = None    # what float32 has cut off the mean so far (None: a state from before this field)
 
 
 def rms_init(dim: int) -> RunningNormState:
@@ -36,11 +37,13 @@ def rms_init(dim: int) -> RunningNormState:
         mean=jnp.zeros((dim,), jnp.float32),
         var=jnp.ones((dim,), jnp.float32),
         count=jnp.float32(1e-4),
+        rest=jnp.zeros((dim,), jnp.float32),
     )
 
 
 def rms_update(state: RunningNormState, x: jax.Array) -> RunningNormState:
-    """Update running statistics with a batch ``x`` of shape ``[..., dim]``."""
+    """Update running statistics with a batch ``x`` of shape ``[..., dim]``. The mean is a compensated sum: after many updates one
+    step is smaller than the last digit of the mean, and without ``rest`` the mean would stop moving."""
     dim = state.mean.shape[0]
     if dim == 0:
         return state
@@ -50,14 +53,16 @@ def rms_update(state: RunningNormState, x: jax.Array) -> RunningNormState:
     b_cnt = jnp.float32(flat.shape[0])
     delta = b_mean - state.mean
     tot = state.count + b_cnt
-    new_mean = state.mean + delta * (b_cnt / tot)
+    step = delta * (b_cnt / tot) + (0.0 if state.rest is None else state.rest)
+    new_mean = state.mean + step
+    rest = None if state.rest is None else step - (new_mean - state.mean)
     m2 = (
         state.var * state.count
         + b_var * b_cnt
         + jnp.square(delta) * (state.count * b_cnt / tot)
     )
     new_var = jnp.maximum(m2 / tot, 1e-8)
-    return RunningNormState(new_mean, new_var, tot)
+    return RunningNormState(new_mean, new_var, tot, rest)
 
 
 def rms_normalize(state: RunningNormState, x: jax.Array, clip: float = 10.0) -> jax.Array:

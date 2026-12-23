@@ -215,7 +215,11 @@ class VecPlant:
         state, obs, reward, done, info = vp.step(state, actions, key)
 
     ``info`` holds the public keys plus ``terminal_obs``, ``episode_return``, ``episode_length``
-    (see ``core.wrappers.AutoReset``)."""
+    (see ``core.wrappers.AutoReset``).
+
+    ``step(..., wait=mask)`` leaves the plants of the mask [N] untouched and does not count them. A learner that
+    holds an action uses it for the rest of a hold after an episode end, so that no action reaches into the next
+    episode. What the call returns for a waiting plant means nothing."""
 
     def __init__(self, plant: Plant, num_envs: int):
         self.plant = plant
@@ -232,9 +236,16 @@ class VecPlant:
         s, obs = self._venv.reset(key, ())
         return VecPlantState(Sealed(s), jnp.int32(0)), obs
 
-    def step(self, state: VecPlantState, actions, key):
-        s, obs, r, d, info = self._venv.step(_open(state.inner), actions, key, ())
-        return VecPlantState(Sealed(s), state.real_steps + self.num_envs), obs, r, d, info
+    def step(self, state: VecPlantState, actions, key, wait=None):
+        old = _open(state.inner)
+        s, obs, r, d, info = self._venv.step(old, actions, key, ())
+        if wait is not None:
+            s = jax.tree.map(lambda a, b: jnp.where(wait.reshape((-1,) + (1,) * (jnp.ndim(b) - 1)), a, b), old, s)
+        return VecPlantState(Sealed(s), state.real_steps + _stepped(self.num_envs, wait)), obs, r, d, info
+
+
+def _stepped(num_envs: int, wait):
+    return num_envs if wait is None else num_envs - jnp.sum(wait, dtype=jnp.int32)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -245,6 +256,7 @@ class Recording(NamedTuple):
     reward: Any
     done: Any
     info: Any
+    wait: Any = None    # plants that this call left alone; their entries mean nothing
 
 
 class TapedVecPlant:
@@ -260,21 +272,20 @@ class TapedVecPlant:
         st, obs = self.vp.reset(key)
         k = jax.random.PRNGKey(0)
         proto = jax.eval_shape(lambda: self.vp.step(st, jnp.zeros((self.num_envs, self.vp.plant.act_dim)), k)[1:])
-        tape = jax.tree.map(lambda x: jnp.zeros((self.max_steps,) + x.shape, x.dtype), proto)
+        tape = jax.tree.map(lambda x: jnp.zeros((self.max_steps,) + x.shape, x.dtype), proto + (jnp.zeros(self.num_envs, bool),))
         return VecPlantState(Sealed((st, tape, obs, jnp.int32(0))), jnp.int32(0)), obs
 
-    def step(self, state, actions, key):
+    def step(self, state, actions, key, wait=None):
         st, tape, obs0, t = _open(state.inner)
-        out = self.vp.step(st, actions, key)
-        tape = jax.tree.map(lambda buf, x: buf.at[t].set(x), tape, out[1:])
+        out = self.vp.step(st, actions, key) if wait is None else self.vp.step(st, actions, key, wait)
+        tape = jax.tree.map(lambda buf, x: buf.at[t].set(x), tape, out[1:] + (jnp.zeros(self.num_envs, bool) if wait is None else wait,))
         return (VecPlantState(Sealed((out[0], tape, obs0, t + 1)), out[0].real_steps),) + out[1:]
 
     @staticmethod
     def recording(final_state) -> Recording:
         _, tape, obs0, t = _open(final_state.inner)
         n = int(t)
-        o, r, d, i = jax.tree.map(lambda x: x[:n], tape)
-        return Recording(obs0, o, r, d, i)
+        return Recording(obs0, *jax.tree.map(lambda x: x[:n], tape))
 
 
 class ReplayVecPlant:
@@ -289,9 +300,9 @@ class ReplayVecPlant:
     def reset(self, key):
         return VecPlantState(Sealed(jnp.int32(0)), jnp.int32(0)), self.rec.obs0
 
-    def step(self, state, actions, key):
+    def step(self, state, actions, key, wait=None):
         t = _open(state.inner)
         pick = lambda x: x[t]
         out = (jax.tree.map(pick, self.rec.obs), self.rec.reward[t], self.rec.done[t],
                jax.tree.map(pick, self.rec.info))
-        return (VecPlantState(Sealed(t + 1), state.real_steps + self.num_envs),) + out
+        return (VecPlantState(Sealed(t + 1), state.real_steps + _stepped(self.num_envs, wait)),) + out

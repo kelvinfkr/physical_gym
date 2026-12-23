@@ -1,0 +1,235 @@
+{
+ "note": "Base parameter set. Electrochemical entries equal PyBaMM's Prada2013 set (checked by tests/test_battery_physics.py); thermal entries are initial guesses fitted on data; side-reaction entries are PyBaMM defaults.",
+ "parameters": {
+  "A_cell": {
+   "value": 0.18,
+   "unit": "m2",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes (0.6 m x 0.3 m, a 2.3 Ah ANR26650 cell). The 1.1 Ah APR18650M1A area is not published: calibrated multiplier"
+  },
+  "L_n": {
+   "value": 3.4e-05,
+   "unit": "m",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes"
+  },
+  "L_s": {
+   "value": 2.5e-05,
+   "unit": "m",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes"
+  },
+  "L_p": {
+   "value": 8e-05,
+   "unit": "m",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes"
+  },
+  "cmax_n": {
+   "value": 30555,
+   "unit": "mol/m3",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes"
+  },
+  "cmax_p": {
+   "value": 22806,
+   "unit": "mol/m3",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes"
+  },
+  "R_n": {
+   "value": 5e-06,
+   "unit": "m",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes"
+  },
+  "R_p": {
+   "value": 5e-08,
+   "unit": "m",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes"
+  },
+  "D_n": {
+   "value": 3e-15,
+   "unit": "m2/s",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes; calibrated multiplier"
+  },
+  "D_p": {
+   "value": 5.9e-18,
+   "unit": "m2/s",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes; calibrated multiplier"
+  },
+  "eps_n": {
+   "value": 0.36,
+   "unit": "-",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes"
+  },
+  "eps_s": {
+   "value": 0.45,
+   "unit": "-",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes"
+  },
+  "eps_p": {
+   "value": 0.426,
+   "unit": "-",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes"
+  },
+  "eps_s_n": {
+   "value": 0.58,
+   "unit": "-",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes; calibrated multiplier"
+  },
+  "eps_s_p": {
+   "value": 0.374,
+   "unit": "-",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes; calibrated multiplier"
+  },
+  "brug": {
+   "value": 1.5,
+   "unit": "-",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes"
+  },
+  "sigma_n": {
+   "value": 215.0,
+   "unit": "S/m",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes"
+  },
+  "sigma_p": {
+   "value": 0.33795074,
+   "unit": "S/m",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes"
+  },
+  "c_e0": {
+   "value": 1200.0,
+   "unit": "mol/m3",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes"
+  },
+  "t_plus": {
+   "value": 0.36,
+   "unit": "-",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes"
+  },
+  "D_e": {
+   "value": 2e-10,
+   "unit": "m2/s",
+   "source": "PyBaMM 'Prada2013' parameter set (pybamm/input/parameters/lithium_ion/Prada2013.py), which cites Prada et al. 2013, J. Electrochem. Soc. 160, A616, doi:10.1149/2.053304jes; calibrated multiplier"
+  },
+  "m_n": {
+   "value": 6.48e-07,
+   "unit": "A/m2 (m3/mol)^1.5",
+   "source": "same PyBaMM file, function taken from Chen et al. 2020, J. Electrochem. Soc. 167, 080534, doi:10.1149/1945-7111/ab9050; calibrated multiplier"
+  },
+  "E_kn": {
+   "value": 35000,
+   "unit": "J/mol",
+   "source": "same PyBaMM file, function taken from Chen et al. 2020, J. Electrochem. Soc. 167, 080534, doi:10.1149/1945-7111/ab9050"
+  },
+  "m_p": {
+   "value": 6e-07,
+   "unit": "A/m2 (m3/mol)^1.5",
+   "source": "same PyBaMM file, from Kashkooli et al. 2017, J. Appl. Electrochem. 47, 281; calibrated multiplier"
+  },
+  "E_kp": {
+   "value": 39570,
+   "unit": "J/mol",
+   "source": "same PyBaMM file, Kashkooli et al. 2017"
+  },
+  "R_contact": {
+   "value": 0.0,
+   "unit": "Ohm",
+   "source": "PyBaMM Prada2013 set has 0. Tabs, can and fixture resistance of the 18650 cell are not published: calibrated additive offset [Ohm]"
+  },
+  "x0": {
+   "value": 0.03,
+   "unit": "-",
+   "source": "start-of-cycle graphite stoichiometry after the 2.0 V hold: chosen so that U_p-U_n is near the logged rest voltage; calibrated offset"
+  },
+  "y0": {
+   "value": 0.7,
+   "unit": "-",
+   "source": "start-of-cycle LFP stoichiometry: 2.3 Ah / positive capacity 3.29 Ah of the Prada geometry; calibrated offset"
+  },
+  "T_amb": {
+   "value": 303.15,
+   "unit": "K",
+   "source": "chamber set-point 30 degC (dataset description, data.matr.io/1); calibrated offset"
+  },
+  "T_off": {
+   "value": 0.0,
+   "unit": "K",
+   "source": "thermocouple offset against the model surface node; calibrated offset"
+  },
+  "C_core": {
+   "value": 36.0,
+   "unit": "J/K",
+   "source": "initial guess: 39 g cell mass x ~1.1 kJ/kg/K x 0.85 (jelly roll). Not published for this cell: calibrated on logged surface temperature"
+  },
+  "C_surf": {
+   "value": 6.0,
+   "unit": "J/K",
+   "source": "initial guess: steel can + thermocouple mount share. Calibrated"
+  },
+  "R_cs": {
+   "value": 3.0,
+   "unit": "K/W",
+   "source": "initial guess, order of the core-to-surface resistance reported for an A123 26650 cell (Forgez et al. 2010, doi:10.1016/j.jpowsour.2009.10.105; figure quoted from memory). Calibrated"
+  },
+  "R_sa": {
+   "value": 6.0,
+   "unit": "K/W",
+   "source": "initial guess for forced convection in the chamber. Calibrated"
+  },
+  "U_sei": {
+   "value": 0.4,
+   "unit": "V",
+   "source": "PyBaMM default 'SEI open-circuit potential [V]' (Chen2020 set); Safari et al. 2009, J. Electrochem. Soc. 156, A145, doi:10.1149/1.3043429"
+  },
+  "k_sei": {
+   "value": 1e-12,
+   "unit": "m/s",
+   "source": "PyBaMM default 'SEI kinetic rate constant [m.s-1]' (Chen2020 set); calibrated multiplier"
+  },
+  "D_sei": {
+   "value": 2e-18,
+   "unit": "m2/s",
+   "source": "PyBaMM default 'EC diffusivity [m2.s-1]' (Chen2020 set); calibrated multiplier"
+  },
+  "c_sol": {
+   "value": 4541.0,
+   "unit": "mol/m3",
+   "source": "PyBaMM default 'EC initial concentration in electrolyte [mol.m-3]' (Chen2020 set)"
+  },
+  "V_sei": {
+   "value": 9.585e-05,
+   "unit": "m3/mol",
+   "source": "PyBaMM default SEI partial molar volume (Chen2020 set); 2 electrons per SEI molecule"
+  },
+  "rho_sei": {
+   "value": 200000.0,
+   "unit": "Ohm m",
+   "source": "PyBaMM default 'SEI resistivity [Ohm.m]' (Chen2020 set)"
+  },
+  "L_sei0": {
+   "value": 5e-09,
+   "unit": "m",
+   "source": "PyBaMM default initial SEI thickness (2.5 nm inner + 2.5 nm outer, Chen2020 set)"
+  },
+  "E_sei": {
+   "value": 0.0,
+   "unit": "J/mol",
+   "source": "not applied (PyBaMM Chen2020 default is 0); an activation energy from the plating literature exists but is not applied"
+  },
+  "i0_pl": {
+   "value": 0.115782,
+   "unit": "A/m2",
+   "source": "F x 1e-9 m/s x 1200 mol/m3: PyBaMM OKane2022 'Lithium plating kinetic rate constant' at the rest concentration (O'Kane et al. 2022, Phys. Chem. Chem. Phys. 24, 7909, doi:10.1039/D2CP00417H); calibrated multiplier"
+  },
+  "V_li": {
+   "value": 1.3e-05,
+   "unit": "m3/mol",
+   "source": "lithium metal molar volume (6.941 g/mol / 0.534 g/cm3)"
+  },
+  "dU_p": {
+   "value": 0.0,
+   "unit": "V",
+   "source": "offset of the LFP plateau potential. The OCP curves of the PyBaMM Prada2013 set were measured on other cells (Afshar 2017 fit; Chen 2020 graphite of an LG M50); the offset is calibrated on the logged voltage. Registered structural mismatch: the curve shapes are not refitted"
+  },
+  "r_off": {
+   "value": 0.0,
+   "unit": "Ohm",
+   "source": "readout offset between the model's ohmic resistance and the logged 30 ms pulse resistance; one constant fitted on the calibration batch. Registered structural mismatch: the fitted series resistance absorbs slower polarisation that a 30 ms pulse does not see, and the double layer is not modelled"
+  }
+ }
+}

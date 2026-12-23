@@ -36,7 +36,7 @@ def test_official_check_env_with_belief_observation():
         check_env(GymnasiumEnv("toy-tank-v1", obs="belief"))
 
 
-def test_gymnasium_make_and_seeding():
+def test_gymnasium_make_and_seeding(gym_registrations):
     register_gymnasium(["Pendulum-v1"])
     env = gym.make("physical_gym/Pendulum-v1")
     obs, info = env.reset(seed=7)

@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import contextlib
 import importlib
+import sys
 from typing import Any, Callable, Iterable
 
 import jax
@@ -122,6 +123,27 @@ class BlindPlant(Wrapper):
         return step
 
 
+class _Sealing:
+    """Stands for the entry point of a registered environment (a class or a function); calling it seals the plant."""
+
+    def __init__(self, entry, guard):
+        self.__dict__.update(_entry=entry, _made=guard(entry))
+
+    def __call__(self, *a, **k):
+        return self._made(*a, **k)
+
+    def __getattr__(self, name):
+        return getattr(self._entry, name)
+
+
+class Sealed:
+    """What ``no_plant_truth`` yields: how many plants were made and sealed so far. A check that sealed none has
+    shown nothing about the plant, unless the tuner uses the twin only."""
+
+    def __init__(self):
+        self.sealed = 0
+
+
 def is_plant(env) -> bool:
     """Everything that does not call itself a twin counts as a plant."""
     return getattr(env, "role", None) != "twin"
@@ -131,29 +153,36 @@ def is_plant(env) -> bool:
 def no_plant_truth(makers: Iterable[str] = (), public_info: Iterable[str] = ()):
     """Every plant that ``make`` returns inside the block is a ``BlindPlant``.
 
+    The registry is sealed below ``make``, so ``make`` works under whatever name and whenever it was imported.
     makers: further functions that build environments, as "module:function" (code that does not go through the
-    registry). Environments that were built before the block stay open: build them inside."""
+    registry); every module that has imported one of them by name gets the sealed one too. Environments that were
+    built before the block, and classes that are called directly, stay open. Yields a ``Sealed`` count."""
     public_info = tuple(public_info)
-    undo = []
+    undo, count = [], Sealed()
 
     def guard(fn):
         def made(*a, **k):
             env = fn(*a, **k)
-            return BlindPlant(env, public_info) if isinstance(env, Env) and not isinstance(env, BlindPlant) and is_plant(env) else env
+            if not isinstance(env, Env) or isinstance(env, BlindPlant) or not is_plant(env):
+                return env
+            count.sealed += 1
+            return BlindPlant(env, public_info)
         return made
 
-    def patch(owner, name):
+    def patch(owner, name, new):
         undo.append((owner, name, getattr(owner, name)))
-        setattr(owner, name, guard(undo[-1][2]))
-    from .. import core
+        setattr(owner, name, new)
+    load = registry._load
     try:
-        patch(registry, "make")
-        if hasattr(core, "make"):
-            patch(core, "make")
+        patch(registry, "_load", lambda spec: _Sealing(load(spec), guard))
         for m in makers:
             mod, _, fn = m.partition(":")
-            patch(importlib.import_module(mod), fn)
-        yield
+            old = getattr(importlib.import_module(mod), fn)
+            new = guard(old)
+            for owner in list(sys.modules.values()):
+                for name in [k for k, v in list(getattr(owner, "__dict__", {}).items()) if v is old]:
+                    patch(owner, name, new)
+        yield count
     finally:
         for owner, name, fn in reversed(undo):
             setattr(owner, name, fn)
@@ -185,7 +214,6 @@ def main(argv=None):
     """python -m physical_gym.assim.blind [--maker module:function ...] [--public-info name ...] script.py args..."""
     import argparse
     import runpy
-    import sys
     ap = argparse.ArgumentParser(description="Run a tuning script with every plant reduced to its readings.")
     ap.add_argument("--maker", action="append", default=[], help="module:function that builds environments without the registry")
     ap.add_argument("--public-info", action="append", default=[], help="entry of info that an operator knows as well")
@@ -195,8 +223,10 @@ def main(argv=None):
     old, sys.argv = sys.argv, [a.script, *a.args]
     sys.path.insert(0, str(__import__("pathlib").Path(a.script).resolve().parent))
     try:
-        with no_plant_truth(a.maker, a.public_info):
+        with no_plant_truth(a.maker, a.public_info) as seen:
             runpy.run_path(a.script, run_name="__main__")
+        print(f"blind check: {seen.sealed} plants sealed" + ("" if seen.sealed else
+              " - the script made none through the registry or --maker; the check covers it only if it uses the twin alone"), file=sys.stderr)
     finally:
         sys.argv = old
 

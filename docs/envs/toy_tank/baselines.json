@@ -1,200 +1,84 @@
 {
- "status": "development seeds 0-4, last checkpoint, 256 fixed episodes, eval seed 99999; not a registered evaluation",
- "env": "toy-tank-v1 (plant valve exponent 1.6, twin linear)",
- "defaults": "SHAC target_alpha 0.9, no critic lr decay",
+ "env": "toy-tank-v1",
+ "status": "development, 256 fixed episodes, eval seed 99999; not a registered evaluation",
+ "code": "version 0.3.0, jax 0.12.2, cpu; default settings of the learners",
  "rows": {
   "const_valve_0.4": {
    "return": [
-    -37.47
+    -36.8
    ],
    "overflow": [
-    0.828
+    0.824
    ],
    "cvar5": [
-    -50.0
+    -50.3
    ]
   },
   "const_valve_0.6": {
    "return": [
-    -36.26
+    -37.01
    ],
    "overflow": [
-    0.492
+    0.508
    ],
    "cvar5": [
-    -49.6
+    -49.4
    ]
   },
   "const_valve_0.8": {
    "return": [
-    -41.99
+    -42.16
    ],
    "overflow": [
-    0.16
+    0.191
    ],
    "cvar5": [
-    -49.5
+    -49.1
    ]
   },
   "const_valve_1.0": {
    "return": [
-    -46.95
+    -46.82
    ],
    "overflow": [
-    0.051
+    0.047
    ],
    "cvar5": [
     -49.6
    ]
   },
-  "oracle_rule_full": {
-   "return": [
-    -2.85
-   ],
-   "overflow": [
-    0.094
-   ],
-   "cvar5": [
-    -38.4
-   ]
-  },
   "p_rule_sensors_b0.6_g2.0": {
    "return": [
-    -7.28
+    -7.45
    ],
    "overflow": [
-    0.156
+    0.172
    ],
    "cvar5": [
-    -47.1
+    -46.6
    ]
   },
   "p_rule_sensors_b0.7_g2.0": {
    "return": [
-    -7.27
+    -7.84
    ],
    "overflow": [
-    0.145
+    0.168
    ],
    "cvar5": [
-    -45.8
+    -46.3
    ]
   },
-  "shac_sensors": {
+  "oracle_rule_full": {
    "return": [
-    -7.02,
-    -7.05,
-    -7.04,
-    -7.16,
-    -7.13
+    -4.04
    ],
    "overflow": [
-    0.16,
-    0.164,
-    0.168,
-    0.164,
-    0.164
+    0.113
    ],
    "cvar5": [
-    -46.9,
-    -46.9,
-    -46.5,
-    -47.7,
-    -47.6
-   ]
-  },
-  "shac_history4": {
-   "return": [
-    -6.94,
-    -7.06,
-    -7.09,
-    -7.15,
-    -7.0
-   ],
-   "overflow": [
-    0.137,
-    0.145,
-    0.148,
-    0.145,
-    0.148
-   ],
-   "cvar5": [
-    -45.3,
-    -46.8,
-    -45.9,
-    -46.1,
-    -46.1
-   ]
-  },
-  "shac_history8": {
-   "return": [
-    -6.7,
-    -6.99,
-    -7.2,
-    -6.86,
-    -7.09
-   ],
-   "overflow": [
-    0.16,
-    0.168,
-    0.172,
-    0.152,
-    0.164
-   ],
-   "cvar5": [
-    -47.0,
-    -47.8,
-    -48.3,
-    -47.3,
-    -48.2
-   ]
-  },
-  "shac_belief": {
-   "return": [
-    -6.57,
-    -6.53,
-    -6.57,
-    -6.69,
-    -6.7
-   ],
-   "overflow": [
-    0.148,
-    0.148,
-    0.156,
-    0.156,
-    0.16
-   ],
-   "cvar5": [
-    -47.5,
-    -47.8,
-    -47.6,
-    -48.2,
-    -47.8
-   ]
-  },
-  "shac_full": {
-   "return": [
-    -2.79,
-    -2.81,
-    -2.8,
-    -2.77,
-    -2.74
-   ],
-   "overflow": [
-    0.09,
-    0.09,
-    0.09,
-    0.09,
-    0.09
-   ],
-   "cvar5": [
-    -37.6,
-    -37.5,
-    -37.6,
-    -37.6,
-    -37.4
+    -40.5
    ]
   }
- },
- "code": "(PPO: no reward centring, no reward clip, non-finite check; before the tanh log-probability fix)"
+ }
 }

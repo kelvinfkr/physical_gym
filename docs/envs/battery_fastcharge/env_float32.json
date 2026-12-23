@@ -1,0 +1,391 @@
+{
+ "jax": "0.12.2",
+ "registered_vs_environment_64bit": {
+  "plant": {
+   "states": 2768,
+   "value_max_rel_error_per_state": 4.440892098500626e-16,
+   "derivative_max_error_over_max": 8.083630908547266e-16
+  },
+  "twin": {
+   "states": 2768,
+   "value_max_rel_error_per_state": 4.440892098500626e-16,
+   "derivative_max_error_over_max": 6.646414143663898e-16
+  }
+ },
+ "sweep": {
+  "plant, smooth=False": {
+   "numbers_checked_per_state": 8326,
+   "overflow_or_unsafe_divisor": {},
+   "below_only": {
+    "model.py:80 exp": {
+     "min": 5.587146486111234e-46,
+     "count": 10432,
+     "source": "return 3.4077 - 0.020269 * y + 0.5 * jnp.exp(-150.0 * y) - 0.9 * jnp.exp(-30.0 * (1.0 - y))"
+    },
+    "model.py:80 mul": {
+     "min": 2.791830673754037e-47,
+     "count": 12865,
+     "source": "return 3.4077 - 0.020269 * y + 0.5 * jnp.exp(-150.0 * y) - 0.9 * jnp.exp(-30.0 * (1.0 - y))"
+    },
+    "model.py:199 mul": {
+     "min": 4.703927662430656e-157,
+     "count": 10064,
+     "source": "eta_n = 2 * RG * T / F * jnp.arcsinh(i_n / (2 * i0_n))"
+    },
+    "model.py:200 mul": {
+     "min": 1.159004755130174e-159,
+     "count": 10064,
+     "source": "eta_p = 2 * RG * T / F * jnp.arcsinh(i_p / (2 * i0_p))"
+    },
+    "model.py:173 mul": {
+     "min": 9.611575798627786e-44,
+     "count": 5,
+     "source": "return a_n, a_p, a_n * P[\"L_n\"] * P[\"A_cell\"], a_p * P[\"L_p\"] * P[\"A_cell\"]"
+    },
+    "model.py:173 add_any": {
+     "min": 9.611575798627786e-44,
+     "count": 4,
+     "source": "return a_n, a_p, a_n * P[\"L_n\"] * P[\"A_cell\"], a_p * P[\"L_p\"] * P[\"A_cell\"]"
+    }
+   }
+  },
+  "plant, smooth=True": {
+   "numbers_checked_per_state": 8397,
+   "overflow_or_unsafe_divisor": {},
+   "below_only": {
+    "model.py:80 exp": {
+     "min": 5.587146486111234e-46,
+     "count": 10432,
+     "source": "return 3.4077 - 0.020269 * y + 0.5 * jnp.exp(-150.0 * y) - 0.9 * jnp.exp(-30.0 * (1.0 - y))"
+    },
+    "model.py:80 mul": {
+     "min": 2.791830673754037e-47,
+     "count": 12865,
+     "source": "return 3.4077 - 0.020269 * y + 0.5 * jnp.exp(-150.0 * y) - 0.9 * jnp.exp(-30.0 * (1.0 - y))"
+    },
+    "model.py:199 mul": {
+     "min": 4.703927662430656e-157,
+     "count": 10064,
+     "source": "eta_n = 2 * RG * T / F * jnp.arcsinh(i_n / (2 * i0_n))"
+    },
+    "model.py:200 mul": {
+     "min": 1.159004755130174e-159,
+     "count": 10064,
+     "source": "eta_p = 2 * RG * T / F * jnp.arcsinh(i_p / (2 * i0_p))"
+    },
+    "pg_adapter.py:468 logistic": {
+     "min": 9.55707020114871e-158,
+     "count": 228,
+     "source": "c_time, c_pl = m * g, m * g * jax.nn.sigmoid(-al[\"phi_sep\"] / 0.004)"
+    },
+    "pg_adapter.py:468 mul": {
+     "min": 6.37138013409914e-159,
+     "count": 1142,
+     "source": "c_time, c_pl = m * g, m * g * jax.nn.sigmoid(-al[\"phi_sep\"] / 0.004)"
+    },
+    "pg_adapter.py:474 mul": {
+     "min": 3.1856900670495702e-158,
+     "count": 229,
+     "source": "costs = {\"time\": c_time, \"lithium_loss\": params.c_age * lost, \"plating_margin\": params.c_viol * c_pl,"
+    },
+    "pg_adapter.py:476 convert_element_type": {
+     "min": 1.401298464324817e-45,
+     "count": 41,
+     "source": "costs = {k: v.astype(jnp.float32) for k, v in costs.items()}"
+    },
+    "pg_adapter.py:468 div": {
+     "min": 7.964225167623924e-156,
+     "count": 219,
+     "source": "c_time, c_pl = m * g, m * g * jax.nn.sigmoid(-al[\"phi_sep\"] / 0.004)"
+    },
+    "pg_adapter.py:468 neg": {
+     "min": 7.964225167623924e-156,
+     "count": 219,
+     "source": "c_time, c_pl = m * g, m * g * jax.nn.sigmoid(-al[\"phi_sep\"] / 0.004)"
+    },
+    "model.py:173 mul": {
+     "min": 9.611575798627786e-44,
+     "count": 5,
+     "source": "return a_n, a_p, a_n * P[\"L_n\"] * P[\"A_cell\"], a_p * P[\"L_p\"] * P[\"A_cell\"]"
+    },
+    "model.py:173 add_any": {
+     "min": 9.611575798627786e-44,
+     "count": 4,
+     "source": "return a_n, a_p, a_n * P[\"L_n\"] * P[\"A_cell\"], a_p * P[\"L_p\"] * P[\"A_cell\"]"
+    }
+   }
+  },
+  "twin, smooth=False": {
+   "numbers_checked_per_state": 8326,
+   "overflow_or_unsafe_divisor": {},
+   "below_only": {
+    "model.py:80 exp": {
+     "min": 1.378360503158407e-46,
+     "count": 10943,
+     "source": "return 3.4077 - 0.020269 * y + 0.5 * jnp.exp(-150.0 * y) - 0.9 * jnp.exp(-30.0 * (1.0 - y))"
+    },
+    "model.py:80 mul": {
+     "min": 8.556965180779643e-48,
+     "count": 13426,
+     "source": "return 3.4077 - 0.020269 * y + 0.5 * jnp.exp(-150.0 * y) - 0.9 * jnp.exp(-30.0 * (1.0 - y))"
+    },
+    "model.py:199 mul": {
+     "min": 4.8499539082923255e-157,
+     "count": 10064,
+     "source": "eta_n = 2 * RG * T / F * jnp.arcsinh(i_n / (2 * i0_n))"
+    },
+    "model.py:200 mul": {
+     "min": 1.879845468469821e-159,
+     "count": 10064,
+     "source": "eta_p = 2 * RG * T / F * jnp.arcsinh(i_p / (2 * i0_p))"
+    },
+    "model.py:179 mul": {
+     "min": 7.316880154298728e-43,
+     "count": 3,
+     "source": "L_sei = P[\"L_sei0\"] + s[\"q_sei\"] * 3600.0 / F * P[\"V_sei\"] / 2.0 / S_n"
+    },
+    "model.py:179 add_any": {
+     "min": 7.316880154298728e-43,
+     "count": 3,
+     "source": "L_sei = P[\"L_sei0\"] + s[\"q_sei\"] * 3600.0 / F * P[\"V_sei\"] / 2.0 / S_n"
+    },
+    "model.py:173 mul": {
+     "min": 2.159965243771913e-48,
+     "count": 8,
+     "source": "return a_n, a_p, a_n * P[\"L_n\"] * P[\"A_cell\"], a_p * P[\"L_p\"] * P[\"A_cell\"]"
+    },
+    "model.py:173 add_any": {
+     "min": 2.159965243771913e-48,
+     "count": 5,
+     "source": "return a_n, a_p, a_n * P[\"L_n\"] * P[\"A_cell\"], a_p * P[\"L_p\"] * P[\"A_cell\"]"
+    },
+    "model.py:171 div": {
+     "min": 4.319930487543825e-43,
+     "count": 3,
+     "source": "a_n = 3.0 * P[\"eps_s_n\"] / P[\"R_n\"]"
+    },
+    "model.py:171 mul": {
+     "min": 1.2959791462631475e-42,
+     "count": 3,
+     "source": "a_n = 3.0 * P[\"eps_s_n\"] / P[\"R_n\"]"
+    }
+   }
+  },
+  "twin, smooth=True": {
+   "numbers_checked_per_state": 8397,
+   "overflow_or_unsafe_divisor": {},
+   "below_only": {
+    "model.py:80 exp": {
+     "min": 1.378360503158407e-46,
+     "count": 10943,
+     "source": "return 3.4077 - 0.020269 * y + 0.5 * jnp.exp(-150.0 * y) - 0.9 * jnp.exp(-30.0 * (1.0 - y))"
+    },
+    "model.py:80 mul": {
+     "min": 8.556965180779643e-48,
+     "count": 13426,
+     "source": "return 3.4077 - 0.020269 * y + 0.5 * jnp.exp(-150.0 * y) - 0.9 * jnp.exp(-30.0 * (1.0 - y))"
+    },
+    "model.py:199 mul": {
+     "min": 4.8499539082923255e-157,
+     "count": 10064,
+     "source": "eta_n = 2 * RG * T / F * jnp.arcsinh(i_n / (2 * i0_n))"
+    },
+    "model.py:200 mul": {
+     "min": 1.879845468469821e-159,
+     "count": 10064,
+     "source": "eta_p = 2 * RG * T / F * jnp.arcsinh(i_p / (2 * i0_p))"
+    },
+    "pg_adapter.py:468 logistic": {
+     "min": 1.4487601289054294e-181,
+     "count": 239,
+     "source": "c_time, c_pl = m * g, m * g * jax.nn.sigmoid(-al[\"phi_sep\"] / 0.004)"
+    },
+    "pg_adapter.py:468 mul": {
+     "min": 9.65840085936953e-183,
+     "count": 1194,
+     "source": "c_time, c_pl = m * g, m * g * jax.nn.sigmoid(-al[\"phi_sep\"] / 0.004)"
+    },
+    "pg_adapter.py:474 mul": {
+     "min": 4.829200429684765e-182,
+     "count": 240,
+     "source": "costs = {\"time\": c_time, \"lithium_loss\": params.c_age * lost, \"plating_margin\": params.c_viol * c_pl,"
+    },
+    "pg_adapter.py:476 convert_element_type": {
+     "min": 1.401298464324817e-45,
+     "count": 39,
+     "source": "costs = {k: v.astype(jnp.float32) for k, v in costs.items()}"
+    },
+    "pg_adapter.py:468 div": {
+     "min": 1.2073001074211912e-179,
+     "count": 229,
+     "source": "c_time, c_pl = m * g, m * g * jax.nn.sigmoid(-al[\"phi_sep\"] / 0.004)"
+    },
+    "pg_adapter.py:468 neg": {
+     "min": 1.2073001074211912e-179,
+     "count": 229,
+     "source": "c_time, c_pl = m * g, m * g * jax.nn.sigmoid(-al[\"phi_sep\"] / 0.004)"
+    },
+    "model.py:179 mul": {
+     "min": 7.316880154298728e-43,
+     "count": 3,
+     "source": "L_sei = P[\"L_sei0\"] + s[\"q_sei\"] * 3600.0 / F * P[\"V_sei\"] / 2.0 / S_n"
+    },
+    "model.py:179 add_any": {
+     "min": 7.316880154298728e-43,
+     "count": 3,
+     "source": "L_sei = P[\"L_sei0\"] + s[\"q_sei\"] * 3600.0 / F * P[\"V_sei\"] / 2.0 / S_n"
+    },
+    "model.py:173 mul": {
+     "min": 2.159965243771913e-48,
+     "count": 8,
+     "source": "return a_n, a_p, a_n * P[\"L_n\"] * P[\"A_cell\"], a_p * P[\"L_p\"] * P[\"A_cell\"]"
+    },
+    "model.py:173 add_any": {
+     "min": 2.159965243771913e-48,
+     "count": 5,
+     "source": "return a_n, a_p, a_n * P[\"L_n\"] * P[\"A_cell\"], a_p * P[\"L_p\"] * P[\"A_cell\"]"
+    },
+    "model.py:171 div": {
+     "min": 4.319930487543825e-43,
+     "count": 3,
+     "source": "a_n = 3.0 * P[\"eps_s_n\"] / P[\"R_n\"]"
+    },
+    "model.py:171 mul": {
+     "min": 1.2959791462631475e-42,
+     "count": 3,
+     "source": "a_n = 3.0 * P[\"eps_s_n\"] / P[\"R_n\"]"
+    }
+   }
+  },
+  "twin, smooth=True, registered SEI form": {
+   "numbers_checked_per_state": 8386,
+   "overflow_or_unsafe_divisor": {
+    "registered:37 div (square of the divisor)": {
+     "nonfinite": 0,
+     "above": 1292,
+     "below": 1366,
+     "max": 6.902422134698071e+52,
+     "min": 1.4487667958948193e-53,
+     "source": ""
+    }
+   },
+   "below_only": {
+    "model.py:80 exp": {
+     "min": 1.378360503158407e-46,
+     "count": 10943,
+     "source": "return 3.4077 - 0.020269 * y + 0.5 * jnp.exp(-150.0 * y) - 0.9 * jnp.exp(-30.0 * (1.0 - y))"
+    },
+    "model.py:80 mul": {
+     "min": 8.556965180779643e-48,
+     "count": 13426,
+     "source": "return 3.4077 - 0.020269 * y + 0.5 * jnp.exp(-150.0 * y) - 0.9 * jnp.exp(-30.0 * (1.0 - y))"
+    },
+    "registered:15 mul": {
+     "min": 4.8499539082923255e-157,
+     "count": 10064,
+     "source": ""
+    },
+    "registered:16 mul": {
+     "min": 1.879845468469821e-159,
+     "count": 10064,
+     "source": ""
+    },
+    "pg_adapter.py:468 logistic": {
+     "min": 1.4487601289054294e-181,
+     "count": 239,
+     "source": "c_time, c_pl = m * g, m * g * jax.nn.sigmoid(-al[\"phi_sep\"] / 0.004)"
+    },
+    "pg_adapter.py:468 mul": {
+     "min": 9.65840085936953e-183,
+     "count": 1194,
+     "source": "c_time, c_pl = m * g, m * g * jax.nn.sigmoid(-al[\"phi_sep\"] / 0.004)"
+    },
+    "pg_adapter.py:474 mul": {
+     "min": 4.829200429684765e-182,
+     "count": 240,
+     "source": "costs = {\"time\": c_time, \"lithium_loss\": params.c_age * lost, \"plating_margin\": params.c_viol * c_pl,"
+    },
+    "pg_adapter.py:476 convert_element_type": {
+     "min": 1.401298464324817e-45,
+     "count": 39,
+     "source": "costs = {k: v.astype(jnp.float32) for k, v in costs.items()}"
+    },
+    "pg_adapter.py:468 div": {
+     "min": 1.2073001074211912e-179,
+     "count": 229,
+     "source": "c_time, c_pl = m * g, m * g * jax.nn.sigmoid(-al[\"phi_sep\"] / 0.004)"
+    },
+    "pg_adapter.py:468 neg": {
+     "min": 1.2073001074211912e-179,
+     "count": 229,
+     "source": "c_time, c_pl = m * g, m * g * jax.nn.sigmoid(-al[\"phi_sep\"] / 0.004)"
+    },
+    "registered:37 div": {
+     "min": 1.3907540869525807e-41,
+     "count": 10,
+     "source": ""
+    },
+    "model.py:179 mul": {
+     "min": 7.316880154298728e-43,
+     "count": 3,
+     "source": "L_sei = P[\"L_sei0\"] + s[\"q_sei\"] * 3600.0 / F * P[\"V_sei\"] / 2.0 / S_n"
+    },
+    "model.py:179 add_any": {
+     "min": 7.316880154298728e-43,
+     "count": 3,
+     "source": "L_sei = P[\"L_sei0\"] + s[\"q_sei\"] * 3600.0 / F * P[\"V_sei\"] / 2.0 / S_n"
+    },
+    "model.py:173 mul": {
+     "min": 2.159965243771913e-48,
+     "count": 8,
+     "source": "return a_n, a_p, a_n * P[\"L_n\"] * P[\"A_cell\"], a_p * P[\"L_p\"] * P[\"A_cell\"]"
+    },
+    "model.py:173 add_any": {
+     "min": 2.159965243771913e-48,
+     "count": 5,
+     "source": "return a_n, a_p, a_n * P[\"L_n\"] * P[\"A_cell\"], a_p * P[\"L_p\"] * P[\"A_cell\"]"
+    },
+    "model.py:171 div": {
+     "min": 4.319930487543825e-43,
+     "count": 3,
+     "source": "a_n = 3.0 * P[\"eps_s_n\"] / P[\"R_n\"]"
+    },
+    "model.py:171 mul": {
+     "min": 1.2959791462631475e-42,
+     "count": 3,
+     "source": "a_n = 3.0 * P[\"eps_s_n\"] / P[\"R_n\"]"
+    }
+   }
+  }
+ },
+ "episodes": {
+  "plant": {
+   "charges": 64,
+   "finite_32bit": true,
+   "g32_vs_g64": {
+    "median_rel": 0.0002137897630138135,
+    "p95_rel": 0.0006651696211759737,
+    "cosine_min": 0.9999995411854731
+   },
+   "g64_vs_central_difference": {
+    "median_rel": 0.00016083236700945827,
+    "p95_rel": 0.0005456502975750459,
+    "cosine_min": 0.9999972630474688
+   }
+  },
+  "twin": {
+   "charges": 64,
+   "finite_32bit": true,
+   "g32_vs_g64": {
+    "median_rel": 0.00012517718586149554,
+    "p95_rel": 0.0005995083315337915,
+    "cosine_min": 0.999999729337618
+   },
+   "g64_vs_central_difference": {
+    "median_rel": 0.00015567049837808918,
+    "p95_rel": 0.00056765335600708,
+    "cosine_min": 0.9999993354124066
+   }
+  }
+ }
+}

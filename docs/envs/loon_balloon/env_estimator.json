@@ -1,0 +1,96 @@
+{
+ "loon-balloon-v2": {
+  "flights": 2048,
+  "leads_h": [0, 3, 6, 12, 24],
+  "wind_at_own_level_vector_rms_ms": {
+   "reconstruction": [2.383, 4.42, 5.371, 6.204, 6.874],
+   "published_forecast": [6.808, 6.766, 6.744, 6.848, 7.051],
+   "last_reading_held": [2.631, 4.832, 6.174, 7.708, 9.082],
+   "ridge_regression": [2.362, 4.369, 5.322, 6.137, 6.786]
+  },
+  "wind_all_levels_vector_rms_ms": {
+   "reconstruction": [6.042, 6.41, 6.705, 6.93, 7.147],
+   "published_forecast": [7.184, 7.166, 7.219, 7.189, 7.249]
+  },
+  "wind_90pct_band_coverage": [0.885, 0.875, 0.87, 0.873, 0.871],
+  "vehicle": {
+   "ballonet_kmol": {
+    "rms_error": 0.07795,
+    "without_reconstruction": 0.08031,
+    "coverage_90pct": 0.856
+   },
+   "ln_pump": {
+    "rms_error": 0.07158,
+    "without_reconstruction": 0.09862,
+    "coverage_90pct": 0.837
+   },
+   "ln_valve": {
+    "rms_error": 0.05627,
+    "without_reconstruction": 0.10056,
+    "coverage_90pct": 0.796
+   },
+   "ln_helium": {
+    "rms_error": 0.00774,
+    "without_reconstruction": 0.00996,
+    "coverage_90pct": 0.953
+   },
+   "ln_convection": {
+    "rms_error": 0.06354,
+    "without_reconstruction": 0.20116,
+    "coverage_90pct": 0.97
+   },
+   "temperature_offset_K": {
+    "rms_error": 0.84237,
+    "without_reconstruction": 1.51401,
+    "coverage_90pct": 0.963
+   }
+  }
+ },
+ "loon-balloon-twin-v2": {
+  "flights": 2048,
+  "leads_h": [0, 3, 6, 12, 24],
+  "wind_at_own_level_vector_rms_ms": {
+   "reconstruction": [2.56, 3.86, 4.564, 5.241, 5.873],
+   "published_forecast": [6.184, 6.254, 6.296, 6.303, 6.308],
+   "last_reading_held": [3.287, 4.69, 5.742, 7.232, 8.948],
+   "ridge_regression": [2.944, 4.06, 4.685, 5.327, 5.929]
+  },
+  "wind_all_levels_vector_rms_ms": {
+   "reconstruction": [5.827, 6.071, 6.251, 6.452, 6.631],
+   "published_forecast": [6.842, 6.858, 6.884, 6.872, 6.846]
+  },
+  "wind_90pct_band_coverage": [0.898, 0.901, 0.9, 0.901, 0.901],
+  "vehicle": {
+   "ballonet_kmol": {
+    "rms_error": 0.03742,
+    "without_reconstruction": 0.08923,
+    "coverage_90pct": 0.963
+   },
+   "ln_pump": {
+    "rms_error": 0.0318,
+    "without_reconstruction": 0.12821,
+    "coverage_90pct": 0.996
+   },
+   "ln_valve": {
+    "rms_error": 0.01697,
+    "without_reconstruction": 0.07844,
+    "coverage_90pct": 0.999
+   },
+   "ln_helium": {
+    "rms_error": 0.00481,
+    "without_reconstruction": 0.02589,
+    "coverage_90pct": 0.993
+   },
+   "ln_convection": {
+    "rms_error": 0.0411,
+    "without_reconstruction": 0.15087,
+    "coverage_90pct": 0.998
+   },
+   "temperature_offset_K": {
+    "rms_error": 0.62429,
+    "without_reconstruction": 1.71588,
+    "coverage_90pct": 0.99
+   }
+  }
+ }
+}

@@ -1,0 +1,418 @@
+{
+ "settings_tried": 36,
+ "plant_steps_used": 1458434,
+ "cfg": [
+  8.0,
+  10.0,
+  1.0
+ ],
+ "development_cells": {
+  "cfg": [
+   8.0,
+   10.0,
+   1.0
+  ],
+  "J": 24.557,
+  "se": 0.114,
+  "minutes": 13.2,
+  "charges_with_plating": 0.3057
+ },
+ "grid": [
+  {
+   "cfg": [
+    6.0,
+    10.0,
+    1.0
+   ],
+   "J": 26.8,
+   "se": 0.176,
+   "minutes": 16.0,
+   "charges_with_plating": 0.0
+  },
+  {
+   "cfg": [
+    6.0,
+    10.0,
+    2.0
+   ],
+   "J": 32.395,
+   "se": 0.455,
+   "minutes": 12.53,
+   "charges_with_plating": 0.7812
+  },
+  {
+   "cfg": [
+    6.0,
+    10.0,
+    3.0
+   ],
+   "J": 33.897,
+   "se": 0.258,
+   "minutes": 10.73,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    6.0,
+    10.0,
+    4.0
+   ],
+   "J": 38.516,
+   "se": 0.483,
+   "minutes": 9.53,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    6.0,
+    20.0,
+    1.0
+   ],
+   "J": 25.449,
+   "se": 0.173,
+   "minutes": 14.87,
+   "charges_with_plating": 0.0039
+  },
+  {
+   "cfg": [
+    6.0,
+    20.0,
+    2.0
+   ],
+   "J": 31.607,
+   "se": 0.459,
+   "minutes": 11.87,
+   "charges_with_plating": 0.8008
+  },
+  {
+   "cfg": [
+    6.0,
+    20.0,
+    3.0
+   ],
+   "J": 35.45,
+   "se": 0.359,
+   "minutes": 10.33,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    6.0,
+    20.0,
+    4.0
+   ],
+   "J": 41.236,
+   "se": 0.455,
+   "minutes": 9.33,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    6.0,
+    30.0,
+    1.0
+   ],
+   "J": 26.747,
+   "se": 0.265,
+   "minutes": 13.73,
+   "charges_with_plating": 0.5781
+  },
+  {
+   "cfg": [
+    6.0,
+    30.0,
+    2.0
+   ],
+   "J": 35.344,
+   "se": 0.589,
+   "minutes": 11.27,
+   "charges_with_plating": 0.8477
+  },
+  {
+   "cfg": [
+    6.0,
+    30.0,
+    3.0
+   ],
+   "J": 39.829,
+   "se": 0.377,
+   "minutes": 9.93,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    6.0,
+    30.0,
+    4.0
+   ],
+   "J": 44.002,
+   "se": 0.385,
+   "minutes": 9.13,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    7.0,
+    10.0,
+    1.0
+   ],
+   "J": 24.924,
+   "se": 0.171,
+   "minutes": 14.47,
+   "charges_with_plating": 0.0039
+  },
+  {
+   "cfg": [
+    7.0,
+    10.0,
+    2.0
+   ],
+   "J": 31.009,
+   "se": 0.491,
+   "minutes": 11.4,
+   "charges_with_plating": 0.7891
+  },
+  {
+   "cfg": [
+    7.0,
+    10.0,
+    3.0
+   ],
+   "J": 36.757,
+   "se": 0.39,
+   "minutes": 9.73,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    7.0,
+    10.0,
+    4.0
+   ],
+   "J": 42.914,
+   "se": 0.382,
+   "minutes": 8.73,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    7.0,
+    20.0,
+    1.0
+   ],
+   "J": 25.187,
+   "se": 0.243,
+   "minutes": 13.33,
+   "charges_with_plating": 0.4023
+  },
+  {
+   "cfg": [
+    7.0,
+    20.0,
+    2.0
+   ],
+   "J": 33.949,
+   "se": 0.579,
+   "minutes": 10.73,
+   "charges_with_plating": 0.8398
+  },
+  {
+   "cfg": [
+    7.0,
+    20.0,
+    3.0
+   ],
+   "J": 39.968,
+   "se": 0.351,
+   "minutes": 9.33,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    7.0,
+    20.0,
+    4.0
+   ],
+   "J": 43.978,
+   "se": 0.331,
+   "minutes": 8.47,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    7.0,
+    30.0,
+    1.0
+   ],
+   "J": 29.874,
+   "se": 0.224,
+   "minutes": 12.27,
+   "charges_with_plating": 0.9961
+  },
+  {
+   "cfg": [
+    7.0,
+    30.0,
+    2.0
+   ],
+   "J": 37.947,
+   "se": 0.478,
+   "minutes": 10.07,
+   "charges_with_plating": 0.9961
+  },
+  {
+   "cfg": [
+    7.0,
+    30.0,
+    3.0
+   ],
+   "J": 42.675,
+   "se": 0.325,
+   "minutes": 8.93,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    7.0,
+    30.0,
+    4.0
+   ],
+   "J": 44.615,
+   "se": 0.266,
+   "minutes": 8.2,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    8.0,
+    10.0,
+    1.0
+   ],
+   "J": 24.588,
+   "se": 0.23,
+   "minutes": 13.2,
+   "charges_with_plating": 0.3203
+  },
+  {
+   "cfg": [
+    8.0,
+    10.0,
+    2.0
+   ],
+   "J": 33.38,
+   "se": 0.572,
+   "minutes": 10.47,
+   "charges_with_plating": 0.8516
+  },
+  {
+   "cfg": [
+    8.0,
+    10.0,
+    3.0
+   ],
+   "J": 40.151,
+   "se": 0.339,
+   "minutes": 9.0,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    8.0,
+    10.0,
+    4.0
+   ],
+   "J": 43.694,
+   "se": 0.301,
+   "minutes": 8.07,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    8.0,
+    20.0,
+    1.0
+   ],
+   "J": 28.175,
+   "se": 0.249,
+   "minutes": 12.13,
+   "charges_with_plating": 0.957
+  },
+  {
+   "cfg": [
+    8.0,
+    20.0,
+    2.0
+   ],
+   "J": 36.253,
+   "se": 0.489,
+   "minutes": 9.8,
+   "charges_with_plating": 0.9961
+  },
+  {
+   "cfg": [
+    8.0,
+    20.0,
+    3.0
+   ],
+   "J": 41.584,
+   "se": 0.322,
+   "minutes": 8.53,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    8.0,
+    20.0,
+    4.0
+   ],
+   "J": 43.658,
+   "se": 0.255,
+   "minutes": 7.73,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    8.0,
+    30.0,
+    1.0
+   ],
+   "J": 30.61,
+   "se": 0.216,
+   "minutes": 11.13,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    8.0,
+    30.0,
+    2.0
+   ],
+   "J": 38.431,
+   "se": 0.424,
+   "minutes": 9.2,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    8.0,
+    30.0,
+    3.0
+   ],
+   "J": 43.536,
+   "se": 0.309,
+   "minutes": 8.13,
+   "charges_with_plating": 1.0
+  },
+  {
+   "cfg": [
+    8.0,
+    30.0,
+    4.0
+   ],
+   "J": 43.497,
+   "se": 0.219,
+   "minutes": 7.47,
+   "charges_with_plating": 1.0
+  }
+ ]
+}

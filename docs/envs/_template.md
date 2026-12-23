@@ -53,7 +53,7 @@ Not validated: ...
 
 ## Baselines
 
-How the rule was tuned (on which seeds), and the commands that produce the leaderboard entries.
+Give the tuning procedure and seeds, a local comparison command and an official reproduction command if available.
 
 ## Known limitations
 

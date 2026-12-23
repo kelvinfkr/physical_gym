@@ -1,0 +1,2595 @@
+{
+ "env": "adaptive-optics-v1",
+ "rows": [
+  {
+   "row": "random",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 0,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "none"
+  },
+  {
+   "row": "idle",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 0,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "none"
+  },
+  {
+   "row": "rule",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 36,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "readings_and_steps"
+  },
+  {
+   "row": "rule_more_tuning",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 180,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "readings_and_steps"
+  },
+  {
+   "row": "integrator",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 36,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "readings_and_steps"
+  },
+  {
+   "row": "twin_mpc",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 36,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "plant_model"
+  },
+  {
+   "row": "lqg",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 36,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "plant_model_in_ranges"
+  },
+  {
+   "row": "wiener",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 36,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "plant_model_in_ranges"
+  },
+  {
+   "row": "ppo_dr",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "85ab4502144085a512d6daa09cea621ba75305d095f713d8d379908c2ea6dc02",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "params_sha256": [
+      "8cbc4bee8c42c1de1ac420e3d0f0f1639519b7bd09495275a3d4f2a8dfd99fc1",
+      "a9a6d62457e2799ebc3228cd7969901c2ca80d1477d94c24a6f41f77d7f740da",
+      "ea93815fbfeaa0ad17b6ea4cdd614db1de45563c927d8a72b358b430de98310a",
+      "767fc5fea45e62909424a67e4d8601c4b485531ad881ca93fc0c2eaad59736ae",
+      "cddb7b232befe90bde4fed37773d4f284e997316dc8d64a57438472aaf36f568",
+      "d58a7d7dba024bcd1c454a33bc844bb0881df3ab295150461124e0214fdc6ebd",
+      "15f4982390a65cfe9756ccdda3101e12bf0f69e98c661d8a6a8693b32b965a7d",
+      "aedd3a94ecae148beeaae3d54edf890805f76f8eb29def3c39ca3102591ac75d",
+      "ba83805e649788d26e9568d6c3acfb8858de4d58f299a55586fdda08b7d7e7f2",
+      "4082f8b08664de3676cae7740eb7cd0a0fa159eecaf37a0e73f26ed93d087ad5"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 3997696,
+    "model_steps": 0,
+    "card_hours": 0.016,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 128,
+    "num_steps": 32,
+    "num_epochs": 3,
+    "num_minibatches": 8,
+    "hidden_dim": 256,
+    "anneal_lr": true,
+    "vf_clip_eps": 1000000000.0,
+    "center_neg_reward": true,
+    "lr": 0.00288,
+    "gae_lambda": 0.912,
+    "gamma": 0.97,
+    "ent_coef": 0.00219,
+    "clip_eps": 0.251,
+    "init_log_std": -1.0,
+    "stack": 1,
+    "scale": 0.3,
+    "norm_obs": true,
+    "reward_shift": -0.435351
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 72,
+   "search_runs_at_least": 72,
+   "tried_in_all": {
+    "settings": 88,
+    "runs": 220
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:09 to 19:21 UTC",
+     "how": "The ranges were moved several times after runs in the withdrawn version 0.",
+     "how_zh": "\u8303\u56f4\u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u8bd5\u8dd1\u4e4b\u540e\u6539\u8fc7\u51e0\u6b21\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 20:28 UTC",
+     "how": "Whether the training reward is centred became a searched choice after PPO in the 14-mode version did better without it. These trials used the plant of the 14-mode version, not of this environment: about 0.68 billion steps in its version 0 and 0.40 billion in version 1. The same steps stand in several rows; do not add them.",
+     "how_zh": "14 \u6a21\u6001\u4e0a\u7684 PPO \u4e0d\u51cf\u5747\u503c\u53cd\u800c\u66f4\u597d\uff0c\u4e8e\u662f\u628a\u51cf\u4e0d\u51cf\u5747\u503c\u653e\u8fdb\u641c\u7d22\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u7684\u88c5\u7f6e\uff0c\u4e0d\u662f\u672c\u73af\u5883\uff1a\u65e7\u7248\u7ea6 6.8 \u4ebf\u6b65\uff0c\u65b0\u7248\u7ea6 4.0 \u4ebf\u6b65\u3002\u51e0\u884c\u5199\u7684\u662f\u540c\u4e00\u6279\u6b65\u6570\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 1076000000,
+     "estimate": true
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 04:56 UTC",
+     "how": "When this row was decided the results of the row with 20,000,000 steps were known; the ranges are those of the first search of that row, and 128 environments follow from the number of updates.",
+     "how_zh": "\u51b3\u5b9a\u641c\u8fd9\u4e00\u6863\u65f6\u5df2\u77e5 2000 \u4e07\u6b65\u90a3\u6863\u7684\u6210\u7ee9\uff1b\u8303\u56f4\u662f\u90a3\u4e00\u6863\u7b2c\u4e00\u6b21\u641c\u7d22\u7684\u8303\u56f4\uff0c\u6ca1\u6709\u6539\uff0c\u73af\u5883\u6570 128 \u6309\u66f4\u65b0\u6b21\u6570\u5b9a\u3002"
+    }
+   ],
+   "trial_steps": 3997696,
+   "plant_steps_beforehand": 4672000,
+   "plant_steps_confirmation": 20480000,
+   "plant_steps_of_list": 4608000,
+   "twin_steps_beforehand": 287834112,
+   "twin_steps_confirmation": 159907840,
+   "runs_without_steps": 0,
+   "limit_met": true,
+   "at_edge": [
+    "lr"
+   ],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; decided when the results of the row with 20,000,000 twin steps were known, with the ranges of its first search unchanged and 128 instead of 512 environments, which keeps the number of updates near; planned in writing before it started; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; tried_in_all includes earlier trainings of this method at other budgets: 52 settings and 148 runs at 20,000,000 twin steps"
+  },
+  {
+   "row": "ppo_dr_20m",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "8f230aecb2a2aa531adfbc9782063be845005a682d2b8ddaf6b67757151df34b",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "params_sha256": [
+      "629626180bba088f4601a333495e514f5803d3f93af5d7534ccf372702e02e0a",
+      "e4053b602c83b8fc5a86236a504fb3453a3967307f35e1d6b6051497ac53632e",
+      "c4cecca1e23b75425a2ba1c71f4dc5961c29b407eeb5c76af9e3204569b9e1d6",
+      "7602ff5531f4d0e354c690872a8c80c78c2c6a925409f60fc9786511b4089a51",
+      "c742a4d65f88ae9be9489f11bb3cabdeb3fd6a1e711735d2074e52b188b8ee10",
+      "7939f4eb4dfcc1cb4ca5039a7e5d8c7e725942f7005c31c58e8209e81787c370",
+      "3adb4b6e98ac826517e79300a439d9b8cc92948210b9509a30a4b2fe43d183ed",
+      "8e047f12f4658a7f8d94c6c9bec2b0bed477a5c33eda9819bccab542fdc06fd8",
+      "039e2f870321ae4d6bd381feda8961f38b46c2420e8d27213293a6ad9643c16f",
+      "c4f849ad63bfd2f293e3cdee0f0b28d806483eaf9fb90b38d16cadbdcff53564"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 19988480,
+    "model_steps": 0,
+    "card_hours": 0.075,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 512,
+    "num_steps": 32,
+    "num_epochs": 1,
+    "num_minibatches": 8,
+    "hidden_dim": 256,
+    "anneal_lr": true,
+    "vf_clip_eps": 1000000000.0,
+    "center_neg_reward": true,
+    "lr": 0.00109,
+    "gae_lambda": 0.948,
+    "gamma": 0.97,
+    "ent_coef": 0.000529,
+    "clip_eps": 0.174,
+    "init_log_std": -0.5,
+    "stack": 1,
+    "scale": 0.1,
+    "norm_obs": true,
+    "reward_shift": -0.435351
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 20,
+   "search_runs": 84,
+   "search_runs_at_least": 84,
+   "tried_in_all": {
+    "settings": 52,
+    "runs": 148
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:09 to 19:21 UTC",
+     "how": "The ranges were moved several times after runs in the withdrawn version 0.",
+     "how_zh": "\u8303\u56f4\u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u8bd5\u8dd1\u4e4b\u540e\u6539\u8fc7\u51e0\u6b21\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 20:28 UTC",
+     "how": "Whether the training reward is centred became a searched choice after PPO in the 14-mode version did better without it. These trials used the plant of the 14-mode version, not of this environment: about 0.68 billion steps in its version 0 and 0.40 billion in version 1. The same steps stand in several rows; do not add them.",
+     "how_zh": "14 \u6a21\u6001\u4e0a\u7684 PPO \u4e0d\u51cf\u5747\u503c\u53cd\u800c\u66f4\u597d\uff0c\u4e8e\u662f\u628a\u51cf\u4e0d\u51cf\u5747\u503c\u653e\u8fdb\u641c\u7d22\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u7684\u88c5\u7f6e\uff0c\u4e0d\u662f\u672c\u73af\u5883\uff1a\u65e7\u7248\u7ea6 6.8 \u4ebf\u6b65\uff0c\u65b0\u7248\u7ea6 4.0 \u4ebf\u6b65\u3002\u51e0\u884c\u5199\u7684\u662f\u540c\u4e00\u6279\u6b65\u6570\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 1076000000,
+     "estimate": true
+    },
+    {
+     "source": "own_earlier_trials",
+     "when": "2026-12-23 00:05 UTC",
+     "how": "Four of the 20 settings come from a second search with wider ranges, set after the scores of the first searches had been read.",
+     "how_zh": "20 \u7ec4\u91cc\u6709 4 \u7ec4\u6765\u81ea\u7b2c\u4e8c\u6b21\u3001\u8303\u56f4\u66f4\u5bbd\u7684\u641c\u7d22\uff0c\u90a3\u4e2a\u8303\u56f4\u662f\u770b\u8fc7\u7b2c\u4e00\u6b21\u641c\u7d22\u7684\u6210\u7ee9\u540e\u5b9a\u7684\u3002"
+    }
+   ],
+   "trial_steps": 19988480,
+   "plant_steps_beforehand": 34368000,
+   "plant_steps_confirmation": 20480000,
+   "plant_steps_of_list": 4608000,
+   "limit_met": false,
+   "at_edge": [
+    "init_log_std",
+    "num_epochs"
+   ],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from all 20 settings with a declared discount, listed after scores were known but without using them; no confirmed setting kept the violation limit of the rule; the one closest to it was taken; 20 settings, not 36: the first search was planned with 36 and stopped after 16, when a second one with wider ranges took its place; of the 36 settings of the second only 4 have a declared discount; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded",
+   "twin_steps_beforehand": 3718356992,
+   "twin_steps_confirmation": 799580160,
+   "runs_without_steps": 12
+  },
+  {
+   "row": "shac_on_rule",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "64396157432899252fe23ac06f594b33bbc10a82785df82279371e3bcbbf3fe5",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "params_sha256": [
+      "3fce3aec9aac4bf9b8d7588b9e151aa4b7a1d9138cf41eeab33ad3d27219909f",
+      "798872ea64bf9bd3a102eed6f9604105aab148142ad6d25cb16b83818d8b90cf",
+      "c7dfae0f753bd88d9357ccd8918dd7bf63b3a5b05845d4161536987241b784f4",
+      "d81b9181131f7a1b6dd4bf42af2344688f0a5ff5826cc64c21223529158f5e6f",
+      "a9ecabec6659a09bdc6b4517e5e12bbe55ddf7280c242e8a7743a7babd73f800",
+      "630ead83bb50b508c123d526169e9b241e3b1d4a35bb69079588642e6e86ba20",
+      "6edb4fb0ee73570a07d91b6368a62f1ad1a2a9e1922409a02fe5590dd6d72ce6",
+      "949b4cf57ead741582d77503c50703100ef1e6c85d0594c0322292c980ea2fd1",
+      "fa68cb77700b55ba547a5d5948e6cca05f75b5a34b7d1fdd275c55e8a24c8943",
+      "3ad3a0c06d32db72313ea3ceda78d7e2622846bf08d0bd8ae77050533cd834dc"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 3997696,
+    "model_steps": 0,
+    "card_hours": 0.165,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 64,
+    "hidden": [
+     256,
+     256
+    ],
+    "num_checkpoints": 1,
+    "critic_warmup": 100,
+    "actor_lr": 0.000289,
+    "critic_lr": 0.000704,
+    "gamma": 0.99,
+    "horizon": 64,
+    "init_log_std": -4.0,
+    "stack": 5,
+    "scale": 0.02,
+    "reward_shift": -0.435351
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 78,
+   "search_runs_at_least": 78,
+   "tried_in_all": {
+    "settings": 81,
+    "runs": 212
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:09 to 19:21 UTC",
+     "how": "The ranges were moved several times after runs in the withdrawn version 0.",
+     "how_zh": "\u8303\u56f4\u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u8bd5\u8dd1\u4e4b\u540e\u6539\u8fc7\u51e0\u6b21\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value and the horizons were lengthened from 8-64 to 16-128 after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\uff0c\u5e76\u628a\u89c6\u91ce\u4ece 8\u201364 \u52a0\u957f\u5230 16\u2013128\u3002"
+    },
+    {
+     "source": "own_earlier_trials",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The same change followed trials of this method with 16,000,000 steps, which are not in the list.",
+     "how_zh": "\u540c\u4e00\u5904\u6539\u52a8\u4e4b\u524d\uff0c\u770b\u8fc7\u672c\u65b9\u6cd5\u6bcf\u7ec4 1600 \u4e07\u6b65\u7684\u8bd5\u8dd1\uff0c\u5b83\u4eec\u4e0d\u5728\u540d\u5355\u91cc\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 01:55 UTC",
+     "how": "When this row was decided the results of the row with 20,000,000 steps were known; the ranges were not changed, and 64 environments follow from the number of updates.",
+     "how_zh": "\u51b3\u5b9a\u641c\u8fd9\u4e00\u6863\u65f6\u5df2\u77e5 2000 \u4e07\u6b65\u90a3\u6863\u7684\u6210\u7ee9\uff1b\u8303\u56f4\u6ca1\u6709\u6539\uff0c\u73af\u5883\u6570 64 \u6309\u66f4\u65b0\u6b21\u6570\u5b9a\u3002"
+    }
+   ],
+   "tried_on_earlier_versions": {
+    "runs": 38,
+    "plant_steps": 2176000,
+    "estimate": true
+   },
+   "trial_steps": 3997696,
+   "plant_steps_beforehand": 4672000,
+   "plant_steps_confirmation": 20480000,
+   "plant_steps_of_list": 4608000,
+   "twin_steps_beforehand": 287891456,
+   "twin_steps_confirmation": 159907840,
+   "runs_without_steps": 6,
+   "limit_met": true,
+   "at_edge": [],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; tried_in_all includes earlier trainings of this method at other budgets: 45 settings and 134 runs at 20,000,000 twin steps; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; the rule below was tuned with 36 settings; their ranges are those of an earlier search with 180 settings on the plant, whose results were known when the list was written Added after the score of the row with 20 million twin steps on development instances was known; searched from scratch."
+  },
+  {
+   "row": "shac_on_rule_20m",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "962b38cb9928effd9f768d452587bba614efcb40b9eb327bfb27f2c08b8294b6",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "params_sha256": [
+      "c045303bc42f7236dcf31a25a766c0c116b3704428d71d055c97a0b727e9ef91",
+      "c4247d64f2a8bd94a93a2afac30a25eb07352d985ca08ae08833d4353797d69a",
+      "972424b6faa6e79926461128716865e50df6e83cfa330f0ad4e4f3908dae01c5",
+      "be037b868afb77379245755f624251e4d5558135f96d090a21f98508a31a2f41",
+      "ca9489052093394ebaa1a8af921574387da8f60aac8d928bc1471db98297f15d",
+      "6c891d35b07fc429c05a523865124caacb537cc17aef38d8a690a30588a0c524",
+      "5d117dda0c535b74c97a57ce16c8ce7e756a96275c11117ba82338a96d3f19a5",
+      "c8c21862b97674fc111735a6ec2e6b5f7e9e53b2982d7919b09a71b871b41e5d",
+      "51333100c02d0ce63cf719de1d32c8e80fcd6ab124b32ce72bab0169aba49ad0",
+      "1c678abcf7517dc052d16d35387da016b8df718d95ee7b591a26ded21bc3b950"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 19988480,
+    "model_steps": 0,
+    "card_hours": 0.247,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 256,
+    "hidden": [
+     256,
+     256
+    ],
+    "num_checkpoints": 1,
+    "critic_warmup": 100,
+    "actor_lr": 0.000337,
+    "critic_lr": 0.00299,
+    "gamma": 0.99,
+    "horizon": 128,
+    "init_log_std": -4.0,
+    "stack": 5,
+    "scale": 0.05,
+    "reward_shift": -0.435351
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 116,
+   "search_runs_at_least": 116,
+   "tried_in_all": {
+    "settings": 54,
+    "runs": 152
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:09 to 19:21 UTC",
+     "how": "The ranges were moved several times after runs in the withdrawn version 0.",
+     "how_zh": "\u8303\u56f4\u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u8bd5\u8dd1\u4e4b\u540e\u6539\u8fc7\u51e0\u6b21\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value and the horizons were lengthened from 8-64 to 16-128 after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\uff0c\u5e76\u628a\u89c6\u91ce\u4ece 8\u201364 \u52a0\u957f\u5230 16\u2013128\u3002"
+    }
+   ],
+   "trial_steps": 16000000,
+   "plant_steps_beforehand": 26432000,
+   "plant_steps_confirmation": 20480000,
+   "plant_steps_of_list": 7296000,
+   "limit_met": false,
+   "at_edge": [
+    "horizon"
+   ],
+   "searched_before_repairs": true,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings with a declared discount, listed after scores were known but without using them; no confirmed setting kept the violation limit of the rule; the one closest to it was taken; 4 settings tie with 30 violating episodes of 2560, of these the best in the search; training runs counted from the stored results and logs; the oldest logs do not mark the start of a run, so one that stopped there before it wrote a line would be missing; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; the rule below was tuned with 36 settings; their ranges are those of an earlier search with 180 settings on the plant, whose results were known when the list was written; tried_in_all includes earlier trainings of this method at other budgets: 9 settings and 18 runs at 4,000,000 twin steps Searched with 16 million twin steps per setting, before the repairs of the code review and not again.",
+   "twin_steps_beforehand": 2910846976,
+   "twin_steps_confirmation": 639631360,
+   "runs_without_steps": 2,
+   "tried_on_earlier_versions": {
+    "runs": 38,
+    "plant_steps": 2176000,
+    "estimate": true
+   }
+  },
+  {
+   "row": "cem_on_rule",
+   "kind": "planner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {
+    "samples": 256,
+    "particles": 4,
+    "horizon": 5,
+    "init_std": 0.346,
+    "base": "rule",
+    "residual_scale": 0.061,
+    "twin_params": "prior",
+    "iterations": 8,
+    "elites": 20,
+    "stack": 1,
+    "scale": 1.0,
+    "reward_shift": 0.0,
+    "twin_params_seed": 101
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 87,
+   "search_runs_at_least": 87,
+   "tried_in_all": {
+    "settings": 69,
+    "runs": 124
+   },
+   "outside_rule": [],
+   "ranges_from": [],
+   "trial_steps": 0,
+   "plant_steps_beforehand": 12560000,
+   "plant_steps_confirmation": 4096000,
+   "plant_steps_of_list": 4048000,
+   "twin_steps_beforehand": 2025472000,
+   "twin_steps_confirmation": 182272000,
+   "runs_without_steps": 5,
+   "limit_met": true,
+   "at_edge": [
+    "horizon",
+    "iterations"
+   ],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings, listed after scores were known but without using them; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; the rule below was tuned with 36 settings; their ranges are those of an earlier search with 180 settings on the plant, whose results were known when the list was written; plans from the state estimator of the environment, which was chosen on the twin alone among candidates listed after results on the plant had been seen",
+   "parts": 5
+  },
+  {
+   "row": "mppi_on_rule",
+   "kind": "planner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {
+    "samples": 256,
+    "particles": 4,
+    "horizon": 3,
+    "init_std": 0.0892,
+    "base": "rule",
+    "residual_scale": 0.279,
+    "twin_params": "nominal",
+    "iterations": 8,
+    "temperature": 0.0251,
+    "stack": 1,
+    "scale": 1.0,
+    "reward_shift": 0.0
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 85,
+   "search_runs_at_least": 85,
+   "tried_in_all": {
+    "settings": 55,
+    "runs": 104
+   },
+   "outside_rule": [],
+   "ranges_from": [],
+   "trial_steps": 0,
+   "plant_steps_beforehand": 11968000,
+   "plant_steps_confirmation": 4096000,
+   "plant_steps_of_list": 5120000,
+   "twin_steps_beforehand": 1769472000,
+   "twin_steps_confirmation": 160768000,
+   "runs_without_steps": 5,
+   "limit_met": false,
+   "at_edge": [
+    "iterations"
+   ],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings, listed after scores were known but without using them; no confirmed setting kept the violation limit of the rule; the one closest to it was taken; 5 settings tie with 7 violating episodes of 512, of these the best in the search; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; the rule below was tuned with 36 settings; their ranges are those of an earlier search with 180 settings on the plant, whose results were known when the list was written; plans from the state estimator of the environment, which was chosen on the twin alone among candidates listed after results on the plant had been seen",
+   "parts": 5
+  },
+  {
+   "row": "ppo_dr_on_rule",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "bd3aa366f303d33fe73d4958bf327eda7a821ecfe2f4cb3d11e8ee2bfb6d02e6",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "params_sha256": [
+      "43a70bf0b07d80ce63fc061e251cf9008b1be8ff362a87fd44d0d6cdd6fa6339",
+      "c8aaeba2595cdd807cbc1bd68f8465d8ad3ae0acf5d0a26182c8cf931e3fd658",
+      "b29fdcc64808bf843090f4edc266c7e5d7ce2095550a091d2026b66715c54532",
+      "8095c9bc30551744fb51b02bd89463ae32ecc1d9f6d6de38bcab84ca330a3680",
+      "d6c39e35424f25ba4db5a7b3b451085d70b9297bfd1cd2ec8da1ef7a61a24046",
+      "241e0982322848854215ecd52977ea5e58d0f053c3c1f813b2946f194339fcdc",
+      "0e82aa9fe3ce997d9994560e33b0831eb83837284d811ffca46f7be1e6b5dbff",
+      "567458026eb19b5d01b91a29a0eb1832e306336a06273c517b204d6fdfacf971",
+      "96c0295ea966d1fdc7d12de4a91b30ea647d5033f6ac75296d87e820c19b1e2b",
+      "d006399e9e2c0de1cec38063b336900f050bf423f9a49b3fb8ffc9d9318ab1aa"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 3997696,
+    "model_steps": 0,
+    "card_hours": 0.015,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 128,
+    "num_steps": 32,
+    "num_epochs": 1,
+    "num_minibatches": 8,
+    "hidden_dim": 256,
+    "anneal_lr": true,
+    "vf_clip_eps": 1000000000.0,
+    "center_neg_reward": true,
+    "lr": 1.31e-05,
+    "gae_lambda": 0.95,
+    "gamma": 0.97,
+    "ent_coef": 6.97e-05,
+    "clip_eps": 0.257,
+    "init_log_std": -0.5,
+    "stack": 1,
+    "scale": 0.02,
+    "norm_obs": true,
+    "reward_shift": -0.435351
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 72,
+   "search_runs_at_least": 72,
+   "tried_in_all": {
+    "settings": 72,
+    "runs": 172
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:09 to 19:21 UTC",
+     "how": "The ranges were moved several times after runs in the withdrawn version 0.",
+     "how_zh": "\u8303\u56f4\u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u8bd5\u8dd1\u4e4b\u540e\u6539\u8fc7\u51e0\u6b21\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 20:28 UTC",
+     "how": "Whether the training reward is centred became a searched choice after PPO in the 14-mode version did better without it. These trials used the plant of the 14-mode version, not of this environment: about 0.68 billion steps in its version 0 and 0.40 billion in version 1. The same steps stand in several rows; do not add them.",
+     "how_zh": "14 \u6a21\u6001\u4e0a\u7684 PPO \u4e0d\u51cf\u5747\u503c\u53cd\u800c\u66f4\u597d\uff0c\u4e8e\u662f\u628a\u51cf\u4e0d\u51cf\u5747\u503c\u653e\u8fdb\u641c\u7d22\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u7684\u88c5\u7f6e\uff0c\u4e0d\u662f\u672c\u73af\u5883\uff1a\u65e7\u7248\u7ea6 6.8 \u4ebf\u6b65\uff0c\u65b0\u7248\u7ea6 4.0 \u4ebf\u6b65\u3002\u51e0\u884c\u5199\u7684\u662f\u540c\u4e00\u6279\u6b65\u6570\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 1076000000,
+     "estimate": true
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 06:00 UTC",
+     "how": "When this row was decided the results of the row with 20,000,000 steps on the rule were known; the ranges were not changed, and 128 environments follow from the number of updates.",
+     "how_zh": "\u51b3\u5b9a\u641c\u8fd9\u4e00\u6863\u65f6\u5df2\u77e5 2000 \u4e07\u6b65\u90a3\u6863\u7684\u6210\u7ee9\uff1b\u8303\u56f4\u6ca1\u6709\u6539\uff0c\u73af\u5883\u6570 128 \u6309\u66f4\u65b0\u6b21\u6570\u5b9a\u3002"
+    }
+   ],
+   "trial_steps": 3997696,
+   "plant_steps_beforehand": 4672000,
+   "plant_steps_confirmation": 20480000,
+   "plant_steps_of_list": 4608000,
+   "twin_steps_beforehand": 287834112,
+   "twin_steps_confirmation": 159907840,
+   "runs_without_steps": 0,
+   "limit_met": true,
+   "at_edge": [
+    "init_log_std",
+    "num_epochs"
+   ],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; tried_in_all includes earlier trainings of this method at other budgets: 36 settings and 100 runs at 20,000,000 twin steps; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; the rule below was tuned with 36 settings; their ranges are those of an earlier search with 180 settings on the plant, whose results were known when the list was written; ends on the rule: the search chose a correction so small and slow that the scores equal those of the rule"
+  },
+  {
+   "row": "ppo_dr_on_rule_20m",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "c564dfd2336df541ad5ddc53b5c98f44221d5833e9d090ca897dc85181bafa1b",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "params_sha256": [
+      "704b94dd6103fb5fa1b89ece708e959522c813c25d681bb00088214bfffba5da",
+      "a3986855b25886fb784a6381e07019c878f19173f04f8cd51f934d34d5625613",
+      "12b0b641069d06366e92e01707285750f5958fba59ac02ef8ddde73eb11bcaa7",
+      "02e4100e0da496cc25d70a7fd69e154f42e688db60c6088783e490502c35a948",
+      "eaa2c3a25d3ef984eedbc930618972a2252a351d07b1080f8055518e747be331",
+      "a6b706c3e2c435a4b5596d38dc1b3fcd5b9d495264d402ae84a68e4e2f104ded",
+      "26d1ccf0e299f931acf7acfdaea25d7171bf5614b6786f338234c811c226627a",
+      "ef1855329287421709755fbbdb8d43d55da43e1853bc16fb7d34cad53dbd7bdf",
+      "1b2ed768a575b98440056885b125908cb89ad7b6e9b23a89fcffdfe1c25a34be",
+      "d5d6a582e412558694f04849058c6285c22968b89303aa4ad7d69f0b96c259bf"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 19988480,
+    "model_steps": 0,
+    "card_hours": 0.047,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 512,
+    "num_steps": 32,
+    "num_epochs": 1,
+    "num_minibatches": 8,
+    "hidden_dim": 256,
+    "anneal_lr": true,
+    "vf_clip_eps": 1000000000.0,
+    "center_neg_reward": true,
+    "lr": 1.15e-05,
+    "gae_lambda": 0.855,
+    "gamma": 0.99,
+    "clip_eps": 0.346,
+    "init_log_std": -0.5,
+    "stack": 1,
+    "scale": 0.02,
+    "ent_coef": 0.0,
+    "norm_obs": true,
+    "reward_shift": -0.435351
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 100,
+   "search_runs_at_least": 100,
+   "tried_in_all": {
+    "settings": 36,
+    "runs": 100
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:09 to 19:21 UTC",
+     "how": "The ranges were moved several times after runs in the withdrawn version 0.",
+     "how_zh": "\u8303\u56f4\u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u8bd5\u8dd1\u4e4b\u540e\u6539\u8fc7\u51e0\u6b21\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 20:28 UTC",
+     "how": "Whether the training reward is centred became a searched choice after PPO in the 14-mode version did better without it. These trials used the plant of the 14-mode version, not of this environment: about 0.68 billion steps in its version 0 and 0.40 billion in version 1. The same steps stand in several rows; do not add them.",
+     "how_zh": "14 \u6a21\u6001\u4e0a\u7684 PPO \u4e0d\u51cf\u5747\u503c\u53cd\u800c\u66f4\u597d\uff0c\u4e8e\u662f\u628a\u51cf\u4e0d\u51cf\u5747\u503c\u653e\u8fdb\u641c\u7d22\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u7684\u88c5\u7f6e\uff0c\u4e0d\u662f\u672c\u73af\u5883\uff1a\u65e7\u7248\u7ea6 6.8 \u4ebf\u6b65\uff0c\u65b0\u7248\u7ea6 4.0 \u4ebf\u6b65\u3002\u51e0\u884c\u5199\u7684\u662f\u540c\u4e00\u6279\u6b65\u6570\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 1076000000,
+     "estimate": true
+    }
+   ],
+   "trial_steps": 19988480,
+   "plant_steps_beforehand": 6208000,
+   "plant_steps_confirmation": 20480000,
+   "plant_steps_of_list": 6144000,
+   "twin_steps_beforehand": 1918894080,
+   "twin_steps_confirmation": 799539200,
+   "runs_without_steps": 4,
+   "limit_met": true,
+   "at_edge": [
+    "init_log_std",
+    "num_epochs"
+   ],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings with a declared discount, listed after scores were known but without using them; 24 of the 36 settings, among them the chosen one, come from a stage of the search in which the entropy bonus was fixed at 0; only the other 12 varied it; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; the rule below was tuned with 36 settings; their ranges are those of an earlier search with 180 settings on the plant, whose results were known when the list was written; ends on the rule: the search chose a correction so small and slow that the scores equal those of the rule"
+  },
+  {
+   "row": "shac",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "cf377d4489ee63eabc43aff8e1658a450d1c7cbb493b42220e62026d643e6aba",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "19a5e7a580aeebf266327a3e9009e87eab187cab682de74cff8b7da7849b8353",
+     "params_sha256": [
+      "741e619f5085d4c5a7e337276c3fb6c806c4e0cf796149031af517b70258fc6f",
+      "5891283aa41d6e8513471553424853bc39bb0bb7b97e945fd47bbbe851120447",
+      "8f8f8771755749f8731904aa4253c3a87936c3e7a7bddbadf8604a6254ff28aa",
+      "1d6b59f9340e01eb3a0382a27a8bb8adee3a592d9cd0fdd3c493581d63839c61",
+      "d7746cbe16726417605a96c3f15b5010b8292a563fa76bdda52d489efb1d2a09",
+      "675edfafb8d9f09341d73484f3bf0b0147649f410897871cc4c9ba7120986898",
+      "e110618916e5cd0ef31189cbee96d435b474f90f0ebd8836086702edca929897",
+      "fe45bf6ef66eff3249abbc7a1dfdfaf695d9815d4df9026e7961933a227c6425",
+      "9e0f08ae45cc3bcdb4433bf3a0666b93f7d039013e1fab08fa225e9ad96c8564",
+      "0c3333f06d978b893ce25b28adb90b0c6ff41ec596ecf962f07fbbf0b88668a8"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 3997696,
+    "model_steps": 0,
+    "card_hours": 0.028,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 64,
+    "hidden": [
+     256,
+     256
+    ],
+    "num_checkpoints": 1,
+    "critic_warmup": 100,
+    "actor_lr": 0.00321,
+    "critic_lr": 0.000851,
+    "gamma": 0.99,
+    "horizon": 128,
+    "init_log_std": -2.0,
+    "stack": 1,
+    "scale": 0.1,
+    "reward_shift": -0.435351
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 72,
+   "search_runs_at_least": 72,
+   "tried_in_all": {
+    "settings": 72,
+    "runs": 152
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:09 to 19:21 UTC",
+     "how": "The ranges were moved several times after runs in the withdrawn version 0.",
+     "how_zh": "\u8303\u56f4\u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u8bd5\u8dd1\u4e4b\u540e\u6539\u8fc7\u51e0\u6b21\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value and the horizons were lengthened from 8-64 to 16-128 after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\uff0c\u5e76\u628a\u89c6\u91ce\u4ece 8\u201364 \u52a0\u957f\u5230 16\u2013128\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 01:55 UTC",
+     "how": "When this row was decided the results of the row with 20,000,000 steps were known; the ranges were not changed, and 64 environments follow from the number of updates.",
+     "how_zh": "\u51b3\u5b9a\u641c\u8fd9\u4e00\u6863\u65f6\u5df2\u77e5 2000 \u4e07\u6b65\u90a3\u6863\u7684\u6210\u7ee9\uff1b\u8303\u56f4\u6ca1\u6709\u6539\uff0c\u73af\u5883\u6570 64 \u6309\u66f4\u65b0\u6b21\u6570\u5b9a\u3002"
+    }
+   ],
+   "trial_steps": 3997696,
+   "plant_steps_beforehand": 4672000,
+   "plant_steps_confirmation": 20480000,
+   "plant_steps_of_list": 4608000,
+   "limit_met": true,
+   "at_edge": [
+    "horizon"
+   ],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; training runs counted from the stored results and logs; the oldest logs do not mark the start of a run, so one that stopped there before it wrote a line would be missing; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; tried_in_all includes earlier trainings of this method at other budgets: 36 settings and 80 runs at 20,000,000 twin steps Added after the score of the row with 20 million twin steps on development instances was known; searched from scratch.",
+   "twin_steps_beforehand": 287891456,
+   "twin_steps_confirmation": 159907840,
+   "runs_without_steps": 0,
+   "tried_on_earlier_versions": {
+    "runs": 18,
+    "plant_steps": 1152000,
+    "estimate": false
+   }
+  },
+  {
+   "row": "shac_20m",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "6414e7cfd4c3d8de8026711388d71a5b38c95ff1e5a414981844b027641cd962",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "239e141892aef0fcc6f371a5e444a5a634c7205ac4153e54ab08a3dc30a4662e",
+     "params_sha256": [
+      "4cc18fe433bdb5dd9378a0e5da47085e24bd3af28e32238a1c8c4d11c178365c",
+      "e7836d9a0dbcb11726ed8b61c13cc933093306443c2206078c857879062ad14e",
+      "a5777fe4f37480f1b0ec5647ac5f69b27fa378a0f257341fd07de77e62f31b14",
+      "dab3eb8e6ea42e39ef34fc6736d43dad505836a472fec220b56a4bf37632746d",
+      "21210adba9e93b0bff2aa3223edd435852345374ca2acd1fc35fad5192344d3a",
+      "b14619e8f1bc4cd1e90eca64b18b514d0dd3cdbbf3269f9fa2388f3cf1b5120d",
+      "e7feb4d74630167acf96b315dc90342b50431d4f4d59cd7f9fe8eb3beeeba22a",
+      "960494e67d564c6a95116d32a34df46df49fe53f93d281d9f80907b3f6a569cd",
+      "5937985a981128169d3e5462d921ec0767ef5198e0f9a014f804c1307622bd4c",
+      "25d7acf3f1da99c6b307fa3e071c49f90e4447eae7ea9ca2dd0886a32c6b77bd"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 19988480,
+    "model_steps": 0,
+    "card_hours": 0.196,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 256,
+    "hidden": [
+     256,
+     256
+    ],
+    "num_checkpoints": 1,
+    "critic_warmup": 100,
+    "actor_lr": 0.00121,
+    "critic_lr": 0.00172,
+    "gamma": 0.99,
+    "horizon": 128,
+    "init_log_std": -2.0,
+    "stack": 1,
+    "scale": 0.3,
+    "reward_shift": -0.435351
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 80,
+   "search_runs_at_least": 80,
+   "tried_in_all": {
+    "settings": 36,
+    "runs": 80
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:09 to 19:21 UTC",
+     "how": "The ranges were moved several times after runs in the withdrawn version 0.",
+     "how_zh": "\u8303\u56f4\u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u8bd5\u8dd1\u4e4b\u540e\u6539\u8fc7\u51e0\u6b21\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value and the horizons were lengthened from 8-64 to 16-128 after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\uff0c\u5e76\u628a\u89c6\u91ce\u4ece 8\u201364 \u52a0\u957f\u5230 16\u2013128\u3002"
+    }
+   ],
+   "trial_steps": 16000000,
+   "plant_steps_beforehand": 10176000,
+   "plant_steps_confirmation": 20480000,
+   "plant_steps_of_list": 4992000,
+   "limit_met": true,
+   "at_edge": [
+    "horizon"
+   ],
+   "searched_before_repairs": true,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; one training of the search was cut off by a crash of the program and run again, it is counted; training runs counted from the stored results and logs; the oldest logs do not mark the start of a run, so one that stopped there before it wrote a line would be missing; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded Searched with 16 million twin steps per setting, before the repairs of the code review and not again.",
+   "twin_steps_beforehand": 1607385088,
+   "twin_steps_confirmation": 639672320,
+   "runs_without_steps": 2,
+   "tried_on_earlier_versions": {
+    "runs": 18,
+    "plant_steps": 1152000,
+    "estimate": false
+   }
+  },
+  {
+   "row": "ppo",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "ea90d3ec61ddce9eb3042ead8ca956f7d17981785b9b7bd5cb6a9686ba3f7765",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "54acc5ae99fafb42274bd4c240b31d34cfc22b3953367cc736d88f89da56190c",
+     "params_sha256": [
+      "5ee22aa7df4aa4ad6a22c8ff0c9f12d360b48162803a8ceb6f81da1f254e6598",
+      "ee1c34e2da1962277834bc1c64663dc8e0f94ea26be09255b64841faad2f224d",
+      "edd3de1fc7612822e23d1aad65a06b9ee05df81866775a50d23c15f07cde4315",
+      "e1875b440d20a65b23448a6684b14e33251536df7ca0325a500c53f227c7917c",
+      "686e4e481819098bd2b01830e55a2e0fd5cf5057a657d34e90154db0d57f7350",
+      "e5e219be8fd4af501e8a13f95b6efc5fe2a5aeed71f6724562d09b072aed32fd",
+      "d87610c15fb5f4db290f37ff53246f7db9e83aa3e2292ee384ff3df0ec572229",
+      "aea6ef5a3b99af60bd7c93ede31d36db3800776f108a1d8ef7c2b0525a029ad5",
+      "0b2bced9e76188e72df88c0254ee3d32e95bd3fdea2f0872e36cb09a7482458f",
+      "6bc1f3bb6c0d31fcf9518a02a2035f30df9463322b9e804b13e02f5413fb2d83"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 99328,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.013,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 16,
+    "num_steps": 64,
+    "num_epochs": 10,
+    "num_minibatches": 4,
+    "hidden_dim": 256,
+    "anneal_lr": true,
+    "vf_clip_eps": 1000000000.0,
+    "center_neg_reward": true,
+    "lr": 4.46e-05,
+    "gae_lambda": 0.995,
+    "gamma": 0.97,
+    "ent_coef": 0.00269,
+    "clip_eps": 0.165,
+    "init_log_std": -0.5,
+    "stack": 5,
+    "scale": 0.3,
+    "norm_obs": true,
+    "reward_shift": -0.435351
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 146,
+   "search_runs_at_least": 146,
+   "tried_in_all": {
+    "settings": 139,
+    "runs": 387
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:09 to 19:21 UTC",
+     "how": "The ranges were moved several times after runs in the withdrawn version 0.",
+     "how_zh": "\u8303\u56f4\u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u8bd5\u8dd1\u4e4b\u540e\u6539\u8fc7\u51e0\u6b21\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 20:28 UTC",
+     "how": "Whether the training reward is centred became a searched choice after PPO in the 14-mode version did better without it. These trials used the plant of the 14-mode version, not of this environment: about 0.68 billion steps in its version 0 and 0.40 billion in version 1. The same steps stand in several rows; do not add them.",
+     "how_zh": "14 \u6a21\u6001\u4e0a\u7684 PPO \u4e0d\u51cf\u5747\u503c\u53cd\u800c\u66f4\u597d\uff0c\u4e8e\u662f\u628a\u51cf\u4e0d\u51cf\u5747\u503c\u653e\u8fdb\u641c\u7d22\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u7684\u88c5\u7f6e\uff0c\u4e0d\u662f\u672c\u73af\u5883\uff1a\u65e7\u7248\u7ea6 6.8 \u4ebf\u6b65\uff0c\u65b0\u7248\u7ea6 4.0 \u4ebf\u6b65\u3002\u51e0\u884c\u5199\u7684\u662f\u540c\u4e00\u6279\u6b65\u6570\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 1076000000,
+     "estimate": true
+    }
+   ],
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 795164672,
+   "plant_steps_confirmation": 24453120,
+   "plant_steps_of_list": 23845888,
+   "limit_met": true,
+   "at_edge": [
+    "gae_lambda",
+    "init_log_std",
+    "num_epochs"
+   ],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings with a declared discount, listed after scores were known but without using them; training runs counted from the stored results and logs; the oldest logs do not mark the start of a run, so one that stopped there before it wrote a line would be missing; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; tried_in_all includes earlier trainings of this method at other budgets: 36 settings and 72 runs at 20,000,000 plant steps, 24 settings and 48 runs at 50,000,000 plant steps",
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 0,
+   "tried_on_earlier_versions": {
+    "runs": 32,
+    "plant_steps": 180378624,
+    "estimate": true
+   }
+  },
+  {
+   "row": "ppo_recurrent",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "0e1fac2fd25a610fa181d7f185c9a18c51fd507fcc368ec01bac9342901f6bdf",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "15078a5e0dfe78eae9b044773007bd2f5ef97773a17a42d9d458048f978469ab",
+     "params_sha256": [
+      "60d8627a0de37f573d31e78abd11d11bb1f1698d2012ae2e787d2a183a9c66c5",
+      "bc46a257d5b38262fa1f9620a8d7e6e56e5b03e16fd6b2bf777ab87d895b5a07",
+      "1c027c332fd0ef78dc4071eea4e02e51b4efd4244ee2a9b9ee575d8a11ed19d8",
+      "467607e5ec3f86c3779f0134cf4f4b55582cfcbb93d3c4a83d34f84dd69e558b",
+      "9655960c572e6c7045e4e4d6a8d10c003ee09c1242d849d1fd8a7f18adb35ef3",
+      "31f253ed56924c79b511e35c196c381c0d31adc8a0f34de21fb3f10c91027d49",
+      "157edd168d55aac7615eceeed0db7bf1d6558cf79265614ae71ee5c225c11dff",
+      "adb1ad47d569a92548482526c906f6351e8cf030cdebd48a28a68487bf0c85f2",
+      "730532d41d2bbd5a65cb69265d5c266c9256c3e234678c216e68214d752b7e2c",
+      "907244ffa955f45d6238d13961b775f283bc2f491680ff2c20840508dccb6bee"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 99328,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.01,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 16,
+    "num_steps": 64,
+    "num_epochs": 3,
+    "num_minibatches": 4,
+    "hidden_dim": 256,
+    "anneal_lr": true,
+    "vf_clip_eps": 1000000000.0,
+    "center_neg_reward": false,
+    "recurrent": true,
+    "lr": 3.53e-05,
+    "gae_lambda": 0.916,
+    "gamma": 0.97,
+    "ent_coef": 0.00285,
+    "clip_eps": 0.353,
+    "init_log_std": -0.5,
+    "stack": 1,
+    "scale": 0.3,
+    "norm_obs": true,
+    "reward_shift": 0.0
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 144,
+   "search_runs_at_least": 144,
+   "tried_in_all": {
+    "settings": 99,
+    "runs": 270
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:09 to 19:21 UTC",
+     "how": "The ranges were moved several times after runs in the withdrawn version 0.",
+     "how_zh": "\u8303\u56f4\u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u8bd5\u8dd1\u4e4b\u540e\u6539\u8fc7\u51e0\u6b21\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 20:28 UTC",
+     "how": "Whether the training reward is centred became a searched choice after PPO in the 14-mode version did better without it. These trials used the plant of the 14-mode version, not of this environment: about 0.68 billion steps in its version 0 and 0.40 billion in version 1. The same steps stand in several rows; do not add them.",
+     "how_zh": "14 \u6a21\u6001\u4e0a\u7684 PPO \u4e0d\u51cf\u5747\u503c\u53cd\u800c\u66f4\u597d\uff0c\u4e8e\u662f\u628a\u51cf\u4e0d\u51cf\u5747\u503c\u653e\u8fdb\u641c\u7d22\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u7684\u88c5\u7f6e\uff0c\u4e0d\u662f\u672c\u73af\u5883\uff1a\u65e7\u7248\u7ea6 6.8 \u4ebf\u6b65\uff0c\u65b0\u7248\u7ea6 4.0 \u4ebf\u6b65\u3002\u51e0\u884c\u5199\u7684\u662f\u540c\u4e00\u6279\u6b65\u6570\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 1076000000,
+     "estimate": true
+    }
+   ],
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 111863808,
+   "plant_steps_confirmation": 24453120,
+   "plant_steps_of_list": 23519232,
+   "limit_met": true,
+   "at_edge": [
+    "init_log_std"
+   ],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings with a declared discount, listed after scores were known but without using them; training runs counted from the stored results and logs; the oldest logs do not mark the start of a run, so one that stopped there before it wrote a line would be missing; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; tried_in_all includes earlier trainings of this method at other budgets: 19 settings and 38 runs at 50,000,000 plant steps",
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 0
+  },
+  {
+   "row": "sac",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "4a282e153891aca6e5ebaf81999d975efbb6e25daac5405454a7ce19852c7eb5",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "95d87a50c36d362c50c4daee9cc3c8130ad7005c4030615fb6b1d2bf9463d31d",
+     "params_sha256": [
+      "8ec08b3f012c89a811137e208b9e78753afd9ce5c3cac442e77dda435370a223",
+      "0bddd97de648d590880a54f034ec6aaadf351a89cf77dd9cee7bcb696f19c64e",
+      "6b7dce87b4486d559474b563184aa8e17b6c03bb0cfe482fc1d808928dc16ebb",
+      "fb7b94fe20ed0b85535a7f73f922d906f2fceda3211200cde774289aeefd0134",
+      "2c5e4a83bce8f6bd6cdb6ddb3dd73f1dfbdb19de82ca8e20b6431aed62a9cd7b",
+      "1d8c85b79e067f3a309b6010b38f01ccec9984983fb5238b1170decb54fd54b8",
+      "3317fb91e917372e466e24f5835249d513b94f9847a280ce6640728aaf42d30e",
+      "10ca892790fecadc64066d3cb478ecd37d17f4fc891fdb855d500cb5ac5cc1b1",
+      "aec1b4d9a5b3970d99d092ea3b3cfa1538bc09cf31a26ed6c457d10af8c7b78c",
+      "f6787598a6f46ffc03b083726cdf1e0564d7f96eb5f7fbdfa6cfc8858c2db019"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.086,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 8,
+    "grad_steps": 1,
+    "hidden": 256,
+    "buffer_size": 100000,
+    "lr": 0.000127,
+    "gamma": 0.97,
+    "tau": 0.0089,
+    "init_alpha": 0.00575,
+    "target_entropy_per_dim": -2.85,
+    "stack": 5,
+    "scale": 1.0,
+    "reward_shift": 0.0
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 80,
+   "search_runs_at_least": 80,
+   "tried_in_all": {
+    "settings": 40,
+    "runs": 88
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:38 UTC",
+     "how": "The centred training reward was introduced after PPO diverged in the withdrawn version 0.",
+     "how_zh": "\u8bad\u7ec3\u5956\u52b1\u51cf\u5747\u503c\uff0c\u662f PPO \u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u53d1\u6563\u540e\u52a0\u7684\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 20:28 UTC",
+     "how": "Whether the training reward is centred became a searched choice after PPO in the 14-mode version did better without it. These trials used the plant of the 14-mode version, not of this environment: about 0.68 billion steps in its version 0 and 0.40 billion in version 1. The same steps stand in several rows; do not add them.",
+     "how_zh": "14 \u6a21\u6001\u4e0a\u7684 PPO \u4e0d\u51cf\u5747\u503c\u53cd\u800c\u66f4\u597d\uff0c\u4e8e\u662f\u628a\u51cf\u4e0d\u51cf\u5747\u503c\u653e\u8fdb\u641c\u7d22\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u7684\u88c5\u7f6e\uff0c\u4e0d\u662f\u672c\u73af\u5883\uff1a\u65e7\u7248\u7ea6 6.8 \u4ebf\u6b65\uff0c\u65b0\u7248\u7ea6 4.0 \u4ebf\u6b65\u3002\u51e0\u884c\u5199\u7684\u662f\u540c\u4e00\u6279\u6b65\u6570\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 1076000000,
+     "estimate": true
+    }
+   ],
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 33356000,
+   "plant_steps_confirmation": 24480000,
+   "plant_steps_of_list": 13120000,
+   "limit_met": false,
+   "at_edge": [],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings with a declared discount, listed after scores were known but without using them; no confirmed setting kept the violation limit of the rule; the one closest to it was taken; 8 settings tie with 2560 violating episodes of 2560, of these the best in the search; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded",
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 0
+  },
+  {
+   "row": "td3",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "639beee91eb5132a0fd9aefc143ab2c1e317590cb2d97c3fa981594d271d1e4c",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "44989a2db5d45fc9d93fe665f498af59e890d077c62efd84706ef603b375d9e4",
+     "params_sha256": [
+      "0f57c903c06a78a3e293fb904d144fd5fdbc87ea2837d694affa99c1ac26f330",
+      "101246cb19872464815264cc64abf900c29f35ac7a8235f409a696cb4d81f014",
+      "7175570fb0e3de9d4327e2db2bbc87539fb0085254d7ebbf9fd648160dfb9d6a",
+      "6785ee8e68959127c5b5996864bb4716eeab7b7a6282d9d36d17fb61ceb51177",
+      "424f9b9478d689be7ec3df87c2efecee9f4331fa5e948046af96998c3684c584",
+      "89f27ed76c366798f8649cb4f2b789112280f73e7c2eb4823934e4722058a00b",
+      "377e356f5406ca307614c62ac118c742021be445a656c8c5ddbce760fb87a32f",
+      "bc1f3230489c1022545ba9037ab4e7de820651af2c9d3b9d6f5b2f1390e58301",
+      "db66a41e0d4774e0a33e01a0393039ad5fe4f5dd2d83fa9445bfa59ef0ca5b95",
+      "f110b11f7dfa6fe1a74509e0e4ae1fe29ae946bf4deaca573ad576e25b0f5814"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.079,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 8,
+    "grad_steps": 1,
+    "hidden": 256,
+    "buffer_size": 100000,
+    "lr": 0.000265,
+    "gamma": 0.97,
+    "tau": 0.0106,
+    "expl_noise": 0.3,
+    "target_noise": 0.052,
+    "stack": 1,
+    "scale": 0.3,
+    "reward_shift": 0.0
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 80,
+   "search_runs_at_least": 80,
+   "tried_in_all": {
+    "settings": 40,
+    "runs": 88
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:38 UTC",
+     "how": "The centred training reward was introduced after PPO diverged in the withdrawn version 0.",
+     "how_zh": "\u8bad\u7ec3\u5956\u52b1\u51cf\u5747\u503c\uff0c\u662f PPO \u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u53d1\u6563\u540e\u52a0\u7684\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 20:28 UTC",
+     "how": "Whether the training reward is centred became a searched choice after PPO in the 14-mode version did better without it. These trials used the plant of the 14-mode version, not of this environment: about 0.68 billion steps in its version 0 and 0.40 billion in version 1. The same steps stand in several rows; do not add them.",
+     "how_zh": "14 \u6a21\u6001\u4e0a\u7684 PPO \u4e0d\u51cf\u5747\u503c\u53cd\u800c\u66f4\u597d\uff0c\u4e8e\u662f\u628a\u51cf\u4e0d\u51cf\u5747\u503c\u653e\u8fdb\u641c\u7d22\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u7684\u88c5\u7f6e\uff0c\u4e0d\u662f\u672c\u73af\u5883\uff1a\u65e7\u7248\u7ea6 6.8 \u4ebf\u6b65\uff0c\u65b0\u7248\u7ea6 4.0 \u4ebf\u6b65\u3002\u51e0\u884c\u5199\u7684\u662f\u540c\u4e00\u6279\u6b65\u6570\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 1076000000,
+     "estimate": true
+    }
+   ],
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 21116000,
+   "plant_steps_confirmation": 24480000,
+   "plant_steps_of_list": 13120000,
+   "limit_met": false,
+   "at_edge": [
+    "expl_noise"
+   ],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings with a declared discount, listed after scores were known but without using them; no confirmed setting kept the violation limit of the rule; the one closest to it was taken; 8 settings tie with 2560 violating episodes of 2560, of these the best in the search; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded",
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 0
+  },
+  {
+   "row": "residual",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "922909c05c3f6c7080484703d09f55e1eee3375ab5a37afa16cf9dcaee688c44",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "975ed823399918fd56b609af0411e08a87af4892d7e88d055650df239d4a8a4b",
+     "params_sha256": [
+      "a94f1191fb3e189df27861345968acaff3db32e977c563b0c3b13c44bc24b8ec",
+      "cf236749e379c46ca6f8898a21e943ca6e2f0d3b9d59e8a8ad7a207289a9b119",
+      "5d3d3a2ecbfbc10cab234415caf5ca04e42eb5f7a5ec780728d3dc264c5b2442",
+      "c453b3d925c30bcf7926f4467a5f13e91c4c1cd17e96295704cec6767e216cd2",
+      "e4506a1e219d5ebbef98056284e7cdbc8149ffe6184266957f802a014a6b58c9",
+      "46217ad27b5b2bb6e6dc57091956e8bfc5e3cb091397a7d5c931779d6e87b3ae",
+      "b49c01dc78543758f1fac3c150e155564a33b891a8265f5abbf995b20fea45aa",
+      "1182841051a500906ae844a7ed4096ba157b4bb237fb4691071f2583cfd9523d",
+      "4de27660465bfb1c275639b4cb9b06065de6155775c93faf7cec4f88e6e9d3ab",
+      "47ddb09b0c702dfe0b7403e87fb5c21e966727f4169151416f7a98de706eea27"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.081,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 8,
+    "grad_steps": 1,
+    "hidden": 256,
+    "buffer_size": 100000,
+    "lr": 0.0017,
+    "gamma": 0.97,
+    "tau": 0.00321,
+    "expl_noise": 0.0402,
+    "target_noise": 0.0131,
+    "stack": 5,
+    "scale": 0.02,
+    "reward_shift": 0.0
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 96,
+   "search_runs_at_least": 96,
+   "tried_in_all": {
+    "settings": 50,
+    "runs": 124
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:38 UTC",
+     "how": "The centred training reward was introduced after PPO diverged in the withdrawn version 0.",
+     "how_zh": "\u8bad\u7ec3\u5956\u52b1\u51cf\u5747\u503c\uff0c\u662f PPO \u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u53d1\u6563\u540e\u52a0\u7684\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 20:28 UTC",
+     "how": "Whether the training reward is centred became a searched choice after PPO in the 14-mode version did better without it. These trials used the plant of the 14-mode version, not of this environment: about 0.68 billion steps in its version 0 and 0.40 billion in version 1. The same steps stand in several rows; do not add them.",
+     "how_zh": "14 \u6a21\u6001\u4e0a\u7684 PPO \u4e0d\u51cf\u5747\u503c\u53cd\u800c\u66f4\u597d\uff0c\u4e8e\u662f\u628a\u51cf\u4e0d\u51cf\u5747\u503c\u653e\u8fdb\u641c\u7d22\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u7684\u88c5\u7f6e\uff0c\u4e0d\u662f\u672c\u73af\u5883\uff1a\u65e7\u7248\u7ea6 6.8 \u4ebf\u6b65\uff0c\u65b0\u7248\u7ea6 4.0 \u4ebf\u6b65\u3002\u51e0\u884c\u5199\u7684\u662f\u540c\u4e00\u6279\u6b65\u6570\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 1076000000,
+     "estimate": true
+    }
+   ],
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 41664000,
+   "plant_steps_confirmation": 24480000,
+   "plant_steps_of_list": 15744000,
+   "limit_met": false,
+   "at_edge": [],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings with a declared discount, listed after scores were known but without using them; no confirmed setting kept the violation limit of the rule; the one closest to it was taken; two settings of an earlier trial at 300,000 steps could not be compiled, they are counted in tried_in_all; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; the rule below was tuned with 36 settings; their ranges are those of an earlier search with 180 settings on the plant, whose results were known when the list was written",
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 0
+  },
+  {
+   "row": "ppo_on_rule",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "99749ad699916c2cb9535dce3e83f44484ccd648b72ba7e2ce43f3d83b08b0c9",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "params_sha256": [
+      "b3cc88cccff7865da4d7174dae54140a369ad2cb3edf1124a403fe8b29323dbe",
+      "8f1d01446f4293a30030a5779c4d15d2c8fb492030555111d34d967ff95d1171",
+      "a3c779cf7e24334c6bcaf5a32c3c827c8594c03d66f05b317c8ced60354b0aca",
+      "012011e21a696169555c97a225e548d428242ae81253043879dcd03044898f4b",
+      "368098ccb168cd40c8502af16671879b6a1795a7798301e985327b8b56f57327",
+      "bf2a684a5dc96b269b878198095567f808be0562dd687782d6c021e00ffb5391",
+      "5a929d19dc311788739a57eb95780704d5bb975694169fe572a080a25e2fa7d7",
+      "f8686e6310c4cd964db8c75be87190b5d026b6d8452a59c89bf4c56990f0ac52",
+      "0dfb4ec4ce6d5392d5a13d6c9b342df66e72fdfaad4f89766ef7b98faef79c82",
+      "1f7ee801789c9285c54309467c5510c52063ee64b3b09328d8d0745514c57431"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 99328,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.02,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 16,
+    "num_steps": 64,
+    "num_epochs": 1,
+    "num_minibatches": 4,
+    "hidden_dim": 256,
+    "anneal_lr": true,
+    "vf_clip_eps": 1000000000.0,
+    "center_neg_reward": true,
+    "lr": 1.31e-05,
+    "gae_lambda": 0.95,
+    "gamma": 0.97,
+    "ent_coef": 6.97e-05,
+    "clip_eps": 0.257,
+    "init_log_std": -0.5,
+    "stack": 1,
+    "scale": 0.02,
+    "norm_obs": true,
+    "reward_shift": -0.435351
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 90,
+   "search_runs_at_least": 90,
+   "tried_in_all": {
+    "settings": 103,
+    "runs": 224
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:09 to 19:21 UTC",
+     "how": "The ranges were moved several times after runs in the withdrawn version 0.",
+     "how_zh": "\u8303\u56f4\u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u8bd5\u8dd1\u4e4b\u540e\u6539\u8fc7\u51e0\u6b21\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 20:28 UTC",
+     "how": "Whether the training reward is centred became a searched choice after PPO in the 14-mode version did better without it. These trials used the plant of the 14-mode version, not of this environment: about 0.68 billion steps in its version 0 and 0.40 billion in version 1. The same steps stand in several rows; do not add them.",
+     "how_zh": "14 \u6a21\u6001\u4e0a\u7684 PPO \u4e0d\u51cf\u5747\u503c\u53cd\u800c\u66f4\u597d\uff0c\u4e8e\u662f\u628a\u51cf\u4e0d\u51cf\u5747\u503c\u653e\u8fdb\u641c\u7d22\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u7684\u88c5\u7f6e\uff0c\u4e0d\u662f\u672c\u73af\u5883\uff1a\u65e7\u7248\u7ea6 6.8 \u4ebf\u6b65\uff0c\u65b0\u7248\u7ea6 4.0 \u4ebf\u6b65\u3002\u51e0\u884c\u5199\u7684\u662f\u540c\u4e00\u6279\u6b65\u6570\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 1076000000,
+     "estimate": true
+    }
+   ],
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 32946688,
+   "plant_steps_confirmation": 24453120,
+   "plant_steps_of_list": 13066240,
+   "limit_met": true,
+   "at_edge": [
+    "init_log_std",
+    "num_epochs"
+   ],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings with a declared discount, listed after scores were known but without using them; first chosen with violation rates rounded to 0.001 %, which put settings exactly at the limit above it; corrected to the registered rule, with episodes counted, and chosen again; before: setting 34 {\"lr\": 3.05e-05, \"gae_lambda\": 0.92, \"gamma\": 0.99, \"ent_coef\": 9.18e-06, \"clip_eps\": 0.175, \"num_epochs\": 3, \"init_log_std\": -2.0, \"stack\": 5, \"scale\": 0.02, \"center\": true, \"num_steps\": 64, \"norm_obs\": true}, now: setting 33. The 10 final runs of the earlier choice count among the training runs; the setting now chosen already had final runs with earlier code, so its result was roughly known before it was chosen again; the choice did not use it; ends on the rule: the search chose a correction so small and slow that the scores equal those of the rule; training runs counted from the stored results and logs; the oldest logs do not mark the start of a run, so one that stopped there before it wrote a line would be missing; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; the rule below was tuned with 36 settings; their ranges are those of an earlier search with 180 settings on the plant, whose results were known when the list was written; tried_in_all includes earlier trainings of this method at other budgets: 4 settings and 8 runs at 1,000,000 plant steps, 36 settings and 72 runs at 20,000,000 plant steps, 24 settings and 48 runs at 50,000,000 plant steps",
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 0,
+   "tried_on_earlier_versions": {
+    "runs": 8,
+    "plant_steps": 80498688,
+    "estimate": false
+   }
+  },
+  {
+   "row": "sac_on_rule",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "9c56f3dbe9afc7a77343bce486a6e5207315e339070466e5068d66d5c3b91ea8",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "params_sha256": [
+      "b10da8b99d71e355753d843f70183526747c8cb5ba31aa34976bad2916aaf39e",
+      "1e5c41d26db965d448f717433ec1b5c3f69d0f6a6b3a41b17e59bb5bce831500",
+      "50a97ebb28797e23902f6d77cee2ed08efc2cc433426eaaa1b36e9daf41c6546",
+      "59902c1dcf4a5047b6f426d52232b7d639c227eebaea260d3b55b3d21adc8327",
+      "af1aa01ec55e9b9a504edab769d3d977cb9eec545d99563c6be91d19a1f5caa6",
+      "84bf02d0d0f0cac3c8d0c14c609d4cd7d66dba46e0264c61d7fcf396539ce26d",
+      "44778cf09c482f7b8b3c0882d09910feb3763ac591a8e7609690c1cd0b4b8fdb",
+      "3ef1fa91dfc142b95693aa209f3e6b9e25c84c109fa14c71adcfa1c5f9725e3f",
+      "aa43dee1d19e76137e8dfde136b4a0c5eb7273e66947f5d65207e4477f5e8622",
+      "ae07dc7bfe705758b8d432402f7e3fc2311ed24cd91aea9952d787c8ec4e81ae"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.176,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 8,
+    "grad_steps": 1,
+    "hidden": 256,
+    "buffer_size": 100000,
+    "lr": 0.000297,
+    "gamma": 0.97,
+    "tau": 0.0218,
+    "init_alpha": 0.0114,
+    "target_entropy_per_dim": -1.78,
+    "stack": 5,
+    "scale": 0.02,
+    "reward_shift": 0.0
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 80,
+   "search_runs_at_least": 80,
+   "tried_in_all": {
+    "settings": 46,
+    "runs": 100
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:38 UTC",
+     "how": "The centred training reward was introduced after PPO diverged in the withdrawn version 0.",
+     "how_zh": "\u8bad\u7ec3\u5956\u52b1\u51cf\u5747\u503c\uff0c\u662f PPO \u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u53d1\u6563\u540e\u52a0\u7684\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 20:28 UTC",
+     "how": "Whether the training reward is centred became a searched choice after PPO in the 14-mode version did better without it. These trials used the plant of the 14-mode version, not of this environment: about 0.68 billion steps in its version 0 and 0.40 billion in version 1. The same steps stand in several rows; do not add them.",
+     "how_zh": "14 \u6a21\u6001\u4e0a\u7684 PPO \u4e0d\u51cf\u5747\u503c\u53cd\u800c\u66f4\u597d\uff0c\u4e8e\u662f\u628a\u51cf\u4e0d\u51cf\u5747\u503c\u653e\u8fdb\u641c\u7d22\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u7684\u88c5\u7f6e\uff0c\u4e0d\u662f\u672c\u73af\u5883\uff1a\u65e7\u7248\u7ea6 6.8 \u4ebf\u6b65\uff0c\u65b0\u7248\u7ea6 4.0 \u4ebf\u6b65\u3002\u51e0\u884c\u5199\u7684\u662f\u540c\u4e00\u6279\u6b65\u6570\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 1076000000,
+     "estimate": true
+    }
+   ],
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 27236000,
+   "plant_steps_confirmation": 24480000,
+   "plant_steps_of_list": 13120000,
+   "limit_met": false,
+   "at_edge": [],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings with a declared discount, listed after scores were known but without using them; no confirmed setting kept the violation limit of the rule; the one closest to it was taken; 2 settings tie with 27 violating episodes of 2560, of these the best in the search; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; the rule below was tuned with 36 settings; their ranges are those of an earlier search with 180 settings on the plant, whose results were known when the list was written; tried_in_all includes earlier trainings of this method at other budgets: 4 settings and 8 runs at 1,000,000 plant steps",
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 0,
+   "tried_on_earlier_versions": {
+    "runs": 8
+   }
+  },
+  {
+   "row": "mbpo_on_rule",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "9d2279a6d3781309df722809bf78159b67f45daf4c35256c99b8eb3446e0ecea",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "params_sha256": [
+      "d40e4eabebcd5281f023de7c11886b65a51fc0b80c62ec1c2afaa7d3718353ec",
+      "03a2b30b8d835f68eb6a9b45b8dedfe5d41429a63a4c4c4208474f47c6e0cfbe",
+      "6846cca356226adc0975600bf5b875090377ffa35911b5ee5b8a72c9629d12a9",
+      "2920f227e04e2526925764a8e8039feb72da556bb04bfdc68b48a8aab87335c4",
+      "174b9f46170ba2296ae0545fe10dacebf55b9a3ae54db85028edd67212bb70b0",
+      "03cb54abe62b2de93734fc3ef3f08a6538ffec7ff99c3100c70ee6a3f3574a0b",
+      "2d0f9b78045f1bce302b7d826e7098c209a944511b2134a897dd2855805e0e6e",
+      "b5447dd3b9ff33aaff1316fe5173ad7d0aa09a767a1e68254e9cca489d28dae9",
+      "4d20c76ba06703ce713da8a52f2e96e154febdec7d23192f2bd043dc4d239634",
+      "8d6c8fe0b0a202216a68d9f76ff358e5fe37ea245188c7e01cd4a70f5e5336ee"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 39600000,
+    "card_hours": 0.819,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 4,
+    "lr": 0.00164,
+    "gamma": 0.97,
+    "init_alpha": 0.0355,
+    "real_ratio": 0.5,
+    "updates_per_step": 20,
+    "model_lr": 0.000553,
+    "stack": 1,
+    "scale": 0.02,
+    "reward_shift": -0.435351
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 160,
+   "search_runs_at_least": 160,
+   "tried_in_all": {
+    "settings": 48,
+    "runs": 184
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:38 UTC",
+     "how": "The centred training reward was introduced after PPO diverged in the withdrawn version 0. These trials used the plant of the 14-mode version 0, about 0.37 billion steps, which are part of the steps that other rows name; do not add them.",
+     "how_zh": "\u8bad\u7ec3\u5956\u52b1\u51cf\u5747\u503c\uff0c\u662f PPO \u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u53d1\u6563\u540e\u52a0\u7684\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u65e7\u7248\u7684\u88c5\u7f6e\uff0c\u7ea6 3.7 \u4ebf\u6b65\uff0c\u662f\u5176\u4ed6\u884c\u6240\u5199\u6b65\u6570\u7684\u4e00\u90e8\u5206\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 373000000,
+     "estimate": true
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    }
+   ],
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 56968000,
+   "plant_steps_confirmation": 24480000,
+   "plant_steps_of_list": 24928000,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 8,
+   "limit_met": false,
+   "at_edge": [
+    "real_ratio",
+    "updates_per_step"
+   ],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings with a declared discount, listed after scores were known but without using them; no confirmed setting kept the violation limit of the rule; the one closest to it was taken; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; the rule below was tuned with 36 settings; their ranges are those of an earlier search with 180 settings on the plant, whose results were known when the list was written"
+  },
+  {
+   "row": "ppo_recurrent_on_rule",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "5c586df7514661704a2b8f0f8959bf5c4febb145715bbca34cd9485f13b413fe",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "params_sha256": [
+      "e7868b46b4321a889b5edb1ce778f775ae5e8dbe2bb5ed5b4cd8ded0657f3a2a",
+      "397fd8868aff585e65cc3135c549dfb88bf461a7b334fc2a922c2fbccba9cfd2",
+      "6b068fa943687ffe4ed4ceaef2cda352033248b618454acd59bff4d446316e69",
+      "65f2bb1abec58a5486e40d625d2f5d50fbfa2b00cb3b9c1cd506d44d044fac3e",
+      "3e05f3be10b2e09cec5a74aea304e8e731a33abcc8f6f9a1b5a2ce3327eabe4f",
+      "a523a37cccbadad036c2b9a7d0f63e226a408bccb91d19134d13502b9c04d22e",
+      "1015374966c33a3e24e1030490ce476def3d5d846421b5b2174636dd3e568018",
+      "6edc4be97babf9a7ca2ecec399bc01054f1336c141317340d87d98107827ef8e",
+      "8df8b7b74291f774a785a8308ba545bae0e62b5d8f8c8bd595e9bf5e90d4d8f4",
+      "bb04309d9c01958cbe4d444cf81bd168a460e8e39c3d4380b6b55b0f8c521918"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 99328,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.014,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 16,
+    "num_steps": 64,
+    "num_epochs": 1,
+    "num_minibatches": 4,
+    "hidden_dim": 256,
+    "anneal_lr": true,
+    "vf_clip_eps": 1000000000.0,
+    "center_neg_reward": true,
+    "recurrent": true,
+    "lr": 1.03e-05,
+    "gae_lambda": 0.85,
+    "gamma": 0.99,
+    "ent_coef": 3.25e-06,
+    "clip_eps": 0.285,
+    "init_log_std": -0.5,
+    "stack": 1,
+    "scale": 0.02,
+    "norm_obs": true,
+    "reward_shift": -0.435351
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 90,
+   "search_runs_at_least": 90,
+   "tried_in_all": {
+    "settings": 40,
+    "runs": 98
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:09 to 19:21 UTC",
+     "how": "The ranges were moved several times after runs in the withdrawn version 0.",
+     "how_zh": "\u8303\u56f4\u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u8bd5\u8dd1\u4e4b\u540e\u6539\u8fc7\u51e0\u6b21\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 20:28 UTC",
+     "how": "Whether the training reward is centred became a searched choice after PPO in the 14-mode version did better without it. These trials used the plant of the 14-mode version, not of this environment: about 0.68 billion steps in its version 0 and 0.40 billion in version 1. The same steps stand in several rows; do not add them.",
+     "how_zh": "14 \u6a21\u6001\u4e0a\u7684 PPO \u4e0d\u51cf\u5747\u503c\u53cd\u800c\u66f4\u597d\uff0c\u4e8e\u662f\u628a\u51cf\u4e0d\u51cf\u5747\u503c\u653e\u8fdb\u641c\u7d22\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u7684\u88c5\u7f6e\uff0c\u4e0d\u662f\u672c\u73af\u5883\uff1a\u65e7\u7248\u7ea6 6.8 \u4ebf\u6b65\uff0c\u65b0\u7248\u7ea6 4.0 \u4ebf\u6b65\u3002\u51e0\u884c\u5199\u7684\u662f\u540c\u4e00\u6279\u6b65\u6570\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 1076000000,
+     "estimate": true
+    }
+   ],
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 39386624,
+   "plant_steps_confirmation": 24453120,
+   "plant_steps_of_list": 13066240,
+   "limit_met": true,
+   "at_edge": [
+    "gae_lambda",
+    "init_log_std",
+    "lr",
+    "num_epochs"
+   ],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings with a declared discount, listed after scores were known but without using them; first chosen with violation rates rounded to 0.001 %, which put settings exactly at the limit above it; corrected to the registered rule, with episodes counted, and chosen again; before: setting 29 {\"lr\": 1.33e-05, \"gae_lambda\": 0.879, \"gamma\": 0.99, \"ent_coef\": 3.14e-06, \"clip_eps\": 0.205, \"num_epochs\": 3, \"init_log_std\": -0.5, \"stack\": 1, \"scale\": 0.02, \"center\": true, \"num_steps\": 64, \"norm_obs\": true}, now: setting 31. The 10 final runs of the earlier choice count among the training runs; the setting now chosen already had final runs with earlier code, so its result was roughly known before it was chosen again; the choice did not use it; ends on the rule: the search chose a correction so small and slow that the scores equal those of the rule; training runs counted from the stored results and logs; the oldest logs do not mark the start of a run, so one that stopped there before it wrote a line would be missing; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; the rule below was tuned with 36 settings; their ranges are those of an earlier search with 180 settings on the plant, whose results were known when the list was written",
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 0,
+   "tried_on_earlier_versions": {
+    "runs": 2
+   }
+  },
+  {
+   "row": "dreamer_on_rule",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "f7c82cde56fc6a77b53d7fa67f5bb8b55b710394b9e51675ae0405bc66d2e4af",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "params_sha256": [
+      "15b7ae47fc7c2a7bb1f2f696d51ddd83d71c4e02fc49f4638dfb6b3e3a2e7556",
+      "57e96b2062aac46e2500373a9785ef548abcde11556551389ebcd23fb84c9971",
+      "1eaa7e70ad7e09a87e21e4d494c94a0d38edeb240992b8769b552efff8981372",
+      "53da89974a61a30bdf86f35ba8108f48bc30f3830cd2cc56e27b809f9e45d649",
+      "a05244b28ff4904afa3666ffb0005dada7c4bb8d7b9d11bce8c72dca3a0f2092",
+      "08745bf6ca0917a52193f92d4b392af26ae2414c99a246e85c90bd8884fe084f",
+      "167cb29e210efc4f0de4e8f1fd33a1ba7dca67f1329908a90bc2494372e9d40c",
+      "fc72c43ed90e8f3a1178d9a165417812ebb920e989a5cb33a5124b4224898d1e",
+      "d80899f25f092cf4ca54f48a253e1060dc6880fcae0ccfe01ea0c2e7a97aaba9",
+      "b0a9e43814ca1563470604efd4d133515270c28585803681b104c55036f2cce5"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 44156160,
+    "card_hours": 0.076,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     ""
+    ]
+   },
+   "config": {
+    "lr": 0.000271,
+    "gamma": 0.97,
+    "entropy": 9.53e-05,
+    "imag_length": 15,
+    "train_ratio": 128.0,
+    "stack": 1,
+    "scale": 0.02,
+    "reward_shift": -0.435351
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 110,
+   "search_runs_at_least": 110,
+   "tried_in_all": {
+    "settings": 36,
+    "runs": 110
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:38 UTC",
+     "how": "The centred training reward was introduced after PPO diverged in the withdrawn version 0. These trials used the plant of the 14-mode version 0, about 0.37 billion steps, which are part of the steps that other rows name; do not add them.",
+     "how_zh": "\u8bad\u7ec3\u5956\u52b1\u51cf\u5747\u503c\uff0c\u662f PPO \u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u53d1\u6563\u540e\u52a0\u7684\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u65e7\u7248\u7684\u88c5\u7f6e\uff0c\u7ea6 3.7 \u4ebf\u6b65\uff0c\u662f\u5176\u4ed6\u884c\u6240\u5199\u6b65\u6570\u7684\u4e00\u90e8\u5206\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 373000000,
+     "estimate": true
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    }
+   ],
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 14824000,
+   "plant_steps_confirmation": 24480000,
+   "plant_steps_of_list": 14760000,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 20,
+   "limit_met": false,
+   "at_edge": [],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings with a declared discount, listed after scores were known but without using them; no confirmed setting kept the violation limit of the rule; the one closest to it was taken; trained and scored on an RTX 4090 without deterministic compilation; the policy file gives the same 5,120 development episodes again there without it, and with it 2,205 of them, single returns differing by up to 0.14; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded; the rule below was tuned with 36 settings; their ranges are those of an earlier search with 180 settings on the plant, whose results were known when the list was written"
+  },
+  {
+   "row": "mbpo",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "5d3b99a902e8ee0f7b1a43b4b7bea57da80612ae7f10387f731e9d69e0367887",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "params_sha256": [
+      "816d72b773bec45501f6e9d019a928d4cca15d0a7f0896f2cdd577ffb407b932",
+      "40da2471949bf542c275591aaac896897e5932f8c45d00ba71402bbb0515528c",
+      "250c361379aed4dab74c2cb5391f01738ba3f925a29dcf167a1b6d29893c0b68",
+      "e725a16855e5ef685144ed21554b8e2d31f4bbac16c81f4b0afe586aef819337",
+      "e913c3c41bb22feea225e96e3bf3af8b7d3f07bfcb04995b095f0c245c6707f8",
+      "b0908b045e1b55a1fdebdb0fdb6de4ba62deeacf10610b0cb8ff4150edaaf7f7",
+      "d98e5ab5f86485caa1fa6f4aad04d004dcb527ce996a271cf8866f7eca416ca4",
+      "4c6deed3fc6d0a72b38ba6c4234ac0972f19989019fa51227ec1c53bda2f3897",
+      "7b20a2415579b2f6f7da116a58b61f45add5b699d7a04363043fb4fb36283f87",
+      "810c5f4659dbe941563a3bf9266e29fd03b54a6dae96bfa5cbaa3969b98e2b82"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 39600000,
+    "card_hours": 0.946,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0"
+    ]
+   },
+   "config": {
+    "num_envs": 4,
+    "lr": 0.000609,
+    "gamma": 0.97,
+    "init_alpha": 0.221,
+    "real_ratio": 0.5,
+    "updates_per_step": 5,
+    "model_lr": 0.00185,
+    "stack": 1,
+    "scale": 1.0,
+    "reward_shift": -0.435351
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 168,
+   "search_runs_at_least": 168,
+   "tried_in_all": {
+    "settings": 58,
+    "runs": 212
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:38 UTC",
+     "how": "The centred training reward was introduced after PPO diverged in the withdrawn version 0. These trials used the plant of the 14-mode version 0, about 0.37 billion steps, which are part of the steps that other rows name; do not add them.",
+     "how_zh": "\u8bad\u7ec3\u5956\u52b1\u51cf\u5747\u503c\uff0c\u662f PPO \u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u53d1\u6563\u540e\u52a0\u7684\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u65e7\u7248\u7684\u88c5\u7f6e\uff0c\u7ea6 3.7 \u4ebf\u6b65\uff0c\u662f\u5176\u4ed6\u884c\u6240\u5199\u6b65\u6570\u7684\u4e00\u90e8\u5206\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 373000000,
+     "estimate": true
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    }
+   ],
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 100216000,
+   "plant_steps_confirmation": 24480000,
+   "plant_steps_of_list": 23616000,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 24,
+   "limit_met": false,
+   "at_edge": [
+    "real_ratio",
+    "updates_per_step"
+   ],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings with a declared discount, listed after scores were known but without using them; no confirmed setting kept the violation limit of the rule; the one closest to it was taken; 8 settings tie with 2560 violating episodes of 2560, of these the best in the search; the 10 final seeds were trained in five tasks of two and joined after a check; they were started when six of the eight confirmations were known, for the setting that then led, and the choice did not use them; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded"
+  },
+  {
+   "row": "tdmpc2",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "a220a353056216930cd12c24a311652fb3091108ff4fddeec1533b44edf973a8",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "32121b1abd1a5b2c0650315c8ec3f3d8a24a55ff7a00ca7ddd8af79da3515d36",
+     "params_sha256": [
+      "db539797deebb78b07bc6533557071f1326cbffd12021a3edb62390ed6ae47de",
+      "68a05d86a839d5dcb4e7bd6c727220f63f8187f9c6e41cbfa62d2f51fdfe9908",
+      "b21b6a8a4bf143e58b84aea6c5e9c05a6e4eb56e225eb9b8f1c834233d3844bb",
+      "c9d1a3e4cefe56b043a9c5c1dc92941555b445cc3849705949ed056455829ce6",
+      "b5296d51b9e85b2731080422cff79eb416a5e42f285078bbeef0bf68d7755bfd",
+      "e850eae2a035520aa28e02b49ef40d59009cfd2e37e13da76364868006546d47",
+      "57fb9f6f308616982c88a763d79e14fa575d72dcc3d435018f083d8fb7d8ae41",
+      "ba6501da45ac00edac707550ca007c8a40e8f7d1bb837cd6bf3656f9a4cd3084",
+      "f5f574d5a43ce4243a9c83ec4d368e767e72f4b6e735aeb22edc4f2550f3e922",
+      "327ffa52838c30e67630c3be3189c12488ba23741414ddddf562a1b3406a5643"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 885200000,
+    "card_hours": 2.5622,
+    "devices": [
+     "NVIDIA H100 80GB HBM3",
+     "NVIDIA H200",
+     "NVIDIA L40S"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_enable_triton_gemm=false --xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   },
+   "config": {
+    "history": 4,
+    "horizon": 2,
+    "action_repeat": 1,
+    "utd": 2.0,
+    "mlp_dim": 512,
+    "price": 3.0,
+    "lr": 0.0022,
+    "gamma": "task",
+    "entropy_coef": 0.00661,
+    "temperature": 1.83
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 33,
+   "search_runs": 164,
+   "tried_in_all": {
+    "settings": 57,
+    "runs": 295
+   },
+   "runs_estimated": true,
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "unknown",
+     "when": "2026-12-23 04:01 UTC+8",
+     "how": "Shaping and a price on violations became settings of every search. Searches of other methods on the true state of the plant had been seen by then; an influence cannot be ruled out."
+    },
+    {
+     "source": "unknown",
+     "when": "2026-12-23 03:04 UTC+8",
+     "how": "The origin of the common ranges (learning rate, entropy coefficient, temperature and others) was not recorded."
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 04:21 UTC+8",
+     "how": "The ranges set for the variant with 14 modes were kept, unchanged, for the 60 electrodes. Scores of the first settings on that variant had been seen at about that time."
+    }
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 8
+   },
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 28272000,
+   "plant_steps_confirmation": 25504000,
+   "plant_steps_of_list": 21888000,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 40,
+   "limit_met": false,
+   "at_edge": [
+    "entropy_coef",
+    "horizon"
+   ],
+   "searched_before_repairs": false,
+   "note": "No development score of the final policies when this row was registered; it chooses nothing. No confirmed setting kept the violation limit of the rule; the one closest to it was taken; two settings tie with the same rate, of these the better in the search. Chosen values at the edge of the search: entropy_coef=0.00661, horizon=2. Two of the eight second looks and the ten final seeds were trained one seed at a time, after a check against training five together. Counts of trainings are upper bounds: tried_in_all also has another learner on this environment, diagnostic runs and trainings of second looks and finals that were stopped or not used; none of these was open to the choice.",
+   "parts": 10
+  },
+  {
+   "row": "dreamer",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "policies": [
+    {
+     "sha256": "1a665b216095305495c52f0b06f993ccc1342a47d4b7bbf5e1bec5c65074bef3",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "params_sha256": [
+      "839a0d7582d52d90c8659ad646607f5cc5b25f61999f230fc0e059b3aef65df0",
+      "aaa905c8a343527236eff8f4c9dbe80c7a85eaf968a00d1e2d2f6e6f886aa0fc",
+      "22636b898cbf3794de2d9aafb20e51108af21b3bb78bbf6b512df6e55b651eb7",
+      "102988e436fad5dc7c0bfc9c3c8f5a784ef38360f781c4428875c58aed3aa59c",
+      "f9bcb74ede160bcb13ae3b5112dbd5f3868ee66dcfcae7fdd3804cfd397d2499",
+      "6ad93c136475209e4189da30bf1fc9f9d1626713f882bd29a7840a0fec281dcf",
+      "582bfba1e1ad046c7572cbf944018d4f06c5cc6f9901ed0630fd15eb11ffe5d6",
+      "c756771166ae38190083e0f5c02255379d3654f1b17ce851d67cb2c6cda4871f",
+      "8b4e88f1f2995840685a4b5567a53927116e0bd46666416e39f3446307e19117",
+      "edbb3dc7008cb207674f32264e831a3ed10951ea5ee943c5d6b8e7e41069de22"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 88312320,
+    "card_hours": 0.214,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     ""
+    ]
+   },
+   "config": {
+    "lr": 0.000825,
+    "gamma": 0.97,
+    "entropy": 0.0022,
+    "imag_length": 30,
+    "train_ratio": 128.0,
+    "stack": 1,
+    "scale": 1.0,
+    "reward_shift": -0.435351
+   },
+   "tuning": "beforehand",
+   "design_access": "plant_model_in_ranges",
+   "settings_tried": 36,
+   "search_runs": 104,
+   "search_runs_at_least": 104,
+   "tried_in_all": {
+    "settings": 44,
+    "runs": 120
+   },
+   "outside_rule": [],
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-22 18:38 UTC",
+     "how": "The centred training reward was introduced after PPO diverged in the withdrawn version 0. These trials used the plant of the 14-mode version 0, about 0.37 billion steps, which are part of the steps that other rows name; do not add them.",
+     "how_zh": "\u8bad\u7ec3\u5956\u52b1\u51cf\u5747\u503c\uff0c\u662f PPO \u5728\u5df2\u4f5c\u5e9f\u7684\u65e7\u7248\u73af\u5883\u53d1\u6563\u540e\u52a0\u7684\u3002\u8bd5\u8dd1\u7528\u7684\u662f 14 \u6a21\u6001\u7248\u65e7\u7248\u7684\u88c5\u7f6e\uff0c\u7ea6 3.7 \u4ebf\u6b65\uff0c\u662f\u5176\u4ed6\u884c\u6240\u5199\u6b65\u6570\u7684\u4e00\u90e8\u5206\uff0c\u4e0d\u8981\u76f8\u52a0\u3002",
+     "plant_steps": 373000000,
+     "estimate": true
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-22 19:41 UTC",
+     "how": "The authority over the actuators became a searched value after development scores of other methods had been read.",
+     "how_zh": "\u8bfb\u8fc7\u5176\u4ed6\u65b9\u6cd5\u7684\u5f00\u53d1\u6210\u7ee9\u540e\uff0c\u628a\u52a8\u4f5c\u6743\u9650\u6539\u6210\u641c\u7d22\u9879\u3002"
+    }
+   ],
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 44224000,
+   "plant_steps_confirmation": 24480000,
+   "plant_steps_of_list": 17056000,
+   "limit_met": false,
+   "at_edge": [
+    "imag_length"
+   ],
+   "searched_before_repairs": false,
+   "note": "settings scored on 64 episodes, the protocol says 128; confirmations on 512; chosen from the earliest 36 settings with a declared discount, listed after scores were known but without using them; no confirmed setting kept the violation limit of the rule; the one closest to it was taken; 8 settings tie with 2560 violating episodes of 2560, of these the best in the search; trained and scored on an L40S without deterministic compilation; the policy file gives the same 5,120 development episodes again on an L40S, on an RTX 4090 only 851 of them are the same and single returns differ by up to 237; reference controllers that read the true wavefront or the true parameters had been scored on the tuning episodes before the ranges were last changed; no recorded reason for a range names them, but an influence cannot be excluded",
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "runs_without_steps": 0
+  }
+ ]
+}

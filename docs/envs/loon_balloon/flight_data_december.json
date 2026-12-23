@@ -1,0 +1,185 @@
+{
+ "about": "withheld Loon balloons, 3 to 30 December 2020; errors at 0, 3, 6, 12 h; differences are other minus reconstruction, 95 % intervals",
+ "rules_set_before_the_evaluation": {
+  "A1": "95 % interval of RMSE(strongest algebra) - RMSE(twin) at 0 h above 0",
+  "A2": "95 % interval of RMSE(black box) - RMSE(twin) at 0 h above 0",
+  "B": "coverage of the 90 % band of the withheld wind at 0 h in [0.80, 0.97]",
+  "C": "hidden quantities = east and north displacement of the withheld balloon after 3, 6, 12 h (GPS); at most 2 of 6 with coverage below 0.80",
+  "D": "coverage of the wind band at +3, +6, +12 h at least 0.50 each",
+  "V1_V2": "median pump-down and vent-up pressure rates of withheld flights within 20 % of the measured medians (30-min blocks with steady command)",
+  "V3": "pressure RMSE 6 h after initialisation below half of persistence",
+  "V4": "drift RMSE at 3 h and 6 h below both the GEFS drift and no motion, 95 % intervals above 0"
+ },
+ "n_cases": 2016,
+ "n_days": 28,
+ "n_flights": 15,
+ "rmse": {
+  "twin": [3.4504, 4.438, 5.1015, 5.8051],
+  "background": [6.4341, 6.4303, 6.424, 6.4513],
+  "nearest": [4.3015, 5.41, 6.2031, 7.2625],
+  "persistence": [4.5401, 5.7298, 6.6597, 7.8573],
+  "idw": [3.6529, 4.6019, 5.21, 5.8967],
+  "windgp": [3.6077, 4.5895, 6.424, 6.4513],
+  "blackbox": [3.5505, 4.4336, 5.0597, 5.6987]
+ },
+ "diff_ci": {
+  "background": [
+   [2.7076, 3.3039],
+   [1.7358, 2.2768],
+   [1.0733, 1.5812],
+   [0.4633, 0.839]
+  ],
+  "nearest": [
+   [0.704, 0.9946],
+   [0.8346, 1.1009],
+   [0.9382, 1.2599],
+   [1.2424, 1.6545]
+  ],
+  "persistence": [
+   [0.8237, 1.4069],
+   [1.0278, 1.5726],
+   [1.2566, 1.8625],
+   [1.7212, 2.3984]
+  ],
+  "idw": [
+   [0.1408, 0.2654],
+   [0.102, 0.2308],
+   [0.0418, 0.1763],
+   [0.0006, 0.1818]
+  ],
+  "windgp": [
+   [0.094, 0.2175],
+   [0.0982, 0.2064],
+   [1.0733, 1.5812],
+   [0.4633, 0.839]
+  ],
+  "blackbox": [
+   [0.0127, 0.183],
+   [-0.0919, 0.0768],
+   [-0.1273, 0.0437],
+   [-0.1792, -0.0369]
+  ]
+ },
+ "coverage_wind": {
+  "0h": 0.9008,
+  "3h": 0.9018,
+  "6h": 0.8943,
+  "12h": 0.8909
+ },
+ "strongest_algebra_0h": "windgp",
+ "drift": {
+  "n": 600,
+  "flights": 13,
+  "3h": {
+   "rmse_km": {
+    "twin": 34.68591,
+    "gefs": 59.43896,
+    "no_motion": 74.45222
+   },
+   "gefs_minus_twin_ci": [21.88624, 27.82125],
+   "no_motion_minus_twin_ci": [33.71407, 45.82241],
+   "coverage": [0.885, 0.86167]
+  },
+  "6h": {
+   "rmse_km": {
+    "twin": 71.81154,
+    "gefs": 106.4143,
+    "no_motion": 131.85283
+   },
+   "gefs_minus_twin_ci": [27.67624, 41.06813],
+   "no_motion_minus_twin_ci": [48.57849, 71.25868],
+   "coverage": [0.89667, 0.85833]
+  },
+  "12h": {
+   "rmse_km": {
+    "twin": 148.09396,
+    "gefs": 189.74507,
+    "no_motion": 226.33112
+   },
+   "gefs_minus_twin_ci": [30.53166, 52.04864],
+   "no_motion_minus_twin_ci": [58.17515, 97.6402],
+   "coverage": [0.89333, 0.84833]
+  }
+ },
+ "hidden_coverage": {
+  "east_3h": 0.885,
+  "north_3h": 0.86167,
+  "east_6h": 0.89667,
+  "north_6h": 0.85833,
+  "east_12h": 0.89333,
+  "north_12h": 0.84833
+ },
+ "vehicle": {
+  "1h": {
+   "rmse_hPa": 1.86847,
+   "persistence_hPa": 4.90774
+  },
+  "3h": {
+   "rmse_hPa": 3.4657,
+   "persistence_hPa": 9.31592
+  },
+  "6h": {
+   "rmse_hPa": 4.83305,
+   "persistence_hPa": 12.79617
+  },
+  "pump": {
+   "n": 951,
+   "model_Pa_min": 25.85635,
+   "measured_Pa_min": 25.83333,
+   "rmse": 9.94597,
+   "corr": 0.05214
+  },
+  "vent": {
+   "n": 1158,
+   "model_Pa_min": -24.94162,
+   "measured_Pa_min": -25.83333,
+   "rmse": 6.23969,
+   "corr": 0.78495
+  },
+  "negative_superpressure_fraction": 0.00899,
+  "superpressure_quantiles_Pa": [31.0, 609.0, 1074.0, 1657.0, 1963.0],
+  "windows": 2663,
+  "flights": 20
+ },
+ "vehicle_published": {
+  "1h": {
+   "rmse_hPa": 1.917,
+   "persistence_hPa": 4.90774
+  },
+  "3h": {
+   "rmse_hPa": 3.57817,
+   "persistence_hPa": 9.31592
+  },
+  "6h": {
+   "rmse_hPa": 5.13921,
+   "persistence_hPa": 12.79617
+  },
+  "pump": {
+   "n": 951,
+   "model_Pa_min": 26.29316,
+   "measured_Pa_min": 25.83333,
+   "rmse": 9.86862,
+   "corr": 0.12569
+  },
+  "vent": {
+   "n": 1158,
+   "model_Pa_min": -22.5736,
+   "measured_Pa_min": -25.83333,
+   "rmse": 6.69951,
+   "corr": 0.78093
+  },
+  "negative_superpressure_fraction": 0.00123,
+  "superpressure_quantiles_Pa": [215.0, 678.0, 1065.0, 1574.0, 1799.0]
+ },
+ "pass": {
+  "A1_beats_strongest_algebra_0h": true,
+  "A2_beats_black_box_0h": true,
+  "B_wind_coverage_0h": true,
+  "C_hidden_coverage": true,
+  "D_forecast_coverage": true,
+  "V1_pump_rate_within_20pct": true,
+  "V2_vent_rate_within_20pct": true,
+  "V3_pressure_6h_below_half_persistence": true,
+  "V4_drift_3h_6h_beats_gefs_and_no_motion": true
+ }
+}

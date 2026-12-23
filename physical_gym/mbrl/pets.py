@@ -31,7 +31,8 @@ What differs from the paper:
   particles of a candidate (balanced instead of independent draws);
 * angles are not re-encoded: the learner takes the instruments as they are;
 * ``action_repeat`` > 1 holds a decision for several plant steps and learns the transition over all of
-  them (for plants whose control period is much shorter than the task); every plant step is counted;
+  them (for plants whose control period is much shorter than the task); every plant step is counted. After an episode end
+  inside a held action the plant waits for the next decision; these steps are neither taken nor counted;
 * ``num_envs`` plants may run in parallel within a trial; every one of their steps is counted;
 * ``refit_growth`` > 0 skips fits while the data have hardly grown.
 The paper's tasks have trials of 150 to 1000 steps and at most 300 trials. With trials of 100 steps and a budget of 1e5, fitting before
@@ -162,7 +163,8 @@ def fit_steps(cfg: PETSConfig, size):
 
 
 def ensemble_fit(m: Ensemble, opt, data: Buffer, size, key, cfg: PETSConfig):
-    """Warm-started maximum-likelihood fit on bootstrap samples of the first ``size`` rows. Returns (model, opt, last batch MSE)."""
+    """Warm-started maximum-likelihood fit on bootstrap samples of the first ``size`` rows. A pass visits every row of a
+    member's sample once, in a new order each time, as in the authors' code. Returns (model, opt, last batch MSE)."""
     k_boot, k_ord = jax.random.split(key)
     rows = data.data
     cap = rows.obs.shape[0]
@@ -174,6 +176,7 @@ def ensemble_fit(m: Ensemble, opt, data: Buffer, size, key, cfg: PETSConfig):
     def stat(v):
         mean = jnp.sum(v * ok, 0) / n
         std = jnp.sqrt(jnp.sum(ok * (v - mean) ** 2, 0) / n)
+        # a constant output keeps its raw units, as every output does in the authors' code; the smallest noise is then exp(-5) of them
         return mean, jnp.where(std < 1e-6, 1.0, std)
 
     (im, isd), (om, osd) = stat(x), stat(y)
@@ -181,26 +184,37 @@ def ensemble_fit(m: Ensemble, opt, data: Buffer, size, key, cfg: PETSConfig):
     boot = jax.random.randint(k_boot, (cfg.ensemble, cap), 0, size)     # member b's data set: boot[b, :size]
     obs_dim = rows.obs.shape[-1]
 
-    def loss_fn(train, idx):
+    batches = jnp.maximum(-(-size // cfg.batch), 1)
+
+    def loss_fn(train, idx, valid):
         w, b, hi, lo = train
         mm = m._replace(w=w, b=b, max_logvar=hi, min_logvar=lo)
         xb, yb, tb = x[idx], (y[idx] - om) / osd, rows.term[idx]
         mean, logvar, tl = ensemble_forward(mm, xb[..., :obs_dim], xb[..., obs_dim:])
-        nll = jnp.sum(jnp.mean((mean - yb) ** 2 * jnp.exp(-logvar) + logvar, (1, 2)))
+        avg = lambda v: jnp.sum(jnp.where(valid, v, 0.0)) / jnp.sum(valid)       # over the rows; sum over the members
+        err = (mean - yb) ** 2
+        nll = avg(jnp.mean(err * jnp.exp(-logvar) + logvar, -1))
         l2 = sum(0.5 * c * jnp.sum(wi**2) for c, wi in zip(cfg.weight_decay, w))
-        bce = jnp.sum(jnp.mean(jax.nn.softplus(tl) - tb * tl, 1)) if cfg.learn_termination else 0.0
-        return nll + bce + l2 + 0.01 * (jnp.sum(hi) - jnp.sum(lo)), jnp.mean((mean - yb) ** 2)
+        bce = avg(jax.nn.softplus(tl) - tb * tl) if cfg.learn_termination else 0.0
+        return nll + bce + l2 + 0.01 * (jnp.sum(hi) - jnp.sum(lo)), avg(jnp.mean(err, -1)) / cfg.ensemble
 
     def step(i, c):
-        train, opt, _ = c
-        pos = jax.random.randint(jax.random.fold_in(k_ord, i), (cfg.ensemble, cfg.batch), 0, size)
-        idx = jnp.take_along_axis(boot, pos, 1)
-        (_, mse), g = jax.value_and_grad(loss_fn, has_aux=True)(train, idx)
+        train, opt, _, order = c
+
+        def shuffled():
+            r = jax.random.uniform(jax.random.fold_in(k_ord, i), boot.shape)
+            return jnp.argsort(jnp.where(jnp.arange(cap) < size, r, 2.0), axis=1)
+
+        order = jax.lax.cond(i % batches == 0, shuffled, lambda: order)
+        pos = (i % batches) * cfg.batch + jnp.arange(cfg.batch)          # the last batch of a pass may be incomplete
+        idx = jnp.take_along_axis(boot, order[:, jnp.minimum(pos, size - 1)], 1)
+        (_, mse), g = jax.value_and_grad(loss_fn, has_aux=True)(train, idx, pos < size)
         train, opt, _ = adam_update(train, g, opt, cfg.lr, eps=1e-8, max_grad_norm=0.0)
-        return train, opt, mse
+        return train, opt, mse, order
 
     train0 = (m.w, m.b, m.max_logvar, m.min_logvar)
-    train, opt, mse = jax.lax.fori_loop(0, fit_steps(cfg, size), step, (train0, opt, jnp.float32(0.0)))
+    train, opt, mse, _ = jax.lax.fori_loop(0, fit_steps(cfg, size), step,
+                                           (train0, opt, jnp.float32(0.0), jnp.zeros(boot.shape, jnp.int32)))
     return m._replace(w=train[0], b=train[1], max_logvar=train[2], min_logvar=train[3]), opt, mse
 
 
@@ -288,14 +302,13 @@ def make_act(pair, cfg: PETSConfig, reward_fn: Callable | None = None):
 def plan_schedule(cfg: PETSConfig, budget: int, episode_steps: int) -> dict:
     """Static schedule: whole trials that fit into the plant-step budget, the first one random."""
     t = cfg.trial_steps or episode_steps
-    if budget < t * cfg.num_envs:                     # not even one trial: shorten it
-        t = budget // cfg.num_envs
+    t = min(t, budget // (2 * cfg.num_envs))          # the first trial is random, the model is fitted before the second
     t -= t % cfg.action_repeat
     if t < 1:
-        raise ValueError("budget too small for one decision per environment")
+        raise ValueError("budget too small for a random and a planned trial")
     trials = budget // (t * cfg.num_envs)
     ckpt = max(1, min(cfg.num_checkpoints, trials))
-    trials -= trials % ckpt
+    ckpt = max(c for c in range(1, ckpt + 1) if trials % c == 0)       # equal blocks, without giving up a trial
     return {"trial_steps": t, "trials": trials, "num_checkpoints": ckpt, "real_steps": trials * t * cfg.num_envs}
 
 
@@ -345,13 +358,13 @@ def make_train(pair, cfg: PETSConfig, budget: int, real: Any = None, reward_fn: 
                 lambda _: (jax.random.uniform(k_a, (n, act_dim), minval=-1.0, maxval=1.0), plans), None)
 
             def hold(c, k):
-                """One plant step. A row ends with the episode; the steps left of the decision run in the next one."""
-                ps, _, ret, end, over, term = c
-                ps, o, r, d, info = real.step(ps, act, k)
-                o, last = flatten(o), flatten(info["terminal_obs"])
+                """One plant step. A row ends with the episode; the plant then waits for the next decision."""
+                ps, o0, ret, end, over, term = c
+                ps, o, r, d, info = real.step(ps, act, k, over) if rep > 1 else real.step(ps, act, k)
+                o, last, r = jnp.where(over[:, None], o0, flatten(o)), flatten(info["terminal_obs"]), jnp.where(over, 0.0, r)
                 end = jnp.where(over[:, None], end, jnp.where(d[:, None], last, o))
                 term = term | (~over & d & ~jnp.asarray(info["truncated"], bool))
-                return (ps, o, ret + jnp.where(over, 0.0, r), end, over | d, term), r
+                return (ps, o, ret + r, end, over | d, term), r
 
             no = jnp.zeros((n,), bool)
             (ps, obs2, ret, end, d, term), r = jax.lax.scan(
@@ -389,10 +402,10 @@ def train_pets(pair, cfg: PETSConfig, key, budget: int, real: Any = None, reward
     seeds = key.ndim == 2
     model, snaps, metrics, plant_state = jax.jit(jax.vmap(run) if seeds else run)(key)
     counted = np.unique(np.asarray(plant_state.real_steps))
-    if counted.tolist() != [sch["real_steps"]]:
+    if counted[-1] > sch["real_steps"] or cfg.action_repeat == 1 and counted.tolist() != [sch["real_steps"]]:
         raise RuntimeError(f"plant-step ledger mismatch: counted {counted}, planned {sch['real_steps']}")
     per = sch["trials"] // sch["num_checkpoints"] * sch["trial_steps"] * cfg.num_envs
-    usage = {"real_steps": sch["real_steps"], "model_steps": sch["model_steps"],
+    usage = {"real_steps": int(counted[-1]), "model_steps": sch["model_steps"],
              "num_checkpoints": sch["num_checkpoints"], "plan": sch, "final_plant_state": plant_state,
              "checkpoint_real_steps": [(c + 1) * per for c in range(sch["num_checkpoints"])]}
     return model, snaps, metrics, usage

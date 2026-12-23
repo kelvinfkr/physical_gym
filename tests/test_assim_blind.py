@@ -9,6 +9,7 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
+from physical_gym.assim.blind import is_plant
 from physical_gym import core
 from physical_gym import assim
 from physical_gym.core.rollout import random_policy, rollout
@@ -93,10 +94,11 @@ def test_script_runner(tmp_path):
 
 
 def test_registered_plants_are_closed():
-    """Every environment that ships an estimator: no route to the truth is left open."""
+    """Every environment that ships an estimator: no route to the truth is left open. Twins and the networks in their place are models that a
+    learner may open; ``test_never_scored_as_a_device`` shows that none of them can be scored as a plant."""
     seen = []
     for name in core.registered():
-        if "twin" in name or not hasattr(core.make(name), "estimator"):
+        if "twin" in name or not hasattr(core.make(name), "estimator") or not is_plant(core.make(name)):
             continue
         with assim.no_plant_truth():
             try:
@@ -111,7 +113,7 @@ def test_registered_plants_are_closed():
     assert seen
 
 
-def test_short_view():
+def test_short_view(temporary_registrations):
     env = assim.make("toy-tank-v1", obs="belief", fields=("level",), estimator_options={"members": 8})
     full = assim.make("toy-tank-v1", obs="belief", estimator_options={"members": 8})
     p, k = env.default_params(), jax.random.PRNGKey(3)

@@ -7,14 +7,17 @@ import numpy as np
 import pytest
 
 import physical_gym as pg
+from physical_gym.check import _close, _rounding
 from physical_gym.core import make, random_policy, rollout
 from physical_gym.core.registry import registered
-from physical_gym.envs import FULLY_OBSERVED, PLANTS, RENAMED, twin_name
+from physical_gym.envs import FULLY_OBSERVED, PLANTS, RENAMED, episode_steps, twin_name
 
 NAMES = [n for p in PLANTS for n in (p, twin_name(p))]
 K = jax.random.PRNGKey
 # the reward is minus the sum of info["costs"], except where an environment also reports costs of rewards that can be chosen instead
 REWARD_TERMS = {"adaptive": ("wavefront_rad2",)}
+# the balloon is paid for its service, 1 per step at best, and `costs` holds what is missing
+BEST_REWARD = {"loon": 1.0}
 
 
 def _shapes(tree):
@@ -32,7 +35,7 @@ def test_twin_has_the_same_interface_and_different_physics(name):
     pp, tp = plant.default_params(), twin.default_params()
     assert plant.observation_space(pp).to_dict() == twin.observation_space(tp).to_dict()
     assert plant.action_space(pp).to_dict() == twin.action_space(tp).to_dict()
-    assert plant.dt_s == twin.dt_s and int(pp.horizon) == int(tp.horizon)
+    assert plant.dt_s == twin.dt_s and episode_steps(plant) == episode_steps(twin)
     assert pg.mismatch(name)
     a, b = _run(plant, 0, 20, 4)[0], _run(twin, 0, 20, 4)[0]
     assert _shapes(a) == _shapes(b)
@@ -49,7 +52,7 @@ def test_random_rollout_is_finite_and_inside_the_spaces(name):
     assert bool(env.observation_space(p).contains(first(traj.obs)))
     assert bool(env.action_space(p).contains(first(traj.action)))
     terms = [v for k, v in traj.info["costs"].items() if k in REWARD_TERMS.get(name.split("-")[0], (k,))]
-    np.testing.assert_allclose(traj.reward, -sum(terms), rtol=1e-4, atol=1e-5)
+    np.testing.assert_allclose(traj.reward, BEST_REWARD.get(name.split("-")[0], 0.0) - sum(terms), rtol=1e-4, atol=1e-5)
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -63,8 +66,8 @@ def test_reproducible_and_batching_does_not_change_the_result(name):
     for i in range(3):
         s1, _ = env.reset(keys[i], p)
         one = env.step(s1, act, keys[i], p)
-        for x, y in zip(jax.tree.leaves(one), jax.tree.leaves(batch)):
-            np.testing.assert_allclose(np.asarray(x, np.float64), np.asarray(y[i], np.float64), rtol=1e-4, atol=1e-5)
+        step = jax.jit(env.step)
+        _close(jax.tree.map(lambda x: x[i], batch), one, "alone and in a batch", slack=_rounding(step, s1, act, keys[i], p))
 
 
 @pytest.mark.parametrize("name", [n for n in NAMES if getattr(make(n), "differentiable", False)])

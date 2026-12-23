@@ -1,0 +1,223 @@
+{
+ "free_fit": {
+  "loss": 9.3508337621446,
+  "values": {
+   "A_cell": 0.08652901895160701,
+   "D_n": 1.1492712442583435e-13,
+   "D_p": 1.8014454343900376e-18,
+   "m_n": 5.94574418875347e-07,
+   "m_p": 4.745753126245949e-06,
+   "D_e": 6.899184503202655e-10,
+   "eps_s_n": 0.538282528785273,
+   "eps_s_p": 0.3769515832227551,
+   "C_core": 49.44645943354621,
+   "C_surf": 12.657832261913502,
+   "R_cs": 3.060671982536449,
+   "R_sa": 5.546375668159972,
+   "x0": 0.016139588482341965,
+   "y0": 0.6828757621547508,
+   "R_contact": 0.0101480045381241,
+   "T_amb": 302.6139287255403,
+   "dU_p": 0.04044774375802147,
+   "k_sei": 2.072531213547315e-16,
+   "D_sei": 1.3223667944453197e-19,
+   "i0_pl": 6.117038011905033e-05
+  },
+  "voltage_median_abs_error_mV": 18.954921483998575
+ },
+ "held_fits": [
+  {
+   "held": {
+    "m_n": 0.0
+   },
+   "loss": 9.35824059017375,
+   "voltage_median_abs_error_mV": 19.01467105532206,
+   "electrolyte_diffusivity": 9.957465842625912e-10,
+   "contact_resistance_ohm": 0.011380399140618466,
+   "voltage_rmse_mV_2p7_to_3p58V": {
+    "free": 42.4048275862069,
+    "held": 42.24,
+    "held_minus_free": -0.16482758620689658,
+    "ci95": [
+     -0.22177702286183743,
+     -0.10787814955195574
+    ],
+    "cells_worse": 2,
+    "cells": 29
+   },
+   "surface_temperature_rmse_K": {
+    "free": 0.5164482758620689,
+    "held": 0.5152068965517242,
+    "held_minus_free": -0.0012413793103448268,
+    "ci95": [
+     -0.002011345259218986,
+     -0.0004714133614706676
+    ],
+    "cells_worse": 5,
+    "cells": 29
+   },
+   "clearly_worse": false
+  },
+  {
+   "held": {
+    "m_n": 0.0,
+    "D_e": 0.0
+   },
+   "loss": 9.408704201139363,
+   "voltage_median_abs_error_mV": 19.106317254174776,
+   "electrolyte_diffusivity": 2e-10,
+   "contact_resistance_ohm": 0.009172455260170539,
+   "voltage_rmse_mV_2p7_to_3p58V": {
+    "free": 42.4048275862069,
+    "held": 42.01793103448276,
+    "held_minus_free": -0.3868965517241381,
+    "ci95": [
+     -0.4687801273204538,
+     -0.3050129761278224
+    ],
+    "cells_worse": 1,
+    "cells": 29
+   },
+   "surface_temperature_rmse_K": {
+    "free": 0.5164482758620689,
+    "held": 0.551103448275862,
+    "held_minus_free": 0.0346551724137931,
+    "ci95": [
+     0.028515181128413118,
+     0.04079516369917308
+    ],
+    "cells_worse": 27,
+    "cells": 29
+   },
+   "clearly_worse": false
+  },
+  {
+   "held": {
+    "m_n": 0.7
+   },
+   "loss": 9.60585317671785,
+   "voltage_median_abs_error_mV": 21.191891715730883,
+   "electrolyte_diffusivity": 9.926141807390538e-10,
+   "contact_resistance_ohm": 0.019127991661385332,
+   "voltage_rmse_mV_2p7_to_3p58V": {
+    "free": 42.4048275862069,
+    "held": 42.21965517241379,
+    "held_minus_free": -0.18517241379310262,
+    "ci95": [
+     -0.34160575441923985,
+     -0.02873907316696539
+    ],
+    "cells_worse": 9,
+    "cells": 29
+   },
+   "surface_temperature_rmse_K": {
+    "free": 0.5164482758620689,
+    "held": 0.5372758620689655,
+    "held_minus_free": 0.020827586206896568,
+    "ci95": [
+     0.013815095567311128,
+     0.027840076846482008
+    ],
+    "cells_worse": 26,
+    "cells": 29
+   },
+   "clearly_worse": false
+  },
+  {
+   "held": {
+    "m_n": 1.6
+   },
+   "loss": 10.0758926264562,
+   "voltage_median_abs_error_mV": 22.3167221257512,
+   "electrolyte_diffusivity": 3.701406040791761e-10,
+   "contact_resistance_ohm": 0.018080354988362177,
+   "voltage_rmse_mV_2p7_to_3p58V": {
+    "free": 42.4048275862069,
+    "held": 44.281379310344825,
+    "held_minus_free": 1.8765517241379306,
+    "ci95": [
+     1.4416848808773528,
+     2.3114185673985084
+    ],
+    "cells_worse": 29,
+    "cells": 29
+   },
+   "surface_temperature_rmse_K": {
+    "free": 0.5164482758620689,
+    "held": 0.5585172413793104,
+    "held_minus_free": 0.04206896551724137,
+    "ci95": [
+     0.03165622352872645,
+     0.052481707505756287
+    ],
+    "cells_worse": 26,
+    "cells": 29
+   },
+   "clearly_worse": true
+  },
+  {
+   "held": {
+    "m_n": 2.5
+   },
+   "loss": 10.13667781919426,
+   "voltage_median_abs_error_mV": 23.4916400687033,
+   "electrolyte_diffusivity": 2.18756483677033e-10,
+   "contact_resistance_ohm": 0.02239445545965902,
+   "voltage_rmse_mV_2p7_to_3p58V": {
+    "free": 42.4048275862069,
+    "held": 43.81724137931034,
+    "held_minus_free": 1.4124137931034484,
+    "ci95": [
+     0.9607722119135728,
+     1.864055374293324
+    ],
+    "cells_worse": 29,
+    "cells": 29
+   },
+   "surface_temperature_rmse_K": {
+    "free": 0.5164482758620689,
+    "held": 0.5708275862068966,
+    "held_minus_free": 0.05437931034482758,
+    "ci95": [
+     0.039574151010153436,
+     0.06918446967950173
+    ],
+    "cells_worse": 26,
+    "cells": 29
+   },
+   "clearly_worse": true
+  },
+  {
+   "held": {
+    "D_e": 0.14
+   },
+   "loss": 9.398529793280993,
+   "voltage_median_abs_error_mV": 19.166402730468548,
+   "electrolyte_diffusivity": 2.3005475977144548e-10,
+   "contact_resistance_ohm": 0.007357947586938955,
+   "voltage_rmse_mV_2p7_to_3p58V": {
+    "free": 42.4048275862069,
+    "held": 42.10655172413794,
+    "held_minus_free": -0.29827586206896545,
+    "ci95": [
+     -0.521674165122888,
+     -0.07487755901504284
+    ],
+    "cells_worse": 11,
+    "cells": 29
+   },
+   "surface_temperature_rmse_K": {
+    "free": 0.5164482758620689,
+    "held": 0.5398620689655172,
+    "held_minus_free": 0.023413793103448287,
+    "ci95": [
+     0.019761814277384722,
+     0.027065771929511852
+    ],
+    "cells_worse": 27,
+    "cells": 29
+   },
+   "clearly_worse": false
+  }
+ ]
+}

@@ -1,0 +1,170 @@
+[
+ {
+  "chain": "vehicle parameters -> pressure over 6 h (implicit equilibrium)",
+  "direction": 0,
+  "ad": 4.23534,
+  "fd": 4.23534,
+  "rel": 0.0
+ },
+ {
+  "chain": "vehicle parameters -> pressure over 6 h (implicit equilibrium)",
+  "direction": 1,
+  "ad": -10.32846,
+  "fd": -10.32846,
+  "rel": 0.0
+ },
+ {
+  "chain": "vehicle parameters -> pressure over 6 h (implicit equilibrium)",
+  "direction": 2,
+  "ad": -1.44949,
+  "fd": -1.44949,
+  "rel": 0.0
+ },
+ {
+  "chain": "vehicle parameters -> pressure over 6 h (implicit equilibrium)",
+  "direction": 3,
+  "ad": -19.61072,
+  "fd": -19.61072,
+  "rel": 0.0
+ },
+ {
+  "chain": "vehicle parameters -> pressure over 6 h (implicit equilibrium)",
+  "direction": 4,
+  "ad": -6.28973,
+  "fd": -6.28973,
+  "rel": 0.0
+ },
+ {
+  "chain": "vehicle parameters -> pressure over 6 h (implicit equilibrium)",
+  "direction": 5,
+  "ad": -9.03367,
+  "fd": -9.03367,
+  "rel": 0.0
+ },
+ {
+  "chain": "commands -> pressure over 6 h, with safety layers",
+  "direction": 0,
+  "ad": -0.84412,
+  "fd": -0.84412,
+  "rel": 0.0
+ },
+ {
+  "chain": "commands -> pressure over 6 h, with safety layers",
+  "direction": 1,
+  "ad": 1.18729,
+  "fd": 1.18729,
+  "rel": 0.0
+ },
+ {
+  "chain": "commands -> pressure over 6 h, with safety layers",
+  "direction": 2,
+  "ad": 0.50251,
+  "fd": 0.50251,
+  "rel": 0.0
+ },
+ {
+  "chain": "commands -> pressure over 6 h, with safety layers",
+  "direction": 3,
+  "ad": -0.00435,
+  "fd": -0.00435,
+  "rel": 0.0
+ },
+ {
+  "chain": "commands -> pressure over 6 h, with safety layers",
+  "direction": 4,
+  "ad": 0.24806,
+  "fd": 0.24806,
+  "rel": 0.0
+ },
+ {
+  "chain": "commands -> pressure over 6 h, with safety layers",
+  "direction": 5,
+  "ad": -0.00233,
+  "fd": -0.00233,
+  "rel": 0.0
+ },
+ {
+  "chain": "covariance parameters -> predictive likelihood (Cholesky)",
+  "direction": 0,
+  "ad": -0.08287,
+  "fd": -0.08287,
+  "rel": 0.0
+ },
+ {
+  "chain": "covariance parameters -> predictive likelihood (Cholesky)",
+  "direction": 1,
+  "ad": -0.01328,
+  "fd": -0.01328,
+  "rel": 0.0
+ },
+ {
+  "chain": "covariance parameters -> predictive likelihood (Cholesky)",
+  "direction": 2,
+  "ad": 0.0567,
+  "fd": 0.0567,
+  "rel": 0.0
+ },
+ {
+  "chain": "covariance parameters -> predictive likelihood (Cholesky)",
+  "direction": 3,
+  "ad": -0.02266,
+  "fd": -0.02266,
+  "rel": 0.0
+ },
+ {
+  "chain": "covariance parameters -> predictive likelihood (Cholesky)",
+  "direction": 4,
+  "ad": 0.08992,
+  "fd": 0.08992,
+  "rel": 0.0
+ },
+ {
+  "chain": "covariance parameters -> predictive likelihood (Cholesky)",
+  "direction": 5,
+  "ad": -0.07806,
+  "fd": -0.07806,
+  "rel": 0.0
+ },
+ {
+  "chain": "24 h target pressures -> expected station-keeping reward (vehicle + drift + battery gates)",
+  "direction": 0,
+  "ad": 0.08133,
+  "fd": 0.08133,
+  "rel": 0.0
+ },
+ {
+  "chain": "24 h target pressures -> expected station-keeping reward (vehicle + drift + battery gates)",
+  "direction": 1,
+  "ad": -0.10533,
+  "fd": -0.10533,
+  "rel": 0.0
+ },
+ {
+  "chain": "24 h target pressures -> expected station-keeping reward (vehicle + drift + battery gates)",
+  "direction": 2,
+  "ad": -0.59407,
+  "fd": -0.59407,
+  "rel": 0.0
+ },
+ {
+  "chain": "24 h target pressures -> expected station-keeping reward (vehicle + drift + battery gates)",
+  "direction": 3,
+  "ad": -0.3484,
+  "fd": -0.3484,
+  "rel": 0.0
+ },
+ {
+  "chain": "24 h target pressures -> expected station-keeping reward (vehicle + drift + battery gates)",
+  "direction": 4,
+  "ad": 0.83198,
+  "fd": 0.83198,
+  "rel": 0.0
+ },
+ {
+  "chain": "24 h target pressures -> expected station-keeping reward (vehicle + drift + battery gates)",
+  "direction": 5,
+  "ad": 0.11915,
+  "fd": 0.11915,
+  "rel": 0.0
+ }
+]

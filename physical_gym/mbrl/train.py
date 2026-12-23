@@ -23,7 +23,7 @@ Adding an algorithm: a module that defines
     train(pair, cfg, key, budget) -> (policy, snaps, metrics, usage)
     make_act(pair, cfg) -> (act_fn, init_carry)
 
-and one line ``register_algo("name", "T1", "package.module", config="Config", train="train")``.
+and one line ``physical_gym.register_algo("name", "package.module")``, see docs/adding_an_algorithm.md.
 ``snaps`` is the policy pytree with a leading checkpoint axis. ``metrics`` is a dict of training
 curves. ``usage`` must hold ``real_steps``, ``num_checkpoints`` and ``checkpoint_real_steps`` and
 may hold ``twin_steps``, ``model_steps``, ``plan``, ``curves`` (extra curves), ``config`` (the
@@ -44,7 +44,7 @@ import jax
 import numpy as np
 
 from .evaluate import make_evaluator, summarize
-from .scenarios import available, make_pair
+from .scenarios import available, make_pair, smooth_costs
 
 
 class AlgoSpec(NamedTuple):
@@ -79,7 +79,11 @@ def load_algo(name: str):
     spec = _ALGOS[name]
     try:
         mod = importlib.import_module(spec.module)
-        return spec, getattr(mod, spec.config), getattr(mod, spec.train), getattr(mod, spec.make_act)
+        found = getattr(mod, spec.train), getattr(mod, spec.make_act)
+        if spec.tier == "own":
+            from ..guard import guarded
+            found = guarded(*found)
+        return spec, getattr(mod, spec.config), *found
     except (ImportError, AttributeError) as e:
         installed = []
         for n, s in _ALGOS.items():
@@ -109,12 +113,26 @@ def _tolist(x):
     return [None if not np.isfinite(v) else float(v) for v in np.asarray(x, np.float64).ravel()]
 
 
+def trained_with(cfg_d: dict, pair, metrics: dict, usage: dict) -> dict:
+    """The discount per plant step and the factor on the reward that the learner trained with, next to the two
+    numbers the pair declares. A learner's own ``gamma`` / ``discount`` / ``reward_scale`` setting wins over the
+    pair's; a learner that multiplies rewards reports the factor as ``usage["reward_scale"]`` (or as a metric, if
+    it is measured during training); one that reports nothing trained on the reward as the plant pays it."""
+    gamma = next((cfg_d[k] for k in ("gamma", "discount") if cfg_d.get(k) is not None), pair.gamma)
+    scale = usage.get("reward_scale", metrics.get("reward_scale", cfg_d.get("reward_scale")))
+    scale = 1.0 if scale is None else float(np.asarray(scale).reshape(-1)[-1])
+    return {"gamma": float(gamma), "reward_scale": scale,
+            "pair_gamma": float(pair.gamma), "pair_reward_scale": float(pair.reward_scale)}
+
+
 def run(env: str, algo: str, budget: int, seed: int, *, twin_steps: int | None = None,
         eval_episodes: int = 256, eval_seed: int = 99_999, num_checkpoints: int = 10,
         overrides: dict | None = None, env_kwargs: dict | None = None) -> dict:
     """Train one learner under a plant-step budget and score its checkpoints. Returns the metrics dict."""
     spec, Config, train_fn, make_act = load_algo(algo)
     pair = make_pair(env, **(env_kwargs or {}))
+    if algo == "shac":                     # differentiates the twin
+        pair = pair._replace(twin=smooth_costs(pair.twin, True))
     fields = {f.name for f in dataclasses.fields(Config)}
     kw = dict(overrides or {})
     for name, value in (("num_checkpoints", num_checkpoints), ("twin_steps", twin_steps), ("seed", seed)):
@@ -133,6 +151,8 @@ def run(env: str, algo: str, budget: int, seed: int, *, twin_steps: int | None =
     for k in ("nonfinite_updates", "nonfinite_model_updates"):      # skipped updates are never silent
         if k in usage:
             ledger[k] = usage[k]
+    if "model_check" in usage:                                      # held-out errors of the learned correction, and whether the gate let it through ("use")
+        ledger["model_check"] = usage["model_check"]
     if ledger["real_steps"] > budget:
         raise RuntimeError(f"learner took {ledger['real_steps']} plant steps, budget {budget}")
 
@@ -155,7 +175,7 @@ def run(env: str, algo: str, budget: int, seed: int, *, twin_steps: int | None =
     total_sim = ledger["real_steps"] + ledger["twin_steps"] + ledger["model_steps"]
     return {
         "config": {**cfg_d, "env_name": env, "algo": algo, "tier": spec.tier, "seed": int(seed),
-                   "budget": int(budget), "gamma": pair.gamma, "reward_scale": pair.reward_scale,
+                   "budget": int(budget), **trained_with(cfg_d, pair, metrics, usage),
                    "eval_seed": int(eval_seed), "episode_steps": int(pair.episode_steps),
                    "obs_level": pair.plant.obs_level, "mismatch": pair.mismatch,
                    "device_platform": dev.platform, "device_kind": getattr(dev, "device_kind", str(dev)),
@@ -184,7 +204,10 @@ def main(argv=None) -> dict:
     ap.add_argument("--env-kwargs", default="{}", help="JSON dict passed to the pair factory")
     ap.add_argument("--matmul-precision", default="highest", choices=("highest", "default"))
     ap.add_argument("--out-dir", default=None)
+    ap.add_argument("--import", dest="modules", action="append", default=[], help="module that registers your own environment or method")
     a = ap.parse_args(argv)
+    from ..envs import import_modules
+    import_modules(a.modules)
     if a.matmul_precision == "highest":
         jax.config.update("jax_default_matmul_precision", "highest")
     ov = {k: (tuple(v) if isinstance(v, list) else v) for k, v in json.loads(a.override).items()}
@@ -200,4 +223,5 @@ def main(argv=None) -> dict:
 
 
 if __name__ == "__main__":
-    main()
+    from physical_gym.mbrl.train import main as command
+    command()

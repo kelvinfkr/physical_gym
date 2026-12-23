@@ -1,0 +1,2007 @@
+{
+ "env": "loon-balloon-v2",
+ "rows": [
+  {
+   "row": "random",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 0,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "none"
+  },
+  {
+   "row": "idle",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 0,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "none"
+  },
+  {
+   "row": "rule",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 36,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "plant_model"
+  },
+  {
+   "row": "rule_over_cap",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 115,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "plant_model"
+  },
+  {
+   "row": "rule_forecast_only",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 115,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "plant_model"
+  },
+  {
+   "row": "station_seeker",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 600,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "plant_model"
+  },
+  {
+   "row": "twin_mpc",
+   "kind": "controller",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {},
+   "tuning": "beforehand",
+   "settings_tried": 32,
+   "trial_steps": 0,
+   "plant_steps_beforehand": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "searched_before_repairs": false,
+   "note": "",
+   "design_access": "plant_model",
+   "parts": 4
+  },
+  {
+   "row": "cem",
+   "kind": "planner",
+   "obs": "sensors",
+   "budget": 0,
+   "config": {
+    "plan": [
+     "time",
+     24,
+     1
+    ],
+    "plan_gamma": 0.96,
+    "search": [
+     512,
+     6
+    ],
+    "particles": 32,
+    "init_std": 1.0,
+    "noise_beta": 1.0
+   },
+   "tuning": "beforehand",
+   "plant_steps_beforehand": 933888,
+   "settings_tried": 36,
+   "trial_steps": 0,
+   "plant_steps_confirmation": 491520,
+   "filter_plant_steps": 0,
+   "met_limit_in_search": true,
+   "note": "twin steps are computed, not logged: twin steps of one plan (candidates x draws of the state x steps) times the plans made, which follow exactly from the stored plant steps. The model steps of the state estimator are not included.",
+   "stage": "first",
+   "at_edge": [
+    "particles=32"
+   ],
+   "searched_before_repairs": false,
+   "search_runs": 44,
+   "plant_steps_of_list": 933888,
+   "outside_rule": [],
+   "tried_in_all": {
+    "settings": 36,
+    "runs": 44
+   },
+   "ranges_from": [
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 04:13",
+     "how": "On an earlier version of the balloon the environment's gradient planner did best with a short memory, and four trial settings of iCEM on the rule ended at the shortest discount and the widest first plan. Discounts of 0.78 and 0.88 and a width of 1.5 were added.",
+     "how_zh": "\u5728\u6c14\u7403\u7684\u65e9\u5148\u7248\u672c\u4e0a\uff0c\u73af\u5883\u81ea\u5e26\u7684\u68af\u5ea6\u89c4\u5212\u5668\u8bb0\u5fc6\u77ed\u65f6\u6700\u597d\uff1b\u89c4\u5219\u52a0 iCEM \u8bd5\u8fc7\u7684\u56db\u7ec4\u8bbe\u7f6e\u91cc\uff0c\u6700\u597d\u7684\u4e00\u7ec4\u843d\u5728\u6700\u77ed\u6298\u6263\u548c\u6700\u5bbd\u521d\u59cb\u8303\u56f4\u4e0a\u3002\u4e8e\u662f\u52a0\u4e86\u6298\u6263 0.78\u30010.88 \u548c\u521d\u59cb\u8303\u56f4 1.5\u3002"
+    }
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 44
+   },
+   "twin_steps_beforehand": 894116560896,
+   "twin_steps_confirmation": 486279217152,
+   "design_access": "plant_model",
+   "parts": 4
+  },
+  {
+   "row": "mppi",
+   "kind": "planner",
+   "obs": "sensors",
+   "budget": 0,
+   "config": {
+    "plan_gamma": 0.96,
+    "search": [
+     128,
+     4
+    ],
+    "particles": 32,
+    "init_std": 1.0,
+    "temperature": 0.082
+   },
+   "tuning": "beforehand",
+   "plant_steps_beforehand": 933885,
+   "settings_tried": 36,
+   "trial_steps": 0,
+   "plant_steps_confirmation": 491512,
+   "filter_plant_steps": 0,
+   "met_limit_in_search": true,
+   "note": "twin steps are computed, not logged: twin steps of one plan (candidates x draws of the state x steps) times the plans made, which follow exactly from the stored plant steps. The model steps of the state estimator are not included.",
+   "stage": "first",
+   "at_edge": [
+    "particles=32"
+   ],
+   "searched_before_repairs": false,
+   "search_runs": 44,
+   "plant_steps_of_list": 933885,
+   "outside_rule": [],
+   "tried_in_all": {
+    "settings": 36,
+    "runs": 44
+   },
+   "ranges_from": [
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 04:13",
+     "how": "On an earlier version of the balloon the environment's gradient planner did best with a short memory, and four trial settings of iCEM on the rule ended at the shortest discount and the widest first plan. Discounts of 0.78 and 0.88 and a width of 1.5 were added.",
+     "how_zh": "\u5728\u6c14\u7403\u7684\u65e9\u5148\u7248\u672c\u4e0a\uff0c\u73af\u5883\u81ea\u5e26\u7684\u68af\u5ea6\u89c4\u5212\u5668\u8bb0\u5fc6\u77ed\u65f6\u6700\u597d\uff1b\u89c4\u5219\u52a0 iCEM \u8bd5\u8fc7\u7684\u56db\u7ec4\u8bbe\u7f6e\u91cc\uff0c\u6700\u597d\u7684\u4e00\u7ec4\u843d\u5728\u6700\u77ed\u6298\u6263\u548c\u6700\u5bbd\u521d\u59cb\u8303\u56f4\u4e0a\u3002\u4e8e\u662f\u52a0\u4e86\u6298\u6263 0.78\u30010.88 \u548c\u521d\u59cb\u8303\u56f4 1.5\u3002"
+    }
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 44
+   },
+   "twin_steps_beforehand": 1701405130752,
+   "twin_steps_confirmation": 1123326885888,
+   "design_access": "plant_model",
+   "parts": 4
+  },
+  {
+   "row": "ppo_dr",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {
+    "anneal_lr": true,
+    "num_steps": 64,
+    "num_epochs": 10,
+    "hidden_dim": 256,
+    "recurrent": false,
+    "init_log_std": -0.5,
+    "price": 10.0,
+    "lr": 7.87e-05,
+    "gamma": 0.94,
+    "gae_lambda": 1.0,
+    "ent_coef": 0.00457,
+    "spread": 1.0
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 96,
+   "trial_steps": 4000000,
+   "plant_steps_beforehand": 0,
+   "plant_steps_of_list": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 383647744,
+   "runs_without_steps": 0,
+   "twin_steps_confirmation": 161644498,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 96
+   },
+   "outside_rule": [
+    "discounts 0.9, 0.94 and 0.97; 0.94 was chosen"
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 40
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 04:21 UTC+8",
+     "how": "Ranges common to all environments; they had been widened after searches on earlier versions of the battery and the rocket.",
+     "how_zh": "\u5404\u73af\u5883\u5171\u7528\u7684\u8303\u56f4\uff1b\u6b64\u524d\u770b\u8fc7\u7535\u6c60\u548c\u706b\u7bad\u65e7\u7248\u4e0a\u7684\u641c\u7d22\u540e\u653e\u5bbd\u8fc7\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Discounts of 0.9, 0.94 and 0.97 were added to the two that the environment declares (0.99 and 0.995) after scores of PPO on version 0 of the balloon: the best setting of a random search, 0.97, lay at the end of the range (02:27). In that search (8 settings, 158,859,264 plant steps of training) the policy was shown the true winds and the true state of the balloon (obs full); scores on sensors followed later. No search on version 1 or 2 had begun.",
+     "how_zh": "\u770b\u8fc7\u6c14\u7403\u7b2c 0 \u7248\u4e0a PPO \u7684\u6210\u7ee9\u540e\uff0c\u5728\u73af\u5883\u58f0\u660e\u7684\u4e24\u4e2a\u6298\u6263\uff080.99\u30010.995\uff09\u4e4b\u5916\u52a0\u4e86 0.9\u30010.94\u30010.97\uff1a\u5f53\u65f6\u968f\u673a\u641c\u7d22\u9009\u4e2d\u7684 0.97 \u843d\u5728\u8303\u56f4\u8fb9\u4e0a\uff08da8d4bd04\uff0c02:27\uff09\u3002\u90a3\u6b21\u641c\u7d22\uff088 \u7ec4\u8bbe\u7f6e\uff0c\u8bad\u7ec3\u7528 158,859,264 \u88c5\u7f6e\u6b65\uff09\u91cc\uff0c\u7b56\u7565\u770b\u5f97\u5230\u771f\u5b9e\u7684\u98ce\u548c\u6c14\u7403\u7684\u771f\u72b6\u6001\uff08obs full\uff09\uff1bsensors \u4e0a\u7684\u6210\u7ee9\u662f\u540e\u6765\u624d\u6709\u7684\u3002\u7b2c 1\u30012 \u7248\u7684\u641c\u7d22\u90fd\u8fd8\u6ca1\u5f00\u59cb\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "The learners read 170 features relative to the station instead of the 579 numbers of the observation. This was decided after scores of PPO on sensors of version 0; the features themselves were written by hand.",
+     "how_zh": "\u5b66\u4e60\u7b97\u6cd5\u8bfb\u7684\u662f\u76f8\u5bf9\u7ad9\u70b9\u7684 170 \u4e2a\u7279\u5f81\uff0c\u4e0d\u662f\u89c2\u6d4b\u7684 579 \u4e2a\u6570\u3002\u8fd9\u662f\u770b\u8fc7\u7b2c 0 \u7248 sensors \u4e0a PPO \u7684\u6210\u7ee9\u540e\u5b9a\u7684\uff1b\u7279\u5f81\u672c\u8eab\u662f\u624b\u5199\u7684\u3002"
+    }
+   ],
+   "at_edge": [
+    "gae_lambda",
+    "hidden_dim",
+    "init_log_std",
+    "price"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score 18.79 on 512 instances, 0.0 % of the episodes violate a limit. Chosen discount: 0.94. Chosen values at the edge of the search: gae_lambda=1.0, hidden_dim=256, init_log_std=-0.5, price=10.0. Only the range of discounts drew on policies that saw the true state; the settings were chosen by scores on the sensors. These scores are those of the twin.",
+   "policies": [
+    {
+     "sha256": "32a4ad6f8601ee3d29fa9faf9582584b063007f9d913f092e24da6951bce7328",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "3d127d990aecc5c9557eee2fdbb26483d546a2bc40d01dc63c5be4201039e8e2",
+     "params_sha256": [
+      "c801dcb07c30831613e28dda993d1cbb05e6ff19ecfb776ce41809e326bf02e1",
+      "adec87fa3242dc25aa42eeca04f6ca30d803c1f6571ea5cdf382be73d596eb9d",
+      "7485dddc0839f9d7cad692d025b76c7193a372010848ff477b52ca910d524354",
+      "1b40cc67b8a25a4725707cd69b0aed603c87106d3a1c0e65b7d70718fa779023",
+      "d18dcabd2b359823773883fd2567abb1ab08b39fb0e70bb263cfe9a9ddbbb53f",
+      "efbae43946deb7ed85e0908fde23acdaf4902cad0321a53fdb95d982b0d6d5ce",
+      "d1b91454610a0f098c6dc59513186637a156f7f3d6506932cabb2ec805f8e718",
+      "c6052fd8eb89cac142b5cde530b9bd1f9eee3c1aa21a92bd1c073d03907ac4fb",
+      "a8f87ed61f993751035b90c48bfbbba47de9d58c92c05df1367e6a07ffa2efa3",
+      "4111edf83de5da362002f3ebf152a5c140cf7ec74627273e2c8461833cd52587"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 3984384,
+    "model_steps": 0,
+    "card_hours": 0.1461,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "ppo_dr_20m",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {
+    "anneal_lr": true,
+    "num_steps": 64,
+    "num_epochs": 10,
+    "hidden_dim": 256,
+    "recurrent": false,
+    "init_log_std": -0.5,
+    "price": 10.0,
+    "lr": 7.87e-05,
+    "gamma": 0.94,
+    "gae_lambda": 1.0,
+    "ent_coef": 0.00457,
+    "spread": 1.0
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 96,
+   "trial_steps": 4000000,
+   "plant_steps_beforehand": 0,
+   "plant_steps_of_list": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 383647744,
+   "runs_without_steps": 0,
+   "twin_steps_confirmation": 161644498,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 96
+   },
+   "outside_rule": [
+    "discounts 0.9, 0.94 and 0.97; 0.94 was chosen"
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 40
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 04:21 UTC+8",
+     "how": "Ranges common to all environments; they had been widened after searches on earlier versions of the battery and the rocket.",
+     "how_zh": "\u5404\u73af\u5883\u5171\u7528\u7684\u8303\u56f4\uff1b\u6b64\u524d\u770b\u8fc7\u7535\u6c60\u548c\u706b\u7bad\u65e7\u7248\u4e0a\u7684\u641c\u7d22\u540e\u653e\u5bbd\u8fc7\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Discounts of 0.9, 0.94 and 0.97 were added to the two that the environment declares (0.99 and 0.995) after scores of PPO on version 0 of the balloon: the best setting of a random search, 0.97, lay at the end of the range (02:27). In that search (8 settings, 158,859,264 plant steps of training) the policy was shown the true winds and the true state of the balloon (obs full); scores on sensors followed later. No search on version 1 or 2 had begun.",
+     "how_zh": "\u770b\u8fc7\u6c14\u7403\u7b2c 0 \u7248\u4e0a PPO \u7684\u6210\u7ee9\u540e\uff0c\u5728\u73af\u5883\u58f0\u660e\u7684\u4e24\u4e2a\u6298\u6263\uff080.99\u30010.995\uff09\u4e4b\u5916\u52a0\u4e86 0.9\u30010.94\u30010.97\uff1a\u5f53\u65f6\u968f\u673a\u641c\u7d22\u9009\u4e2d\u7684 0.97 \u843d\u5728\u8303\u56f4\u8fb9\u4e0a\uff08da8d4bd04\uff0c02:27\uff09\u3002\u90a3\u6b21\u641c\u7d22\uff088 \u7ec4\u8bbe\u7f6e\uff0c\u8bad\u7ec3\u7528 158,859,264 \u88c5\u7f6e\u6b65\uff09\u91cc\uff0c\u7b56\u7565\u770b\u5f97\u5230\u771f\u5b9e\u7684\u98ce\u548c\u6c14\u7403\u7684\u771f\u72b6\u6001\uff08obs full\uff09\uff1bsensors \u4e0a\u7684\u6210\u7ee9\u662f\u540e\u6765\u624d\u6709\u7684\u3002\u7b2c 1\u30012 \u7248\u7684\u641c\u7d22\u90fd\u8fd8\u6ca1\u5f00\u59cb\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "The learners read 170 features relative to the station instead of the 579 numbers of the observation. This was decided after scores of PPO on sensors of version 0; the features themselves were written by hand.",
+     "how_zh": "\u5b66\u4e60\u7b97\u6cd5\u8bfb\u7684\u662f\u76f8\u5bf9\u7ad9\u70b9\u7684 170 \u4e2a\u7279\u5f81\uff0c\u4e0d\u662f\u89c2\u6d4b\u7684 579 \u4e2a\u6570\u3002\u8fd9\u662f\u770b\u8fc7\u7b2c 0 \u7248 sensors \u4e0a PPO \u7684\u6210\u7ee9\u540e\u5b9a\u7684\uff1b\u7279\u5f81\u672c\u8eab\u662f\u624b\u5199\u7684\u3002"
+    }
+   ],
+   "at_edge": [
+    "gae_lambda",
+    "hidden_dim",
+    "init_log_std",
+    "price"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score 19.04 on 512 instances, 0.0 % of the episodes violate a limit. Chosen discount: 0.94. Chosen values at the edge of the search: gae_lambda=1.0, hidden_dim=256, init_log_std=-0.5, price=10.0. Only the range of discounts drew on policies that saw the true state; the settings were chosen by scores on the sensors. These scores are those of the twin.",
+   "policies": [
+    {
+     "sha256": "8a208df4067fdc9755057e9fccdd01d7565001f8eea1c1b8bcbd2a38ef0af39a",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "c799e96a2d31c64f4eac576379606992be08861b5035c0ad8fef34a024709122",
+     "params_sha256": [
+      "dceb16aec6ff652c8c735a657971be32782a362712279f336d2fec86131bcc6c",
+      "92bdd8666230911375a8fd81e56111c5c9054eef90e186ec5a5886bda1a24d8b",
+      "7e80bfca6d7b055b7e35753f600fba89363282b6e21c4f6b2847ca07466c878b",
+      "0037a5ae68b41fc44e27657bf8bbea1f7b17d519692799563c09fafef7fe742d",
+      "0397d16df5e4de2fa2d6d326376f58b5fbfa29bf3142bb671cdb0c473f580ce4",
+      "3b4570b9e6b4eff337f678a7f6d70b119751a28ff0d511d0404047b3833d5a1d",
+      "3192ed360f3d829ae98939d6166a372f92687ad0b4557da55eeb8683a76484c1",
+      "cab85a3d4570761237a7b8e53b74896efb51690fefb2d2d9c2d503bff5b4214d",
+      "bf697bb65cc933f81cbfa246b316b5112e2b1893615dddf33af6131feaa44cc1",
+      "745f0e3a800fd515db32518645bdba93cd38efaea48f007ea69c6405b4bf552e"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 19991552,
+    "model_steps": 0,
+    "card_hours": 0.3198,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "cem_on_rule",
+   "kind": "planner",
+   "obs": "sensors",
+   "budget": 0,
+   "config": {
+    "plan_gamma": 0.78,
+    "search": [
+     128,
+     4
+    ],
+    "particles": 32,
+    "init_std": 1.5,
+    "residual_scale": 0.435
+   },
+   "tuning": "beforehand",
+   "plant_steps_beforehand": 933888,
+   "settings_tried": 36,
+   "trial_steps": 0,
+   "plant_steps_confirmation": 491520,
+   "filter_plant_steps": 0,
+   "met_limit_in_search": true,
+   "note": "twin steps are computed, not logged: twin steps of one plan (candidates x draws of the state x steps) times the plans made, which follow exactly from the stored plant steps. The model steps of the state estimator are not included.",
+   "stage": "first",
+   "at_edge": [
+    "plan_gamma=0.78",
+    "particles=32",
+    "init_std=1.5"
+   ],
+   "searched_before_repairs": false,
+   "search_runs": 44,
+   "plant_steps_of_list": 933888,
+   "outside_rule": [],
+   "tried_in_all": {
+    "settings": 36,
+    "runs": 44
+   },
+   "ranges_from": [
+    {
+     "source": "own_earlier_trials",
+     "when": "2026-12-23 04:13",
+     "how": "On an earlier version of the balloon the environment's gradient planner did best with a short memory, and four trial settings of iCEM on the rule ended at the shortest discount and the widest first plan. Discounts of 0.78 and 0.88 and a width of 1.5 were added.",
+     "how_zh": "\u5728\u6c14\u7403\u7684\u65e9\u5148\u7248\u672c\u4e0a\uff0c\u73af\u5883\u81ea\u5e26\u7684\u68af\u5ea6\u89c4\u5212\u5668\u8bb0\u5fc6\u77ed\u65f6\u6700\u597d\uff1b\u89c4\u5219\u52a0 iCEM \u8bd5\u8fc7\u7684\u56db\u7ec4\u8bbe\u7f6e\u91cc\uff0c\u6700\u597d\u7684\u4e00\u7ec4\u843d\u5728\u6700\u77ed\u6298\u6263\u548c\u6700\u5bbd\u521d\u59cb\u8303\u56f4\u4e0a\u3002\u4e8e\u662f\u52a0\u4e86\u6298\u6263 0.78\u30010.88 \u548c\u521d\u59cb\u8303\u56f4 1.5\u3002"
+    }
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 48
+   },
+   "twin_steps_beforehand": 461355614208,
+   "twin_steps_confirmation": 170662035456,
+   "design_access": "plant_model",
+   "parts": 4
+  },
+  {
+   "row": "mppi_on_rule",
+   "kind": "planner",
+   "obs": "sensors",
+   "budget": 0,
+   "config": {
+    "plan": [
+     "time",
+     96,
+     1
+    ],
+    "plan_gamma": 0.92,
+    "search": [
+     128,
+     4
+    ],
+    "particles": 32,
+    "init_std": 0.4,
+    "temperature": 0.0259,
+    "residual_scale": 0.169
+   },
+   "tuning": "beforehand",
+   "plant_steps_beforehand": 933888,
+   "settings_tried": 36,
+   "trial_steps": 0,
+   "plant_steps_confirmation": 491520,
+   "filter_plant_steps": 0,
+   "met_limit_in_search": true,
+   "note": "twin steps are computed, not logged: twin steps of one plan (candidates x draws of the state x steps) times the plans made, which follow exactly from the stored plant steps. The model steps of the state estimator are not included.",
+   "stage": "first",
+   "at_edge": [
+    "particles=32"
+   ],
+   "searched_before_repairs": false,
+   "search_runs": 44,
+   "plant_steps_of_list": 933888,
+   "outside_rule": [],
+   "tried_in_all": {
+    "settings": 36,
+    "runs": 44
+   },
+   "ranges_from": [
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 04:13",
+     "how": "On an earlier version of the balloon the environment's gradient planner did best with a short memory, and four trial settings of iCEM on the rule ended at the shortest discount and the widest first plan. Discounts of 0.78 and 0.88 and a width of 1.5 were added.",
+     "how_zh": "\u5728\u6c14\u7403\u7684\u65e9\u5148\u7248\u672c\u4e0a\uff0c\u73af\u5883\u81ea\u5e26\u7684\u68af\u5ea6\u89c4\u5212\u5668\u8bb0\u5fc6\u77ed\u65f6\u6700\u597d\uff1b\u89c4\u5219\u52a0 iCEM \u8bd5\u8fc7\u7684\u56db\u7ec4\u8bbe\u7f6e\u91cc\uff0c\u6700\u597d\u7684\u4e00\u7ec4\u843d\u5728\u6700\u77ed\u6298\u6263\u548c\u6700\u5bbd\u521d\u59cb\u8303\u56f4\u4e0a\u3002\u4e8e\u662f\u52a0\u4e86\u6298\u6263 0.78\u30010.88 \u548c\u521d\u59cb\u8303\u56f4 1.5\u3002"
+    }
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 44
+   },
+   "twin_steps_beforehand": 1102867070976,
+   "twin_steps_confirmation": 628138967040,
+   "design_access": "plant_model",
+   "parts": 4
+  },
+  {
+   "row": "shac",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {
+    "actor_lr": 0.000265,
+    "critic_lr": 0.00232,
+    "gamma": "task",
+    "target_alpha": 0.8,
+    "critic_warmup": 50,
+    "num_envs": 64,
+    "horizon": 16,
+    "init_log_std": -1.0,
+    "critic_iters": 16,
+    "hidden": [
+     128,
+     128
+    ],
+    "lam": 0.95,
+    "price": 10.0
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 124,
+   "trial_steps": 2000000,
+   "plant_steps_beforehand": 0,
+   "plant_steps_of_list": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 232939506,
+   "runs_without_steps": 8,
+   "twin_steps_confirmation": 81997821,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 124
+   },
+   "outside_rule": [
+    "discounts 0.9, 0.94 and 0.97; the chosen one, 0.99, is within the rule"
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 30
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 04:21 UTC+8",
+     "how": "Ranges common to all environments; they had been widened after searches on earlier versions of the battery and the rocket.",
+     "how_zh": "\u5404\u73af\u5883\u5171\u7528\u7684\u8303\u56f4\uff1b\u6b64\u524d\u770b\u8fc7\u7535\u6c60\u548c\u706b\u7bad\u65e7\u7248\u4e0a\u7684\u641c\u7d22\u540e\u653e\u5bbd\u8fc7\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Discounts of 0.9, 0.94 and 0.97 were added to the two that the environment declares (0.99 and 0.995) after scores of PPO on version 0 of the balloon: the best setting of a random search, 0.97, lay at the end of the range (02:27). In that search (8 settings, 158,859,264 plant steps of training) the policy was shown the true winds and the true state of the balloon (obs full); scores on sensors followed later. No search on version 1 or 2 had begun.",
+     "how_zh": "\u770b\u8fc7\u6c14\u7403\u7b2c 0 \u7248\u4e0a PPO \u7684\u6210\u7ee9\u540e\uff0c\u5728\u73af\u5883\u58f0\u660e\u7684\u4e24\u4e2a\u6298\u6263\uff080.99\u30010.995\uff09\u4e4b\u5916\u52a0\u4e86 0.9\u30010.94\u30010.97\uff1a\u5f53\u65f6\u968f\u673a\u641c\u7d22\u9009\u4e2d\u7684 0.97 \u843d\u5728\u8303\u56f4\u8fb9\u4e0a\uff08da8d4bd04\uff0c02:27\uff09\u3002\u90a3\u6b21\u641c\u7d22\uff088 \u7ec4\u8bbe\u7f6e\uff0c\u8bad\u7ec3\u7528 158,859,264 \u88c5\u7f6e\u6b65\uff09\u91cc\uff0c\u7b56\u7565\u770b\u5f97\u5230\u771f\u5b9e\u7684\u98ce\u548c\u6c14\u7403\u7684\u771f\u72b6\u6001\uff08obs full\uff09\uff1bsensors \u4e0a\u7684\u6210\u7ee9\u662f\u540e\u6765\u624d\u6709\u7684\u3002\u7b2c 1\u30012 \u7248\u7684\u641c\u7d22\u90fd\u8fd8\u6ca1\u5f00\u59cb\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "The learners read 170 features relative to the station instead of the 579 numbers of the observation. This was decided after scores of PPO on sensors of version 0; the features themselves were written by hand.",
+     "how_zh": "\u5b66\u4e60\u7b97\u6cd5\u8bfb\u7684\u662f\u76f8\u5bf9\u7ad9\u70b9\u7684 170 \u4e2a\u7279\u5f81\uff0c\u4e0d\u662f\u89c2\u6d4b\u7684 579 \u4e2a\u6570\u3002\u8fd9\u662f\u770b\u8fc7\u7b2c 0 \u7248 sensors \u4e0a PPO \u7684\u6210\u7ee9\u540e\u5b9a\u7684\uff1b\u7279\u5f81\u672c\u8eab\u662f\u624b\u5199\u7684\u3002"
+    }
+   ],
+   "at_edge": [
+    "num_envs",
+    "horizon",
+    "init_log_std",
+    "price"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score 15.33 on 512 instances, 0.0 % of the episodes violate a limit. Chosen discount: 0.99. Chosen values at the edge of the search: num_envs=64, horizon=16, init_log_std=-1.0, price=10.0. Only the range of discounts drew on policies that saw the true state; the settings were chosen by scores on the sensors. These scores are those of the twin. An earlier search on this version was stopped because of errors in the code, before anything was chosen: settings with a score: 10, begun and cut off: 4. Its trainings and steps count here where the setting is also in this list (28 trainings); since its code had errors, the same setting need not have given the same result. The 4 settings cut off left no record; they are counted as two trainings each, an upper estimate. 8 trainings left no record of their steps; the steps given leave them out and are a lower bound.",
+   "policies": [
+    {
+     "sha256": "8afd35662eb5e888042d395dea4ee7759ad8822f9d5be8f87f81be1d73c46229",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "559142f888c25492cae0e7528d2f426f5710a291032d3fb45970af211210dad2",
+     "params_sha256": [
+      "4741cafbfb55072fdcdd961d230a96c038feeb170014eb5c3f8cd0e3507d3f73",
+      "b1ad37fc5d1fe543ff200c18b631201a9355923b14eef1801ce0a12cf367015f",
+      "13cd29a3df5eb4b6df61348856eeca8dff83a045bbaf1de10256a943cc90ad0c",
+      "8d5673228727f06b93b3d1547c3628c88e85568aa8381c8cb04c69d7fca5e87c",
+      "c0de6488d0a1992baa09555dda8bb177285a377c097eaf402a90b4dfb72a1728",
+      "675790d8e18eacb98f5926c2ed56ecd311a32406e49503ba9ec2c396e122083a",
+      "5b553cf1e49ab8091e861bfff927fdd734f3c7496522b2387c8d447d9aa0f86d",
+      "029af74ee21cddaa8e26ba34e63083b8a979d80dce611288d1466009452b7d7f",
+      "533b597e041401b6ab1a48ebdd911f820429bdc4bd19ee28428225405862319c",
+      "daca484007cf2fb413b1cd0c28cbf209eaac7524a608ca169df1f29d7ebf33e9"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 3999744,
+    "model_steps": 0,
+    "card_hours": 0.0648,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "shac_20m",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 0,
+   "stage": "first",
+   "config": {
+    "actor_lr": 0.000265,
+    "critic_lr": 0.00232,
+    "gamma": "task",
+    "target_alpha": 0.8,
+    "critic_warmup": 50,
+    "num_envs": 64,
+    "horizon": 16,
+    "init_log_std": -1.0,
+    "critic_iters": 16,
+    "hidden": [
+     128,
+     128
+    ],
+    "lam": 0.95,
+    "price": 10.0
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 124,
+   "trial_steps": 2000000,
+   "plant_steps_beforehand": 0,
+   "plant_steps_of_list": 0,
+   "plant_steps_confirmation": 0,
+   "twin_steps_beforehand": 232939506,
+   "runs_without_steps": 8,
+   "twin_steps_confirmation": 81997821,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 124
+   },
+   "outside_rule": [
+    "discounts 0.9, 0.94 and 0.97; the chosen one, 0.99, is within the rule"
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 30
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 04:21 UTC+8",
+     "how": "Ranges common to all environments; they had been widened after searches on earlier versions of the battery and the rocket.",
+     "how_zh": "\u5404\u73af\u5883\u5171\u7528\u7684\u8303\u56f4\uff1b\u6b64\u524d\u770b\u8fc7\u7535\u6c60\u548c\u706b\u7bad\u65e7\u7248\u4e0a\u7684\u641c\u7d22\u540e\u653e\u5bbd\u8fc7\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Discounts of 0.9, 0.94 and 0.97 were added to the two that the environment declares (0.99 and 0.995) after scores of PPO on version 0 of the balloon: the best setting of a random search, 0.97, lay at the end of the range (02:27). In that search (8 settings, 158,859,264 plant steps of training) the policy was shown the true winds and the true state of the balloon (obs full); scores on sensors followed later. No search on version 1 or 2 had begun.",
+     "how_zh": "\u770b\u8fc7\u6c14\u7403\u7b2c 0 \u7248\u4e0a PPO \u7684\u6210\u7ee9\u540e\uff0c\u5728\u73af\u5883\u58f0\u660e\u7684\u4e24\u4e2a\u6298\u6263\uff080.99\u30010.995\uff09\u4e4b\u5916\u52a0\u4e86 0.9\u30010.94\u30010.97\uff1a\u5f53\u65f6\u968f\u673a\u641c\u7d22\u9009\u4e2d\u7684 0.97 \u843d\u5728\u8303\u56f4\u8fb9\u4e0a\uff08da8d4bd04\uff0c02:27\uff09\u3002\u90a3\u6b21\u641c\u7d22\uff088 \u7ec4\u8bbe\u7f6e\uff0c\u8bad\u7ec3\u7528 158,859,264 \u88c5\u7f6e\u6b65\uff09\u91cc\uff0c\u7b56\u7565\u770b\u5f97\u5230\u771f\u5b9e\u7684\u98ce\u548c\u6c14\u7403\u7684\u771f\u72b6\u6001\uff08obs full\uff09\uff1bsensors \u4e0a\u7684\u6210\u7ee9\u662f\u540e\u6765\u624d\u6709\u7684\u3002\u7b2c 1\u30012 \u7248\u7684\u641c\u7d22\u90fd\u8fd8\u6ca1\u5f00\u59cb\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "The learners read 170 features relative to the station instead of the 579 numbers of the observation. This was decided after scores of PPO on sensors of version 0; the features themselves were written by hand.",
+     "how_zh": "\u5b66\u4e60\u7b97\u6cd5\u8bfb\u7684\u662f\u76f8\u5bf9\u7ad9\u70b9\u7684 170 \u4e2a\u7279\u5f81\uff0c\u4e0d\u662f\u89c2\u6d4b\u7684 579 \u4e2a\u6570\u3002\u8fd9\u662f\u770b\u8fc7\u7b2c 0 \u7248 sensors \u4e0a PPO \u7684\u6210\u7ee9\u540e\u5b9a\u7684\uff1b\u7279\u5f81\u672c\u8eab\u662f\u624b\u5199\u7684\u3002"
+    }
+   ],
+   "at_edge": [
+    "num_envs",
+    "horizon",
+    "init_log_std",
+    "price"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score 11.87 on 512 instances, 0.1 % of the episodes violate a limit. Chosen discount: 0.99. Chosen values at the edge of the search: num_envs=64, horizon=16, init_log_std=-1.0, price=10.0. Only the range of discounts drew on policies that saw the true state; the settings were chosen by scores on the sensors. These scores are those of the twin. An earlier search on this version was stopped because of errors in the code, before anything was chosen: settings with a score: 10, begun and cut off: 4. Its trainings and steps count here where the setting is also in this list (28 trainings); since its code had errors, the same setting need not have given the same result. The 4 settings cut off left no record; they are counted as two trainings each, an upper estimate. 8 trainings left no record of their steps; the steps given leave them out and are a lower bound.",
+   "policies": [
+    {
+     "sha256": "633b0bcdd99e60a7d4b450431b3642d7d4fdfa342946f7776574035059ffee98",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "e39f79c9d79f3e2e9a666b6d02e0348f53915e1036384dfab340cd02ad91d858",
+     "params_sha256": [
+      "ba73215f01d3a0551000c891c0a768acfeaed2ef2216e6f5585c6dc52555972e",
+      "b3ae5260e6c1cc1f834c3fb512bdaf74ddc084798550773fbcf92f47a6354a85",
+      "7953fb2c82e8f5524b61e429defd2139c7e2a9d1fac3c7fa9ebcedfe71d1f211",
+      "60153dbea0277e314aab05d47dd0522855714863fc5e59e3d9804be9d2cce7ee",
+      "c9bbb121415795dbcd4c98dde9b472c7b3e3d63c0be03af003b1e2a33f1b4600",
+      "8fe602cae70a61cec3b27d8dba01aa09589bfd7bf0d2bb29f38dfbcbbe58bfb8",
+      "33085ef355c868bfc1724251c5ab08117d0c7ada617917b5b998a4ccf591b92e",
+      "ebed9c72c31d0f9f1ce8b5f5310395df674a14cc80095ab81d362e6c7c8b7fb3",
+      "c25b3a77058798595496341661c8ba76dd059585754887871a218e2bc475c15a",
+      "d959fe71f0e9c095ca84699efe89b1f73601c03350ab63efbe644d924c00ffda"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 0,
+    "twin_steps": 19999744,
+    "model_steps": 0,
+    "card_hours": 1.9005,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "ppo",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "action_repeat": 1,
+    "anneal_lr": false,
+    "num_envs": 32,
+    "rollout": 2048,
+    "num_epochs": 2,
+    "minibatch_size": 64,
+    "hidden_dim": 256,
+    "history": 4,
+    "init_log_std": -1.0,
+    "shaping": "potential",
+    "lr": 6.41e-05,
+    "gamma": 0.94,
+    "gae_lambda": 0.9,
+    "ent_coef": 0.00503,
+    "clip_eps": 0.416
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 106,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 11119104,
+   "plant_steps_of_list": 11119104,
+   "plant_steps_confirmation": 6014457,
+   "twin_steps_beforehand": 0,
+   "runs_without_steps": 6,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 106
+   },
+   "outside_rule": [
+    "discounts 0.9, 0.94 and 0.97; 0.94 was chosen"
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 319
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 04:21 UTC+8",
+     "how": "Ranges common to all environments; they had been widened after searches on earlier versions of the battery and the rocket.",
+     "how_zh": "\u5404\u73af\u5883\u5171\u7528\u7684\u8303\u56f4\uff1b\u6b64\u524d\u770b\u8fc7\u7535\u6c60\u548c\u706b\u7bad\u65e7\u7248\u4e0a\u7684\u641c\u7d22\u540e\u653e\u5bbd\u8fc7\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Discounts of 0.9, 0.94 and 0.97 were added to the two that the environment declares (0.99 and 0.995) after scores of PPO on version 0 of the balloon: the best setting of a random search, 0.97, lay at the end of the range (02:27). In that search (8 settings, 158,859,264 plant steps of training) the policy was shown the true winds and the true state of the balloon (obs full); scores on sensors followed later. No search on version 1 or 2 had begun.",
+     "how_zh": "\u770b\u8fc7\u6c14\u7403\u7b2c 0 \u7248\u4e0a PPO \u7684\u6210\u7ee9\u540e\uff0c\u5728\u73af\u5883\u58f0\u660e\u7684\u4e24\u4e2a\u6298\u6263\uff080.99\u30010.995\uff09\u4e4b\u5916\u52a0\u4e86 0.9\u30010.94\u30010.97\uff1a\u5f53\u65f6\u968f\u673a\u641c\u7d22\u9009\u4e2d\u7684 0.97 \u843d\u5728\u8303\u56f4\u8fb9\u4e0a\uff08da8d4bd04\uff0c02:27\uff09\u3002\u90a3\u6b21\u641c\u7d22\uff088 \u7ec4\u8bbe\u7f6e\uff0c\u8bad\u7ec3\u7528 158,859,264 \u88c5\u7f6e\u6b65\uff09\u91cc\uff0c\u7b56\u7565\u770b\u5f97\u5230\u771f\u5b9e\u7684\u98ce\u548c\u6c14\u7403\u7684\u771f\u72b6\u6001\uff08obs full\uff09\uff1bsensors \u4e0a\u7684\u6210\u7ee9\u662f\u540e\u6765\u624d\u6709\u7684\u3002\u7b2c 1\u30012 \u7248\u7684\u641c\u7d22\u90fd\u8fd8\u6ca1\u5f00\u59cb\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "The learners read 170 features relative to the station instead of the 579 numbers of the observation. This was decided after scores of PPO on sensors of version 0; the features themselves were written by hand.",
+     "how_zh": "\u5b66\u4e60\u7b97\u6cd5\u8bfb\u7684\u662f\u76f8\u5bf9\u7ad9\u70b9\u7684 170 \u4e2a\u7279\u5f81\uff0c\u4e0d\u662f\u89c2\u6d4b\u7684 579 \u4e2a\u6570\u3002\u8fd9\u662f\u770b\u8fc7\u7b2c 0 \u7248 sensors \u4e0a PPO \u7684\u6210\u7ee9\u540e\u5b9a\u7684\uff1b\u7279\u5f81\u672c\u8eab\u662f\u624b\u5199\u7684\u3002"
+    }
+   ],
+   "at_edge": [
+    "action_repeat",
+    "hidden_dim"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score 16.69 on 512 instances, 0.0 % of the episodes violate a limit. Chosen discount: 0.94. Chosen values at the edge of the search: action_repeat=1, hidden_dim=256. Only the range of discounts drew on policies that saw the true state; the settings were chosen by scores on the sensors. An earlier search on this version was stopped because of errors in the code, before anything was chosen: settings with a score: 2, begun and cut off: 3. Its trainings and steps count here where the setting is also in this list (10 trainings); since its code had errors, the same setting need not have given the same result. The 3 settings cut off left no record; they are counted as two trainings each, an upper estimate. 6 trainings left no record of their steps; the steps given leave them out and are a lower bound.",
+   "policies": [
+    {
+     "sha256": "2812e62fc21d1d57d6c028d04975de6b0c457d5932508dacfa7887a03c430835",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "0815ca860691065d71622cd29b7b81e28acacfbbdc291167a36e7df7fa8583ea",
+     "params_sha256": [
+      "9f3939110e0fce1160357ff63d613e62734998e03d78665c8eac4561e521cd7f",
+      "2379188a95cb70ba61df012ae6679458ad43c1e57bc6824a4c377d5d61851448",
+      "6badbf8251c62663af89f66b9e8d13994f37c6487e63e238a31c8fc961549fa3",
+      "d1656b81d5a2bd36f5c2199c2a483e6e8fbe800afc36293b34f29bf95fa2905b",
+      "33b1fcc1eac3baa2a545eaa80272bbe5a9a7f245250e8e09f7a21598d096cfc7",
+      "7cf41e582db8ddd8d7405ad748ab280e1aad8ba170d67ffb64ebca9a7eb6b8bb",
+      "632b59a817bb7ed5a7f2248dce1a8c96b4945cf5f7d6873cb4684ba2a7b065dc",
+      "48f3c1dcd306b995ffbf3db07901e1a20dc8b243055b79af944524728b3da03c",
+      "3e3c105dda709f3a228c1a7d75a9baf522fe5812859c22326db88878c8da0433",
+      "5fc419d8996feb83eb6538e68b696dec0586ef1d2df7b85b31182a4c154eaaad"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 98304,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.0212,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "ppo_recurrent",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "action_repeat": 1,
+    "anneal_lr": false,
+    "num_envs": 128,
+    "rollout": 4096,
+    "num_epochs": 20,
+    "num_minibatches": 4,
+    "hidden_dim": 128,
+    "init_log_std": 0.0,
+    "shaping": "potential",
+    "lr": 4.14e-05,
+    "gamma": 0.9,
+    "gae_lambda": 0.8,
+    "ent_coef": 0.0167,
+    "clip_eps": 0.275
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 96,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 10616832,
+   "plant_steps_of_list": 10616832,
+   "plant_steps_confirmation": 5996544,
+   "twin_steps_beforehand": 0,
+   "runs_without_steps": 0,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 96
+   },
+   "outside_rule": [
+    "discounts 0.9, 0.94 and 0.97; 0.9 was chosen"
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 200
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 04:21 UTC+8",
+     "how": "Ranges common to all environments; they had been widened after searches on earlier versions of the battery and the rocket.",
+     "how_zh": "\u5404\u73af\u5883\u5171\u7528\u7684\u8303\u56f4\uff1b\u6b64\u524d\u770b\u8fc7\u7535\u6c60\u548c\u706b\u7bad\u65e7\u7248\u4e0a\u7684\u641c\u7d22\u540e\u653e\u5bbd\u8fc7\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Discounts of 0.9, 0.94 and 0.97 were added to the two that the environment declares (0.99 and 0.995) after scores of PPO on version 0 of the balloon: the best setting of a random search, 0.97, lay at the end of the range (02:27). In that search (8 settings, 158,859,264 plant steps of training) the policy was shown the true winds and the true state of the balloon (obs full); scores on sensors followed later. No search on version 1 or 2 had begun.",
+     "how_zh": "\u770b\u8fc7\u6c14\u7403\u7b2c 0 \u7248\u4e0a PPO \u7684\u6210\u7ee9\u540e\uff0c\u5728\u73af\u5883\u58f0\u660e\u7684\u4e24\u4e2a\u6298\u6263\uff080.99\u30010.995\uff09\u4e4b\u5916\u52a0\u4e86 0.9\u30010.94\u30010.97\uff1a\u5f53\u65f6\u968f\u673a\u641c\u7d22\u9009\u4e2d\u7684 0.97 \u843d\u5728\u8303\u56f4\u8fb9\u4e0a\uff08da8d4bd04\uff0c02:27\uff09\u3002\u90a3\u6b21\u641c\u7d22\uff088 \u7ec4\u8bbe\u7f6e\uff0c\u8bad\u7ec3\u7528 158,859,264 \u88c5\u7f6e\u6b65\uff09\u91cc\uff0c\u7b56\u7565\u770b\u5f97\u5230\u771f\u5b9e\u7684\u98ce\u548c\u6c14\u7403\u7684\u771f\u72b6\u6001\uff08obs full\uff09\uff1bsensors \u4e0a\u7684\u6210\u7ee9\u662f\u540e\u6765\u624d\u6709\u7684\u3002\u7b2c 1\u30012 \u7248\u7684\u641c\u7d22\u90fd\u8fd8\u6ca1\u5f00\u59cb\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "The learners read 170 features relative to the station instead of the 579 numbers of the observation. This was decided after scores of PPO on sensors of version 0; the features themselves were written by hand.",
+     "how_zh": "\u5b66\u4e60\u7b97\u6cd5\u8bfb\u7684\u662f\u76f8\u5bf9\u7ad9\u70b9\u7684 170 \u4e2a\u7279\u5f81\uff0c\u4e0d\u662f\u89c2\u6d4b\u7684 579 \u4e2a\u6570\u3002\u8fd9\u662f\u770b\u8fc7\u7b2c 0 \u7248 sensors \u4e0a PPO \u7684\u6210\u7ee9\u540e\u5b9a\u7684\uff1b\u7279\u5f81\u672c\u8eab\u662f\u624b\u5199\u7684\u3002"
+    }
+   ],
+   "at_edge": [
+    "gamma",
+    "action_repeat",
+    "gae_lambda",
+    "num_envs",
+    "num_epochs",
+    "init_log_std"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score 17.36 on 512 instances, 0.0 % of the episodes violate a limit. Chosen discount: 0.9. Chosen values at the edge of the search: gamma=0.9, action_repeat=1, gae_lambda=0.8, num_envs=128, num_epochs=20, init_log_std=0.0. Only the range of discounts drew on policies that saw the true state; the settings were chosen by scores on the sensors.",
+   "policies": [
+    {
+     "sha256": "5de4119b918c5ba6ca1d50e9c40ebabab0af5a3fd3af991de6da617570dca821",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "9f5be874c4eb3d9b982bdb35fdb85ecfd6cf4f9a6d8f8454a945f08ab48d8e6e",
+     "params_sha256": [
+      "1d3da553a83177d4b7c119c1a62e77b5901d642ebacce8f84d11b07f56ae72b9",
+      "0dd6696e7bdbba848c48570d212de47490668da9e747028aebd833681e710a1c",
+      "de6e0f0e16fff10938504292ff7b78e851a3c6c179d3fe2ab4a0f3545d342e38",
+      "27a70b1703a671512c7ffddb241db249e709b25baa94fbc3bde30cda770238b7",
+      "ec0105ae9fb74198776539cfdb7ce41559bdd25fdedacf874df73423ef2ec91f",
+      "70ab30933a54224d825ee043a9ba9488a3cde1c61a0999234fb9302f0468a429",
+      "b9637a08b1dda92020aaaa53f1b395c1bdf2c95357bad93c63c24f630057deae",
+      "a6309e98894af548524437151c8b221c31ed02dd3c96e50223b2d861741724d4",
+      "858a3123d30145b22004c7b75eefd65c521941d27db0450df6bc37e38cfa05bb",
+      "0792eecc652be8dbf648659dd809388e5823ff97abe63490de6ff71734abfe06"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 98304,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.0202,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "sac",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "action_repeat": 2,
+    "grad_steps": 1,
+    "batch_size": 256,
+    "hidden": 256,
+    "history": 1,
+    "num_envs": 4,
+    "lr": 0.000766,
+    "gamma": 0.9,
+    "tau": 0.0271,
+    "n_step": 3,
+    "init_alpha": 0.00335,
+    "target_entropy_per_dim": -3.46,
+    "norm_reward": false,
+    "noise_corr": 0.95
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 124,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 13526848,
+   "plant_steps_of_list": 12853120,
+   "plant_steps_confirmation": 6064384,
+   "twin_steps_beforehand": 0,
+   "runs_without_steps": 10,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 37,
+    "runs": 132
+   },
+   "outside_rule": [
+    "discounts 0.9, 0.94 and 0.97; 0.9 was chosen"
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 192
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 04:21 UTC+8",
+     "how": "Ranges common to all environments; they had been widened after searches on earlier versions of the battery and the rocket.",
+     "how_zh": "\u5404\u73af\u5883\u5171\u7528\u7684\u8303\u56f4\uff1b\u6b64\u524d\u770b\u8fc7\u7535\u6c60\u548c\u706b\u7bad\u65e7\u7248\u4e0a\u7684\u641c\u7d22\u540e\u653e\u5bbd\u8fc7\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Discounts of 0.9, 0.94 and 0.97 were added to the two that the environment declares (0.99 and 0.995) after scores of PPO on version 0 of the balloon: the best setting of a random search, 0.97, lay at the end of the range (02:27). In that search (8 settings, 158,859,264 plant steps of training) the policy was shown the true winds and the true state of the balloon (obs full); scores on sensors followed later. No search on version 1 or 2 had begun.",
+     "how_zh": "\u770b\u8fc7\u6c14\u7403\u7b2c 0 \u7248\u4e0a PPO \u7684\u6210\u7ee9\u540e\uff0c\u5728\u73af\u5883\u58f0\u660e\u7684\u4e24\u4e2a\u6298\u6263\uff080.99\u30010.995\uff09\u4e4b\u5916\u52a0\u4e86 0.9\u30010.94\u30010.97\uff1a\u5f53\u65f6\u968f\u673a\u641c\u7d22\u9009\u4e2d\u7684 0.97 \u843d\u5728\u8303\u56f4\u8fb9\u4e0a\uff08da8d4bd04\uff0c02:27\uff09\u3002\u90a3\u6b21\u641c\u7d22\uff088 \u7ec4\u8bbe\u7f6e\uff0c\u8bad\u7ec3\u7528 158,859,264 \u88c5\u7f6e\u6b65\uff09\u91cc\uff0c\u7b56\u7565\u770b\u5f97\u5230\u771f\u5b9e\u7684\u98ce\u548c\u6c14\u7403\u7684\u771f\u72b6\u6001\uff08obs full\uff09\uff1bsensors \u4e0a\u7684\u6210\u7ee9\u662f\u540e\u6765\u624d\u6709\u7684\u3002\u7b2c 1\u30012 \u7248\u7684\u641c\u7d22\u90fd\u8fd8\u6ca1\u5f00\u59cb\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "The learners read 170 features relative to the station instead of the 579 numbers of the observation. This was decided after scores of PPO on sensors of version 0; the features themselves were written by hand.",
+     "how_zh": "\u5b66\u4e60\u7b97\u6cd5\u8bfb\u7684\u662f\u76f8\u5bf9\u7ad9\u70b9\u7684 170 \u4e2a\u7279\u5f81\uff0c\u4e0d\u662f\u89c2\u6d4b\u7684 579 \u4e2a\u6570\u3002\u8fd9\u662f\u770b\u8fc7\u7b2c 0 \u7248 sensors \u4e0a PPO \u7684\u6210\u7ee9\u540e\u5b9a\u7684\uff1b\u7279\u5f81\u672c\u8eab\u662f\u624b\u5199\u7684\u3002"
+    }
+   ],
+   "at_edge": [
+    "gamma",
+    "noise_corr",
+    "grad_steps"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score 18.39 on 512 instances, 0.0 % of the episodes violate a limit. Chosen discount: 0.9. Chosen values at the edge of the search: gamma=0.9, noise_corr=0.95, grad_steps=1. 7 attempts at settings that hold an action for 8 steps trained and then stopped with an error (memory for time limits too small); they were repeated on repaired code. Their 14 trainings and 1,400,000 plant steps are counted. 19 of the 36 trials ran before that repair; TD3 and SAC gave the same bits before and after it. Only the range of discounts drew on policies that saw the true state; the settings were chosen by scores on the sensors. An earlier search on this version was stopped because of errors in the code, before anything was chosen: settings with a score: 6, begun and cut off: 5. Its trainings and steps count here where the setting is also in this list (14 trainings; 4 other settings count in the total only); since its code had errors, the same setting need not have given the same result. The 5 settings cut off left no record; they are counted as two trainings each, an upper estimate. 10 trainings left no record of their steps; the steps given leave them out and are a lower bound.",
+   "policies": [
+    {
+     "sha256": "121c9dd615833bee197f865cfdfa4ce0a54f90d3eab7ac7408a459f6d384dfd1",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "07e5ad7f4ce7b654f3405f3ea81162aa4f93e23e6e54eeed678759bf5696a12f",
+     "params_sha256": [
+      "8dd9b5d084767bb0b329f457cdb7436b2c3597da04e60d7213f832dc065eeb35",
+      "bdc4edf1eb417ca36dfcdc2403805315952324e6c4865a86dd973b2e169fc472",
+      "3b8f840683213154311f9c9cee63a1c342148ecb28cc8938bd1258e52b714833",
+      "1179005defdbc25388a2e917b4fa97a1ba1213677666a6c84be8027e30824fb9",
+      "34a19cd27a1758a0d7e025f2874e7219b8e216e726ecc4672b0e104d64ead698",
+      "b06a274f806f11778d91db26142570e34ab4a270cd0ee59f2f29548735393fd9",
+      "104199daae327c950cf9819548f5f81158d49e66f410e19f1a7d851fb3ee4cca",
+      "2091ec01d2fc9d4a968d999607138836fe615e39539c528fc12a2f4483ed94c4",
+      "69499709d15c407795c50e65c3f94895813f39b4a5204bfe26893d0d56d65a9e",
+      "d6e1855a80aad4154c113af750c2619a651dd4372afbe09a3e195180acaa2c54"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.0497,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "td3",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "lr": 0.000736,
+    "gamma": 0.9,
+    "tau": 0.0916,
+    "n_step": 1,
+    "action_repeat": 1,
+    "expl_noise": 0.335,
+    "noise_corr": 0.0,
+    "target_noise": 0.1,
+    "num_envs": 4,
+    "grad_steps": 4,
+    "hidden": 256,
+    "policy_delay": 2,
+    "price": 1.0
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 224,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 22804032,
+   "plant_steps_of_list": 22804032,
+   "plant_steps_confirmation": 6064381,
+   "twin_steps_beforehand": 0,
+   "runs_without_steps": 8,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 224
+   },
+   "outside_rule": [
+    "discounts 0.9, 0.94 and 0.97; 0.9 was chosen"
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 192
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 04:21 UTC+8",
+     "how": "Ranges common to all environments; they had been widened after searches on earlier versions of the battery and the rocket.",
+     "how_zh": "\u5404\u73af\u5883\u5171\u7528\u7684\u8303\u56f4\uff1b\u6b64\u524d\u770b\u8fc7\u7535\u6c60\u548c\u706b\u7bad\u65e7\u7248\u4e0a\u7684\u641c\u7d22\u540e\u653e\u5bbd\u8fc7\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Discounts of 0.9, 0.94 and 0.97 were added to the two that the environment declares (0.99 and 0.995) after scores of PPO on version 0 of the balloon: the best setting of a random search, 0.97, lay at the end of the range (02:27). In that search (8 settings, 158,859,264 plant steps of training) the policy was shown the true winds and the true state of the balloon (obs full); scores on sensors followed later. No search on version 1 or 2 had begun.",
+     "how_zh": "\u770b\u8fc7\u6c14\u7403\u7b2c 0 \u7248\u4e0a PPO \u7684\u6210\u7ee9\u540e\uff0c\u5728\u73af\u5883\u58f0\u660e\u7684\u4e24\u4e2a\u6298\u6263\uff080.99\u30010.995\uff09\u4e4b\u5916\u52a0\u4e86 0.9\u30010.94\u30010.97\uff1a\u5f53\u65f6\u968f\u673a\u641c\u7d22\u9009\u4e2d\u7684 0.97 \u843d\u5728\u8303\u56f4\u8fb9\u4e0a\uff08da8d4bd04\uff0c02:27\uff09\u3002\u90a3\u6b21\u641c\u7d22\uff088 \u7ec4\u8bbe\u7f6e\uff0c\u8bad\u7ec3\u7528 158,859,264 \u88c5\u7f6e\u6b65\uff09\u91cc\uff0c\u7b56\u7565\u770b\u5f97\u5230\u771f\u5b9e\u7684\u98ce\u548c\u6c14\u7403\u7684\u771f\u72b6\u6001\uff08obs full\uff09\uff1bsensors \u4e0a\u7684\u6210\u7ee9\u662f\u540e\u6765\u624d\u6709\u7684\u3002\u7b2c 1\u30012 \u7248\u7684\u641c\u7d22\u90fd\u8fd8\u6ca1\u5f00\u59cb\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "The learners read 170 features relative to the station instead of the 579 numbers of the observation. This was decided after scores of PPO on sensors of version 0; the features themselves were written by hand.",
+     "how_zh": "\u5b66\u4e60\u7b97\u6cd5\u8bfb\u7684\u662f\u76f8\u5bf9\u7ad9\u70b9\u7684 170 \u4e2a\u7279\u5f81\uff0c\u4e0d\u662f\u89c2\u6d4b\u7684 579 \u4e2a\u6570\u3002\u8fd9\u662f\u770b\u8fc7\u7b2c 0 \u7248 sensors \u4e0a PPO \u7684\u6210\u7ee9\u540e\u5b9a\u7684\uff1b\u7279\u5f81\u672c\u8eab\u662f\u624b\u5199\u7684\u3002"
+    }
+   ],
+   "at_edge": [
+    "gamma",
+    "tau",
+    "n_step",
+    "action_repeat",
+    "noise_corr",
+    "grad_steps"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score 18.32 on 512 instances, 0.0 % of the episodes violate a limit. Chosen discount: 0.9. Chosen values at the edge of the search: gamma=0.9, tau=0.0916, n_step=1, action_repeat=1, noise_corr=0.0, grad_steps=4. 59 attempts at settings that hold an action for 8 steps trained and then stopped with an error (memory for time limits too small); they were repeated on repaired code. Their 118 trainings and 11,800,000 plant steps are counted. 17 of the 36 trials ran before that repair; TD3 and SAC gave the same bits before and after it. Only the range of discounts drew on policies that saw the true state; the settings were chosen by scores on the sensors. An earlier search on this version was stopped because of errors in the code, before anything was chosen: settings with a score: 1, begun and cut off: 4. Its trainings and steps count here where the setting is also in this list (10 trainings); since its code had errors, the same setting need not have given the same result. The 4 settings cut off left no record; they are counted as two trainings each, an upper estimate. 8 trainings left no record of their steps; the steps given leave them out and are a lower bound.",
+   "policies": [
+    {
+     "sha256": "c52f9e7374eacd35f0da070d569f14731e96058980dbe82ff62cb892b58d2bf2",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "6d1dc56680f61ee54c6fab540d52bbef0dadcc402a771ca5d5afe22aa2f1c47c",
+     "params_sha256": [
+      "27e5a3f4bca921e5e9db37170e5aba1c9e61ed174fd622671afca4977745829e",
+      "1e829996355f8c44cad29acaf4d2ff1e2160cba7d34c6c44eac5151b7b7d9c3f",
+      "04b297dfff636f737e39cb7636f764e7b241137f0fabdbbe6f627118d6d9a0d4",
+      "3d610f6b8f415ba63a588108bed65ebfbd7c2ba0deb88c0056a167a066c3c825",
+      "4f08537e8d2c7a358430fed237ba9874a23f6e613e73482e62f2da408e8dba3b",
+      "6aa940f4ddf098ea53dd2dbe9a7b0c796fabbb59546fc5049bb9a71ea2cb1491",
+      "8c9a96d7d2fb4e01c8c86b37282dd92a3fd5c2f2a43dbc3456e1f2e69788b823",
+      "9381ce306c90747d248e848b88974ddd9f22b75e8f3ef38d94dc6c5e5c4e3533",
+      "0668926b24dc05dea138d8feb4a97637ebc5c90620a9559f3da4ade3d7ceb8e6",
+      "4812dcbc3bf559ad39eeb62d11fa2e1f83bc96d90aa89072622973f1f5b10125"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.0725,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "residual",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "lr": 0.000107,
+    "gamma": "task",
+    "tau": 0.005,
+    "n_step": 5,
+    "action_repeat": 1,
+    "expl_noise": 0.0263,
+    "noise_corr": 0.0,
+    "target_noise": 0.1,
+    "num_envs": 16,
+    "scale": 0.05,
+    "hidden": 128,
+    "policy_delay": 1,
+    "shaping": "potential"
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 116,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 11403968,
+   "plant_steps_of_list": 11403968,
+   "plant_steps_confirmation": 6064384,
+   "twin_steps_beforehand": 0,
+   "runs_without_steps": 14,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 116
+   },
+   "outside_rule": [
+    "discounts 0.9, 0.94 and 0.97; the chosen one, 0.99, is within the rule"
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 144
+   },
+   "design_access": "plant_model",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 04:21 UTC+8",
+     "how": "Ranges common to all environments; they had been widened after searches on earlier versions of the battery and the rocket.",
+     "how_zh": "\u5404\u73af\u5883\u5171\u7528\u7684\u8303\u56f4\uff1b\u6b64\u524d\u770b\u8fc7\u7535\u6c60\u548c\u706b\u7bad\u65e7\u7248\u4e0a\u7684\u641c\u7d22\u540e\u653e\u5bbd\u8fc7\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Discounts of 0.9, 0.94 and 0.97 were added to the two that the environment declares (0.99 and 0.995) after scores of PPO on version 0 of the balloon: the best setting of a random search, 0.97, lay at the end of the range (02:27). In that search (8 settings, 158,859,264 plant steps of training) the policy was shown the true winds and the true state of the balloon (obs full); scores on sensors followed later. No search on version 1 or 2 had begun.",
+     "how_zh": "\u770b\u8fc7\u6c14\u7403\u7b2c 0 \u7248\u4e0a PPO \u7684\u6210\u7ee9\u540e\uff0c\u5728\u73af\u5883\u58f0\u660e\u7684\u4e24\u4e2a\u6298\u6263\uff080.99\u30010.995\uff09\u4e4b\u5916\u52a0\u4e86 0.9\u30010.94\u30010.97\uff1a\u5f53\u65f6\u968f\u673a\u641c\u7d22\u9009\u4e2d\u7684 0.97 \u843d\u5728\u8303\u56f4\u8fb9\u4e0a\uff08da8d4bd04\uff0c02:27\uff09\u3002\u90a3\u6b21\u641c\u7d22\uff088 \u7ec4\u8bbe\u7f6e\uff0c\u8bad\u7ec3\u7528 158,859,264 \u88c5\u7f6e\u6b65\uff09\u91cc\uff0c\u7b56\u7565\u770b\u5f97\u5230\u771f\u5b9e\u7684\u98ce\u548c\u6c14\u7403\u7684\u771f\u72b6\u6001\uff08obs full\uff09\uff1bsensors \u4e0a\u7684\u6210\u7ee9\u662f\u540e\u6765\u624d\u6709\u7684\u3002\u7b2c 1\u30012 \u7248\u7684\u641c\u7d22\u90fd\u8fd8\u6ca1\u5f00\u59cb\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "The learners read 170 features relative to the station instead of the 579 numbers of the observation. This was decided after scores of PPO on sensors of version 0; the features themselves were written by hand.",
+     "how_zh": "\u5b66\u4e60\u7b97\u6cd5\u8bfb\u7684\u662f\u76f8\u5bf9\u7ad9\u70b9\u7684 170 \u4e2a\u7279\u5f81\uff0c\u4e0d\u662f\u89c2\u6d4b\u7684 579 \u4e2a\u6570\u3002\u8fd9\u662f\u770b\u8fc7\u7b2c 0 \u7248 sensors \u4e0a PPO \u7684\u6210\u7ee9\u540e\u5b9a\u7684\uff1b\u7279\u5f81\u672c\u8eab\u662f\u624b\u5199\u7684\u3002"
+    }
+   ],
+   "at_edge": [
+    "tau",
+    "action_repeat",
+    "noise_corr",
+    "num_envs",
+    "scale",
+    "hidden",
+    "policy_delay"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score 31.58 on 512 instances, 0.0 % of the episodes violate a limit. Chosen discount: 0.99. Chosen values at the edge of the search: tau=0.005, action_repeat=1, noise_corr=0.0, num_envs=16, scale=0.05, hidden=128, policy_delay=1. 2 attempts at settings that hold an action for 8 steps trained and then stopped with an error (memory for time limits too small); they were repeated on repaired code. Their 4 trainings and 400,000 plant steps are counted. 17 of the 36 trials ran before that repair; TD3 and SAC gave the same bits before and after it. This method was not compared separately. The rule that is corrected uses a table of climb and sink rates that was copied by hand from a printout of 256 flights of the twin and 256 of the plant of version 0 (24,576 plant steps), with the true pressures of both. The two differ by at most 0.85 hPa per half hour, in 9 of 16 entries by 0.13 or less. The filter inside the rule takes eight times the true instrument noise of the plant as its reading error. Blocks cut off half way are counted with their size (4 trainings); an upper estimate, since they left no record. An earlier search on this version was stopped because of errors in the code, before anything was chosen: settings with a score: 1, begun and cut off: 5. Its trainings and steps count here where the setting is also in this list (12 trainings); since its code had errors, the same setting need not have given the same result. The 5 settings cut off left no record; they are counted as two trainings each, an upper estimate. 14 trainings left no record of their steps; the steps given leave them out and are a lower bound.",
+   "policies": [
+    {
+     "sha256": "5d421b3207d29e78417a2d59748a46713d6f140f6871dd23d26da190835c12b3",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "8bd451b3b1908299d8bb066f03ffef50d1b68f14d9b8c6784f223373ef570728",
+     "params_sha256": [
+      "bc0a803306008c5b919e94d5f393bb5bba1d255be12d447a83bf297cfdced685",
+      "520085d9faa0ed77fb3d64205517730a4f7fad0a69cd90c6e7afcb64553bc5d7",
+      "f15a0e83d0f6cbf5bea2064d47a67b1fd34b85c92ec746da6a5b88283102cc3c",
+      "08ad329d90cd5e20f9dc2e7ff7929e3909254515401fb0b4386d86da4d6f8a42",
+      "77977e8704b0c488f3afd4422a0752ef4e969263823efaf48789c5e3d5fb4006",
+      "8fdfbb6caf2242030616d7638a1f7a9a77e6b9c2264b207430116363a52c708f",
+      "74a50dabf1343b236458e26992828cac3ab46e546396a462bb8eeaf70a56d455",
+      "a98c98bcbba40fab2f5e28a669c4d38c0d88262e267e1e13d6c48fed52129ecb",
+      "cb62b55d495f793ea8dbb1896f9dec0c5f2ec6e723e6ec0fdd76754af0328005",
+      "9e9a7dea2b8bb2cddba0753d65bdd808f0fdb205d9c24efd05f440c7d3693d90"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.0341,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "ppo_on_rule",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "lr": 0.000107,
+    "gamma": "alternative",
+    "action_repeat": 2,
+    "anneal_lr": false,
+    "gae_lambda": 0.9,
+    "ent_coef": 5.55e-05,
+    "num_envs": 2,
+    "rollout": 8192,
+    "num_epochs": 2,
+    "minibatch_size": 64,
+    "hidden_dim": 64,
+    "history": 1,
+    "init_log_std": -2.0,
+    "clip_eps": 0.274,
+    "scale": 0.05
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 108,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 12016384,
+   "plant_steps_of_list": 11570432,
+   "plant_steps_confirmation": 6035744,
+   "twin_steps_beforehand": 0,
+   "runs_without_steps": 6,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 36,
+    "runs": 114
+   },
+   "outside_rule": [
+    "discounts 0.9, 0.94 and 0.97; the chosen one, 0.995, is within the rule"
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 192
+   },
+   "design_access": "plant_model",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 04:21 UTC+8",
+     "how": "Ranges common to all environments; they had been widened after searches on earlier versions of the battery and the rocket.",
+     "how_zh": "\u5404\u73af\u5883\u5171\u7528\u7684\u8303\u56f4\uff1b\u6b64\u524d\u770b\u8fc7\u7535\u6c60\u548c\u706b\u7bad\u65e7\u7248\u4e0a\u7684\u641c\u7d22\u540e\u653e\u5bbd\u8fc7\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Discounts of 0.9, 0.94 and 0.97 were added to the two that the environment declares (0.99 and 0.995) after scores of PPO on version 0 of the balloon: the best setting of a random search, 0.97, lay at the end of the range (02:27). In that search (8 settings, 158,859,264 plant steps of training) the policy was shown the true winds and the true state of the balloon (obs full); scores on sensors followed later. No search on version 1 or 2 had begun.",
+     "how_zh": "\u770b\u8fc7\u6c14\u7403\u7b2c 0 \u7248\u4e0a PPO \u7684\u6210\u7ee9\u540e\uff0c\u5728\u73af\u5883\u58f0\u660e\u7684\u4e24\u4e2a\u6298\u6263\uff080.99\u30010.995\uff09\u4e4b\u5916\u52a0\u4e86 0.9\u30010.94\u30010.97\uff1a\u5f53\u65f6\u968f\u673a\u641c\u7d22\u9009\u4e2d\u7684 0.97 \u843d\u5728\u8303\u56f4\u8fb9\u4e0a\uff08da8d4bd04\uff0c02:27\uff09\u3002\u90a3\u6b21\u641c\u7d22\uff088 \u7ec4\u8bbe\u7f6e\uff0c\u8bad\u7ec3\u7528 158,859,264 \u88c5\u7f6e\u6b65\uff09\u91cc\uff0c\u7b56\u7565\u770b\u5f97\u5230\u771f\u5b9e\u7684\u98ce\u548c\u6c14\u7403\u7684\u771f\u72b6\u6001\uff08obs full\uff09\uff1bsensors \u4e0a\u7684\u6210\u7ee9\u662f\u540e\u6765\u624d\u6709\u7684\u3002\u7b2c 1\u30012 \u7248\u7684\u641c\u7d22\u90fd\u8fd8\u6ca1\u5f00\u59cb\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "The learners read 170 features relative to the station instead of the 579 numbers of the observation. This was decided after scores of PPO on sensors of version 0; the features themselves were written by hand.",
+     "how_zh": "\u5b66\u4e60\u7b97\u6cd5\u8bfb\u7684\u662f\u76f8\u5bf9\u7ad9\u70b9\u7684 170 \u4e2a\u7279\u5f81\uff0c\u4e0d\u662f\u89c2\u6d4b\u7684 579 \u4e2a\u6570\u3002\u8fd9\u662f\u770b\u8fc7\u7b2c 0 \u7248 sensors \u4e0a PPO \u7684\u6210\u7ee9\u540e\u5b9a\u7684\uff1b\u7279\u5f81\u672c\u8eab\u662f\u624b\u5199\u7684\u3002"
+    }
+   ],
+   "at_edge": [
+    "gamma",
+    "num_envs",
+    "init_log_std",
+    "scale"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score 32.83 on 512 instances, 0.0 % of the episodes violate a limit. Chosen discount: 0.995. Chosen values at the edge of the search: gamma=0.995, num_envs=2, init_log_std=-2.0, scale=0.05. The rule that is corrected uses a table of climb and sink rates that was copied by hand from a printout of 256 flights of the twin and 256 of the plant of version 0 (24,576 plant steps), with the true pressures of both. The two differ by at most 0.85 hPa per half hour, in 9 of 16 entries by 0.13 or less. The filter inside the rule takes eight times the true instrument noise of the plant as its reading error. An earlier search on this version was stopped because of errors in the code, before anything was chosen: settings with a score: 6, begun and cut off: 3. Its trainings and steps count here where the setting is also in this list (12 trainings; 3 other settings count in the total only); since its code had errors, the same setting need not have given the same result. The 3 settings cut off left no record; they are counted as two trainings each, an upper estimate. 6 trainings left no record of their steps; the steps given leave them out and are a lower bound.",
+   "policies": [
+    {
+     "sha256": "7031569f264461cfd2c7d086fc9b0f52fa9e9a09e73b4db06efae04b82c1e9ae",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "cf2e43f12c9a723a839437c6a733f67d0f3833ad28337340d337029ed06f2bb6",
+     "params_sha256": [
+      "f194d28ea4fb15bff690020355596441a7432fa9bac5f38ba1ac717aaf50242e",
+      "cbcd28f48d55b7a9fcd0d27fb2fcb198b7c129c4d3138a6c54256acaf55fa531",
+      "76f552f6b23bd819ffcd767d79f6e10515f0130a27ee9d482e361ae8d8e3202e",
+      "7db755a12fc69073ded444385e23c0413a70383f0a3a393b122c27137b83986e",
+      "64943e546e1eecf879e3dd084ed4916afd0bcc14e7e872d5d5ac2d6d8b285ad3",
+      "c1a7487f875b94c6d2f23628fcb26e88987c5cade8f67bbb787861cdaff03e3d",
+      "0637cb2c57ff7da54e44fa8474ebaa227a9264a4f7a10571efd78e0b0a3a93e6",
+      "e800a8d4f4ad7d9803add25549a6a6170a14b33508cabbc681611b0a2dc41b80",
+      "d2f1ffb9fb2d4f3ea850bac758c5f5ce5d6a1adee068c3d530f1bbca887ced04",
+      "86c4a5ceb40f148deda4a337a6355dafdc25732b4fa1a77f197c15f897e7a8b7"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.0388,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "sac_on_rule",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "lr": 3.13e-05,
+    "gamma": 0.9,
+    "tau": 0.00738,
+    "n_step": 10,
+    "action_repeat": 4,
+    "init_alpha": 0.247,
+    "target_entropy_per_dim": -2.72,
+    "norm_reward": true,
+    "noise_corr": 0.5,
+    "grad_steps": 1,
+    "batch_size": 512,
+    "hidden": 512,
+    "history": 1,
+    "num_envs": 16,
+    "scale": 0.1,
+    "price": 10.0
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 110,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 10978816,
+   "plant_steps_of_list": 10978816,
+   "plant_steps_confirmation": 6064064,
+   "twin_steps_beforehand": 0,
+   "runs_without_steps": 12,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 110
+   },
+   "outside_rule": [
+    "discounts 0.9, 0.94 and 0.97; 0.9 was chosen"
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 108
+   },
+   "design_access": "plant_model",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 04:21 UTC+8",
+     "how": "Ranges common to all environments; they had been widened after searches on earlier versions of the battery and the rocket.",
+     "how_zh": "\u5404\u73af\u5883\u5171\u7528\u7684\u8303\u56f4\uff1b\u6b64\u524d\u770b\u8fc7\u7535\u6c60\u548c\u706b\u7bad\u65e7\u7248\u4e0a\u7684\u641c\u7d22\u540e\u653e\u5bbd\u8fc7\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Discounts of 0.9, 0.94 and 0.97 were added to the two that the environment declares (0.99 and 0.995) after scores of PPO on version 0 of the balloon: the best setting of a random search, 0.97, lay at the end of the range (02:27). In that search (8 settings, 158,859,264 plant steps of training) the policy was shown the true winds and the true state of the balloon (obs full); scores on sensors followed later. No search on version 1 or 2 had begun.",
+     "how_zh": "\u770b\u8fc7\u6c14\u7403\u7b2c 0 \u7248\u4e0a PPO \u7684\u6210\u7ee9\u540e\uff0c\u5728\u73af\u5883\u58f0\u660e\u7684\u4e24\u4e2a\u6298\u6263\uff080.99\u30010.995\uff09\u4e4b\u5916\u52a0\u4e86 0.9\u30010.94\u30010.97\uff1a\u5f53\u65f6\u968f\u673a\u641c\u7d22\u9009\u4e2d\u7684 0.97 \u843d\u5728\u8303\u56f4\u8fb9\u4e0a\uff08da8d4bd04\uff0c02:27\uff09\u3002\u90a3\u6b21\u641c\u7d22\uff088 \u7ec4\u8bbe\u7f6e\uff0c\u8bad\u7ec3\u7528 158,859,264 \u88c5\u7f6e\u6b65\uff09\u91cc\uff0c\u7b56\u7565\u770b\u5f97\u5230\u771f\u5b9e\u7684\u98ce\u548c\u6c14\u7403\u7684\u771f\u72b6\u6001\uff08obs full\uff09\uff1bsensors \u4e0a\u7684\u6210\u7ee9\u662f\u540e\u6765\u624d\u6709\u7684\u3002\u7b2c 1\u30012 \u7248\u7684\u641c\u7d22\u90fd\u8fd8\u6ca1\u5f00\u59cb\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "The learners read 170 features relative to the station instead of the 579 numbers of the observation. This was decided after scores of PPO on sensors of version 0; the features themselves were written by hand.",
+     "how_zh": "\u5b66\u4e60\u7b97\u6cd5\u8bfb\u7684\u662f\u76f8\u5bf9\u7ad9\u70b9\u7684 170 \u4e2a\u7279\u5f81\uff0c\u4e0d\u662f\u89c2\u6d4b\u7684 579 \u4e2a\u6570\u3002\u8fd9\u662f\u770b\u8fc7\u7b2c 0 \u7248 sensors \u4e0a PPO \u7684\u6210\u7ee9\u540e\u5b9a\u7684\uff1b\u7279\u5f81\u672c\u8eab\u662f\u624b\u5199\u7684\u3002"
+    }
+   ],
+   "at_edge": [
+    "lr",
+    "gamma",
+    "grad_steps",
+    "hidden",
+    "num_envs",
+    "price"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score 32.44 on 512 instances, 0.0 % of the episodes violate a limit. Chosen discount: 0.9. Chosen values at the edge of the search: lr=3.13e-05, gamma=0.9, grad_steps=1, hidden=512, num_envs=16, price=10.0. 1 attempts at settings that hold an action for 8 steps trained and then stopped with an error (memory for time limits too small); they were repeated on repaired code. Their 2 trainings and 200,000 plant steps are counted. 10 of the 36 trials ran before that repair; TD3 and SAC gave the same bits before and after it. This method was not compared separately. The rule that is corrected uses a table of climb and sink rates that was copied by hand from a printout of 256 flights of the twin and 256 of the plant of version 0 (24,576 plant steps), with the true pressures of both. The two differ by at most 0.85 hPa per half hour, in 9 of 16 entries by 0.13 or less. The filter inside the rule takes eight times the true instrument noise of the plant as its reading error. Blocks cut off half way are counted with their size (8 trainings); an upper estimate, since they left no record. In the confirmation 4 blocks of five trainings were cut off and run again from the start with the same settings and seeds; their steps are not on record and not in the numbers above. An earlier search on this version was stopped because of errors in the code, before anything was chosen: settings with a score: 0, begun and cut off: 2. Its trainings and steps count here where the setting is also in this list (4 trainings); since its code had errors, the same setting need not have given the same result. The 2 settings cut off left no record; they are counted as two trainings each, an upper estimate. 12 trainings left no record of their steps; the steps given leave them out and are a lower bound.",
+   "policies": [
+    {
+     "sha256": "35aee7260df7854fb90504897c6f1671d475899fce127862ef731022311296f1",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "7eaa943ce8954832ddc01714f8c57c6a8dd9aae86d8497e3450e7a53778f229e",
+     "params_sha256": [
+      "63901c0913a1d14ce0734ae2304ecf4c6e16e636fde8b38c40a3a56fa46dceb0",
+      "87dbb9ec9c48b468ecc468dee1cb9430d7dc39fd23ac015c0a1a6286e5237e51",
+      "37d8ccc8cdd07160e86c6b0df03d35e6c29ee26d39f7c14b7e24bbaddd0ba56c",
+      "0ba0b72e8b6548c07a95118382ec3bbbbc57fc8d1a33d90ae903888c29ad2590",
+      "85f9a0918e13242b6dbd02adce1e760739c8c088888252fec47349f91b61fdc8",
+      "ef30f4629cffbfb8d48c4c3df227a6dabdd3cf1fe7b4319761c11cac05111a88",
+      "fd771a7d645b7c54adc81408ed569ca556dc1d82127f57b86b82d63170314b0f",
+      "185886e1544721f23020ca52123585778b5a20139c1fd020e3a802fe07dcca42",
+      "5616b387aa7e6bdcc5998b9473fb73eb3f3481fdd802dd148cd75d76a52cd5e4",
+      "c829f5dee344253de416c08099cfb7a0b894b85b20aa1d881c8cb713c35c6176"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 99968,
+    "twin_steps": 0,
+    "model_steps": 0,
+    "card_hours": 0.1834,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "mbpo",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "updates_per_step": 20,
+    "real_ratio": 0.05,
+    "rollout_schedule": [
+     1,
+     1,
+     0,
+     1
+    ],
+    "epoch_steps": 1000,
+    "shaping": "potential",
+    "price": 10.0,
+    "lr": 0.000192,
+    "gamma": 0.9,
+    "init_alpha": 0.0022,
+    "model_lr": 0.00259
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 168,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 10779424,
+   "plant_steps_of_list": 10779424,
+   "plant_steps_confirmation": 6063575,
+   "twin_steps_beforehand": 0,
+   "runs_without_steps": 72,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 168
+   },
+   "outside_rule": [
+    "discounts 0.9, 0.94 and 0.97; 0.9 was chosen"
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 52
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 04:21 UTC+8",
+     "how": "Ranges common to all environments; they had been widened after searches on earlier versions of the battery and the rocket.",
+     "how_zh": "\u5404\u73af\u5883\u5171\u7528\u7684\u8303\u56f4\uff1b\u6b64\u524d\u770b\u8fc7\u7535\u6c60\u548c\u706b\u7bad\u65e7\u7248\u4e0a\u7684\u641c\u7d22\u540e\u653e\u5bbd\u8fc7\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Discounts of 0.9, 0.94 and 0.97 were added to the two that the environment declares (0.99 and 0.995) after scores of PPO on version 0 of the balloon: the best setting of a random search, 0.97, lay at the end of the range (02:27). In that search (8 settings, 158,859,264 plant steps of training) the policy was shown the true winds and the true state of the balloon (obs full); scores on sensors followed later. No search on version 1 or 2 had begun.",
+     "how_zh": "\u770b\u8fc7\u6c14\u7403\u7b2c 0 \u7248\u4e0a PPO \u7684\u6210\u7ee9\u540e\uff0c\u5728\u73af\u5883\u58f0\u660e\u7684\u4e24\u4e2a\u6298\u6263\uff080.99\u30010.995\uff09\u4e4b\u5916\u52a0\u4e86 0.9\u30010.94\u30010.97\uff1a\u5f53\u65f6\u968f\u673a\u641c\u7d22\u9009\u4e2d\u7684 0.97 \u843d\u5728\u8303\u56f4\u8fb9\u4e0a\uff08da8d4bd04\uff0c02:27\uff09\u3002\u90a3\u6b21\u641c\u7d22\uff088 \u7ec4\u8bbe\u7f6e\uff0c\u8bad\u7ec3\u7528 158,859,264 \u88c5\u7f6e\u6b65\uff09\u91cc\uff0c\u7b56\u7565\u770b\u5f97\u5230\u771f\u5b9e\u7684\u98ce\u548c\u6c14\u7403\u7684\u771f\u72b6\u6001\uff08obs full\uff09\uff1bsensors \u4e0a\u7684\u6210\u7ee9\u662f\u540e\u6765\u624d\u6709\u7684\u3002\u7b2c 1\u30012 \u7248\u7684\u641c\u7d22\u90fd\u8fd8\u6ca1\u5f00\u59cb\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "The learners read 170 features relative to the station instead of the 579 numbers of the observation. This was decided after scores of PPO on sensors of version 0; the features themselves were written by hand.",
+     "how_zh": "\u5b66\u4e60\u7b97\u6cd5\u8bfb\u7684\u662f\u76f8\u5bf9\u7ad9\u70b9\u7684 170 \u4e2a\u7279\u5f81\uff0c\u4e0d\u662f\u89c2\u6d4b\u7684 579 \u4e2a\u6570\u3002\u8fd9\u662f\u770b\u8fc7\u7b2c 0 \u7248 sensors \u4e0a PPO \u7684\u6210\u7ee9\u540e\u5b9a\u7684\uff1b\u7279\u5f81\u672c\u8eab\u662f\u624b\u5199\u7684\u3002"
+    }
+   ],
+   "at_edge": [
+    "gamma",
+    "updates_per_step",
+    "real_ratio",
+    "model_lr",
+    "price"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score 13.66 on 512 instances, 0.0 % of the episodes violate a limit. Chosen discount: 0.9. Chosen values at the edge of the search: gamma=0.9, updates_per_step=20, real_ratio=0.05, model_lr=0.00259, price=10.0. Only the range of discounts drew on policies that saw the true state; the settings were chosen by scores on the sensors. Blocks cut off half way are counted with their size (52 trainings); an upper estimate, since they left no record. The ten final seeds were trained in five groups of two. The groups were started with the setting that ranked first in the search before the last of the eight second looks was finished; the choice did not use them and fell on that setting. In the confirmation 3 blocks of five trainings were cut off and run again from the start with the same settings and seeds; their steps are not on record and not in the numbers above. An earlier search on this version was stopped because of errors in the code, before anything was chosen: settings with a score: 0, begun and cut off: 10. Its trainings and steps count here where the setting is also in this list (20 trainings); since its code had errors, the same setting need not have given the same result. The 10 settings cut off left no record; they are counted as two trainings each, an upper estimate. 72 trainings left no record of their steps; the steps given leave them out and are a lower bound.",
+   "policies": [
+    {
+     "sha256": "8480d10660b7ef6f8d17e65193ff65daf96485d1fa9d5fccd3b0b94b11791105",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "4acba3dba8a328234bfe46dd78e72ed562eeaf0732c4f8fa7b5fa93ed88de9f2",
+     "params_sha256": [
+      "a91d5484fbeac8b0184e79f299f891b519ccda403447bcdbb5ae60cb46e39315",
+      "790bab71c94cffe29014a41fa8f23c3d7278ef7f537e4498c3474d0c06cc4bab",
+      "5081f21b72e6c30e9fc2d33eac62c78b6ab901c6dfa2513a0d471e180056e077",
+      "2381bbcf236a02ec9f694d51ac7a7213e44c3ed103ae8453b04a47ab124d37b4",
+      "2d0cfad4d27a247bc697d24449957b226f38f3e7ec041f8772298f70a2136b9e",
+      "3811112d32076bdc05b9e28b9732f09a6a08d2e7c3d57f7128f9c494c5656fd5",
+      "3f92b24d017fcfa6f17f5634f71ed4c4162db43d256a40feaeaae62d6513f4f5",
+      "0737cb91abcbe98beb8777d8a7609c52b22123b81abd46b6ab375043267c904a",
+      "773ae72af38682ad1329bae4bd5b5ed957cf07e2163a2179747acc8c0263fd05",
+      "f26cbc5052b391748978e8e6ec8a7aa8736b328c34dbd5cc48d7a58eae7f807a"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 39600000,
+    "card_hours": 1.6998,
+    "devices": [
+     "NVIDIA H100 80GB HBM3",
+     "NVIDIA H200",
+     "NVIDIA L40S"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "tdmpc2",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "history": 4,
+    "horizon": 2,
+    "action_repeat": 1,
+    "utd": 1.0,
+    "mlp_dim": 512,
+    "lr": 0.000889,
+    "gamma": 0.94,
+    "entropy_coef": 0.000146,
+    "temperature": 2.18
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 136,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 10779648,
+   "plant_steps_of_list": 10779648,
+   "plant_steps_confirmation": 6064384,
+   "twin_steps_beforehand": 0,
+   "runs_without_steps": 40,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 136
+   },
+   "outside_rule": [
+    "discounts 0.9, 0.94 and 0.97; 0.94 was chosen"
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 8
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 04:21 UTC+8",
+     "how": "Ranges common to all environments; they had been widened after searches on earlier versions of the battery and the rocket.",
+     "how_zh": "\u5404\u73af\u5883\u5171\u7528\u7684\u8303\u56f4\uff1b\u6b64\u524d\u770b\u8fc7\u7535\u6c60\u548c\u706b\u7bad\u65e7\u7248\u4e0a\u7684\u641c\u7d22\u540e\u653e\u5bbd\u8fc7\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Discounts of 0.9, 0.94 and 0.97 were added to the two that the environment declares (0.99 and 0.995) after scores of PPO on version 0 of the balloon: the best setting of a random search, 0.97, lay at the end of the range (02:27). In that search (8 settings, 158,859,264 plant steps of training) the policy was shown the true winds and the true state of the balloon (obs full); scores on sensors followed later. No search on version 1 or 2 had begun.",
+     "how_zh": "\u770b\u8fc7\u6c14\u7403\u7b2c 0 \u7248\u4e0a PPO \u7684\u6210\u7ee9\u540e\uff0c\u5728\u73af\u5883\u58f0\u660e\u7684\u4e24\u4e2a\u6298\u6263\uff080.99\u30010.995\uff09\u4e4b\u5916\u52a0\u4e86 0.9\u30010.94\u30010.97\uff1a\u5f53\u65f6\u968f\u673a\u641c\u7d22\u9009\u4e2d\u7684 0.97 \u843d\u5728\u8303\u56f4\u8fb9\u4e0a\uff08da8d4bd04\uff0c02:27\uff09\u3002\u90a3\u6b21\u641c\u7d22\uff088 \u7ec4\u8bbe\u7f6e\uff0c\u8bad\u7ec3\u7528 158,859,264 \u88c5\u7f6e\u6b65\uff09\u91cc\uff0c\u7b56\u7565\u770b\u5f97\u5230\u771f\u5b9e\u7684\u98ce\u548c\u6c14\u7403\u7684\u771f\u72b6\u6001\uff08obs full\uff09\uff1bsensors \u4e0a\u7684\u6210\u7ee9\u662f\u540e\u6765\u624d\u6709\u7684\u3002\u7b2c 1\u30012 \u7248\u7684\u641c\u7d22\u90fd\u8fd8\u6ca1\u5f00\u59cb\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "The learners read 170 features relative to the station instead of the 579 numbers of the observation. This was decided after scores of PPO on sensors of version 0; the features themselves were written by hand.",
+     "how_zh": "\u5b66\u4e60\u7b97\u6cd5\u8bfb\u7684\u662f\u76f8\u5bf9\u7ad9\u70b9\u7684 170 \u4e2a\u7279\u5f81\uff0c\u4e0d\u662f\u89c2\u6d4b\u7684 579 \u4e2a\u6570\u3002\u8fd9\u662f\u770b\u8fc7\u7b2c 0 \u7248 sensors \u4e0a PPO \u7684\u6210\u7ee9\u540e\u5b9a\u7684\uff1b\u7279\u5f81\u672c\u8eab\u662f\u624b\u5199\u7684\u3002"
+    }
+   ],
+   "at_edge": [
+    "horizon",
+    "action_repeat"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score 20.43 on 512 instances, 0.0 % of the episodes violate a limit. Chosen discount: 0.94. Chosen values at the edge of the search: horizon=2, action_repeat=1. Only the range of discounts drew on policies that saw the true state; the settings were chosen by scores on the sensors. Blocks cut off half way are counted with their size (14 trainings); an upper estimate, since they left no record. Four of them were a spare copy of one block of the fine round, started on another card with the same setting and seeds and stopped when the first copy had finished; it gave no score. In the confirmation the best setting was also started at most eight times too often by mistake (at most 40 trainings), and two of the eight settings were cut off once and trained again from the start with the same seeds (at most 10 trainings). These at most 50 trainings gave no score; their steps are not on record, and like all trainings of the confirmation they are not among the runs of the search. An earlier search on this version was stopped because of errors in the code, before anything was chosen: settings with a score: 0, begun and cut off: 13. Its trainings and steps count here where the setting is also in this list (26 trainings); since its code had errors, the same setting need not have given the same result. The 13 settings cut off left no record; they are counted as two trainings each, an upper estimate. 40 trainings left no record of their steps; the steps given leave them out and are a lower bound.",
+   "policies": [
+    {
+     "sha256": "a4d46d9f4e149c046d175dc85c0ccf4d19af606daa331f37551377777313e04c",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "e54248ae62de4478748592ae9eeedbf54a380dbad3fbc1baea0729613c1528ff",
+     "params_sha256": [
+      "2506518f87fe5ddbf0f0d81f2e7d4195a06048a702a44500605d545dcee8c2e3",
+      "6c82d3501c9960df5af2e56cee072e23706dafed62a0cdd31a78ee3e2613012a",
+      "d2a173cab73a57d0d5c103f874b1d419adc0461c7108c90346f798d06239463e",
+      "6cc33d474ab1bb9a06bfb152817a342af64f3f6c0ddfea07b48e1c527cdb1893",
+      "1b1121ce63ca0876c04479420ff30ad9af2316e60e34b97ef8d2a8ba1ffa5c3a",
+      "32a976333e36c847f09b1f857c6bd6aed2b85972b87d70eeb47b3f4b1e5ce794",
+      "83b1f478da532a39114b7ad886b98d9c13f24dacfcb0f35db44fb247427a73b9",
+      "471d22940b5fe28e2475cd9e53fa79365d5f55e4cea7584872028fa7ad2f3f83",
+      "0c870847c97ef3d4bc7f64ec853d3c9f7591d9398f6b84f30a2e4e03f83e44af",
+      "5115bdee26b2185b4d04a3384566983e57bd5a38cb8960faf00073b9b92d5b0f"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 664208000,
+    "card_hours": 1.008,
+    "devices": [
+     "NVIDIA L40S"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_enable_triton_gemm=false --xla_gpu_deterministic_ops=true --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  },
+  {
+   "row": "dreamer",
+   "kind": "learner",
+   "obs": "sensors",
+   "budget": 100000,
+   "stage": "first",
+   "config": {
+    "known_clock": false,
+    "lr": 8.84e-05,
+    "gamma": "task",
+    "entropy": 0.03,
+    "ac_lr": 0.409,
+    "lr_end": 1.0,
+    "lam": 0.98,
+    "slow_rate": 0.00607,
+    "train_ratio": 512.0,
+    "imag_length": 8,
+    "action_repeat": 1,
+    "std_scale": 0.491,
+    "shaping": "potential"
+   },
+   "tuning": "beforehand",
+   "settings_tried": 33,
+   "search_runs": 106,
+   "trial_steps": 100000,
+   "plant_steps_beforehand": 10779392,
+   "plant_steps_of_list": 10779392,
+   "plant_steps_confirmation": 6064384,
+   "twin_steps_beforehand": 0,
+   "runs_without_steps": 10,
+   "twin_steps_confirmation": 0,
+   "filter_plant_steps": 0,
+   "tried_in_all": {
+    "settings": 33,
+    "runs": 106
+   },
+   "outside_rule": [
+    "discounts 0.9, 0.94 and 0.97; the chosen one, 0.99, is within the rule"
+   ],
+   "tried_on_earlier_versions": {
+    "runs": null,
+    "runs_at_least": 96
+   },
+   "design_access": "plant_model_in_ranges",
+   "ranges_from": [
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 04:21 UTC+8",
+     "how": "Ranges common to all environments; they had been widened after searches on earlier versions of the battery and the rocket.",
+     "how_zh": "\u5404\u73af\u5883\u5171\u7528\u7684\u8303\u56f4\uff1b\u6b64\u524d\u770b\u8fc7\u7535\u6c60\u548c\u706b\u7bad\u65e7\u7248\u4e0a\u7684\u641c\u7d22\u540e\u653e\u5bbd\u8fc7\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "Discounts of 0.9, 0.94 and 0.97 were added to the two that the environment declares (0.99 and 0.995) after scores of PPO on version 0 of the balloon: the best setting of a random search, 0.97, lay at the end of the range (02:27). In that search (8 settings, 158,859,264 plant steps of training) the policy was shown the true winds and the true state of the balloon (obs full); scores on sensors followed later. No search on version 1 or 2 had begun.",
+     "how_zh": "\u770b\u8fc7\u6c14\u7403\u7b2c 0 \u7248\u4e0a PPO \u7684\u6210\u7ee9\u540e\uff0c\u5728\u73af\u5883\u58f0\u660e\u7684\u4e24\u4e2a\u6298\u6263\uff080.99\u30010.995\uff09\u4e4b\u5916\u52a0\u4e86 0.9\u30010.94\u30010.97\uff1a\u5f53\u65f6\u968f\u673a\u641c\u7d22\u9009\u4e2d\u7684 0.97 \u843d\u5728\u8303\u56f4\u8fb9\u4e0a\uff08da8d4bd04\uff0c02:27\uff09\u3002\u90a3\u6b21\u641c\u7d22\uff088 \u7ec4\u8bbe\u7f6e\uff0c\u8bad\u7ec3\u7528 158,859,264 \u88c5\u7f6e\u6b65\uff09\u91cc\uff0c\u7b56\u7565\u770b\u5f97\u5230\u771f\u5b9e\u7684\u98ce\u548c\u6c14\u7403\u7684\u771f\u72b6\u6001\uff08obs full\uff09\uff1bsensors \u4e0a\u7684\u6210\u7ee9\u662f\u540e\u6765\u624d\u6709\u7684\u3002\u7b2c 1\u30012 \u7248\u7684\u641c\u7d22\u90fd\u8fd8\u6ca1\u5f00\u59cb\u3002"
+    },
+    {
+     "source": "earlier_version",
+     "when": "2026-12-23 03:12 UTC+8",
+     "how": "The learners read 170 features relative to the station instead of the 579 numbers of the observation. This was decided after scores of PPO on sensors of version 0; the features themselves were written by hand.",
+     "how_zh": "\u5b66\u4e60\u7b97\u6cd5\u8bfb\u7684\u662f\u76f8\u5bf9\u7ad9\u70b9\u7684 170 \u4e2a\u7279\u5f81\uff0c\u4e0d\u662f\u89c2\u6d4b\u7684 579 \u4e2a\u6570\u3002\u8fd9\u662f\u770b\u8fc7\u7b2c 0 \u7248 sensors \u4e0a PPO \u7684\u6210\u7ee9\u540e\u5b9a\u7684\uff1b\u7279\u5f81\u672c\u8eab\u662f\u624b\u5199\u7684\u3002"
+    },
+    {
+     "source": "other_methods",
+     "when": "2026-12-23 09:03 UTC+8",
+     "how": "The scale of the action noise (0.1 to 1) became a setting of the search after a test, registered beforehand, that added noise to the rule on the plant (128 flights at six noise levels, 73,728 plant steps).",
+     "how_zh": "\u52a8\u4f5c\u566a\u58f0\u5e45\u5ea6\uff080.1 \u5230 1\uff09\u6210\u4e3a\u641c\u7d22\u7684\u4e00\u9879\uff0c\u4f9d\u636e\u662f\u4e8b\u5148\u767b\u8bb0\u7684\u6d4b\u8bd5\uff1a\u5728\u88c5\u7f6e\u4e0a\u7ed9\u89c4\u5219\u52a0\u566a\u58f0\uff08128 \u6b21\u98de\u884c\uff0c\u516d\u6863\u566a\u58f0\uff0c73,728 \u88c5\u7f6e\u6b65\uff09\u3002"
+    }
+   ],
+   "at_edge": [
+    "entropy",
+    "lr_end",
+    "train_ratio",
+    "imag_length",
+    "action_repeat"
+   ],
+   "searched_before_repairs": false,
+   "note": "Development score 18.36 on 512 instances, 0.0 % of the episodes violate a limit. Chosen discount: 0.99. Chosen values at the edge of the search: entropy=0.03, lr_end=1.0, train_ratio=512.0, imag_length=8, action_repeat=1. Only the range of discounts drew on policies that saw the true state; the settings were chosen by scores on the sensors. In the confirmation 6 blocks of five trainings were cut off and run again from the start with the same settings and seeds; their steps are not on record and not in the numbers above. An earlier search on this version was stopped because of errors in the code, before anything was chosen: settings with a score: 0, begun and cut off: 5. Its trainings and steps count here where the setting is also in this list (10 trainings); since its code had errors, the same setting need not have given the same result. The 5 settings cut off left no record; they are counted as two trainings each, an upper estimate. 10 trainings left no record of their steps; the steps given leave them out and are a lower bound.",
+   "policies": [
+    {
+     "sha256": "cde3ad16a2a19dc98b6b10747e1495f4c2e082c17d772ac078daf3b00abc58bd",
+     "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+     ],
+     "relabelled_from": "9e9d49f8a6e3dd18dccf4c4f00c63988acc0bd6d774033f442dce0ef78412a4f",
+     "params_sha256": [
+      "95683a656b6c61ddb74d37baea6012ab1c581371f204a8b0967995d407de7d2c",
+      "28dfbc1ce5a89cf472d04adeb75bce30d05bc72aa42404847f9f9eecf2d1e170",
+      "6443b1cd520b522e7b1f3f84c4ed177712a56bc70fadd024e84f82475ec1cd02",
+      "99e893c6d5059664834616f80cae2dd8bb20fac6630418d8eebe917ef2b3aae6",
+      "296daf2b95ce4d353fcf4c27e594293dee26f7559cd46df20f46e5954bc16851",
+      "e0b7c0baaa40cd9530171cafadf71b0eb3332a32a6307eb8bed8bf67f750881e",
+      "4b934d429ebfebbbabebed54da74f84dea432b2a94def8997c9147851787bdcd",
+      "a8fadde609898ad4f182e028a26804b33f94e623170c71c9d7c715162eaf9ac7",
+      "989b76235623994ebc6055c641cadc2ef667cddbbe0cc594077bedb66f150b76",
+      "91a1dcb72b512b1f1b56775fcbb038b12d1be38457d3c75a7bcab3105c6ddd14"
+     ]
+    }
+   ],
+   "training": {
+    "plant_steps": 100000,
+    "twin_steps": 0,
+    "model_steps": 101605376,
+    "card_hours": 0.2962,
+    "devices": [
+     "NVIDIA GeForce RTX 4090"
+    ],
+    "jax": "0.12.2",
+    "xla_flags": [
+     "--xla_gpu_enable_command_buffer=-DYNAMIC_SLICE_FUSION"
+    ]
+   }
+  }
+ ]
+}

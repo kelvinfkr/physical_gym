@@ -24,7 +24,7 @@ from ..core.env import Env, Wrapper, batch_step, tree_where
 from ..core.rollout import Policy, as_policy
 from .protocol import BeliefEstimator
 
-_FOLD = 0x5EED          # estimator key = fold_in(env key, _FOLD); the env key itself is untouched
+_FOLD = 0x5EED          # estimator key = fold_in(env key, _FOLD), unless env.estimator_key(key, start) gives another; the env key itself is untouched
 OUTPUTS = ("mean", "std", "ensemble")
 
 
@@ -80,18 +80,22 @@ class BeliefEnv(Wrapper):
         return self.est
 
     # ---- one environment
+    def _key(self, key, start: bool = False):
+        fn = getattr(self.env, "estimator_key", None)
+        return jax.random.fold_in(key, _FOLD) if fn is None else fn(key, start)
+
     def _context(self, state, params):
         fn = getattr(self.env, "public_context", None)
         return None if fn is None else fn(state, params)
 
     def reset(self, key, params):
         s, obs = self.env.reset(key, params)
-        b, _ = self.est.start(jax.random.fold_in(key, _FOLD), obs, self._context(s, params))
+        b, _ = self.est.start(self._key(key, start=True), obs, self._context(s, params))
         return BeliefState(s, b, jnp.int32(0)), self._obs(obs, b)
 
     def _after(self, state, s1, obs, action, key, info):
         k = state.k + 1
-        b, stats = self.est.advance(state.belief, action, obs, k, jax.random.fold_in(key, _FOLD))
+        b, stats = self.est.advance(state.belief, action, obs, k, self._key(key))
         return BeliefState(s1, b, k), self._obs(obs, b), dict(info, assim=stats)
 
     def step(self, state, action, key, params):
@@ -203,12 +207,16 @@ def get_estimator(env: Env, params=None, **options) -> BeliefEstimator:
 _VIEWS: dict[str, dict[str, tuple]] = {}
 
 
-def register_view(name: str, view: str, fields, scale=None) -> None:
+def register_view(name: str, view: str, fields, scale=None, keep_sensors: bool = True) -> None:
     """Name a short list of belief fields: ``make(name, obs=view)`` then shows the readings plus the mean and
-    standard deviation of these fields only, bounded by ``scale`` if given (see ``BeliefEnv``)."""
+    standard deviation of these fields only, bounded by ``scale`` if given (see ``BeliefEnv``), and without the readings if
+    ``keep_sensors`` is False. The name holds for the twin of the environment too.
+    """
     if view in ("sensors", "belief", "full", "sensors_ideal"):
         raise ValueError(f"{view!r} is an observation level of every environment")
-    _VIEWS.setdefault(name, {})[view] = (tuple(fields), scale)
+    from ..envs import twin_name
+    for n in {name, name if "-twin-" in name else twin_name(name)}:
+        _VIEWS.setdefault(n, {})[view] = (tuple(fields), scale, keep_sensors)
 
 
 def make(name: str, obs: str = "sensors", *, estimator: Any = None, twin_params=None, outputs=("mean", "std"),
@@ -220,10 +228,12 @@ def make(name: str, obs: str = "sensors", *, estimator: Any = None, twin_params=
     ("sensors_ideal" is passed through), or a view registered with ``register_view``: "belief" reduced to a few
     fields, as ``fields=[names]`` does. Remaining keywords go to the environment."""
     if obs in _VIEWS.get(name, {}):
-        obs, (fields, scale) = "belief", _VIEWS[name][obs]
+        obs, (fields, scale, keep_sensors) = "belief", _VIEWS[name][obs]
     if obs != "belief":
         return registry.make(name, obs_level=obs, **kwargs)
     env = registry.make(name, obs_level="sensors", **kwargs)
+    if "belief" in getattr(env, "obs_levels", ()) and (estimator, twin_params, outputs, keep_sensors, estimator_options, fields) == (None, None, ("mean", "std"), True, None, None):
+        return registry.make(name, obs_level="belief", **kwargs)        # the environment runs its reconstruction itself
     est = get_estimator(env, twin_params, **(estimator_options or {})) if estimator is None else estimator
     return BeliefEnv(env, est, outputs, keep_sensors, fields, scale)
 

@@ -1,0 +1,77 @@
+{
+ "compared_with": "NumPy implementation of the same equations by the same author; not independent",
+ "tolerance": {
+  "float64_one_step": 1e-09,
+  "float64_open_loop": 1e-05
+ },
+ "float64": {
+  "one_step_max": {
+   "position_m": 3.638e-12,
+   "velocity_m_s": 2.274e-13,
+   "quaternion": 2.22e-16,
+   "body_rate_rad_s": 2.082e-17,
+   "propellant_kg": 9.095e-13,
+   "slosh_disp_m": 2.22e-16,
+   "slosh_rate_m_s": 6.249e-16,
+   "throttle": 1.11e-16,
+   "gimbal_rad": 1.388e-17,
+   "fins_rad": 5.551e-17
+  },
+  "open_loop_max": {
+   "position_m": 1.091e-11,
+   "velocity_m_s": 4.547e-13,
+   "quaternion": 9.229e-16,
+   "body_rate_rad_s": 1.396e-15,
+   "propellant_kg": 1.364e-12,
+   "slosh_disp_m": 5.274e-15,
+   "slosh_rate_m_s": 1.363e-14,
+   "throttle": 1.11e-16,
+   "gimbal_rad": 1.388e-17,
+   "fins_rad": 5.551e-17
+  },
+  "touchdown_err_max": {
+   "v_vert": 9.57e-14,
+   "v_lat": 4.974e-14,
+   "tilt_deg": 1.372e-13,
+   "rate_dps": 5.329e-15,
+   "pos_err": 2.444e-12
+  },
+  "same_verdict": true,
+  "touched_at_same_step": true
+ },
+ "float32": {
+  "one_step_max": {
+   "position_m": 0.005742,
+   "velocity_m_s": 0.0002851,
+   "quaternion": 1.011e-07,
+   "body_rate_rad_s": 3.667e-08,
+   "propellant_kg": 0.002575,
+   "slosh_disp_m": 2.178e-07,
+   "slosh_rate_m_s": 1.242e-06,
+   "throttle": 1.177e-07,
+   "gimbal_rad": 1.148e-08,
+   "fins_rad": 5.911e-08
+  },
+  "open_loop_max": {
+   "position_m": 0.0572,
+   "velocity_m_s": 0.001935,
+   "quaternion": 1.164e-06,
+   "body_rate_rad_s": 7.707e-07,
+   "propellant_kg": 0.02692,
+   "slosh_disp_m": 3.038e-05,
+   "slosh_rate_m_s": 3.02e-05,
+   "throttle": 1.652e-07,
+   "gimbal_rad": 1.893e-08,
+   "fins_rad": 4.077e-08
+  },
+  "touchdown_err_max": {
+   "v_vert": 0.001156,
+   "v_lat": 0.0001828,
+   "tilt_deg": 0.000409,
+   "rate_dps": 2.738e-05,
+   "pos_err": 0.01776
+  },
+  "same_verdict": true,
+  "touched_at_same_step": true
+ }
+}

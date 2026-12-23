@@ -1,6 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Kairui Feng
 # SPDX-License-Identifier: LicenseRef-Physical-Gym-Academic-1.0
+import os
+import sys
+from pathlib import Path
 from typing import NamedTuple
+
+# Without this flag a GPU can give two runs of one program other last digits, and a planner that picks the best of many samples then picks another one.
+# Tests that compare runs bit for bit need it, and it must be set before JAX starts. A setting of your own comes later in the line and wins.
+os.environ["XLA_FLAGS"] = f"--xla_gpu_deterministic_ops=true {os.environ.get('XLA_FLAGS', '')}".strip()
 
 import jax
 import jax.numpy as jnp
@@ -14,6 +21,38 @@ jax.config.update("jax_default_matmul_precision", "highest")
 from physical_gym.core import spaces as S  # noqa: E402
 from physical_gym.core.batch import compact_apply  # noqa: E402
 from physical_gym.core.env import Env  # noqa: E402
+
+
+@pytest.fixture
+def temporary_registrations(monkeypatch):
+    """Keep test plugins out of later registry checks. Importing an example also caches it on its parent package."""
+    from physical_gym import agents, envs
+    from physical_gym.assim import wrapper
+    from physical_gym.core import registry
+    from physical_gym.mbrl import scenarios, train
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]))
+    for module, attrs in ((agents, ("ALGOS",)), (train, ("_ALGOS",)), (registry, ("_REGISTRY",)), (scenarios, ("_PAIRS",)),
+                          (envs, ("PLANTS", "_MODULES", "_OPTIONS", "_TWINS", "NETWORKS"))):
+        for attr in attrs:
+            if hasattr(module, attr):
+                monkeypatch.setattr(module, attr, getattr(module, attr).copy())
+    monkeypatch.setattr(wrapper, "_VIEWS", {name: views.copy() for name, views in wrapper._VIEWS.items()})
+    fresh = [n for n in ("own_algorithm", "own_environment", "estimates_only") if f"examples.{n}" not in sys.modules]
+    yield
+    for name in fresh:
+        if sys.modules.pop(f"examples.{name}", None) is not None:
+            delattr(sys.modules["examples"], name)
+
+
+@pytest.fixture
+def gym_registrations():
+    registry = pytest.importorskip("gymnasium").registry
+    before = set(registry)
+    yield
+    for name in registry.keys() - before:
+        if name.startswith("physical_gym/"):
+            del registry[name]
 
 
 class CounterParams(NamedTuple):

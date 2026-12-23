@@ -177,7 +177,7 @@ def test_plan_stays_within_budget(budget):
     p = D.plan(D.Config(), budget, 200)
     assert p["warmup_iters"] * p["num_envs"] <= max(budget // 10, D.Config().batch_length + 1)
     assert 0.9 * budget < p["real_steps"] <= budget
-    assert p["cycles"] % p["num_checkpoints"] == 0
+    assert 1 <= p["num_checkpoints"] <= p["cycles"]
     assert np.isclose(p["train_ratio"], 256.0)
     q = D.plan(D.Config(train_ratio=32.0), budget)
     assert q["real_steps"] <= budget and np.isclose(q["train_ratio"], 32.0)

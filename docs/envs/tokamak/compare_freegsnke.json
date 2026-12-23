@@ -1,0 +1,327 @@
+{
+ "reference": "FreeGSNKE 4.0.0, 129x257 nodes",
+ "model": "33x65 nodes, 0.1 ms, 40 sweeps, as in the environment",
+ "definitions": "axis, last closed surface and X-point in mm; relative differences otherwise; gamma_rel = reference / model - 1",
+ "tolerances_set_before_the_run": {
+  "axis_mm": 5.0,
+  "lcfs_rms_mm": 5.0,
+  "lcfs_max_mm": 10.0,
+  "xpoint_mm": 10.0,
+  "psi_span_rel": 0.03,
+  "beta_p_rel": 0.05,
+  "li_rel": 0.05,
+  "gamma_rel": 0.2
+ },
+ "rule": "at least 90 % of all items and the growth rate of every equilibrium",
+ "items": 61,
+ "items_within_tolerance": 60,
+ "passed": false,
+ "equilibria": [
+  {
+   "name": "L1",
+   "shape": "lsn",
+   "design": {
+    "Ip_kA": 200,
+    "beta0": 0.25,
+    "alpha_n": 1.6,
+    "R0": 0.88,
+    "a": 0.225,
+    "kappa": 1.3,
+    "delta": 0.2,
+    "kappa_l": 1.55,
+    "delta_l": 0.35
+   },
+   "difference": {
+    "axis_mm": 0.23313,
+    "lcfs_rms_mm": 0.30612,
+    "lcfs_max_mm": 0.64144,
+    "psi_span_rel": 0.0027726,
+    "beta_p_rel": 5.9726e-05,
+    "li_rel": -0.0045213,
+    "xpoint_mm": 0.26064,
+    "gamma_rel": -0.014031
+   },
+   "passed": {
+    "axis_mm": true,
+    "lcfs_rms_mm": true,
+    "lcfs_max_mm": true,
+    "psi_span_rel": true,
+    "beta_p_rel": true,
+    "li_rel": true,
+    "xpoint_mm": true,
+    "gamma_rel": true
+   },
+   "growth_rate_per_s": {
+    "freegsnke": 163.74,
+    "physical_gym": 166.07
+   }
+  },
+  {
+   "name": "L2",
+   "shape": "lsn",
+   "design": {
+    "Ip_kA": 300,
+    "beta0": 0.35,
+    "alpha_n": 1.4,
+    "R0": 0.88,
+    "a": 0.225,
+    "kappa": 1.33,
+    "delta": 0.3,
+    "kappa_l": 1.6,
+    "delta_l": 0.45
+   },
+   "difference": {
+    "axis_mm": 0.31323,
+    "lcfs_rms_mm": 0.38821,
+    "lcfs_max_mm": 0.85961,
+    "psi_span_rel": 0.0027558,
+    "beta_p_rel": 0.00037557,
+    "li_rel": -0.013052,
+    "xpoint_mm": 0.33674,
+    "gamma_rel": 0.16
+   },
+   "passed": {
+    "axis_mm": true,
+    "lcfs_rms_mm": true,
+    "lcfs_max_mm": true,
+    "psi_span_rel": true,
+    "beta_p_rel": true,
+    "li_rel": true,
+    "xpoint_mm": true,
+    "gamma_rel": true
+   },
+   "growth_rate_per_s": {
+    "freegsnke": 120.67,
+    "physical_gym": 104.03
+   }
+  },
+  {
+   "name": "L3",
+   "shape": "lsn",
+   "design": {
+    "Ip_kA": 250,
+    "beta0": 0.6,
+    "alpha_n": 1.6,
+    "R0": 0.88,
+    "a": 0.225,
+    "kappa": 1.36,
+    "delta": 0.25,
+    "kappa_l": 1.62,
+    "delta_l": 0.4
+   },
+   "difference": {
+    "axis_mm": 0.21267,
+    "lcfs_rms_mm": 0.22121,
+    "lcfs_max_mm": 0.48802,
+    "psi_span_rel": 0.0025089,
+    "beta_p_rel": -0.0017142,
+    "li_rel": -0.0069586,
+    "xpoint_mm": 0.26806,
+    "gamma_rel": 0.13606
+   },
+   "passed": {
+    "axis_mm": true,
+    "lcfs_rms_mm": true,
+    "lcfs_max_mm": true,
+    "psi_span_rel": true,
+    "beta_p_rel": true,
+    "li_rel": true,
+    "xpoint_mm": true,
+    "gamma_rel": true
+   },
+   "growth_rate_per_s": {
+    "freegsnke": 249.65,
+    "physical_gym": 219.75
+   }
+  },
+  {
+   "name": "L4",
+   "shape": "lsn",
+   "design": {
+    "Ip_kA": 220,
+    "beta0": 0.45,
+    "alpha_n": 1.9,
+    "R0": 0.88,
+    "a": 0.22,
+    "kappa": 1.38,
+    "delta": 0.35,
+    "kappa_l": 1.66,
+    "delta_l": 0.45
+   },
+   "difference": {
+    "axis_mm": 0.30121,
+    "lcfs_rms_mm": 0.3107,
+    "lcfs_max_mm": 0.70521,
+    "psi_span_rel": 0.0032231,
+    "beta_p_rel": 0.00023534,
+    "li_rel": 0.00086576,
+    "xpoint_mm": 0.30707,
+    "gamma_rel": 0.088759
+   },
+   "passed": {
+    "axis_mm": true,
+    "lcfs_rms_mm": true,
+    "lcfs_max_mm": true,
+    "psi_span_rel": true,
+    "beta_p_rel": true,
+    "li_rel": true,
+    "xpoint_mm": true,
+    "gamma_rel": true
+   },
+   "growth_rate_per_s": {
+    "freegsnke": 587.13,
+    "physical_gym": 539.27
+   }
+  },
+  {
+   "name": "L5",
+   "shape": "lsn",
+   "design": {
+    "Ip_kA": 280,
+    "beta0": 0.15,
+    "alpha_n": 1.3,
+    "R0": 0.88,
+    "a": 0.23,
+    "kappa": 1.3,
+    "delta": 0.15,
+    "kappa_l": 1.6,
+    "delta_l": 0.3
+   },
+   "difference": {
+    "axis_mm": 0.16128,
+    "lcfs_rms_mm": 0.27406,
+    "lcfs_max_mm": 0.53823,
+    "psi_span_rel": 0.0023615,
+    "beta_p_rel": 0.0020899,
+    "li_rel": -0.020139,
+    "xpoint_mm": 0.24279,
+    "gamma_rel": 0.28881
+   },
+   "passed": {
+    "axis_mm": true,
+    "lcfs_rms_mm": true,
+    "lcfs_max_mm": true,
+    "psi_span_rel": true,
+    "beta_p_rel": true,
+    "li_rel": true,
+    "xpoint_mm": true,
+    "gamma_rel": false
+   },
+   "growth_rate_per_s": {
+    "freegsnke": 118.72,
+    "physical_gym": 92.118
+   }
+  },
+  {
+   "name": "C1",
+   "shape": "limited",
+   "design": {
+    "Ip_kA": 200,
+    "beta0": 0.25,
+    "alpha_n": 1.6,
+    "R0": 0.86,
+    "a": 0.232,
+    "kappa": 1.45,
+    "delta": 0.2,
+    "kappa_l": null,
+    "delta_l": null
+   },
+   "difference": {
+    "axis_mm": 0.32784,
+    "lcfs_rms_mm": 0.40096,
+    "lcfs_max_mm": 0.73263,
+    "psi_span_rel": 0.0026287,
+    "beta_p_rel": -0.00013575,
+    "li_rel": 0.017354,
+    "gamma_rel": -0.039803
+   },
+   "passed": {
+    "axis_mm": true,
+    "lcfs_rms_mm": true,
+    "lcfs_max_mm": true,
+    "psi_span_rel": true,
+    "beta_p_rel": true,
+    "li_rel": true,
+    "gamma_rel": true
+   },
+   "growth_rate_per_s": {
+    "freegsnke": 33.436,
+    "physical_gym": 34.822
+   }
+  },
+  {
+   "name": "C2",
+   "shape": "limited",
+   "design": {
+    "Ip_kA": 300,
+    "beta0": 0.5,
+    "alpha_n": 1.4,
+    "R0": 0.865,
+    "a": 0.238,
+    "kappa": 1.6,
+    "delta": 0.3,
+    "kappa_l": null,
+    "delta_l": null
+   },
+   "difference": {
+    "axis_mm": 0.21524,
+    "lcfs_rms_mm": 0.91953,
+    "lcfs_max_mm": 2.1492,
+    "psi_span_rel": 0.0028772,
+    "beta_p_rel": -0.0040331,
+    "li_rel": 0.021898,
+    "gamma_rel": -0.057718
+   },
+   "passed": {
+    "axis_mm": true,
+    "lcfs_rms_mm": true,
+    "lcfs_max_mm": true,
+    "psi_span_rel": true,
+    "beta_p_rel": true,
+    "li_rel": true,
+    "gamma_rel": true
+   },
+   "growth_rate_per_s": {
+    "freegsnke": 106.67,
+    "physical_gym": 113.2
+   }
+  },
+  {
+   "name": "C3",
+   "shape": "limited",
+   "design": {
+    "Ip_kA": 240,
+    "beta0": 0.35,
+    "alpha_n": 1.8,
+    "R0": 0.89,
+    "a": 0.233,
+    "kappa": 1.5,
+    "delta": 0.1,
+    "kappa_l": null,
+    "delta_l": null
+   },
+   "difference": {
+    "axis_mm": 0.34804,
+    "lcfs_rms_mm": 1.3427,
+    "lcfs_max_mm": 2.5432,
+    "psi_span_rel": 0.0035562,
+    "beta_p_rel": -0.0061335,
+    "li_rel": 0.018392,
+    "gamma_rel": 0.0022051
+   },
+   "passed": {
+    "axis_mm": true,
+    "lcfs_rms_mm": true,
+    "lcfs_max_mm": true,
+    "psi_span_rel": true,
+    "beta_p_rel": true,
+    "li_rel": true,
+    "gamma_rel": true
+   },
+   "growth_rate_per_s": {
+    "freegsnke": 277.03,
+    "physical_gym": 276.42
+   }
+  }
+ ]
+}

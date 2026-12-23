@@ -1,0 +1,72 @@
+{
+ "precision": "float64",
+ "backend": "gpu",
+ "cells": [
+  1000,
+  1039
+ ],
+ "step_by_step_max_error": {
+  "current_A": 2.691889121386737e-06,
+  "voltage_V": 9.769907771683961e-08,
+  "core_temp_K": 2.473215317877475e-06,
+  "graphite_rel": 3.063247883769746e-08,
+  "lfp_rel": 2.3456965353370847e-07,
+  "electrolyte_rel": 2.4882820596270485e-06,
+  "lost_lithium_rel": 5.189639587065595e-07
+ },
+ "episode_cost": {
+  "dataset_best": {
+   "original_mean_J": 32.7156153607112,
+   "env_mean_J": 32.715610234439374,
+   "max_abs_diff_per_cell": 3.0160639539644762e-05,
+   "original_mean_time_min": 10.0,
+   "env_mean_time_min": 10.000000521540642
+  },
+  "cc_tuned": {
+   "original_mean_J": 35.79937889987502,
+   "env_mean_J": 35.79937595557421,
+   "max_abs_diff_per_cell": 1.792841419501201e-05,
+   "original_mean_time_min": 6.093333333333333,
+   "env_mean_time_min": 6.093333651125431
+  },
+  "dataset_4.8C": {
+   "original_mean_J": 36.67362878039935,
+   "env_mean_J": 36.67362285945565,
+   "max_abs_diff_per_cell": 3.4250171978555954e-05,
+   "original_mean_time_min": 10.0,
+   "env_mean_time_min": 10.000000521540642
+  },
+  "mpc": {
+   "original_mean_J": 25.69790581360403,
+   "env_mean_J": 25.69785798098892,
+   "max_abs_diff_per_cell": 0.0010467097445499007,
+   "original_mean_time_min": 12.228333333333333,
+   "env_mean_time_min": 12.228333971090615
+  }
+ },
+ "tuned_rule_on_the_same_cells": {
+  "mean_J": 23.62599978875369,
+  "minus_original_mpc_mean": -2.071906024850338,
+  "ci95": [
+   -2.59841332167675,
+   -1.431635731055953
+  ],
+  "rule_better_cells": 39
+ },
+ "gradient": {
+  "state_functional": {
+   "max_abs_grad": 149.4259945092714,
+   "max_abs_err": 9.248714580856188e-07,
+   "max_err_over_max_grad": 6.189495081648819e-09,
+   "fd_step": 1e-06,
+   "steps_through": 60
+  },
+  "smooth_cost": {
+   "max_abs_grad": 0.049088008283509774,
+   "max_abs_err": 1.3634313192345537e-09,
+   "max_err_over_max_grad": 2.7775242200905793e-08,
+   "fd_step": 0.001,
+   "steps_through": 60
+  }
+ }
+}

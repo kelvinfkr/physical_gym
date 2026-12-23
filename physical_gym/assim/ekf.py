@@ -18,16 +18,17 @@ from typing import Any, NamedTuple
 import jax
 import jax.numpy as jnp
 
+from ..core.twin import _split_time_f32
 from .protocol import BeliefEstimator, TwinModel, usable
 
 
 def psd_factor(P):
     """L with L L^T = P for a covariance whose variables may have very different units (Cholesky of the
-    correlation matrix with a rounding-level ridge)."""
+    correlation matrix with a rounding-level ridge). A variable of zero variance gets a zero row."""
     n = P.shape[-1]
     s = jnp.sqrt(jnp.maximum(jnp.diagonal(P), 0.0))
-    s = jnp.where(s > 0, s, 1.0)
-    C = P / s[:, None] / s[None, :]
+    d = jnp.where(s > 0, s, 1.0)
+    C = P / d[:, None] / d[None, :]
     eps = 20 * n * jnp.finfo(P.dtype).eps
     return s[:, None] * jnp.linalg.cholesky(0.5 * (C + C.T) + eps * jnp.eye(n, dtype=P.dtype))
 
@@ -61,7 +62,8 @@ class GaussianBelief(NamedTuple):
     x: Any                   # twin state (estimate)
     past: Any                # the last max_lag estimates, newest first (leading axis max_lag)
     P: jax.Array             # [(L+1) n, (L+1) n] joint covariance of present and past errors
-    t: jax.Array
+    t: jax.Array             # s, high part
+    t_lo: jax.Array          # s, low part
 
 
 class EKF(BeliefEstimator):
@@ -80,7 +82,7 @@ class EKF(BeliefEstimator):
         x, P = self.model.mean_prior(params, context)
         L = self.max_lag
         past = jax.tree.map(lambda v: jnp.broadcast_to(v, (L,) + jnp.shape(v)), x)
-        return GaussianBelief(x, past, jnp.tile(P, (L + 1, L + 1)), jnp.float32(0.0))
+        return GaussianBelief(x, past, jnp.tile(P, (L + 1, L + 1)), jnp.float32(0.0), jnp.float32(0.0))
 
     def project(self, state, params):
         return self.model.sensors(state, params)
@@ -97,11 +99,11 @@ class EKF(BeliefEstimator):
             past = jax.tree.map(lambda v, p: jnp.concatenate([v[None], p[:-1]]), belief.x, past)
         else:
             P = P00
-        return GaussianBelief(x1, past, P, jnp.asarray(t_next, jnp.float32))
+        return GaussianBelief(x1, past, P, *_split_time_f32(t_next))
 
     def update(self, prior, observed, key, params):
         m, L = self.model, self.max_lag
-        ok, lag, sid, y, r = usable(observed, prior.t, self.dt_s, L, m.n_sensors)
+        ok, lag, sid, y, r = usable(observed, (prior.t, prior.t_lo), self.dt_s, L, m.n_sensors)
         xs = jax.tree.map(lambda v, p: jnp.concatenate([v[None], p]), prior.x, prior.past)
         n, dt = prior.P.shape[0] // (L + 1), prior.P.dtype
         h = lambda x, d: m.sensors(m.move(x, d), params)
@@ -121,7 +123,7 @@ class EKF(BeliefEstimator):
         stats = {"n_used": used, "n_dropped": observed.valid.sum() - used,
                  "nis": jnp.where(ok, innov**2 / s, 0.0).sum() / jnp.maximum(used, 1)}
         return GaussianBelief(jax.tree.map(lambda v: v[0], xs), jax.tree.map(lambda v: v[1:], xs),
-                              jnp.where(any_ok, P, prior.P), prior.t), stats
+                              jnp.where(any_ok, P, prior.P), prior.t, prior.t_lo), stats
 
     def summary(self, belief):
         n = belief.P.shape[0] // (self.max_lag + 1)

@@ -271,10 +271,15 @@ def batch_space(sp: S.Space, n: int) -> S.Space:
 
 # ---- construction -------------------------------------------------------------------------------
 def twin_id(id: str) -> str:
-    """'Name-v0' -> 'Name-twin-v0' (unchanged if it already names a twin)."""
+    """The twin that the environment declares (class attribute `twin_id`), else 'Name-v0' -> 'Name-twin-v0'
+    (unchanged if it already names a twin)."""
     if re.search(r"-twin-v\d+$", id):
         return id
-    return re.sub(r"-v(\d+)$", r"-twin-v\1", id)
+    spec = registry.registered().get(id)
+    if spec is not None and (declared := getattr(registry._load(spec), "twin_id", None)):
+        return declared
+    from ..envs import twin_name
+    return twin_name(id)
 
 
 OBS = ("sensors", "sensors_ideal", "belief", "full")
@@ -299,7 +304,7 @@ def make(id: str | Env, *, role: str = "plant", obs: str | None = None, randomiz
     """Create an environment: returns `(env, params)`.
 
     id     registered id, or a `physical_gym.core.Env` instance
-    role   "plant": the environment itself. "twin": its mechanistic model `<name>-twin-v<k>`: same
+    role   "plant": the environment itself. "twin": its mechanistic model (`twin_id(id)`): same
            observation and action spaces, deliberately different parameters and / or structure.
     obs    what the agent sees (default: the environment's own default)
            "sensors"  raw instrument readings with their noise, delays and gaps

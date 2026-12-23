@@ -13,7 +13,7 @@ def baselines(**options) -> dict:
     """Controllers of the environment with their tuned settings, by name; `options` as in `make_env`."""
     from . import lqg
     env = make_env("plant", **options)
-    return {**env.baselines(), "lqg": lqg.tuned(env)}
+    return {**env.baselines(), **{law: lqg.tuned(env, law) for law in ("lqg", "wiener")}}
 
 
 __all__ = ["MISMATCH", "AOParams", "AOState", "AdaptiveOpticsEnv", "PlantInstance", "TwinInstance", "baselines", "make_env"]

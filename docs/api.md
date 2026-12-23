@@ -2,39 +2,61 @@
 
 ## Using an environment
 
-`import physical_gym as pg`. The names and meanings follow Gymnasium; the difference is that everything is a pure function.
+Start with `import physical_gym as pg`. The public API takes a key first and returns the observation first.
+The [core API](#writing-an-environment) returns the state first. Use it when implementing a task.
 
 | Call | Returns |
 |---|---|
-| `pg.make(id, role="plant", obs=None, randomize=False, max_episode_steps=None, **kw)` | `(env, params)`; `role="twin"` gives the model of the same task |
-| `pg.make_vec(id, num_envs, autoreset_mode="same_step", ...)` | `(envs, params)`; also `"next_step"` and `"disabled"` |
-| `env.reset(key, params)` | `(obs, state)` |
-| `env.step(key, state, action, params)` | `(obs, state, reward, terminated, truncated, info)` |
-| `env.observation_space(params)`, `env.action_space(params)`, `env.sample_action(key, params)` | spaces with units, a random action |
-| `pg.model_state(model, obs, mparams)` | the model state behind an observation; fully observed tasks only |
-| `pg.rollout(model, state, actions, mparams)` | open-loop prediction of an action sequence, differentiable |
-| `pg.rollout_return(...)`, `pg.rollout_value_and_grad(...)` | its return, and the gradient with respect to the actions |
+| `pg.make(id, *, role="plant", obs=None, randomize=False, max_episode_steps=None, **kwargs)` | `(env, params)`. Use `role="twin"` for a registered twin. |
+| `pg.make_vec(id, num_envs, *, autoreset_mode="same_step", batched_params=False, **kwargs)` | `(envs, params)`. Other modes are `"next_step"` and `"disabled"`. |
+| `env.reset(key, params=None)` | `(obs, state)` |
+| `env.step(key, state, action, params=None)` | `(obs, state, reward, terminated, truncated, info)` |
+| `env.observation_space(params=None)`, `env.action_space(params=None)`, `env.sample_action(key, params=None)` | spaces with units, a random action |
+| `pg.model_state(model, obs, params=None, **kwargs)` | State consistent with one observation. Requires an unwrapped model with `state_from_obs`. Pass `t` for the current step on practice tasks. |
+| `pg.rollout(model, state, actions, params=None, *, key=None, discount=1.0, reward_fn=None, terminal_value=None, remat=False)` | Open-loop predictions for one model without auto-reset. Actions have time first. The result includes `active` and `total`. |
+| `pg.rollout_return(model, state, actions, params=None, **kwargs)`, `pg.rollout_value_and_grad(model, state, actions, params=None, **kwargs)` | The first returns the total. The second returns the total and action gradient. It needs a differentiable model and floating action leaves. |
 
 With `same_step` resets, `obs` after an episode's last step belongs to the next episode and `info["final_obs"]` holds the last
-observation of the old one. Bootstrap from it when `truncated` is true, and use no bootstrap when `terminated` is true.
+observation of the old one. Bootstrap from it on truncation alone. Termination takes precedence if both flags are true.
+In `next_step` mode the next call for a finished slot ignores its action and returns the reset observation with zero reward.
+Exclude these slots (previous `state.needs_reset`) from training. In `disabled` mode handle resets yourself.
 
-`make(id)` runs the nominal instance. `make(id, randomize=True)` draws a new instance at every reset, which is also what
-`pg.learn` and `pg.evaluate` do.
+Plain `pg.make` uses the environment defaults. The tank fixes median inflow and valve capacity, but draws the initial state and leak.
+Adaptive optics and battery resample by default. For a nominal instance pass `env.core.nominal_params()` to reset and step on a plain environment.
+With `randomize=True`, reset calls `sample_params` and stores the draw in state. Classic plants have fixed physical constants.
+`pg.learn` samples training instances at reset. `pg.evaluate` samples per episode unless you pass `params=`. This skips explicit sampling. The supplied parameters can still request a fresh draw at reset.
 
-Wrappers: `Autoreset`, `ClipAction`, `FlattenObservation`, `NormalizeObservation`, `NormalizeReward`, `RecordEpisodeStatistics`,
-`RescaleAction`, `TimeLimit`.
+### End of an episode
+
+| | `pg.make_vec`, `same_step` | `VecPlant`, for learners |
+|---|---|---|
+| End | `terminated \| truncated` | `done` |
+| Last observation of the old episode | `info["final_obs"]` | `info["terminal_obs"]` |
+| Value of the successor counts if | `truncated & ~terminated` | `~done`, or `info["truncated"]` where it is present |
+| First observation of the new episode | `obs` | `obs` |
+
+A policy gets `first`, true at the first step of each episode: reset its memory there.
+
+### Wrappers
+
+Public wrappers include `pg.Autoreset`, `ClipAction`, `FlattenObservation`, `NormalizeObservation`, `NormalizeReward`, `RecordEpisodeStatistics`,
+`RescaleAction`, `TimeLimit`. Put normalisation and episode statistics outside `Autoreset`.
 
 ### Practice tasks
 
 `CartPole-v1`, `Pendulum-v1`, `Acrobot-v1`, `MountainCar-v0` and `MountainCarContinuous-v0` have the constants, limits, rewards and spaces of the
 Gymnasium tasks of the same id. In 64 bit, single steps agree with Gymnasium 1.4.0 to 4e-13 or better and every termination agrees
-(`docs/envs/classic/parity.json`). In 32 bit, whole episodes of Pendulum and Acrobot can end up elsewhere, because these systems amplify rounding:
-compare average returns, not single episodes. `make("CartPole-v1", continuous=True)` has a continuous force. CartPole and Pendulum have twins with
-wrong masses, lengths and force.
+in the [saved comparison](envs/classic/parity.json). The continuous MountainCar trajectory check rounds both states to float32 between steps. In 32 bit, whole episodes of Pendulum and Acrobot can end up elsewhere, because these systems amplify rounding:
+compare average returns across episodes. `pg.make("CartPole-v1", continuous=True)` enables continuous force.
+The CartPole twin changes pole mass, half-length and force. The Pendulum twin changes mass and length.
+
+Only Pendulum among the practice tasks has a pair for `pg.learn`. Use `against="random"` with `pg.compare` there.
+CartPole has a twin for simulation only, even with continuous force. Acrobot and both MountainCars have no registered twin.
+Pendulum reports cosine, sine and angular speed. It omits elapsed steps and the number of turns. Pass the current step as `t` to `pg.model_state` (default 0).
 
 ### NumPy adapters
 
-With `pip install gymnasium`, environments can be used from any Gymnasium library:
+Install the optional adapters with `python -m pip install -e ".[gymnasium]"` from the project root.
 
 ```python
 import gymnasium, physical_gym as pg
@@ -45,43 +67,55 @@ pg.register_gymnasium()
 env = gymnasium.make("physical_gym/Pendulum-v1")
 ```
 
-They copy data to the host at every step, which costs most of the speed.
+The vector adapter defaults to `next_step` and NumPy output. Use `output="jax"` to keep arrays on device.
 
 ## Writing an environment
 
 An environment implements the lower-level contract in `physical_gym.core`; `pg.make` wraps it into the interface above.
-It is a set of pure functions. The result depends only on the arguments, so `jit`, `vmap`, `lax.scan` and (where the
-environment says so) `grad` work on it directly.
+It is a set of pure functions. The result depends only on the arguments, so `jit`, `vmap` and `lax.scan` work directly.
+For gradients, differentiate a scalar function of continuous inputs.
+
+Use `core = pg.core.make(name)` or `core = env.core` on a plain public environment.
+Core reset returns `(state, obs)`. Core step takes the key after the action and returns one end flag.
+The public wrapper splits that flag and removes `terminated` and `truncated` from `info`.
+This sketch shows the core methods. See [adding an environment](adding_an_environment.md) for registration.
 
 ```python
-class MyEnv(pg.Env):                 # note the order: state first, key third
-    name = "my-env-v0"
-    role = "plant"                    # or "twin"
-    dt_s = 60.0                       # control interval in seconds
-    obs_levels = ("full", "sensors_ideal", "sensors")
-    differentiable = True             # may step be differentiated with respect to state and action?
+import physical_gym as pg
 
-    def default_params(self) -> Params                          # NamedTuple of arrays; must have `horizon` (steps)
-    def sample_params(self, key) -> Params                      # one random instance
-    def reset(self, key, params) -> (state, obs)
-    def step(self, state, action, key, params) -> (state, obs, reward, done, info)
-    def observation_space(self, params), action_space(self, params) -> Space
-    def observe(self, state, params, key) -> obs                # the sensor model; reset and step call it
-    def privileged(self, state, params)                         # true hidden quantities, for offline scoring only
-    def log_likelihood(self, obs, state, params) -> scalar      # optional; needed by pg.twin_mpc
+class MyEnv(pg.Env):
+    name = "my-env-v0"
+    role = "plant"
+    dt_s = 60.0
+    obs_levels = ("full", "sensors_ideal", "sensors")
+    obs_level = "sensors"
+    differentiable = True
+
+    def default_params(self): ...                  # include horizon in steps
+    def sample_params(self, key): ...              # one instance
+    def reset(self, key, params): ...              # state, obs
+    def step(self, state, action, key, params): ...  # state, obs, reward, done, info
+    def observation_space(self, params): ...
+    def action_space(self, params): ...
+    def observe(self, state, params, key): ...
+    def privileged(self, state, params): ...       # optional, offline scoring
+    def log_likelihood(self, obs, state, params): ...  # needed by pg.twin_mpc
 ```
 
 ### Rules
 
 - **Fixed shapes.** `state`, `obs` and `info` have the same structure at every step.
-- **Random numbers.** One key per environment per step. `VecEnv` splits its key, so a batch gives the same result as single runs.
-  `rollout` gives different policies the same disturbances for the same key.
-- **End of an episode.** `done = terminated | truncated`; `info["truncated"]` marks the time limit, where the value of
-  `info["terminal_obs"]` should be bootstrapped.
-- **`info` always has** `truncated`, `converged` (False if an inner solver failed) and `costs`, a dict of positive terms.
+- **Random numbers.** Use fresh keys. Core `VecEnv` splits a batch key. Use the resulting per-slot keys for matching single runs.
+  `pg.core.rollout` gives different policies the same disturbances for the same key.
+- **End of an episode.** `done = terminated | truncated`; `info["truncated"]` marks the time limit.
+  Include `info["terminated"]` if both can coincide. Raw core steps return the final observation directly.
+  `pg.core.AutoReset` adds `info["terminal_obs"]` for bootstrapping on truncation alone.
+- **For a new physics task include** `truncated`, `converged` (False if an inner solver failed) and `costs`, a dict of nonnegative terms.
   The reward is minus their sum, unless the page of the environment names the terms that count. Environments with limits also give `violations`, a dict of booleans.
 - **Units** are in the space metadata: `env.observation_space(params).to_dict()`.
 - **Slow sensors.** A quantity that is not measured at every step comes with its age and a validity flag.
+- **Batching.** Leave `step_batch` unset for `vmap` or implement `step_batch(states, actions, keys, params, batched_params=False)`.
+  `pg.check_env` calls it with four arguments. Batch dispatch passes the fifth flag for per-environment parameters.
 
 ## Observation levels
 
@@ -90,45 +124,115 @@ Choose with `pg.make(id, obs=...)`; practice tasks have only `full`.
 | Level | Contents |
 |---|---|
 | `sensors` (default) | what the instruments report, with noise, delay and missing readings |
-| `sensors_ideal` | the same instruments without noise |
+| `sensors_ideal` | the same instruments without read noise. The optics twin retains its slow random slope error when enabled |
 | `belief` | the readings plus the state a filter reconstructs from them with the twin, and its uncertainty; see [state_reconstruction.md](state_reconstruction.md) |
-| `full` | the simulator state; reference (sees the true state), not ranked |
+| `full` | task-specific hidden quantities for reference only on physics tasks. `pg.learn` rejects this level there |
 
 ## Plant and twin
 
-Every environment except Acrobot and the two MountainCars is registered twice.
+The physics tasks and the CartPole and Pendulum practice tasks each have a registered twin. Its version is that of the plant unless the page of the task names another.
 
-| | Plant `<name>-v<k>` | Twin `<name>-twin-v<k>` |
+| | Plant `<name>-v<k>` | Twin `<name>-twin-v<m>` |
 |---|---|---|
 | Meaning | stands for the real system | an engineer's model of it |
-| Spaces, reward, episode length | the same | the same |
+| Default sensor and action spaces, scoring rule and time limit on paired physics tasks | shared | shared |
 | Physics and parameters | the reference | different; listed in `pg.mismatch(name)` |
-| A policy may read | observations, reward, `done` | everything, including state and gradients |
+| A policy may use | observations, and that a new episode begins | everything, including state and gradients |
 
-`pg.baselines(name)` returns a dictionary with at least the policies `random`, `rule` and `twin_mpc`; practice tasks have only `random`.
+`pg.baselines(name)` takes a plant ID. Built-in physics tasks include `random`, `rule` and `twin_mpc`. Plugins need only `random` and `rule` for the checks. Practice tasks have only `random`.
 
-The learning functions get the plant through a sealed handle (`mbrl.make_pair(name).plant`): every reset draws a new instance, and
-reading its state or parameters raises an error.
+Use `from physical_gym.mbrl import make_pair` and `pair = make_pair(name)` to inspect the learning interface.
+Each reset of `pair.plant` draws an instance. Treat the returned state as opaque. The learner receives observations, reward, `done` and the available `truncated`, `costs` and `violations` entries.
+A scored policy receives observations and an episode start flag. Use the open simulator from `pg.make` for inspection.
+
+## Policies of your own
+
+A function `fn(key, obs)` takes a batch of observations and returns a batch of native actions.
+Pass it directly to `pg.evaluate`. For `pg.compare`, wrap it with `pg.core.as_policy` and use a label other than `random` or the reference name.
+
+```python
+import jax.numpy as jnp
+import physical_gym as pg
+
+def hold(key, obs):
+    level = obs["level"]
+    return {"valve": jnp.full_like(level, 0.6), "measure": jnp.zeros_like(level, dtype=jnp.int32)}
+
+name = "toy-tank-v1"
+mine, rule = (pg.evaluate(name, policy, seed=1000, episodes=256) for policy in (hold, pg.baselines(name)["rule"]))
+print((mine["returns"] - rule["returns"]).mean())           # same seed, same episodes
+```
+
+For memory, use `pg.Policy(apply, init_carry)`. Call `init_carry(batch_size)` to create the initial memory.
+`apply(theta, carry, obs, done, key)` returns `(action, carry)`. Observations, flags, memory arrays and actions have a batch axis.
+The batch shares policy parameters and one key. Here `done` marks the first observation of an episode.
+
+`evaluate` sums rewards without a discount. It returns `return_mean`, `return_std`, `worst_5pct` (mean of the lowest 5%, rounded up to whole episodes), `violation_rate`, `costs_per_episode`,
+`length_mean`, `returns` (one per episode) and `scored_on` (`"plant"` or `"twin"`; a twin gives a warning). Use other seeds for training (`learn` starts at 0), for tuning and for
+scoring (`evaluate` starts at 1000). It accepts a plain environment or `RandomizeParams` around one. Other public wrappers raise an error.
+`complete` is false if `max_steps` cuts the time limit, even if every episode ends early. `evaluate` has no `success` field.
+`pg.compare` keeps summaries only. Use `pg.evaluate` for individual episode returns.
+
+## Training
+
+For learners, `steps` is a ceiling. Read the actual counts in `log`. PPO needs a complete rollout and SHAC needs a complete update.
+
+| `pg.learn` method | Environments × steps | Network |
+|---|---|---|
+| `ppo`, `ppo_twin` on tank and Pendulum | 64 × 128 | recurrent |
+| Same methods on adaptive optics | 256 × 32 | feed-forward |
+| Same methods on battery | 256 × 64 | feed-forward |
+| `ppo_recurrent` | 32 × 128 before shrinking to fit the budget | recurrent |
+
+`ppo_recurrent` clips Gaussian samples at the action limits.
+Leave `asymmetric=False` in `pg.learn`. Both plant and twin PPO use a wrapper that refuses privileged observations.
+For a separate reference experiment, the [standalone trainer](#tools) can use an open core environment that implements `privileged`.
 
 ## Tools
 
 | Name | What it does |
 |---|---|
-| `core.make`, `core.VecEnv`, `AutoReset`, `EpisodeStats`, `FreezeDone`, `History` | the same at the level of the contract |
-| `core.rollout(env, params, policy, key, num_steps, num_envs)` | one compiled `scan`; every leaf is `[time, env, ...]` |
-| `pg.evaluate(env, policy, seed, episodes)` | whole-episode statistics with paired seeds; `obs="belief"` for a policy that was trained on it |
+| `pg.core.make`, `pg.core.VecEnv`, `pg.core.AutoReset`, `pg.core.EpisodeStats`, `pg.core.FreezeDone`, `pg.core.History` | Core factory and wrappers |
+| `pg.core.rollout(env, params, policy, key, num_steps, num_envs=1, ...)` | Returns `(trajectory, last_state)`. Only the trajectory has a leading time axis before the environment axis. Its `obs` precedes each action. |
+| `pg.evaluate(env, policy, *, seed=1000, episodes=64, ...)` | Whole episodes. Pass the same observation option used in training when supplying an ID. |
+| `pg.compare(env, methods, *, steps, seeds=5, first_seed=0, episodes=256, episode_seed=1000, against="rule")`, `pg.table(result)` | Score on matched episodes and format an unofficial table. Pass a `Policy` to score it once on default observations. |
+| `python -m physical_gym.leaderboard.recompute` | computes the tables of the leaderboard again from the score of every episode, see [leaderboard/README.md](../leaderboard/README.md) |
+| `pg.register_env`, `pg.register_algo`, `pg.load_plugins` | your own [environment](adding_an_environment.md) or [method](adding_an_algorithm.md), without changing the package |
+| `pg.check_env(name)`, `pg.check_algo(algo)` | Run sample checks. Pass `raise_error=False` for a report. See `python -m physical_gym.check --help`. |
+| `pg.save(path, tree)`, `pg.load(path)` | a training state in a file, the sealed plant included |
 | `pg.Policy(apply, init_carry)` | `apply(theta, carry, obs, done, key) -> (action, carry)`; recurrent policies are first-class |
-| `pg.twin_mpc(twin)` | particle filter for the state and the parameters of the episode, plus cross-entropy planning inside the twin |
-| `pg.shooting_mpc(twin, config)` | CEM, iCEM or MPPI for fully observed tasks |
-| `pg.learn(name, algo, steps=...)` | train with `"ppo"`, `"ppo_recurrent"`, `"sac"`, `"td3"`, `"mbpo"`, `"pets"`, `"tdmpc2"`, `"dreamer"`, `"shac"` or `"ppo_twin"` (PPO in the randomised twin); `"cem"` (iCEM) and `"mppi"` plan in the twin and take no `steps`: iCEM applies the first action of the best candidate of its last iteration, MPPI the first action of the weighted mean of its plans; returns a policy and a log with the plant, twin and model step counts. `obs="belief"` trains on the readings plus the reconstructed state |
-| `pg.learn(..., on="rule", scale=0.2, stack=4)` | the same methods as a correction: the learned action, at most `scale` of the action range, is added to that of a controller from `pg.baselines(name)`, which the learner sees. `stack` frames of readings instead of one. The policy that comes back contains the controller and is scored like any other. Building blocks: `correction.wrap`, `correction.plain` |
-| `log["nonfinite_updates"]`, for PPO `log["nonfinite_update_fraction"]` | updates skipped because the gradient was NaN or infinite, `{"skipped", "total"}`; above 1 % (`max_nonfinite_fraction`) training stops with `NonFiniteGradientError` |
-| `python -m physical_gym.mbrl.train --help` | the same from the command line, with a plant-step budget and a JSON report; `--algo mpc --budget 0` plans in the twin from the state the environment's own estimator reconstructs |
-| `physical_gym.train.train_ppo(env, cfg=PPOConfig(...))` | the PPO trainer itself, feed-forward or recurrent |
+| `pg.twin_mpc(twin, params=None, *, horizon=15, particles=1024, ...)` | Particle filter and cross-entropy planning. Pass a public or core twin with `log_likelihood`. The controller named `twin_mpc` in a task may use another implementation. |
+| `pg.shooting_mpc(twin, config=None, params=None)` | CEM, iCEM or MPPI with `state_from_obs` and continuous actions. See [planning.py](../examples/planning.py). |
+| `pg.learn(env, algo, *, steps=0, seed=0, obs=None, on=None, scale=1.0, stack=1, reward_shift=0.0, **config)` | Returns a policy and a log. See [methods and settings](algorithms.md). |
+| `pg.learn(..., on="rule", scale=0.2, stack=4)` | A learner sees the controller action and recent readings. Its correction is bounded by `scale` times half the action range. The returned policy runs the controller too. |
+| `python -m physical_gym.mbrl.train --help` | Separate checkpoint runner with a plant budget and JSON output. See the example below. |
+| `from physical_gym.train import train_ppo, PPOConfig` | `theta, policy, history = train_ppo(core_env, cfg=PPOConfig())`. Supply `policy_params=theta` to `pg.evaluate`. |
+| `pg.fit_surrogate`, `pg.learn(..., model=sur)`, `pg.check_surrogate`, `pg.Surrogate` | experimental: fit a network to the twin or the plant (or bring your own), train or plan inside it, check it; see [surrogates.md](surrogates.md) |
 | `physical_gym.mbrl.shac` | the SHAC trainer itself |
-| `physical_gym.core.twin` | sensor records and an ensemble Kalman filter |
+| `physical_gym.core.twin` | lower-level sensor records and `EnsembleKalman`. For `obs="belief"` use `pg.assim`; `pg.assim.FromCore` adapts a filter written for this module |
 | `python scripts/measure_speed.py --env ... [--obs belief]` | steps per second of an environment on your machine. `python -m physical_gym.compat.bench` times the classic tasks, with `--gymnasium` those of Gymnasium |
 | `pg.assim` | estimators (`EnKF`, `EKF`, `Variational`), `evaluate_reconstruction`, `assert_isolated` |
 
-On NVIDIA GPUs with TF32 (Ampere and later), set `jax.config.update("jax_default_matmul_precision", "float32")`. The default
-single-precision matrix product there is less accurate, which matters for some of the physics.
+### Logs and command line
+
+`log["plant_steps"]` and `log["twin_steps"]` count training work. Read `model_steps` when present.
+For `cem` and `mppi` in the twin, both training counts are zero. See `twin_steps_per_decision` for planning work.
+With `model=`, the counts include the fit. See `surrogate_steps` for training in the network and `surrogate_steps_per_decision` for planning.
+Training curves can include exploration. Score the returned policy with `pg.evaluate`.
+
+PPO and twin PPO report `nonfinite_update_fraction`. Recurrent PPO checks the fraction during training.
+They raise `FloatingPointError` above the configured threshold (default 1%).
+SHAC and MBPO report `nonfinite_updates` with `skipped` and `total`. MBPO can also report `nonfinite_model_updates`.
+These checks raise `NonFiniteGradientError`, a subclass of `FloatingPointError`.
+
+```bash
+python -m physical_gym.mbrl.train --env toy-tank-v1 --algo mpc --budget 0
+```
+
+This runner uses `mpc` with iCEM by default. Use `--override '{"planner":"mppi"}'` for MPPI.
+It has its own PPO defaults and no `ppo_twin` entry. `--budget` counts plant steps. Use `--twin-steps` for SHAC.
+Use `--out-dir` to save the full report.
+
+On NVIDIA GPUs with TF32 (Ampere and later) the default single-precision matrix product is less accurate, which matters for some of
+the physics and moves the actions of a network. `learn`, `evaluate` and the trainers switch to full 32-bit products by themselves. In code
+of your own that calls `rollout` or `env.step`, set `jax.config.update("jax_default_matmul_precision", "float32")` first.

@@ -1,0 +1,142 @@
+{
+ "cfg": {
+  "phi_margin": -0.008,
+  "iters": 24
+ },
+ "grid": [
+  {
+   "cfg": {
+    "phi_margin": -0.016,
+    "iters": 8
+   },
+   "mean_J": 28.47307586669922,
+   "se": 0.5716677308082581,
+   "lithium_loss": 12.203802108764648,
+   "not_charged": 0.0,
+   "overtemperature": 0.0677083358168602,
+   "plating_margin": 6.708333492279053,
+   "time": 9.493229866027832
+  },
+  {
+   "cfg": {
+    "phi_margin": -0.012,
+    "iters": 8
+   },
+   "mean_J": 26.74567985534668,
+   "se": 0.457283079624176,
+   "lithium_loss": 13.018857955932617,
+   "not_charged": 0.0,
+   "overtemperature": 0.0,
+   "plating_margin": 2.98046875,
+   "time": 10.746355056762695
+  },
+  {
+   "cfg": {
+    "phi_margin": -0.008,
+    "iters": 8
+   },
+   "mean_J": 26.36129379272461,
+   "se": 0.4006463289260864,
+   "lithium_loss": 13.446451187133789,
+   "not_charged": 0.0,
+   "overtemperature": 0.0,
+   "plating_margin": 1.2981771230697632,
+   "time": 11.616667747497559
+  },
+  {
+   "cfg": {
+    "phi_margin": -0.004,
+    "iters": 8
+   },
+   "mean_J": 26.842618942260742,
+   "se": 0.39832639694213867,
+   "lithium_loss": 13.775691986083984,
+   "not_charged": 0.0,
+   "overtemperature": 0.0,
+   "plating_margin": 0.7018229365348816,
+   "time": 12.365105628967285
+  },
+  {
+   "cfg": {
+    "phi_margin": 0.0,
+    "iters": 8
+   },
+   "mean_J": 26.95539093017578,
+   "se": 0.39207935333251953,
+   "lithium_loss": 13.818672180175781,
+   "not_charged": 0.0,
+   "overtemperature": 0.0,
+   "plating_margin": 0.3606770932674408,
+   "time": 12.776042938232422
+  },
+  {
+   "cfg": {
+    "phi_margin": 0.004,
+    "iters": 8
+   },
+   "mean_J": 28.443988800048828,
+   "se": 0.42130163311958313,
+   "lithium_loss": 14.339038848876953,
+   "not_charged": 0.0,
+   "overtemperature": 0.0,
+   "plating_margin": 0.2096354365348816,
+   "time": 13.895313262939453
+  },
+  {
+   "cfg": {
+    "phi_margin": -0.008,
+    "iters": 24
+   },
+   "mean_J": 25.26736068725586,
+   "se": 0.3897433578968048,
+   "lithium_loss": 12.97126579284668,
+   "not_charged": 0.0,
+   "overtemperature": 0.0,
+   "plating_margin": 1.34765625,
+   "time": 10.94843864440918
+  }
+ ],
+ "check_1024_other_tuning_cells": {
+  "twin_mpc_tuned": {
+   "mean_J": 25.583377838134766,
+   "se": 0.20386400818824768,
+   "lithium_loss": 13.085786819458008,
+   "not_charged": 0.0,
+   "overtemperature": 0.0,
+   "plating_margin": 1.5120443105697632,
+   "time": 10.98554801940918
+  },
+  "twin_mpc_script": {
+   "mean_J": 27.076745986938477,
+   "se": 0.20590412616729736,
+   "lithium_loss": 13.915480613708496,
+   "not_charged": 0.0,
+   "overtemperature": 0.0,
+   "plating_margin": 0.734375,
+   "time": 12.426887512207031
+  },
+  "rule": {
+   "mean_J": 24.739654541015625,
+   "se": 0.20231230556964874,
+   "lithium_loss": 12.838872909545898,
+   "not_charged": 0.0,
+   "overtemperature": 0.01595052145421505,
+   "plating_margin": 0.7535807490348816,
+   "time": 11.131248474121094
+  },
+  "rule_dataset": {
+   "mean_J": 34.4619140625,
+   "se": 0.2062620371580124,
+   "lithium_loss": 13.428709030151367,
+   "not_charged": 0.0,
+   "overtemperature": 0.0,
+   "plating_margin": 11.033203125,
+   "time": 10.0
+  }
+ },
+ "tuning_keys": [
+  710001,
+  710002
+ ],
+ "plant_steps_used": 998461
+}

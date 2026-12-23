@@ -28,6 +28,33 @@ not covered, need written permission first: please open an issue. Versions up to
 > **Status: early release.** Physics environments are added one at a time, each with its validation card and baselines; the [table](#environments)
 > says which are here. A tutorial tank and five classic practice tasks come with them.
 
+## Known faults of version 0.2.0
+
+A review after the release found the faults below. They are corrected in 0.3.0. **Runs made with an affected method should be repeated then.** Except where the table says so, they concern
+the training code and therefore every environment that `pg.learn` accepts: the two adaptive optics tasks, the tank and the pendulum. Smaller faults will be listed in the changelog of 0.3.0.
+
+| Affected | What is wrong |
+|---|---|
+| `"ppo"`, `"ppo_twin"`, `train_ppo`; `"ppo_recurrent"` with `action_bound="tanh"` | With continuous actions, the entropy bonus is computed before the action is squashed into its range. It pushes actions towards the limits. This applies with the default settings, and so to the PPO results on this page and on the [adaptive optics page](docs/envs/adaptive_optics.md#baselines) |
+| `"sac"` with `n_step` above 1 | Part of the entropy term is missing in the training target. The default, 1, is not affected |
+| `"mbpo"` | Training starts on data from a model that has not been fitted yet. With `num_envs` above 1 it learns less per plant step than set. The entropy term can lose its gradient near the limits of the action |
+| `"td3"` | The first update of the policy can come one update too early |
+| `"sac"`, `"td3"` with a small replay buffer | The last observation of an episode that ends by the time limit can be replaced by that of another episode |
+| `"shac"` | An update that is skipped because of a bad gradient still moves the policy slightly |
+| `"ppo"`, `"sac"`, `"td3"`, `"mbpo"`, `"shac"` | In long runs with few parallel environments the normalisation of the observations can stop adapting |
+| `"tdmpc2"` | A fractional `utd` is rounded in every iteration, so the number of updates is wrong. Where most rewards are tiny and a few are large, the large ones cannot be told apart. If every warm-up episode is shorter than the planning horizon, training windows cross episodes |
+| `"dreamer"` | When two training windows overlap, runs with the same seed can differ. With `action_repeat` above 1 the warm-up is longer than set |
+| `"pets"` | Every training epoch of the model misses part of the data. With a budget of one trial the returned model has never been fitted |
+| `"dreamer"`, `"tdmpc2"`, `"pets"` | The number of checkpoints changes the length of the training |
+| Adaptive optics, `"cem"` and `"mppi"` | In the first 14 frames of an episode the states that the estimator hands to the planner are wrong. `rule`, `lqg`, `twin_mpc` and `obs="belief"` are not affected |
+| Adaptive optics, page | The table of the state estimator was measured with `rule_more_tuning`, not with `rule` as stated, and from another prior than the estimator's own; measured as stated, the errors are 96 and 101 nm instead of 100 and 105 (60 electrodes) |
+| State estimators in `pg.assim` | `EnKF(taper=...)`: a sensor that is switched off for a variable can still move it. `EKF` and `Variational`: a quantity that is known exactly gets a small uncertainty |
+| `python -m physical_gym.assim.blind`, `assert_blind_choice` | They miss a tuning script that imported `make` before the check began |
+| `asymmetric=True` together with `on=` or `stack=` | The critic can read the hidden state of the plant. It is off by default |
+| `pg.evaluate` | Its default seed, 0, is also that of `pg.learn`: pass another one, e.g. `seed=1000`. The name of a twin is scored without a warning, and wrappers around an environment are ignored |
+| Loop example on this page | Bootstrap from `info["final_obs"]` only where `truncated` is true and `terminated` is not |
+| Tables of the tank | One of the training seeds, 1, was also used to tune the rule. On the page of the tank, the PPO runs listed with 100,000 and 1,000,000 steps took 98,304 and 999,424 |
+
 ## Install
 
 ```bash

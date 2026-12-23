@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网络环境 · Physical Gym</title><meta name="description" content="把孪生模型中的一个求解器换成神经网络的环境"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/zh/network-environments.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/network-environments.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/network-environments.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/network-environments.html"><meta property="og:title" content="网络环境"><meta property="og:description" content="把孪生模型中的一个求解器换成神经网络的环境"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/zh/network-environments.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="zh_CN">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.44bcb920.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'zh';u.searchParams.delete('lang');if(w in S&&w!=='zh')location.replace('../'+S[w]+'network-environments.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class=""><a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="主导航"><a href="index.html">概览</a><a href="environments/index.html">环境</a><a href="algorithms.html">算法</a><a href="leaderboard.html">成绩榜</a><a href="protocol.html">评测规程</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../network-environments.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/network-environments.html" data-l="zh" lang="zh-CN" aria-current="true">中文</a><a href="../en/network-environments.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题" title="浅色或深色"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="本页内容"><p>本页内容</p><a class="toc-b" href="#toc">本页内容</a><ul><li class="l2"><a href="#battery">电池</a></li><li class="l3"><a href="#the-common-test">统一检验</a></li><li class="l3"><a href="#the-earlier-test">早先的检验</a></li><li class="l2"><a href="#adaptive-optics">自适应光学</a></li><li class="l2"><a href="#rocket">火箭</a></li><li class="l3"><a href="#the-registered-test">登记检验</a></li><li class="l2"><a href="#tokamak">托卡马克</a></li><li class="l3"><a href="#the-registered-test-2">登记检验</a></li><li class="l2"><a href="#balloon">气球</a></li><li class="l3"><a href="#the-registered-test-3">登记检验</a></li><li class="l3"><a href="#against-a-fine-solution-of-the-vehicle">与气球方程的细步长解比较</a></li><li class="l2"><a href="#train-one-yourself">自己训练一个网络</a></li></ul></nav>
+<main id="main"><h1 id="network-environments-physics-by-a-neural-network-trained-on-the-equations-experimental">网络环境：用方程训练神经网络，模拟物理过程（实验性） <a class="anchor" href="#network-environments-physics-by-a-neural-network-trained-on-the-equations-experimental" aria-label="本节链接">#</a></h1>
+<p>这些模型用神经网络替代孪生模型的数值求解器或其中一部分。这个物理信息神经网络（PINN）只用孪生模型的方程训练，没用过方程的解。传感器、噪声、奖励、限值和回合结束都沿用孪生模型的代码，所以空间和调用签名相同，孪生模型的控制器和估计器不用改就能运行。单步可以求导。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">模型</th>
+<th scope="col">对应环境</th>
+<th scope="col">登记检验</th>
+<th scope="col" class="n">权重</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>battery-fastcharge-pinn-v1</code></td>
+<td><code>battery-fastcharge-v1</code></td>
+<td><a href="#battery">没有通过</a></td>
+<td class="n">0.4 MB</td>
+</tr>
+<tr>
+<td><code>adaptive-optics-pinn-v1</code></td>
+<td><code>adaptive-optics-v1</code></td>
+<td><a href="#adaptive-optics">没有一项超出上限，但有些项目回合数不足，无法判断</a></td>
+<td class="n">0.03 MB</td>
+</tr>
+<tr>
+<td><code>rocket-landing-pinn-v1</code></td>
+<td><code>rocket-landing-v1</code></td>
+<td><a href="#rocket">没有通过</a></td>
+<td class="n">0.34 MB</td>
+</tr>
+<tr>
+<td><code>tokamak-pinn-v2</code></td>
+<td><code>tokamak-v2</code></td>
+<td><a href="#tokamak">没有通过</a></td>
+<td class="n">2.6 MB</td>
+</tr>
+<tr>
+<td><code>loon-balloon-pinn-v2</code></td>
+<td><code>loon-balloon-v2</code></td>
+<td><a href="#balloon">没有一项超出上限，但越限次数太少，无法判断漏判率是否合格</a></td>
+<td class="n">0.6 MB</td>
+</tr>
+</tbody>
+</table></div>
+<p>用 <code>pg.make(&quot;&lt;model&gt;&quot;)</code> 创建网络环境，或用 <code class="long">pg.<wbr>learn(<wbr>&quot;&lt;environment&gt;&quot;, ..., model=&quot;&lt;model&gt;&quot;)</code> 在其中训练和规划。软件包自带权重。</p>
+<p><strong>只用于训练和规划，不用于评分。</strong>在网络环境中训练或规划，在它所模拟的环境中评分。<code>evaluate</code> 不接受网络本身作为评分环境。</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> jax, physical_gym <span class="k">as</span> pg
+
+<span class="c"># comes with trained weights</span>
+env, params = pg.make(<span class="s">&quot;battery-fastcharge-pinn-v1&quot;</span>)
+obs, state = env.reset(jax.random.PRNGKey(<span class="n">0</span>), params)
+
+policy, log = pg.learn(<span class="s">&quot;battery-fastcharge-v1&quot;</span>, <span class="s">&quot;ppo&quot;</span>, model=<span class="s">&quot;battery-fastcharge-pinn-v1&quot;</span>, steps=<span class="n">200_000</span>)
+<span class="c"># steps in the network; 0 on the plant</span>
+<span class="k">print</span>(log[<span class="s">&quot;surrogate_steps&quot;</span>], log[<span class="s">&quot;plant_steps&quot;</span>])
+<span class="k">print</span>(pg.evaluate(<span class="s">&quot;battery-fastcharge-v1&quot;</span>, policy, episodes=<span class="n">64</span>)[<span class="s">&quot;return_mean&quot;</span>])</code></pre></div><p><code>model=</code> 接受 <code>&quot;ppo&quot;</code>、<code>&quot;ppo_recurrent&quot;</code>、<code>&quot;sac&quot;</code>、<code>&quot;td3&quot;</code>、<code>&quot;shac&quot;</code>、<code>&quot;cem&quot;</code>、<code>&quot;mppi&quot;</code> 和你自己的方法。</p>
+<h2 id="battery">电池 <a class="anchor" href="#battery" aria-label="本节链接">#</a></h2>
+<p>只用于训练和规划，不用于评分。登记检验<strong>没有通过。</strong>在网络环境的统一检验中，按规则控制时有 519 次充电超出析锂限值，网络漏判了 14 次（漏判率为 2.7 %，上限为 2 %）。早先的检验用了五个按同一方法训练的网络，代价精度（误差为 1.13 %，上限为 1 %）和速度两项都没有通过。详见下文。</p>
+<p><strong>什么时候不宜用。</strong>用它并不省时。充电时若刚好触及析锂限值，不要用它判断是否越限。网络在限值附近的误差约为 0.3 mV，而按规则控制时，充电过程恰好紧贴限值。电芯超出表中的适用范围时也不要用它。这个环境用来研究学习器在学到的模型中表现是否变差、差多少。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>方程</td>
+<td>带电解液的单颗粒模型，沿用孪生模型的离散格式，时间步长为 4 s，只算一步。包括两个电极和电解液中的扩散（后向欧拉法）、两个温度、充电器的电压限值和副反应</td>
+</tr>
+<tr>
+<td>损失</td>
+<td>把网络预测的一步代入这些方程，残差就是损失。不使用任何一步的数值解</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>各组分浓度、两个温度、指令电流、电芯的十个参数。隐藏单元数为 256 × 256</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>状态变化量、实际施加的电流、电压、析锂裕度、副反应电流</td>
+</tr>
+<tr>
+<td>由网络结构严格保证</td>
+<td>电荷和锂守恒，盐的总量不变，电流在 0 与指令值之间</td>
+</tr>
+<tr>
+<td>训练</td>
+<td>迭代 200,000 次，只用一个种子，未经挑选。部分状态来自网络自己模拟的充电过程，其余状态直接给定，未经仿真</td>
+</tr>
+<tr>
+<td>范围</td>
+<td>电芯的每个参数与孪生模型相应先验中心的距离都不超过 2.5 个标准差，电流为 0 到 8 C</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-common-test">统一检验 <a class="anchor" href="#the-common-test" aria-label="本节链接">#</a></h3>
+<p>每种情况充电 1,024 次，电芯和噪声都重新抽样。网络和孪生模型从相同的初始状态出发，在一块 RTX 4090 上做对照检验。网络、检验用例、种子和各项上限都在检验前写定，检验只跑了一次。析锂裕度低于 0 就算越限。越限充电的漏判率不得超过 2 %，其余充电的误报率不得超过 2 %。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">算例</th>
+<th scope="col" class="n">超出析锂限值的充电次数</th>
+<th scope="col" class="n">漏判</th>
+<th scope="col">误报</th>
+<th scope="col" class="n">单步电压误差</th>
+<th scope="col" class="n">100 步电压误差</th>
+<th scope="col" class="n">孪生模型的回报，平均误差</th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>规则控制器</td>
+<td class="n">519</td>
+<td class="n">14</td>
+<td>505 个中的 0 个</td>
+<td class="n">0.7 mV</td>
+<td class="n">0.7 mV</td>
+<td class="n">-25.0, 0.12</td>
+<td><strong>没有通过</strong></td>
+</tr>
+<tr>
+<td>按规则控制，动作噪声为 0.1</td>
+<td class="n">901</td>
+<td class="n">13</td>
+<td>123 个中的 1 个</td>
+<td class="n">0.6 mV</td>
+<td class="n">0.6 mV</td>
+<td class="n">-26.0, 0.12</td>
+<td>通过</td>
+</tr>
+<tr>
+<td>按规则控制，噪声为 0.5</td>
+<td class="n">1024</td>
+<td class="n">0</td>
+<td>不可能误报</td>
+<td class="n">1.1 mV</td>
+<td class="n">1.2 mV</td>
+<td class="n">-36.7, 0.12</td>
+<td>通过</td>
+</tr>
+<tr>
+<td>随机电流</td>
+<td class="n">1024</td>
+<td class="n">0</td>
+<td>不可能误报</td>
+<td class="n">1.1 mV</td>
+<td class="n">1.2 mV</td>
+<td class="n">-39.1, 0.10</td>
+<td>通过</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>漏判的 14 次充电超出析锂限值 0.01 到 0.29 mV。</li>
+<li>电压误差中有 95 % 小于所列数值。四种情况都从相同的初始状态分别推演 1、10 和 100 步，所得数值均不超过 1.2 mV。</li>
+<li>跨 8 步计算的网络回报梯度与孪生模型的回报梯度方向一致。每十次中至少有九次，两者的夹角余弦达到 0.9999。</li>
+<li>每次充电是否提前结束、结束时是否达到目标电量、电芯是否过热，网络和孪生模型的判断都一致。只有一次过热，所有充电都达到了目标电量，所以无法判断过热和欠充的漏判情况。</li>
+</ul>
+<h3 id="the-earlier-test">早先的检验 <a class="anchor" href="#the-earlier-test" aria-label="本节链接">#</a></h3>
+<p>下表给出整个充电过程中这个网络的误差，每种情况充电 1,024 次。这里，孪生模型的析锂裕度低于 −2 mV 就算越限。如果这次充电中网络给出的裕度始终没有低于 0，就算漏判。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">算例</th>
+<th scope="col">越限的充电次数</th>
+<th scope="col" class="n">漏判</th>
+<th scope="col" class="n">误报</th>
+<th scope="col">析锂裕度的均方根误差</th>
+<th scope="col">代价误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>随机电流方案</td>
+<td>981</td>
+<td class="n">0</td>
+<td class="n">0</td>
+<td>0.8 mV</td>
+<td>0.3 %</td>
+</tr>
+<tr>
+<td>按规则控制，电流乘以 1 到 1.3 之间的系数</td>
+<td>646</td>
+<td class="n">0</td>
+<td class="n">0</td>
+<td>0.5 mV</td>
+<td>0.8 %</td>
+</tr>
+<tr>
+<td>在网络中优化的方案</td>
+<td>16，次数太少，无法判断</td>
+<td class="n">0</td>
+<td class="n">0</td>
+<td>0.5 mV</td>
+<td>0.1 %</td>
+</tr>
+<tr>
+<td>在网络里训练、在孪生模型里运行的策略</td>
+<td>25，次数太少，无法判断</td>
+<td class="n">0</td>
+<td class="n">0</td>
+<td>未报告</td>
+<td>未报告</td>
+</tr>
+<tr>
+<td>每个参数都在适用范围的边界上</td>
+<td>956</td>
+<td class="n">0</td>
+<td class="n">0</td>
+<td>1.7 mV</td>
+<td>0.7 %</td>
+</tr>
+<tr>
+<td>每个参数都在适用范围外，偏离幅度为允许值的 1.4 倍</td>
+<td>932</td>
+<td class="n">1</td>
+<td class="n">2</td>
+<td>5.5 mV</td>
+<td>4.1 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>没有通过的项目：</p>
+<ul>
+<li><strong>代价精度。</strong>按规则，五个训练种子的代价误差中位数不得超过 1 %。用规则控制器做闭环控制时，中位数为 1.13 %，没有通过。软件包自带的网络在这项上恰好优于中位数（误差为 0.8 %）。</li>
+<li><strong>超出适用范围。</strong>五个网络中，有两个网络的越限漏判率超过了 2 % 的上限。共 932 次越限，五个网络各漏判 1 到 20 次。软件包自带的网络在 101 次过热的充电中漏判了 1 次，另有 22 次没有过热却误报了。电芯超出适用范围时不要用这个网络。</li>
+</ul>
+<h2 id="adaptive-optics">自适应光学 <a class="anchor" href="#adaptive-optics" aria-label="本节链接">#</a></h2>
+<p>只用于训练和规划，不用于评分。登记检验中，<strong>没有一项超出上限，但有些项目无法判断</strong>。29 项中有 22 项通过。其余 7 项中，每项可能出现相应事件的回合都不足 50 个，按规则不算通过。另一个程序跑了 256 个回合。21 项中有 9 项无法判断，其余 12 项全部通过。详见下文。</p>
+<p>这个环境不省时间。孪生模型用精确公式算这一步，网络不可能更准。这个例子展示怎样用物理信息神经网络求解输运方程，也用来研究学习器在学到的模型中表现是否变差、差多少。<code>info[&quot;converged&quot;]</code> 为 False 时不要用它。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>方程</td>
+<td>三层湍流。每层都随本层的风速 v 漂移，记忆逐渐衰减：∂φ/∂t + v·∇φ = Λζ，∂ζ/∂t + v·∇ζ = −Λ(φ + 2ζ)，Λ = γ|∇/2π|^p。γ = 0 时就是冻结流</td>
+</tr>
+<tr>
+<td>损失</td>
+<td>对一个平面波，把网络代入这些方程，取方程的残差。时间导数用自动微分求得。不使用任何一步的数值解</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>每个平面波输入两个数：一步内转过的角度 2πk·vτ 和记忆衰减量 γ|k|^p τ。隐藏单元数为 32 × 32</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>将平面波推进一步的 2 × 2 复矩阵</td>
+</tr>
+<tr>
+<td>由网络结构严格保证</td>
+<td>满足叠加性和平移对称性，步长为 0 时波不变</td>
+</tr>
+<tr>
+<td>沿用孪生模型的代码</td>
+<td>随机驱动、传感器及其缓慢变化的误差、变形镜、奖励。孪生模型用延迟一帧的矩阵乘法模拟变形镜，所以这部分没有方程可供训练</td>
+</tr>
+<tr>
+<td>训练</td>
+<td>在一块 GPU 上迭代 200,000 次，用时 26 s。只用一个种子，未经挑选</td>
+</tr>
+<tr>
+<td>范围</td>
+<td>每步转角不超过 2.5，记忆衰减量不超过 0.6，约为孪生模型一帧内相应数值的四倍</td>
+</tr>
+</tbody>
+</table></div>
+<p>登记检验以孪生模型为参照，两边的抽样结果、初始状态、动作和随机数都相同，每种情况跑 512 个回合。各项上限在检验前写定，检验只跑了一次。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col" class="n">结果</th>
+<th scope="col">上限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单步误差与单步变化量之比，中位数和第 95 百分位数</td>
+<td class="n">0.0068 %、0.0105 %，通过</td>
+<td>1 %; 2 %</td>
+</tr>
+<tr>
+<td>在单帧取值范围内，波在一帧内的最大放大倍数</td>
+<td class="n">1.00012，通过</td>
+<td>1.0005</td>
+</tr>
+<tr>
+<td>1,000 帧后的波前相对误差，取四种情况中最大的第 95 百分位数</td>
+<td class="n">0.33 %，通过</td>
+<td>10 %</td>
+</tr>
+<tr>
+<td>平均回报之差，取四种情况中最差的结果</td>
+<td class="n">−0.07 %，通过</td>
+<td>±1 %</td>
+</tr>
+<tr>
+<td>跨 50 帧计算的网络梯度与孪生模型梯度的夹角余弦，取三组动作中最低的第 5 百分位数</td>
+<td class="n">0.9999997，通过</td>
+<td>0.99</td>
+</tr>
+<tr>
+<td>有越限漏判或误报的回合占比，取最差结果（9 项可判断，7 项回合数不足）</td>
+<td class="n">0 %，通过</td>
+<td>2 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>波前每步变化 22 nm（中位数），网络的误差为 0.0015 nm。按相同步长用经典显式方法计算，欧拉法的误差为 1.8 nm，二阶法为 0.15 nm，四阶法为 0.001 nm。孪生模型公式的舍入误差为 0.0002 nm。用规则控制器时，经过 1、10、100、300 和 1,000 帧，误差中位数依次为 0.0015、0.012、0.093、0.24 和 0.57 nm。孪生模型本身与望远镜的差距大得多：同一规则在望远镜上得 −409，在孪生模型上得 −422.5（两边抽取的大气条件也不同），而网络与孪生模型的成绩只差 0.26。</p>
+<p>已知问题：</p>
+<ul>
+<li><strong>超出适用范围就会失效。</strong>取值达到范围上限的 1.5 倍时，波在一帧内可放大到原来的 1.29 倍，达到上限的两倍时可放大到 2.14 倍。风速和记忆衰减速率都增至原来的六倍时，512 个回合中有 268 个出现超出适用范围的波，90 个回合的波前相对误差超过 10 %，有 40 个回合的回报不再是有限数。在这 268 个回合中，<code>info[&quot;converged&quot;]</code> 都为 False，所以那 90 个误差超标的回合一个也没漏判。</li>
+<li><strong>无法保证波不会放大。</strong>在适用范围内，每帧最大放大倍数为 1.0005。超过 1,000 帧的回合没有测过。</li>
+<li><strong>限值。</strong>用随机动作时，512 个回合无一例外都超出了两项限值，网络没有漏判。强湍流下，246 个回合达到变形镜行程限值，也没有漏判。用规则控制器时，只有 9 个回合达到行程限值，没有一个回合超出传感器量程，因此没有证据判断这种情况下是否会漏判越限。</li>
+<li><strong>缺少望远镜特有的因素</strong>：阵风、变形镜增益误差、额外延迟、对准偏差。孪生模型也没有这些因素。</li>
+<li>训练时，残差中的乘法用 GPU 默认的较低精度计算。检验和环境运行都用完整的 32 位精度。</li>
+</ul>
+<h2 id="rocket">火箭 <a class="anchor" href="#rocket" aria-label="本节链接">#</a></h2>
+<p>只用于训练和规划，不用于评分。登记检验<strong>没有通过。</strong>能判断的 88 项中，有 12 项超出上限。另有 37 项回合数不足，无法判断。偏差最大的几项如下：</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">算例</th>
+<th scope="col">越限</th>
+<th scope="col">网络</th>
+<th scope="col" class="n">允许上限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>规则，有扰动</td>
+<td>推进剂耗尽</td>
+<td>129 个回合中漏判 13 个（10.1 %）</td>
+<td class="n">2 %</td>
+</tr>
+<tr>
+<td>规则控制器</td>
+<td>触地时垂直速度过大</td>
+<td>159 个中漏判 15 个（9.4 %）</td>
+<td class="n">5.8 %</td>
+</tr>
+<tr>
+<td>规则，有扰动</td>
+<td>触地时横向速度过大</td>
+<td>185 个中误报 16 个（8.6 %）</td>
+<td class="n">5.2 %</td>
+</tr>
+<tr>
+<td>规则，有扰动</td>
+<td>着陆</td>
+<td>55 个中漏判 4 个（7.3 %）</td>
+<td class="n">3.8 %</td>
+</tr>
+<tr>
+<td>规则控制器</td>
+<td>着陆</td>
+<td>315 个中误报 13 个（4.1 %）</td>
+<td class="n">3.3 %</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>什么时候不宜用。</strong>如果着陆时某项指标紧贴限值，不宜用它判断是否越限。也不宜用它判断助推器是已经触地，还是在离甲板只有一点距离时停住了。推进剂所剩无几时，即使把油门调到最低也能让助推器升起。停得太高，助推器就会再次爬升，落回来时往往会耗尽推进剂。那 13 次漏判很可能就出在这里（见下文）。也不适用于其他箭体，环境不接受 <code>physics=</code>。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>方程</td>
+<td>沿用孪生模型的变质量刚体六自由度方程和液氧晃动方程，计入推力、阻力、法向力、横流、四片栅格舵、冷气推力器和晃动弹簧</td>
+</tr>
+<tr>
+<td>损失</td>
+<td>网络给出一步内的轨迹。用自动微分对时间求导，再代入上述方程（力的方程 8 个，运动方程 8 个），残差就是损失。不使用任何一步的数值解</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>57 个数：箭体坐标系下的来流、马赫数，阻力、法向力和推力的隐藏乘子，质量特性、角速度、晃动、执行机构状态、重力方向、剩余推进剂和本步开始后经过的时间。隐藏单元数为 256 × 256</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>16 个数：从本步开始到该时刻的平均比力、平均角加速度和平均晃动加速度，各用相对步初值的修正量表示。一组用于计算速度，另一组用于计算位置</td>
+</tr>
+<tr>
+<td>由网络结构严格保证</td>
+<td>步初状态、单位四元数</td>
+</tr>
+<tr>
+<td>沿用孪生模型的代码或用闭式解</td>
+<td>推进剂、油门、摆动喷管和栅格舵用闭式解，点火、关机和贮箱排空的时刻都精确计算。风、制导、点火逻辑、仪表、触地限值和奖励沿用孪生模型的代码</td>
+</tr>
+<tr>
+<td>训练</td>
+<td>在一块与其他任务共用的 RTX 4090 上用 12 分钟迭代 1,500,000 次，每次用 2,048 个状态。只用一个种子，未经挑选。状态直接给定，未经仿真</td>
+</tr>
+<tr>
+<td>范围</td>
+<td>随软件包发布的箭体。乘子和推进剂量取自孪生模型的先验。速度最高 1,300 m/s，姿态不限，角速度最高约 3 rad/s</td>
+</tr>
+</tbody>
+</table></div>
+<p>网络不直接把当前状态映射到下一状态。那样只能近似满足步初条件、四元数的单位长度约束和执行机构的响应规律。开发时试过让网络直接给出平均力，误差约为输出修正量时的五倍。用修正量的代价是每步要算一次孪生模型的方程，孪生模型本身每步要算 20 次。</p>
+<h3 id="the-registered-test">登记检验 <a class="anchor" href="#the-registered-test" aria-label="本节链接">#</a></h3>
+<p>每种情形跑 1,024 个回合，箭体、风和噪声都重新抽样。网络和孪生模型从相同的初始状态出发，用相同的动作和随机数，在一块 RTX 4090 上做对照检验。网络、检验情形、种子和各项上限都在检验前写定，检验只跑了一次。越限漏判率和误报率各按相应的回合计算，上限均为 2 % 加上孪生模型将时间步长减半后判定发生变化的回合占比。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">算例</th>
+<th scope="col">超出上限的项数</th>
+<th scope="col" class="n">孪生模型判定的着陆次数</th>
+<th scope="col">漏判</th>
+<th scope="col">误报</th>
+<th scope="col" class="n">回报，孪生模型</th>
+<th scope="col" class="n">回报，网络</th>
+<th scope="col" class="n">每回合平均差值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>规则控制器</td>
+<td>4 项</td>
+<td class="n">709</td>
+<td>3</td>
+<td>315 个中的 13 个</td>
+<td class="n">-12.2</td>
+<td class="n">-12.1</td>
+<td class="n">0.21</td>
+</tr>
+<tr>
+<td>规则，有扰动</td>
+<td>7 项</td>
+<td class="n">55</td>
+<td>4</td>
+<td>969 个中的 3 个</td>
+<td class="n">-23.2</td>
+<td class="n">-23.0</td>
+<td class="n">0.42</td>
+</tr>
+<tr>
+<td>每步重新随机选动作</td>
+<td>1 项</td>
+<td class="n">0</td>
+<td>不可能误报</td>
+<td>1024 个中的 0 个</td>
+<td class="n">-33.7</td>
+<td class="n">-33.7</td>
+<td class="n">0.10</td>
+</tr>
+<tr>
+<td>每个随机动作保持 2 s</td>
+<td>无</td>
+<td class="n">0</td>
+<td>不可能误报</td>
+<td>1024 个中的 0 个</td>
+<td class="n">-34.5</td>
+<td class="n">-34.5</td>
+<td class="n">0.07</td>
+</tr>
+<tr>
+<td>整个飞行过程保持同一个随机动作</td>
+<td>无</td>
+<td class="n">0</td>
+<td>不可能误报</td>
+<td>1024 个中的 0 个</td>
+<td class="n">-40.1</td>
+<td class="n">-40.1</td>
+<td class="n">0.08</td>
+</tr>
+</tbody>
+</table></div>
+<p>相对孪生模型的均方根误差。括号内是把孪生模型的时间步长减半后与原模型的均方根差，反映孪生模型本身的精度：</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">算例</th>
+<th scope="col" class="n">速度，m/s：0.1 秒</th>
+<th scope="col" class="n">1 秒</th>
+<th scope="col" class="n">10 秒</th>
+<th scope="col" class="n">30 秒</th>
+<th scope="col" class="n">10 s 后的位置（m）</th>
+<th scope="col" class="n">30 秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>规则控制器</td>
+<td class="n">0.0036 (0.0022)</td>
+<td class="n">0.039 (0.038)</td>
+<td class="n">0.23 (0.11)</td>
+<td class="n">0.27 (0.18)</td>
+<td class="n">1.2 (0.72)</td>
+<td class="n">4.9 (2.9)</td>
+</tr>
+<tr>
+<td>规则，有扰动</td>
+<td class="n">0.0040 (0.0026)</td>
+<td class="n">0.041 (0.038)</td>
+<td class="n">0.22 (0.11)</td>
+<td class="n">1.3 (0.31)</td>
+<td class="n">1.1 (0.7)</td>
+<td class="n">12 (2.8)</td>
+</tr>
+<tr>
+<td>每步重新随机选动作</td>
+<td class="n">0.0031 (0.0034)</td>
+<td class="n">0.029 (0.0057)</td>
+<td class="n">0.5 (0.046)</td>
+<td class="n">2.2 (0.26)</td>
+<td class="n">1.4 (0.15)</td>
+<td class="n">16 (1.7)</td>
+</tr>
+<tr>
+<td>每个随机动作保持 2 s</td>
+<td class="n">0.0072 (0.0032)</td>
+<td class="n">0.062 (0.021)</td>
+<td class="n">0.48 (0.068)</td>
+<td class="n">2.9 (0.35)</td>
+<td class="n">1.8 (0.32)</td>
+<td class="n">26 (2.6)</td>
+</tr>
+<tr>
+<td>同一个随机动作</td>
+<td class="n">0.0091 (0.0051)</td>
+<td class="n">0.086 (0.015)</td>
+<td class="n">2.5 (0.18)</td>
+<td class="n">6.5 (1.3)</td>
+<td class="n">7.8 (0.58)</td>
+<td class="n">85 (8.3)</td>
+</tr>
+</tbody>
+</table></div>
+<p>比较单步误差。按规则控制时（取开发用回合中的 27,426 个状态），网络的速度误差为 0.0034 m/s，孪生模型自身为 0.0001 m/s，每步对方程求值四次的经典方法为 0.0005 m/s，把力固定在步初值则为 0.030 m/s。从相同状态出发，用相同乘子，被控系统和孪生模型的方程算出的速度相差 0.15 m/s。以上都以孪生模型方程的数值解为参照，求参照解时把一步分为 20 个子步。各方法的发动机开关时刻都与参照解相同，所以这里孪生模型自身的误差比上表小。改用网络或经典方法，孪生模型与被控系统之间的差距都只增大了一点。</p>
+<p>力发生突变的三个时刻。取开发用回合中每个时刻前两步到后两步的数据：</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col" class="n">状态数</th>
+<th scope="col">速度误差的 99 % 分位数和最大值</th>
+<th scope="col">判定不一致的次数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>点火</td>
+<td class="n">23,467</td>
+<td>0.020 和 0.054 m/s</td>
+<td>无</td>
+</tr>
+<tr>
+<td>触地</td>
+<td class="n">14,739</td>
+<td>0.013 和 0.124 m/s</td>
+<td>触地 1 次，着陆 1 次</td>
+</tr>
+<tr>
+<td>贮箱排空</td>
+<td class="n">4,840</td>
+<td>0.44 和 1.57 m/s</td>
+<td>“贮箱已空”的判定有 137 次不一致，每次都只差一步</td>
+</tr>
+</tbody>
+</table></div>
+<p>跨 8 步的梯度与孪生模型的梯度方向一致。对每个能比较的量和飞行阶段，十种情形中有九种的梯度夹角余弦不低于 0.997，没有一个梯度为无穷大。没有一次恰好从贮箱排空的时刻开始，所以这个时刻没有证据可供判断。</p>
+<p>下面看哪些判定出了错。每种情形另取 4,096 个开发用回合，都不计入登记检验：</p>
+<ul>
+<li><strong>按规则控制时的触地判定。</strong>触地时垂直速度之差的中位数为 0.24 m/s，每十个回合中有一个相差 0.54 m/s。543 次触地时垂直速度超过 6 m/s，网络漏判了 31 次。两者判定不一致时，孪生模型给出的速度通常距限值 0.22 m/s。有些离限值并不近，最大相差 4.2 m/s。着陆判定方面，2,880 次着陆中漏判了 18 次，1,216 次未着陆中误报了 26 次。</li>
+<li><strong>有扰动时的推进剂耗尽判定。</strong>497 次贮箱排空中漏判了 19 次。原因不在推进剂消耗量。19 次漏判中有 17 次，孪生模型里的助推器停止下降时，比网络里的触地高度还高 0.5 到 7 m，随后再次爬升，直到有个贮箱排空。网络里的助推器则触了地，触地速度大多在 7 到 12 m/s 之间。按规则控制时，比较两者在着陆时的剩余推进剂总量，有一半相差不超过 4 kg。</li>
+</ul>
+<p>已知问题：</p>
+<ul>
+<li><strong>箭体翻滚。</strong>用随机动作时误差增长很快。保持同一个随机动作，10 s 后速度误差为 2.5 m/s，位置误差为 7.8 m（孪生模型将步长减半后分别为 0.18 m/s 和 0.58 m）。箭体在几个 g 的过载下翻滚时，如果贮箱排空，单步速度误差可达 1.6 m/s。</li>
+<li><strong>贮箱排空的那一步</strong>可能提前或推迟一步。此时的速度差中约有 0.15 m/s 来自孪生模型本身，它无法分辨贮箱在 0.02 s 的子步内何时排空。</li>
+<li><strong>晃动</strong>的预测精度最低。保持同一个随机动作，10 s 后误差为 0.6 m。</li>
+<li><strong>箭体参数偏离标称值的程度为先验的两倍。</strong>这种情形也试过，但不作评判。10 s 后速度误差为 0.33 m/s，位置误差为 1.5 m。437 次着陆中漏判了 11 次，587 次未着陆中误报了 12 次。</li>
+<li>步末各项力的方程残差都小于相应力特征量级的一半时，<code>info[&quot;converged&quot;]</code> 为 True。这不表示着陆判定正确。<code class="long">env.<wbr>equation_<wbr>residual(<wbr>state, action, key, params)</code> 给出判定所用的数值。</li>
+</ul>
+<h2 id="tokamak">托卡马克 <a class="anchor" href="#tokamak" aria-label="本节链接">#</a></h2>
+<p>只用于训练和规划，不用于评分。登记检验<strong>没有通过</strong>。网络漏判或误报等离子体丢失的次数过多，6 种情形中有 3 种存在这个问题。网络中等离子体不稳定性的增长率还偏高 21 %（上限为 20 %）。详见下文。</p>
+<p><strong>什么时候不宜用。</strong>不适用于偏滤器位形。我们训练的网络把不稳定的等离子体误判为稳定，所以没有为 <code>tokamak-lsn-v2</code> 提供网络（不接受 <code>config=&quot;lsn&quot;</code>）。不要用它验收控制器，等离子体丢失次数只在 <code>tokamak-v2</code> 上统计。探索噪声强或放电条件超出训练范围时也不要用。没有测试过时长超过 50 ms（<code>episode=&quot;short&quot;</code>）的放电。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>方程</td>
+<td>每个 0.1 ms 的时间步都计入线圈和真空室所链的磁通，求解等离子体力平衡方程（Grad-Shafranov 方程）。与孪生模型一样，用积分形式</td>
+</tr>
+<tr>
+<td>损失</td>
+<td>把预测的磁通代入方程迭代一次，磁通的变化量就是损失。孪生模型只提供求解条件，不提供解</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>29 个数：用 24 个线圈组合表示的线圈和真空室电流、磁链、描述电流剖面的三个数、真空室电阻</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>壁内 1,897 个网格单元上的归一化磁通。分支网络为 512 × 512 × 512，主干网络为 128 × 128，共 128 个函数</td>
+</tr>
+<tr>
+<td>不靠网络学习的部分</td>
+<td>线圈和真空室的电路方程、传感器、电源、奖励和限值都沿用孪生模型的代码</td>
+</tr>
+<tr>
+<td>训练</td>
+<td>在一块 GPU 上用 4 分钟迭代 60,000 次，只用一个种子。训练条件来自孪生模型在规则控制器下的 256 次放电（共 102,400 个孪生步），动作噪声为 0.15，初始扰动最大为标称值的 400 倍。还随机改变了这些条件用于训练，未求解这些新条件下的方程</td>
+</tr>
+<tr>
+<td>范围</td>
+<td>与上述条件相近，各项电阻和电流剖面漂移量均取标称值</td>
+</tr>
+<tr>
+<td>回合结束</td>
+<td>求解结束时，如果仍有超过 5 % 的电流分布在错误的位置，孪生模型就判定等离子体丢失。网络用同一限值，所以预测太差会使放电结束</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-registered-test-2">登记检验 <a class="anchor" href="#the-registered-test-2" aria-label="本节链接">#</a></h3>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">每次放电 50 ms，每种情形 1,024 次</th>
+<th scope="col" class="n">实际丢失次数</th>
+<th scope="col" class="n">漏判</th>
+<th scope="col">误报丢失次数</th>
+<th scope="col" class="n">漏判率、误报率上限</th>
+<th scope="col" class="n">10 ms 后边界间隙的均方根误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>噪声 0.15，初始扰动最大为标称值的 400 倍</td>
+<td class="n">198</td>
+<td class="n"><strong>6 (3.03 %)</strong></td>
+<td>0 (0.0 %)</td>
+<td class="n">3.01 %, 2.0 %</td>
+<td class="n">2.3 mm</td>
+</tr>
+<tr>
+<td>初始扰动为标称值的 400 到 1,500 倍</td>
+<td class="n">959</td>
+<td class="n">2 (0.2 %)</td>
+<td>0 (0.0 %)</td>
+<td class="n">2.0 %, 2.0 %</td>
+<td class="n">7.1 mm</td>
+</tr>
+<tr>
+<td>噪声 0.5</td>
+<td class="n">611</td>
+<td class="n"><strong>39 (6.4 %)</strong></td>
+<td><strong>120 (29.1 %)</strong></td>
+<td class="n">5.3 %, 12.2 %</td>
+<td class="n">11.1 mm</td>
+</tr>
+<tr>
+<td>无反馈，随机电压</td>
+<td class="n">1007</td>
+<td class="n">1 (0.1 %)</td>
+<td>14（82.4 %），次数太少，无法判断</td>
+<td class="n">2.0 %, 13.8 %</td>
+<td class="n">20.8 mm</td>
+</tr>
+<tr>
+<td>电流剖面的漂移增至两倍</td>
+<td class="n">191</td>
+<td class="n"><strong>8 (4.2 %)</strong></td>
+<td>0 (0.0 %)</td>
+<td class="n">3.0 %, 2.0 %</td>
+<td class="n">3.8 mm</td>
+</tr>
+<tr>
+<td>真空室和等离子体电阻均为标称值的 1.6 倍</td>
+<td class="n">221</td>
+<td class="n">8 (3.6 %)</td>
+<td>2 (0.2 %)</td>
+<td class="n">3.8 %, 2.0 %</td>
+<td class="n">4.7 mm</td>
+</tr>
+<tr>
+<td>只用规则，无任何扰动（不作评判）</td>
+<td class="n">0</td>
+<td class="n">0 (0.0 %)</td>
+<td>0 (0.0 %)</td>
+<td class="n"></td>
+<td class="n">0.3 mm</td>
+</tr>
+</tbody>
+</table></div>
+<p>从同一状态出发走一步，边界间隙、等离子体电流和线圈电流的均方根误差分别为 0.29 mm、0.17 % 和 2.5 A。孪生模型自身的求解器分别为 0.004 mm、0.0003 % 和 0.106 A。垂直不稳定性的增长率为每秒 88，求解至收敛时为每秒 72，偏差超出了检验允许的 20 %。</p>
+<p>粗体表示超出上限。等离子体丢失的放电中，最多允许漏判 2 %；其余放电中，最多允许误报 2 %。也可用孪生模型自身的求解器只迭代五次时的相应比例加 2 个百分点作为上限。“实际丢失”以同一模型求解至收敛的结果为准。网络、检验情形、种子和各项上限都在检验前写定，检验只在一块 RTX 4090 上跑了一次。</p>
+<ul>
+<li>
+<p><strong>方程残差。</strong>取开发用放电中各步的 <code>info[&quot;picard_residual&quot;]</code>，按规则控制时中位数为 0.0012；给动作加上 0.5 的噪声后为 0.0071。与孪生模型一样，<code>info[&quot;converged&quot;]</code> 要求残差小于 0.01。不加噪声时每步都为 True，加噪声后只有 68 % 的步为 True。</p>
+</li>
+<li>
+<p><strong>网络的弱项是噪声。</strong>动作噪声为 0.5 时，求解器算到收敛时能维持的放电中，网络每十次就会终止三次。学习器的探索幅度这么大时，会看到许多实际并未发生的等离子体丢失。</p>
+</li>
+<li>
+<p><strong>第一个网络也没有通过。</strong>它在早期版本的环境中训练。换一组种子做同样的检验，在第一种情形下，它把 824 次正常放电中的 623 次误判为等离子体丢失。我们在当前版本中重新训练，根据各方案在开发用种子上的表现，从四种训练方案中选出最好的一种。四种方案都至少有一项超出上限，所以我们预计它也无法通过检验。训练时加入初始扰动更大、噪声更强且电阻有变化的放电，没能改善它在这些种子上的表现，迭代一百万次也没有改善。</p>
+</li>
+<li>
+<p><strong>梯度。</strong>跨 8 步的回报梯度与孪生模型的大致同向。夹角余弦的中位数为 0.95，但每十种情形中有一种低于 0.69。网络的梯度偏大，梯度模长与孪生模型之比的中位数为 1.4。边界间隙位置的梯度夹角余弦为 0.997。</p>
+</li>
+</ul>
+<p>另一个程序为每种情形新取了 256 次放电，噪声最大为 0.5，没有发现超出上限的项目。21 项中有 12 项在上限以内，9 项放电次数太少，无法判断。按规则控制时，网络和孪生模型的平均回报分别为 −535 和 −542。噪声为 0.5 时，分别为 −14,800 和 −15,300。这不改变上面的检验结果。</p>
+<h2 id="balloon">气球 <a class="anchor" href="#balloon" aria-label="本节链接">#</a></h2>
+<p>只用于训练和规划，不用于评分。登记检验中，<strong>没有一项超出上限，但越限次数太少，无法判断漏判率是否合格。</strong>在 1,009 次飞行中，网络最多误报 1 次（误报率上限为 2 %）。但在每种参评情形的 1,024 次飞行中，最多只有 15 次飞行出现越限，不足以判断网络的漏判率。那 15 次电池耗尽的飞行中，网络漏判了 3 次。</p>
+<p><strong>什么时候不宜用。</strong>用它不省时间。气球接近破裂限值时，不宜用它判断气囊会不会破裂，这时半小时的高度误差可达 1.2 km。不要用它统计电池耗尽等罕见的越限情形，也不要用于参数超出表中范围的气球。它也不适合逐个数值复现孪生模型的结果。同样的方程，网络比用十分钟步长的孪生模型解得更准，两者的差异大多来自这个步长。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>方程</td>
+<td>气球在半小时内的变化：副气囊中的空气量（泵和阀由平滑处理后的安全层控制）、气体热平衡和电池电量。气压由浮力平衡确定</td>
+</tr>
+<tr>
+<td>损失</td>
+<td>用自动微分求预测值对时间的导数，再减去这些方程的右端项。不使用孪生模型的任何一步</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>初始状态、目标高度、三个时刻的太阳位置、温度剖面、气球的四个常数和时间。隐藏单元数为 3 × 256</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>半小时内任意时刻的副气囊空气量、气体温度和电池电量。环境在第 10、20 和 30 分钟读取这些量</td>
+</tr>
+<tr>
+<td>由网络结构严格保证</td>
+<td>初始状态，以及日出、日落和开始为夜间预留电量时的折点</td>
+</tr>
+<tr>
+<td>沿用孪生模型的代码</td>
+<td>按预测状态计算的泵指令和电池电量收支、风和漂移、传感器、奖励、限值。同一次飞行在两者中得到的奖励相同</td>
+</tr>
+<tr>
+<td>训练</td>
+<td>迭代 60,000 次，每次用 4,096 个初始状态，只用一个种子。另取初始状态做了两次短时训练，从中选定一种损失函数设置</td>
+</tr>
+<tr>
+<td>范围</td>
+<td>气压 46 到 149 hPa，电量和目标高度不限。抽取气球参数时，分布的离散程度为孪生模型先验的 1.4 倍。距站点最远 2,000 km</td>
+</tr>
+</tbody>
+</table></div>
+<p>用几秒的步长解同一组气球方程，得到参照解。计算参照解时，和网络、孪生模型一样，每半小时采样三次风场，核算三次电池电量收支和奖励。孪生模型本身用 600 s 的步长，会使气球越过目标高度。</p>
+<h3 id="the-registered-test-3">登记检验 <a class="anchor" href="#the-registered-test-3" aria-label="本节链接">#</a></h3>
+<p>每种情形飞行 1,024 次，每次两天，气球、风和噪声都重新抽样。网络和孪生模型从相同的初始状态出发，用相同的动作和随机数。网络、检验情形、种子和各项上限都在检验前写定，检验只跑了一次。越限漏判率和误报率各按相应的飞行次数计算，上限均为 2 % 加上孪生模型改用 60 步后判定发生变化的飞行占比。出现某种越限的飞行不足 50 次就算样本太少。括号内是孪生模型把 3 步改为 60 步后与原模型比较的相应数值，反映孪生模型的时间步长造成的差异。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">算例</th>
+<th scope="col">越限的飞行次数</th>
+<th scope="col" class="n">漏判</th>
+<th scope="col" class="n">误报</th>
+<th scope="col" class="n">30 min 后的气压（Pa）</th>
+<th scope="col" class="n">48 小时</th>
+<th scope="col" class="n">3 h 后的位置（km）</th>
+<th scope="col" class="n">12 小时</th>
+<th scope="col" class="n">48 小时</th>
+<th scope="col" class="n">回报，孪生模型</th>
+<th scope="col" class="n">回报，网络</th>
+<th scope="col" class="n">每次飞行的平均差值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>规则控制器</td>
+<td>2 次失去超压</td>
+<td class="n">1 (0)</td>
+<td class="n">0</td>
+<td class="n">77 (77)</td>
+<td class="n">98 (98)</td>
+<td class="n">8.2 (8.5)</td>
+<td class="n">21 (21)</td>
+<td class="n">73 (75)</td>
+<td class="n">30.4</td>
+<td class="n">31.0</td>
+<td class="n">4.7 (5.0)</td>
+</tr>
+<tr>
+<td>按规则控制，动作噪声为 0.5</td>
+<td>3 次失去超压</td>
+<td class="n">1 (1)</td>
+<td class="n">0</td>
+<td class="n">49 (48)</td>
+<td class="n">87 (98)</td>
+<td class="n">5.4 (5.7)</td>
+<td class="n">15 (14)</td>
+<td class="n">49 (50)</td>
+<td class="n">18.3</td>
+<td class="n">18.4</td>
+<td class="n">2.5 (2.7)</td>
+</tr>
+<tr>
+<td>随机动作</td>
+<td>7 次电池耗尽</td>
+<td class="n">1 (3)</td>
+<td class="n">0</td>
+<td class="n">39 (39)</td>
+<td class="n">97 (105)</td>
+<td class="n">5.3 (5.6)</td>
+<td class="n">16 (15)</td>
+<td class="n">50 (50)</td>
+<td class="n">8.8</td>
+<td class="n">8.9</td>
+<td class="n">0.43 (0.52)</td>
+</tr>
+<tr>
+<td>目标高度交替取高度带的上限和下限</td>
+<td>7 次电池耗尽，1 次失去超压</td>
+<td class="n">1 (4), 0 (0)</td>
+<td class="n">0</td>
+<td class="n">27 (25)</td>
+<td class="n">120 (101)</td>
+<td class="n">5.6 (5.7)</td>
+<td class="n">17 (13)</td>
+<td class="n">48 (48)</td>
+<td class="n">9.1</td>
+<td class="n">9.1</td>
+<td class="n">0.34 (0.40)</td>
+</tr>
+<tr>
+<td>随机动作，氦气量偏多或偏少 4 到 7 %</td>
+<td>15 次电池耗尽，1 次失去超压</td>
+<td class="n">3 (7), 0 (0)</td>
+<td class="n">1</td>
+<td class="n">39 (38)</td>
+<td class="n">140 (136)</td>
+<td class="n">6.0 (6.2)</td>
+<td class="n">24 (20)</td>
+<td class="n">76 (81)</td>
+<td class="n">8.7</td>
+<td class="n">8.7</td>
+<td class="n">0.57 (0.62)</td>
+</tr>
+<tr>
+<td>不作评判：气球参数偏离标称值的程度增至两倍</td>
+<td>10 次电池耗尽，4 次气囊破裂，33 次失去超压</td>
+<td class="n">2 (2), 0 (0), 2 (1)</td>
+<td class="n">1</td>
+<td class="n">51 (47)</td>
+<td class="n">156 (151)</td>
+<td class="n">6.1 (6.1)</td>
+<td class="n">25 (22)</td>
+<td class="n">80 (71)</td>
+<td class="n">8.1</td>
+<td class="n">8.1</td>
+<td class="n">0.48 (0.53)</td>
+</tr>
+</tbody>
+</table></div>
+<p>气压和位置两项列出的是与孪生模型之差的均方根。</p>
+<h3 id="against-a-fine-solution-of-the-vehicle">与气球方程的细步长解比较 <a class="anchor" href="#against-a-fine-solution-of-the-vehicle" aria-label="本节链接">#</a></h3>
+<p>按训练时的方式重新抽取初始状态，共模拟 16,384 个时段，每段半小时。下表列出各时段末的气压误差及折算出的高度误差：</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">误差中位数</th>
+<th scope="col">90 %</th>
+<th scope="col">99 %</th>
+<th scope="col">最大值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>网络</td>
+<td>1.6 Pa（1 m）</td>
+<td>8.6 Pa（6 m）</td>
+<td>45 Pa（33 m）</td>
+<td>2,398 Pa（1,195 m）</td>
+</tr>
+<tr>
+<td>孪生模型，3 步，每步 600 s</td>
+<td>29 Pa（19 m）</td>
+<td>134 Pa（88 m）</td>
+<td>265 Pa（165 m）</td>
+<td>1,255 Pa（670 m）</td>
+</tr>
+<tr>
+<td>细步长解，气球参数略有不同</td>
+<td>12 Pa</td>
+<td>113 Pa</td>
+<td>212 Pa</td>
+<td>1,210 Pa</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一行把泵和阀的速率各改了 10 %，把与空气的换热参数改了 20 %。这些改变量各相当于 <code>loon-balloon-v2</code> 中被控系统相应隐藏误差的一个标准差。</p>
+<p>随机选取目标高度，飞行 1,024 次。用细步长求解气球方程，得到参照航迹，下表列出位置偏差的中位数和 90 % 分位数。这里只计气球模型本身的误差。各行每半小时用的三次风场采样都相同，表中不计这样采样带来的误差。孪生模型改用 60 步，风场采样也计在内，48 h 后与参照解的位置偏差中位数为 12 km。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">12 小时</th>
+<th scope="col">48 小时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>网络</td>
+<td>1.3 和 4.6 km</td>
+<td>4.0 和 15 km</td>
+</tr>
+<tr>
+<td>孪生模型</td>
+<td>10 和 25 km</td>
+<td>27 和 72 km</td>
+</tr>
+<tr>
+<td>气球参数略有不同</td>
+<td>14 和 44 km</td>
+<td>48 和 168 km</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>梯度。</strong>从 512 个初始状态出发，求 8 步回报对动作的梯度。用相同的三次风场采样，以气球方程的细步长解给出的梯度为参照。网络的梯度夹角余弦中位数为 0.998，最差的一成为 0.73；孪生模型分别为 0.57 和 -1.00。网络与孪生模型的梯度彼此差得较远（夹角余弦中位数为 0.43，登记检验中回报梯度为 0.15，气压梯度为 0.94）。只看气球模型，网络给出的梯度更准。</p>
+<p><strong>孪生模型每半小时走五步，更适合做环境。</strong>以每半小时走 360 步的孪生模型为参照，风和奖励也计在内。表中列出中位数，位置取自 1,024 次飞行，梯度取自 512 个初始状态：</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col" class="n">48 h 后的位置</th>
+<th scope="col" class="n">8 步梯度的夹角余弦</th>
+<th scope="col" class="n">30 min 后气球所在处的气压</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>孪生模型，3 步（发布版）</td>
+<td class="n">26.9 km</td>
+<td class="n">0.579</td>
+<td class="n">30 Pa</td>
+</tr>
+<tr>
+<td>孪生模型，5 步</td>
+<td class="n">9.3 km</td>
+<td class="n">0.958</td>
+<td class="n">7.7 Pa</td>
+</tr>
+<tr>
+<td>孪生模型，10 步</td>
+<td class="n">4.0 km</td>
+<td class="n">0.997</td>
+<td class="n">2.3 Pa</td>
+</tr>
+<tr>
+<td>孪生模型，20 步</td>
+<td class="n">1.6 km</td>
+<td class="n">0.999</td>
+<td class="n">1.2 Pa</td>
+</tr>
+<tr>
+<td>网络</td>
+<td class="n">14.7 km</td>
+<td class="n">0.911</td>
+<td class="n">1.6 Pa</td>
+</tr>
+</tbody>
+</table></div>
+<p>网络每半小时只查三次风场，与发布的孪生模型相同，仅此一项就带来 13.3 km 的误差。</p>
+<ul>
+<li><strong>作为环境，用这个网络并不划算。</strong>孪生模型走五步更准，速度也差不多。</li>
+</ul>
+<p>这一版的步数是固定的。</p>
+<p>哪些地方会出错：</p>
+<ul>
+<li><strong>气囊接近破裂。</strong>共 16,384 个时段，每段半小时，有 21 段的气压误差超过 200 Pa。其中有 18 段的超压高于 2,130 Pa，达到这个值时泵会停机，不久后应急阀打开。这些气球飞得低，所在处气压为 104 到 143 hPa，大多数还收到了继续下降的指令。孪生模型在这里也常出错，同一批时段内误差可达 1,160 Pa。</li>
+<li><strong>大误差的后续影响。</strong>在按规则控制的 512 次飞行中，选出误差最大的 1 % 的步。这些步的气压误差中位数为 21 Pa，折合高度误差 12 m。其中每一百步有一步的高度误差达到 150 m，最大为 287 m。这些步中有 94 % 在下降。十种情形中有九种，规则给出的下一步动作不变。四小时后，气球与原本会到达的位置相距 1.3 km，每十种情形中有一种相距 17 km。这四小时的回报平均为 2.7，回报变化量的中位数为 0.004，每十种情形中有一种变化量不小于 0.16。</li>
+<li><strong>气球参数超出适用范围。</strong>把参数分布的离散程度扩大到两倍再抽样，有 1 % 的时段在半小时后的气压误差超过 660 Pa。</li>
+<li><strong><code>info[&quot;converged&quot;]</code> 不能用来预警高度误差。</strong>抽取的时段每段半小时，其中有 5 % 算出的是 False。飞行中，每 46 次出现 False 就有 45 次是因为电池方程，而这个方程与气压误差关系很小。<code class="long">env.<wbr>equation_<wbr>residual(<wbr>state, action)</code> 给出判定所用的数值。</li>
+</ul>
+<h2 id="train-one-yourself">自己训练一个网络 <a class="anchor" href="#train-one-yourself" aria-label="本节链接">#</a></h2>
+<div class="code"><pre tabindex="0"><code><span class="k">python</span><span class="n"> -m</span> physical_gym.envs.pinn battery<span class="n"> --out</span> mine.npz
+<span class="k">python</span><span class="n"> -m</span> physical_gym.envs.pinn loon<span class="n"> --out</span> mine_loon.npz</code></pre></div><p>把 <code>battery</code> 换成 <code>optics</code>、<code>rocket</code> 或 <code>tokamak</code> 就能训练其他网络（在一块 GPU 上分别用时 26 s、12 分钟和 4 分钟，<code>loon</code> 用时 11 分钟）。用 <code>--iterations 2000</code> 很快就能得到一个效果较差的网络。用 <code>weights=</code> 指定文件。在 Python 中可以这样做：</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+<span class="k">from</span> physical_gym.envs <span class="k">import</span> pinn
+
+pinn.save(<span class="s">&quot;mine.npz&quot;</span>, <span class="s">&quot;battery&quot;</span>, *pinn.train_battery(iterations=<span class="n">2000</span>))
+env, params = pg.make(<span class="s">&quot;battery-fastcharge-pinn-v1&quot;</span>, weights=<span class="s">&quot;mine.npz&quot;</span>)
+<span class="c"># how it was trained</span>
+<span class="k">print</span>(env.core.network)</code></pre></div><p>损失见 <code class="long">physical_<wbr>gym/<wbr>envs/<wbr>pinn/<wbr>battery.<wbr>py</code> 中的 <code>residual</code>，训练代码见 <code>battery_fit.py</code>。<code>battery_fit.errors</code> 用来比较网络与孪生模型。气球的损失和训练代码都在 <code>loon.py</code> 中。完整的单摆小例子见 <a href="https://github.com/kelvinfkr/physical_gym/blob/main/examples/physics_pendulum.py"><code class="long">examples/<wbr>physics_<wbr>pendulum.<wbr>py</code></a>。</p>
+<p><code class="long">pg.<wbr>mismatch(<wbr>&quot;battery-fastcharge-pinn-v1&quot;)</code> 列出被控系统与孪生模型之间的差异，另把网络列为一项差异。</p>
+</main></div>
+<section class="devs" aria-labelledby="developers"><h2 id="developers">开发者</h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="../assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">冯恺睿</span></b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="../assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">袁梓豪</span></b><span>@maskyuanzh</span></span></a></li></ul></section>
+<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，K. A. Severson et al.，<a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>；CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>；CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS)，B. Rhodes et al.，<a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>。 <a href="licences.html">数据与第三方许可</a> · <a href="limitations.html">局限</a> · <a href="index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.3.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/pinn.md">docs/envs/pinn.md</a>。</p></div></footer>
+<script type="application/json" id="zh">{"Copy":"复制","Copied":"已复制"}</script>
+<script type="module" src="../assets/site.718a1a3b.js"></script></body></html>

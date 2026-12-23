@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>火箭着陆 · Physical Gym</title><meta name="description" content="控制返回的助推器从 40 km 高度下降，落在随波浪起伏的船甲板上。发动机只能点一次火，点晚了剩下的高度停不住。气动力、风和剩余推进剂都没有直接测量，要靠飞行前的探空和箭上传感器估计。"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/zh/environments/rocket_landing.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/environments/rocket_landing.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/environments/rocket_landing.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/environments/rocket_landing.html"><meta property="og:title" content="火箭着陆"><meta property="og:description" content="控制返回的助推器从 40 km 高度下降，落在随波浪起伏的船甲板上。发动机只能点一次火，点晚了剩下的高度停不住。气动力、风和剩余推进剂都没有直接测量，要靠飞行前的探空和箭上传感器估计。"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/zh/environments/rocket_landing.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="zh_CN">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="../../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../assets/site.44bcb920.css"><link rel="stylesheet" href="../../assets/katex.fb746130.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'zh';u.searchParams.delete('lang');if(w in S&&w!=='zh')location.replace('../../'+S[w]+'environments/rocket_landing.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class=""><a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="bar"><a class="brand" href="../index.html">Physical Gym</a><nav aria-label="主导航"><a href="../index.html">概览</a><a href="../environments/index.html" aria-current="page">环境</a><a href="../algorithms.html">算法</a><a href="../leaderboard.html">成绩榜</a><a href="../protocol.html">评测规程</a><a href="../api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../../environments/rocket_landing.html" data-l="both" lang="zh-CN">双语</a><a href="../../zh/environments/rocket_landing.html" data-l="zh" lang="zh-CN" aria-current="true">中文</a><a href="../../en/environments/rocket_landing.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题" title="浅色或深色"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="本页内容"><p>本页内容</p><a class="toc-b" href="#toc">本页内容</a><ul><li class="l2"><a href="#simulation">数值模拟</a><ul><li class="l3"><a href="#scene">一个回合的三维图</a></li><li class="l3"><a href="#speed">单卡速度</a></li><li class="l3"><a href="#physics">物理</a></li><li class="l3"><a href="#validation-card">验证卡</a></li><li class="l3"><a href="#plant-and-twin">被控系统与孪生模型</a></li></ul></li><li class="l2"><a href="#observation">观测</a><ul><li class="l3"><a href="#what-is-hard-to-observe">观测难点</a></li><li class="l3"><a href="#readings">仪表读数</a></li></ul></li><li class="l2"><a href="#assimilation">同化</a><ul><li class="l3"><a href="#estimator">估计器的设置、先验和核对</a></li></ul></li><li class="l2"><a href="#surrogate">神经网络代理（PINN）</a></li><li class="l2"><a href="#decision">决策</a><ul><li class="l3"><a href="#task">任务</a></li><li class="l3"><a href="#action">动作</a></li><li class="l3"><a href="#reward-and-constraints">奖励与约束</a></li><li class="l3"><a href="#series">一个回合的时序</a></li><li class="l3"><a href="#benchmark-results">基准成绩</a></li><li class="l3"><a href="#baselines">基线</a></li><li class="l3"><a href="#at-a-glance">概要与用法</a></li></ul></li><li class="l2"><a href="#known-limitations">已知局限</a></li><li class="l2"><a href="#sources-and-licences">来源与许可</a></li></ul></nav>
+<main id="main"><p class="crumb"><a href="index.html">环境</a></p><h1>火箭着陆</h1><p class="ids"><span class="plant">被控系统</span> <code>rocket-landing-v1</code> <span class="twin">孪生模型</span> <code>rocket-landing-twin-v2</code></p><p>控制返回的助推器从 40 km 高度下降，落在随波浪起伏的船甲板上。发动机只能点一次火，点晚了剩下的高度停不住。气动力、风和剩余推进剂都没有直接测量，要靠飞行前的探空和箭上传感器估计。</p>
+
+<figure class="wide-fig whole"><div class="pic whole" role="group" aria-label="一张图：数值模拟、观测、同化、神经网络代理和决策"><a href="../../assets/rocket_landing-whole.7c6addf7.webp" aria-label="打开原尺寸大图"><picture><source media="(max-width:46rem)" srcset="../../assets/rocket_landing-whole-1.6152bd0a.webp"><img class="all" src="../../assets/rocket_landing-whole.7c6addf7.webp" width="1800" height="2361" loading="lazy" decoding="async" alt=""></picture><img class="band" src="../../assets/rocket_landing-whole-1.6152bd0a.webp" width="1400" height="523" loading="lazy" decoding="async" alt=""><img class="band" src="../../assets/rocket_landing-whole-2.2262e9b6.webp" width="1400" height="275" loading="lazy" decoding="async" alt=""><img class="band" src="../../assets/rocket_landing-whole-3.ec98e3b3.webp" width="1400" height="306" loading="lazy" decoding="async" alt=""><img class="band" src="../../assets/rocket_landing-whole-4.15d93b8b.webp" width="1400" height="260" loading="lazy" decoding="async" alt=""><img class="band" src="../../assets/rocket_landing-whole-5.e9e19aa5.webp" width="1400" height="472" loading="lazy" decoding="async" alt=""></a></div><p class="swipe">左右滑动查看其余部分</p><p class="zoom-hint">点击图片可放大查看。</p>
+<dialog class="zoom" aria-label="打开原尺寸大图"><div class="zoom-bar"><a href="../../assets/rocket_landing-whole.7c6addf7.webp" target="_blank" rel="noopener">原图文件</a><button type="button" class="less" aria-label="缩小">−</button><button type="button" class="more" aria-label="放大">+</button><button type="button" class="close" aria-label="关闭大图">×</button></div><div class="zoom-view" tabindex="0" autofocus></div></dialog><figcaption><b>图 1</b>一个回合，从模拟到决策，分五条。黑：真值；蓝：读数；橙：估计；绿：指令；紫：神经网络。</figcaption></figure><ol class="chain"><li><a href="#simulation">数值模拟</a></li><li><a href="#observation">观测</a></li><li><a href="#assimilation">同化</a></li><li><a href="#surrogate">神经网络代理（PINN）</a></li><li><a href="#decision">决策</a></li></ol>
+<h2 id="simulation">数值模拟 <a class="anchor" href="#simulation" aria-label="本节链接">#</a></h2><h3 id="scene">一个回合的三维图 <a class="anchor" href="#scene" aria-label="本节链接">#</a></h3><figure class="wide-fig viz"><div class="s3d" data-scene="../../assets/scene-rocket_landing.b800714c.js" data-css="../../assets/view3d.09bfc122.css" data-replay="../../assets/rocket_landing.1ab5d334.bin" data-en="../../assets/rocket_landing-3d-words-en.015007c2.json" data-zh="../../assets/rocket_landing-3d-words-zh.52cdf52a.json" data-both="../../assets/rocket_landing-3d-words-both.d2ed1fec.json" data-say="{&quot;zh&quot;:{&quot;open&quot;:&quot;打开三维图&quot;,&quot;calm&quot;:&quot;打开三维图（不自动播放）&quot;,&quot;loading&quot;:&quot;正在加载&quot;,&quot;unable&quot;:&quot;这个浏览器无法显示三维图。上面的图片是其中一个时刻。&quot;,&quot;failed&quot;:&quot;三维图加载失败。上面的图片是其中一个时刻。&quot;,&quot;lost&quot;:&quot;浏览器关闭了三维图。刷新页面可重新打开。&quot;,&quot;status&quot;:&quot;&quot;,&quot;alt&quot;:&quot;一级火箭的两次下降，左右并排。左侧的制导经过更大搜索调参，右侧是同一制导在基准上限内调参。两枚火箭都喷着火焰下降到甲板上方，着陆腿已经展开。&quot;,&quot;still&quot;:[&quot;../../assets/rocket_landing-3d-zh-light.a3bacab6.webp&quot;,&quot;../../assets/rocket_landing-3d-zh-dark.dcbaace0.webp&quot;]}}"><img class="lt" src="../../assets/rocket_landing-3d-zh-light.a3bacab6.webp" width="1400" height="785" loading="lazy" alt="一级火箭的两次下降，左右并排。左侧的制导经过更大搜索调参，右侧是同一制导在基准上限内调参。两枚火箭都喷着火焰下降到甲板上方，着陆腿已经展开。"><img class="dk" src="../../assets/rocket_landing-3d-zh-dark.dcbaace0.webp" width="1400" height="785" loading="lazy" alt="一级火箭的两次下降，左右并排。左侧的制导经过更大搜索调参，右侧是同一制导在基准上限内调参。两枚火箭都喷着火焰下降到甲板上方，着陆腿已经展开。"><p class="s3d-open"><button type="button" hidden>打开三维图</button> <span class="s3d-msg" role="status"></span></p></div><style>.s3d{overflow-anchor:none}.s3d img{display:block;width:100%;height:auto}.s3d .dk,[data-theme=dark] .s3d .lt{display:none}[data-theme=dark] .s3d .dk{display:block}@media(prefers-color-scheme:dark){:root:where(:not([data-theme=light])) .s3d .lt{display:none}:root:where(:not([data-theme=light])) .s3d .dk{display:block}}.s3d.open>img,.s3d.open>.s3d-open button{display:none!important}.s3d-open{margin:.6rem 0 0;font:400 .95rem var(--sans);color:var(--soft)}.s3d-open button{font:600 .95rem var(--sans);min-height:2.4rem;padding:0 1rem;color:var(--bg);background:var(--ink);border:0;border-radius:4px;cursor:pointer}.s3d-status{font:600 .95rem var(--sans);color:var(--badink);margin:0 0 .5rem}</style><script type="module" src="../../assets/view3d-load.4c8b46ea.js"></script><figcaption><b>图 2</b>向晃动的甲板下降，火箭与甲板比例相同；菜单中的制导都从同样的状态出发，风和海况也相同。航迹颜色表示动压，灰色箭头是甲板上空的平均风。第 2 次飞行中所有制导都失败：触地时仍有 4.3 到 5.4 m/s 的横移速度，限值为 2.5 m/s。</figcaption></figure><details class="about3d"><summary>录像来源与绘图说明</summary><div>一次下降的回放，火箭与晃动的甲板按同一比例画出。所有数值都来自被控系统环境 rocket-landing-v1 的一个回合，每秒取十个样本，种子为 <span data-replay3d="rocket_landing#seed">0</span>。<b>这是三次示例：</b>用的是这个种子最先抽出的三次飞行。在开发用的飞行上，登记的落地率为：更大搜索的制导 ‡ <span data-replay3d="rocket_landing#check/rule_over_cap/landed/2">93.8</span>%，在被控系统上调的制导 <span data-replay3d="rocket_landing#check/rule/landed/2">80.8</span>%，在孪生上调的制导 <span data-replay3d="rocket_landing#check/rule_twin/landed/2">81.0</span>%。‡ 表示调参的尝试次数和被控系统步数超过基准的上限。菜单中的策略从同样的状态出发，火箭、风和海况都相同；“始终不点火”只能靠栅格舵控制方向。全景视角随火箭下降而放大；火箭小到看不清时会放大画出，倍数写在标签上。航迹的颜色表示动压，灰色箭头是甲板上空的平均风。满足以下条件算着陆：四条腿都落在甲板上，触地速度不超过 <span data-replay3d="rocket_landing#limits/speed_down/max">6</span> m/s，横移速度不超过 <span data-replay3d="rocket_landing#limits/speed_sideways/max">2.5</span> m/s，倾斜不超过 <span data-replay3d="rocket_landing#limits/tilt/max">12</span>°，并且不会倾倒；记录在首次触地时结束。<b>属于绘图的部分：</b>火焰和气体喷流（大小取自记录的推力和指令）、烟熏痕迹、喷管、船体和甲板上的标记。海浪、甲板运动、姿态、栅格舵、发动机偏角、着陆腿和贮箱液位都是记录的数据。</div></details><h3 id="speed">单卡速度 <a class="anchor" href="#speed" aria-label="本节链接">#</a></h3><figure class="wide-fig viz"><svg class="chart fast" viewBox="0 0 640 230" aria-hidden="true"><path class="grid" d="M64 200H616"/><text class="tick y" x="54" y="205">10<tspan dy="-5" class="sup">5</tspan></text><path class="grid" d="M64 139.3H616"/><text class="tick y" x="54" y="144.3">10<tspan dy="-5" class="sup">6</tspan></text><path class="grid" d="M64 78.7H616"/><text class="tick y" x="54" y="83.7">10<tspan dy="-5" class="sup">7</tspan></text><path class="grid" d="M64 18H616"/><text class="tick y" x="54" y="23">10<tspan dy="-5" class="sup">8</tspan></text><text class="tick" x="64" y="224" data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/0/runs/0/envs" data-fmt="int">64</text><text class="tick" x="280" y="224" data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/0/runs/1/envs" data-fmt="int">1,024</text><text class="tick" x="388" y="224" data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/0/runs/2/envs" data-fmt="int">4,096</text><text class="tick" x="496" y="224" data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/0/runs/3/envs" data-fmt="int">16,384</text><text class="tick" x="604" y="224" data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/0/runs/4/envs" data-fmt="int">65,536</text><path class="line1" d="M64 196.8L280 121.2L388 95.4L496 65.4L604 64.5"/><path class="node" d="M59 191.8h10v10h-10z"/><path class="node" d="M275 116.2h10v10h-10z"/><path class="node" d="M383 90.4h10v10h-10z"/><path class="node" d="M491 60.400000000000006h10v10h-10z"/><path class="node" d="M599 59.5h10v10h-10z"/><path class="line0" d="M64 199.4L280 119.6L388 91.3L496 64.3L604 66.2"/><circle class="dot" cx="64" cy="199.4" r="6"/><circle class="dot" cx="280" cy="119.6" r="6"/><circle class="dot" cx="388" cy="91.3" r="6"/><circle class="dot" cx="496" cy="64.3" r="6"/><circle class="dot" cx="604" cy="66.2" r="6"/></svg><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table class="fast"><thead><tr><th scope="col">并行环境数</th><th scope="col" class="n"><span data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/0/runs/0/envs" data-fmt="int">64</span></th><th scope="col" class="n"><span data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/0/runs/1/envs" data-fmt="int">1,024</span></th><th scope="col" class="n"><span data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/0/runs/2/envs" data-fmt="int">4,096</span></th><th scope="col" class="n"><span data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/0/runs/3/envs" data-fmt="int">16,384</span></th><th scope="col" class="n"><span data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/0/runs/4/envs" data-fmt="int">65,536</span></th></tr></thead><tbody><tr><th scope="row"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="dot" cx="8" cy="8" r="6"/></svg> NVIDIA L40S</th><td class="n"><span data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/0/runs/0/rate" data-fmt="rate">102 k</span></td><td class="n"><span data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/0/runs/1/rate" data-fmt="rate">2.12 M</span></td><td class="n"><span data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/0/runs/2/rate" data-fmt="rate">6.19 M</span></td><td class="n"><span data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/0/runs/3/rate" data-fmt="rate">17.3 M</span></td><td class="n"><span data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/0/runs/4/rate" data-fmt="rate">16.1 M</span></td></tr><tr><th scope="row"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="node" d="M3 3h10v10h-10z"/></svg> NVIDIA RTX 4090</th><td class="n"><span data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/1/runs/0/rate" data-fmt="rate">113 k</span></td><td class="n"><span data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/1/runs/1/rate" data-fmt="rate">1.99 M</span></td><td class="n"><span data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/1/runs/2/rate" data-fmt="rate">5.30 M</span></td><td class="n"><span data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/1/runs/3/rate" data-fmt="rate">16.6 M</span></td><td class="n"><span data-src="site:data/gpu_speed.json#environments/rocket-landing-v1/cards/1/runs/4/rate" data-fmt="rate">17.1 M</span></td></tr></tbody></table></div><figcaption><b>图 3</b>速度随并行环境数的变化，单位为被控系统每秒步数。随机动作，计算全部读数，32 位精度。</figcaption></figure><h3 id="physics">物理 <a class="anchor" href="#physics" aria-label="本节链接">#</a></h3><p>30 个状态量，每次决策用五个 0.02 秒的龙格-库塔步：位置、速度、姿态四元数、角速度、液氧和煤油质量、两个贮箱的一阶横向晃动、油门、摆动喷管和栅格舵。</p>
+<ul>
+<li>轴向力查马赫数表；法向力由四段箭体上的细长体项和横流项给出；栅格舵的效率在马赫数 1 附近下降。</li>
+<li>推力随环境气压升高而下降；质量、质心和惯量随贮箱变化。标准大气加每回合一个偏差，探空之后已漂移的风廓线，Dryden 型阵风。</li>
+<li>甲板的升沉、横摇和纵摇是由 JONSWAP 波浪驱动的二阶系统；触地逐个支脚判定。</li>
+</ul>
+<p>执行机构有滞后：油门 0.25 秒，此前有 0.8 秒的启动过程；摆动喷管 0.06 秒，栅格舵 0.05 秒，角度和速率都有上限。</p>
+<details class="fold"><summary><h3 id="validation-card">验证卡 <a class="anchor" href="#validation-card" aria-label="本节链接">#</a></h3></summary><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">与什么比较</th>
+<th scope="col">物理量</th>
+<th scope="col">误差</th>
+<th scope="col">事先定好的容差</th>
+<th scope="col">结果文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RocketPy 1.14.0，静止空气中的<strong>上升段</strong>，同一张阻力表</td>
+<td>最高点高度</td>
+<td>0.24 %</td>
+<td>1 %</td>
+<td><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/rocket_landing/validation_rocketpy.json"><code>validation_rocketpy.json</code></a>，通过</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>到达最高点的时间</td>
+<td>0.13 %</td>
+<td>1 %</td>
+<td>同上，通过</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>关机时速度；最大马赫数</td>
+<td>0.47 %; 0.44 %</td>
+<td>各 1 %</td>
+<td>同上，通过</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>速度随时间，均方根与最大速度之比</td>
+<td>0.25 %</td>
+<td>1 %</td>
+<td>同上，通过</td>
+</tr>
+<tr>
+<td>无空气时质点的最省燃料着陆，用 cvxpy 和 Clarabel 求解，其推力在这里重放</td>
+<td>终点</td>
+<td>0.89 m；0.07 m/s</td>
+<td>1 m；0.2 m/s</td>
+<td><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/rocket_landing/validation_powered_descent.json"><code class="long">validation_<wbr>powered_<wbr>descent.<wbr>json</code></a>，通过</td>
+</tr>
+<tr>
+<td>一阶晃动模态的有限元解，六种液位</td>
+<td>频率；晃动质量</td>
+<td>2e-5; 5e-5</td>
+<td>0.5 %; 2 %</td>
+<td><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/rocket_landing/validation_slosh.json"><code>validation_slosh.json</code></a>，通过</td>
+</tr>
+<tr>
+<td>同一作者对同一组方程的第二份实现，不独立</td>
+<td>整段飞行的位置，双精度</td>
+<td>1.1e-11 m</td>
+<td>1e-5 m</td>
+<td><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/rocket_landing/second_implementation.json"><code>second_implementation.json</code></a>，通过</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>同上，单精度</td>
+<td>0.06 m</td>
+<td>未设</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>中心差分，双精度</td>
+<td>1 秒飞行的梯度</td>
+<td>低于 1e-5</td>
+<td>1e-5</td>
+<td><code class="long">tests/<wbr>test_<wbr>rocket_<wbr>landing.<wbr>py</code>，通过</td>
+</tr>
+</tbody>
+</table></div>
+<p>验证等级：有独立程序可比的部分为 <strong>V2</strong>：上升段、质点动力下降、晃动。其余为 <strong>V1</strong>。</p>
+<p>没有验证：<strong>下降段气动</strong>。与 RocketPy 的比对是头朝前、到最高点为止；箭体发动机朝下坠落时，它的阻力约定含义不同，轴向力表、栅格舵和着陆腿都没有找到独立来源。阵风、波浪、甲板运动和触地也没有外部比对。</p>
+<p class="flag">没通过的项目列在<a href="#known-limitations">已知局限</a>里。</p></details><details class="fold"><summary><h3 id="plant-and-twin">被控系统与孪生模型 <a class="anchor" href="#plant-and-twin" aria-label="本节链接">#</a></h3></summary><p>两者共用积分器、执行器、仪器和计分。差别列在 <code>env.MISMATCH</code> 里。孪生模型的版本号从 2 开始：v1 是更早的一版，从未发布。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">哪里不同</th>
+<th scope="col">被控系统</th>
+<th scope="col">孪生模型</th>
+<th scope="col">依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>轴向力</td>
+<td>10 点马赫数表 × cos²α，放下着陆腿后更大</td>
+<td>4 点曲线</td>
+<td>人为选定</td>
+</tr>
+<tr>
+<td>法向力</td>
+<td>四段上的细长体加横流</td>
+<td>2 sin α 加一个横流项</td>
+<td>人为选定；形式取自 NACA Report 1048</td>
+</tr>
+<tr>
+<td>栅格舵</td>
+<td>斜率随马赫数变化，有饱和</td>
+<td>斜率不变</td>
+<td>人为选定；趋势取自 AIAA 93-0035</td>
+</tr>
+<tr>
+<td>空气密度</td>
+<td>标准 × (1 + N(0.03, 0.03))</td>
+<td>标准</td>
+<td>人为选定</td>
+</tr>
+<tr>
+<td>液体晃动</td>
+<td>液氧和煤油</td>
+<td>只有液氧，阻尼更大</td>
+<td>人为选定</td>
+</tr>
+<tr>
+<td>加速度计</td>
+<td>发动机上方 16 m</td>
+<td>在质心</td>
+<td>人为选定</td>
+</tr>
+<tr>
+<td>风</td>
+<td>漂移后的探空加阵风</td>
+<td>探空加随机游动，1.5 m/s</td>
+<td>人为选定</td>
+</tr>
+<tr>
+<td>对数乘子：轴向、法向、推力</td>
+<td>N(0.07, 0.08), N(-0.06, 0.10), N(-0.012, 0.010)</td>
+<td>N(0, 0.12), N(0, 0.20), N(0, 0.015)</td>
+<td>人为选定</td>
+</tr>
+<tr>
+<td>起始推进剂</td>
+<td>13.1 ± 0.9 t</td>
+<td>13.5 ± 1.1 t</td>
+<td>人为选定</td>
+</tr>
+<tr>
+<td>甲板</td>
+<td>随波浪运动</td>
+<td>固定、水平</td>
+<td>人为选定</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>两者之中孪生模型更难</strong>：<code>rule_twin_cem</code> 在 1024 个孪生模型回合里落稳 77.5 %，在被控系统上 92.6 %。主要原因是法向力的先验很宽。把散布从 0.20 改为 0.15，同一规则在孪生模型上落稳 83.0 %，取 0.12 时为 85.0 %（<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/rocket_landing/rules_on_the_twin.json"><code>rules_on_the_twin.json</code></a>）。</p>
+<p><strong>梯度。</strong><code class="long">pg.<wbr>make(<wbr>&quot;rocket-landing-twin-v2&quot;, smooth=True)</code> 把点火、触地和成败判定换成连续的形式；被控系统不接受这个选项。对最后 200 次决策做反向求导，32 个回合，单精度，与中心差分比较（<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/rocket_landing/reverse_gradient.json"><code>reverse_gradient.json</code></a>）：误差中位数两个倾角为 1.7 % 和 2.1 %，油门为 21 %，符号正确的比例为 100 %、97 % 和 91 %。跨 400 次决策时误差为 6 %、4 % 和 27 %。不用 <code>smooth</code> 时油门误差为 75 %。反向传播不要超过 200 次决策。</p>
+</details>
+<h2 id="observation">观测 <a class="anchor" href="#observation" aria-label="本节链接">#</a></h2><h3 id="what-is-hard-to-observe">观测难点 <a class="anchor" href="#what-is-hard-to-observe" aria-label="本节链接">#</a></h3><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table class="hard"><thead><tr><th scope="col">隐藏的量</th><th scope="col">可用的读数</th><th scope="col">估计难在哪里</th></tr></thead><tbody><tr><th scope="row">下降途中的风</th><td>飞行前的一次探空</td><td>探空之后风已经变了，还有阵风。加速度计把风和气动模型的误差混在一起</td></tr><tr><th scope="row">剩余推进剂，以及它怎么晃动</th><td>流量计和加速度</td><td>两者都会移动质心，也决定发动机能刹多狠。起始质量的不确定性约一吨</td></tr><tr><th scope="row">触地那一刻甲板在哪里</th><td>自身位置和离海面的高度</td><td>甲板随浪起伏倾斜，而发动机只能点火一次</td></tr></tbody></table></div><figure class="wide-fig seen"><div class="pic seen"><img class="lt" src="../../assets/rocket_landing-seen-light.0f9fca2a.webp" width="780" height="665" loading="lazy" decoding="async" alt="仪器读得到的，和读不到的"><img class="dk" src="../../assets/rocket_landing-seen-dark.28cc8b4f.webp" width="780" height="665" loading="lazy" decoding="async" alt="仪器读得到的，和读不到的"></div><figcaption><b>图 4</b>上：下降途中的风，真值、飞行前探空的值，以及飞行中带区间的估计。下：点火比规则决定的更早或更晚时的回报。</figcaption></figure><details class="fold"><summary><h3 id="readings">仪表读数 <a class="anchor" href="#readings" aria-label="本节链接">#</a></h3></summary><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">名称</th>
+<th scope="col">单位</th>
+<th scope="col">采样、延迟、噪声（1σ）</th>
+<th scope="col">含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nav_pos</code> (3)</td>
+<td>m</td>
+<td>每步一次；GPS 1.2 m，另有 1.5 m 的慢变偏差，与加速度计一起滤波</td>
+<td>位置，东、北、上</td>
+</tr>
+<tr>
+<td><code>nav_vel</code> (3)</td>
+<td>m/s</td>
+<td>每步一次；GPS 0.08 m/s，同样滤波</td>
+<td>速度</td>
+</tr>
+<tr>
+<td><code>attitude</code> (4)</td>
+<td>1</td>
+<td>每步一次；每轴 0.05°</td>
+<td>四元数</td>
+</tr>
+<tr>
+<td><code>body_rate</code> (3)</td>
+<td>rad/s</td>
+<td>每步一次；2e-4</td>
+<td>角速度陀螺</td>
+</tr>
+<tr>
+<td><code>specific_force</code> (3)</td>
+<td>m/s²</td>
+<td>每步一次；0.03</td>
+<td>加速度计</td>
+</tr>
+<tr>
+<td><code>height</code></td>
+<td>m</td>
+<td>每步一次；由 <code>nav_pos</code> 得到，低于 400 m 时与雷达融合</td>
+<td>支脚高出静止甲板的距离</td>
+</tr>
+<tr>
+<td><code>radar</code>, <code>radar_valid</code></td>
+<td>m，1</td>
+<td>低于 2500 m 时有读数，否则为 0；0.25 m + 距离的 0.4 %</td>
+<td>到正下方表面的距离</td>
+</tr>
+<tr>
+<td><code>chamber_pressure</code></td>
+<td>满量程的比例</td>
+<td>每步一次；0.4 %</td>
+<td></td>
+</tr>
+<tr>
+<td><code>fin_angle</code> (4), <code>gimbal_angle</code> (2)</td>
+<td>rad</td>
+<td>每步一次；0.1°，0.05°</td>
+<td>测得的位置</td>
+</tr>
+<tr>
+<td><code>propellant_book</code></td>
+<td>t</td>
+<td>标称装载量减去计量流量；未知的初始装载量使它有偏差</td>
+<td></td>
+</tr>
+<tr>
+<td><code>engine</code>, <code>burn_time</code>, <code>legs</code>, <code>cold_gas</code> (3), <code>attitude_cmd</code> (3), <code>time</code></td>
+<td>1，s，1，1，1，s</td>
+<td>精确</td>
+<td>飞行计算机的状态</td>
+</tr>
+<tr>
+<td><code>sounding</code> (4)</td>
+<td>m/s</td>
+<td>飞行前一次；此后风已经漂移</td>
+<td>地面风和急流最大值，东向和北向</td>
+</tr>
+</tbody>
+</table></div>
+<p>读数对应上一步结束的时刻，没有其他延迟。不给策略看的量：轴向力、法向力和推力的乘子，密度误差，真实剩余的推进剂，晃动，真实的风和阵风，甲板的运动。<code>obs=&quot;full&quot;</code> 加上仿真器状态，只作参照（看得到真实状态）。<code>obs=&quot;sensors_ideal&quot;</code> 去掉仪表噪声。</p>
+</details>
+<h2 id="assimilation">同化 <a class="anchor" href="#assimilation" aria-label="本节链接">#</a></h2><p>估计器结合读数、指令和孪生模型，给出状态估计及其不确定度。策略用 <code>obs="belief"</code> 得到它。</p><p>滤波改善了推进剂、轴向力和晃动的估计。风和法向力反而不如只用探空和先验。是孪生模型缺了哪一部分造成的，还不清楚。</p>
+<p><code>obs=&quot;belief&quot;</code> 加上 16 个量的均值和标准差，由集合卡尔曼滤波（64 个成员）给出；它读取加速度计，并带有孪生模型的方程。在 256 个回合上（<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/rocket_landing/reconstruction.json"><code>reconstruction.json</code></a>，其他结果文件也在那里）：</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">物理量</th>
+<th scope="col" class="n">RMSE</th>
+<th scope="col" class="n">不用滤波器</th>
+<th scope="col" class="n">90% 区间覆盖率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>推进剂，t</td>
+<td class="n">0.62</td>
+<td class="n">0.95</td>
+<td class="n">95 %</td>
+</tr>
+<tr>
+<td>ln 轴向力</td>
+<td class="n">0.080</td>
+<td class="n">0.135</td>
+<td class="n">98 %</td>
+</tr>
+<tr>
+<td>ln 法向力</td>
+<td class="n">0.178</td>
+<td class="n">0.111</td>
+<td class="n">82 %</td>
+</tr>
+<tr>
+<td>ln 推力，点火期间</td>
+<td class="n">0.0144</td>
+<td class="n">0.0162</td>
+<td class="n">83 %</td>
+</tr>
+<tr>
+<td>东向风，m/s</td>
+<td class="n">2.12</td>
+<td class="n">1.82</td>
+<td class="n">87 %</td>
+</tr>
+<tr>
+<td>北向风，m/s</td>
+<td class="n">1.96</td>
+<td class="n">1.60</td>
+<td class="n">89 %</td>
+</tr>
+<tr>
+<td>液氧晃动，机体 x，m</td>
+<td class="n">0.065</td>
+<td class="n">0.209</td>
+<td class="n">79 %</td>
+</tr>
+<tr>
+<td>液氧晃动，机体 y，m</td>
+<td class="n">0.064</td>
+<td class="n">0.201</td>
+<td class="n">78 %</td>
+</tr>
+</tbody>
+</table></div>
+<span id="state-reconstruction"></span><details class="fold"><summary><h3 id="estimator">估计器的设置、先验和核对 <a class="anchor" href="#estimator" aria-label="本节链接">#</a></h3></summary><p><strong>滤波器给出的风和法向力，比只用探空和先验更差。</strong>在孪生模型的回合上，它让两者变好。差别主要来自风：点火时，法向力误差是不做修正时的 1.41 倍；如果被控系统改用孪生模型的风，没有探空后的漂移，也没有 Dryden 阵风，则为 0.92 倍。换用孪生模型的力规律或加速度计位置，变化很小（<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/rocket_landing/reconstruction_causes.json"><code>reconstruction_causes.json</code></a>）。滤波器不从集合中抽取孪生模型状态，所以 <code>cem</code> 和 <code>mppi</code> 不能在本环境运行。滤波器的随机数来自本回合的随机键：重置时用 <code class="long">fold_in(split(key, 6)[5], 7)</code>，每步用 <code>fold_in(key, 7)</code>。采用 <code>obs=&quot;belief&quot;</code> 时，评分用的也是这组随机数。在 GPU 上，编译方式不同，回合开始时算出的标准差可能与评分时的结果在末位上有差异。</p>
+</details>
+<h2 id="surrogate">神经网络代理（PINN） <a class="anchor" href="#surrogate" aria-label="本节链接">#</a></h2><p><code>rocket-landing-pinn-v1</code> 是把其中一个求解器换成神经网络的孪生模型。训练损失是孪生模型方程的残差。传感器、噪声、奖励、限值和回合结束都沿用孪生模型的代码，所以调用方式相同，控制器、估计器和学习方法不用改就能运行。</p>
+<div class="code"><pre tabindex="0"><code>env, params = pg.make(<span class="s">&quot;rocket-landing-pinn-v1&quot;</span>)</code></pre></div><p>登记检验全文见<a href="../network-environments.html">网络环境</a>。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table class="pinn"><tbody><tr><th scope="row">网络计算什么</th><td>一个控制步内任意时刻的平均力、角加速度和晃动加速度</td></tr><tr><th scope="row">训练所用方程</th><td>质量变化、推进剂晃动的刚体运动方程</td></tr><tr><th scope="row">代替什么</th><td>飞行的积分器</td></tr><tr><th scope="row">登记检验</th><td><b>没有通过</b><br><span data-src="site:data/surrogates.json#rocket_landing/cases" data-fmt="int">5</span> 种情形中有 <span data-src="site:data/surrogates.json#rocket_landing/passed" data-fmt="int">2</span> 种没有超限；<span data-src="site:data/surrogates.json#rocket_landing/items" data-fmt="int">125</span> 项中有 <span data-src="site:data/surrogates.json#rocket_landing/not_judged" data-fmt="int">37</span> 项数据不足，无法判定</td></tr><tr><th scope="row">漏判的越限，最差情形</th><td>经过调参的规则控制、有扰动时，<span data-src="site:data/surrogates.json#rocket_landing/true" data-fmt="int">129</span> 次越限漏判 <span data-src="site:data/surrogates.json#rocket_landing/missed" data-fmt="int">13</span> 次（<span data-src="site:data/surrogates.json#rocket_landing/missed_share" data-fmt="p1">10.1</span>%）；上限 <span data-src="site:data/surrogates.json#rocket_landing/allowed_share" data-fmt="x100">2</span>%</td></tr><tr><th scope="row">100 步后的误差</th><td>位置：95% 的误差在 <span data-src="site:data/surrogates.json#rocket_landing/p95" data-fmt="g2">4.5</span> m 以内</td></tr></tbody></table></div>
+<h2 id="decision">决策 <a class="anchor" href="#decision" aria-label="本节链接">#</a></h2><h3 id="task">任务 <a class="anchor" href="#task" aria-label="本节链接">#</a></h3><p>回合从再入点火结束时开始：高度 40 km，速度 1150 m/s，剩余推进剂 13 t。箭体尾部朝下下落，由栅格舵和箭体升力控制方向。低于 9 km 后，策略可以点火一次。最低油门的推力略小于着陆时的重量：297 kN，而重量的中位数为 317 kN（<code>rule</code> 的 256 次飞行中为 296 到 343 kN）。悬停可以做到，但每秒约消耗 0.13 t 推进剂；推进剂少于 4.6 t 时，即使用最低油门也会上升。发动机只能点一次火，点晚了剩下的高度停不住。每个回合的气动系数、推力、推进剂量、风和海浪都不同。</p>
+<h3 id="action">动作 <a class="anchor" href="#action" aria-label="本节链接">#</a></h3><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">名称</th>
+<th scope="col" class="n">范围</th>
+<th scope="col">单位</th>
+<th scope="col">含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tilt_east</code>, <code>tilt_north</code></td>
+<td class="n">-0.262 到 0.262</td>
+<td>rad</td>
+<td>机体轴偏离逆飞行方向的倾角（近地面时为直立）</td>
+</tr>
+<tr>
+<td><code>throttle</code></td>
+<td class="n">0.4 到 1</td>
+<td>1</td>
+<td>发动机工作时的推力水平</td>
+</tr>
+<tr>
+<td><code>ignite</code></td>
+<td class="n">-1 到 1</td>
+<td>1</td>
+<td>大于 0 表示请求点火；只接受一次，须低于 9 km；之后发动机一直工作到触地</td>
+</tr>
+</tbody>
+</table></div>
+<p>内层姿态回路把倾角变成摆动喷管、栅格舵和冷气的指令。<code>action_mode=&quot;actuators&quot;</code> 把这 11 个执行机构直接交给策略。对网络，<code>learner_action</code> 把第四个输出变成 0 到 6 km 的点火高度：如果每步都是带探索噪声的是或否，发动机会马上点着。<code>pg.learn</code> 使用它和 <code>learner_view</code>，后者把长度和速度按几种尺度给出。</p>
+<details class="fold"><summary><h3 id="reward-and-constraints">奖励与约束 <a class="anchor" href="#reward-and-constraints" aria-label="本节链接">#</a></h3></summary><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">项</th>
+<th scope="col" class="n">权重</th>
+<th scope="col">单位</th>
+<th scope="col">权重的依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>propellant</code></td>
+<td class="n">1</td>
+<td>每烧掉一吨</td>
+<td>人为选定</td>
+</tr>
+<tr>
+<td><code>touchdown</code></td>
+<td class="n">1</td>
+<td><m-x><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><mi>ln</mi><mo>⁡</mo><mtext> ⁣</mtext><mrow><mo fence="true">(</mo><mn>1</mn><mo>+</mo><mo stretchy="false">(</mo><mi>x</mi><mi mathvariant="normal">/</mi><msub><mi>x</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sum \ln\!\left(1 + (x/x_\mathrm{limit})^2\right)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mord">/</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathrm mtight">limit</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span></span></span></span></m-x>，对触地时的垂直速度、横向速度、倾角、角速度和落点偏差（尺度 26 m）求和</td>
+<td>人为选定</td>
+</tr>
+<tr>
+<td><code>vehicle_loss</code></td>
+<td class="n">10</td>
+<td>结束时箭体没有站在甲板上，计一次</td>
+<td>人为选定</td>
+</tr>
+</tbody>
+</table></div>
+<p>奖励是这些项之和的负值。权重表示一种偏好，不是价格。150 秒后仍在飞行按丢失计。</p>
+<p>触地限值，也在 <code>info[&quot;violations&quot;]</code> 里：垂直 6 m/s，横向 2.5 m/s，倾角 12°，8°/s，所有支脚都在甲板上，不倾倒（均为人为选定）。其他项：<code>gimbal_limit</code>、<code>throttle_limit</code>、<code>ignition_limit</code>、<code>propellant_exhausted</code>。<code>info[&quot;success&quot;]</code> 是对着陆的判定。</p>
+<p>奖励几乎全部在最后一步得到，所以 <code>env.gamma</code> = 0.9995。训练时 <code class="long">env.<wbr>shaping_<wbr>reward(<wbr>obs, next_obs, done, gamma)</code> 给出一个由仪表算出的势函数项。它在一个回合里的折扣累加与动作无关，得分里从不含它。</p>
+</details><h3 id="series">一个回合的时序 <a class="anchor" href="#series" aria-label="本节链接">#</a></h3><figure class="wide-fig series"><div class="pic series"><img class="lt" src="../../assets/rocket_landing-series-light.6de05620.webp" width="780" height="915" loading="lazy" decoding="async" alt="一个回合的时序：真实状态、读数、估计值和动作"><img class="dk" src="../../assets/rocket_landing-series-dark.f6ac9ee7.webp" width="780" height="915" loading="lazy" decoding="async" alt="一个回合的时序：真实状态、读数、估计值和动作"></div><figcaption><b>图 5</b>直到触地的高度、速度、倾角和油门。虚线：点火。蓝色：雷达读数。</figcaption></figure><h3 id="benchmark-results">基准成绩 <a class="anchor" href="#benchmark-results" aria-label="本节链接">#</a></h3><h3 class="tier">每次训练 100,000 被控系统步</h3><div class="tw" tabindex="0" role="region" aria-label="每次训练 100,000 被控系统步，可左右滚动"><table class="runs"><thead><tr><th scope="col">方法</th><th scope="col">看到</th><th scope="col">回报 [区间]</th><th scope="col">对比规则，扩大调参范围</th><th scope="col">出现违规的回合</th><th scope="col">是否胜过所有调过参的规则</th><th scope="col" class="w">选项</th><th scope="col" class="w">多数回合没完成任务的种子</th><th scope="col">最差 5% 的回合</th><th scope="col">调参步数</th><th scope="col">训练步数</th><th scope="col">所修正的规则的调参步数</th><th scope="col">设定状态滤波器的步数</th></tr></thead><tbody><tr><th scope="row">随机动作</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/470/return/mean" data-fmt="g4">−36.15</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/470/return/ci/0" data-fmt="g4">−36.39</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/470/return/ci/1" data-fmt="g4">−35.90</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/470/minus_baseline/mean" data-fmt="d4">−28.37</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/470/minus_baseline/ci/0" data-fmt="g4">−28.69</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/470/minus_baseline/ci/1" data-fmt="g4">−28.04</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/470/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>否</td><td><span class="none">无</span></td><td class="n"><span class="none">不训练</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/470/worst_5pct_return/mean" data-fmt="g4">−42.47</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/470/plant_steps/tuning" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/470/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/470/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/470/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">不动作</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/472/return/mean" data-fmt="g4">−29.29</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/472/return/ci/0" data-fmt="g4">−29.38</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/472/return/ci/1" data-fmt="g4">−29.20</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/472/minus_baseline/mean" data-fmt="d4">−21.52</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/472/minus_baseline/ci/0" data-fmt="g4">−21.71</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/472/minus_baseline/ci/1" data-fmt="g4">−21.31</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/472/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>否</td><td><span class="none">无</span></td><td class="n"><span class="none">不训练</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/472/worst_5pct_return/mean" data-fmt="g4">−31.80</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/472/plant_steps/tuning" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/472/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/472/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/472/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">规则</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/474/return/mean" data-fmt="g4">−9.227</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/474/return/ci/0" data-fmt="g4">−9.506</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/474/return/ci/1" data-fmt="g4">−8.957</span>]</span><sup class="mark" title="设计或调参时用到被控系统的模型">¶</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/474/minus_baseline/mean" data-fmt="d4">−1.449</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/474/minus_baseline/ci/0" data-fmt="g4">−1.677</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/474/minus_baseline/ci/1" data-fmt="g4">−1.233</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/474/violation_episode_rate/mean" data-fmt="pct1">33.0%</span></td><td><span class="none">规则控制器</span></td><td><span class="none">无</span></td><td class="n"><span class="none">不训练</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/474/worst_5pct_return/mean" data-fmt="g4">−19.87</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/474/plant_steps/tuning" data-fmt="int">24,664,168</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/474/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/474/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/474/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">规则，只用孪生模型</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/476/return/mean" data-fmt="g4">−9.387</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/476/return/ci/0" data-fmt="g4">−9.662</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/476/return/ci/1" data-fmt="g4">−9.115</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/476/minus_baseline/mean" data-fmt="d4">−1.609</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/476/minus_baseline/ci/0" data-fmt="g4">−1.816</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/476/minus_baseline/ci/1" data-fmt="g4">−1.406</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/476/violation_episode_rate/mean" data-fmt="pct1">43.6%</span></td><td>否</td><td><span class="none">无</span></td><td class="n"><span class="none">不训练</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/476/worst_5pct_return/mean" data-fmt="g4">−20.88</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/476/plant_steps/tuning" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/476/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/476/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/476/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">规则，交叉熵搜索</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/478/return/mean" data-fmt="g4">−7.878</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/478/return/ci/0" data-fmt="g4">−8.077</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/478/return/ci/1" data-fmt="g4">−7.688</span>]</span><sup class="mark" title="调参超出公布的规则">‡</sup><sup class="mark" title="设计或调参时用到被控系统的模型">¶</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/478/minus_baseline/mean" data-fmt="d4">−0.0997</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/478/minus_baseline/ci/0" data-fmt="g4">−0.1852</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/478/minus_baseline/ci/1" data-fmt="g4">−0.0176</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/478/violation_episode_rate/mean" data-fmt="pct1">26.6%</span></td><td>否</td><td><span class="none">无</span></td><td class="n"><span class="none">不训练</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/478/worst_5pct_return/mean" data-fmt="g4">−19.54</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/478/plant_steps/tuning" data-fmt="int">27,889,411</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/478/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/478/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/478/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">规则，只用孪生模型，交叉熵搜索</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/480/return/mean" data-fmt="g4">−8.341</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/480/return/ci/0" data-fmt="g4">−8.558</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/480/return/ci/1" data-fmt="g4">−8.133</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup><sup class="mark" title="调参超出公布的规则">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/480/minus_baseline/mean" data-fmt="d4">−0.5629</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/480/minus_baseline/ci/0" data-fmt="g4">−0.6977</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/480/minus_baseline/ci/1" data-fmt="g4">−0.4344</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/480/violation_episode_rate/mean" data-fmt="pct1">70.6%</span></td><td>否</td><td><span class="none">无</span></td><td class="n"><span class="none">不训练</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/480/worst_5pct_return/mean" data-fmt="g4">−19.60</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/480/plant_steps/tuning" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/480/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/480/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/480/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">规则，扩大调参范围</th><td>仪表读数</td><td class="n best"><span data-src="leaderboard/LEADERBOARD.json#cells/482/return/mean" data-fmt="g4">−7.778</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/482/return/ci/0" data-fmt="g4">−7.976</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/482/return/ci/1" data-fmt="g4">−7.595</span>]</span><sup class="mark" title="调参超出公布的规则">‡</sup><sup class="mark" title="设计或调参时用到被控系统的模型">¶</sup></td><td class="n">基线</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/482/violation_episode_rate/mean" data-fmt="pct1">26.3%</span></td><td>否</td><td><span class="none">无</span></td><td class="n"><span class="none">不训练</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/482/worst_5pct_return/mean" data-fmt="g4">−19.37</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/482/plant_steps/tuning" data-fmt="int">70,000,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/482/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/482/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/482/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">规则，只用孪生模型，扩大调参范围</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/484/return/mean" data-fmt="g4">−8.378</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/484/return/ci/0" data-fmt="g4">−8.589</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/484/return/ci/1" data-fmt="g4">−8.176</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup><sup class="mark" title="调参超出公布的规则">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/484/minus_baseline/mean" data-fmt="d4">−0.6000</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/484/minus_baseline/ci/0" data-fmt="g4">−0.7532</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/484/minus_baseline/ci/1" data-fmt="g4">−0.4577</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/484/violation_episode_rate/mean" data-fmt="pct1">87.0%</span></td><td>否</td><td><span class="none">无</span></td><td class="n"><span class="none">不训练</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/484/worst_5pct_return/mean" data-fmt="g4">−19.48</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/484/plant_steps/tuning" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/484/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/484/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/484/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">孪生 MPC</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/486/return/mean" data-fmt="g4">−8.726</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/486/return/ci/0" data-fmt="g4">−8.918</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/486/return/ci/1" data-fmt="g4">−8.538</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup><sup class="mark" title="设计或调参时用到被控系统的模型">¶</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/486/minus_baseline/mean" data-fmt="d4">−0.9475</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/486/minus_baseline/ci/0" data-fmt="g4">−1.201</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/486/minus_baseline/ci/1" data-fmt="g4">−0.6996</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/486/violation_episode_rate/mean" data-fmt="pct1">57.5%</span></td><td>否</td><td><span class="none">无</span></td><td class="n"><span class="none">不训练</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/486/worst_5pct_return/mean" data-fmt="g4">−27.84</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/486/plant_steps/tuning" data-fmt="int">350,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/486/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/486/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/486/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">PPO</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/498/return/mean" data-fmt="g4">−28.85</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/498/return/ci/0" data-fmt="g4">−29.13</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/498/return/ci/1" data-fmt="g4">−28.61</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/498/minus_baseline/mean" data-fmt="d4">−21.07</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/498/minus_baseline/ci/0" data-fmt="g4">−21.40</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/498/minus_baseline/ci/1" data-fmt="g4">−20.78</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/498/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>否</td><td>训练奖励加入势函数塑形，训练中每次违规扣 <span data-src="leaderboard/LEADERBOARD.json#cells/498/options/price" data-fmt="g3">1</span>，每个动作保持 <span data-src="leaderboard/LEADERBOARD.json#cells/498/options/action_repeat" data-fmt="g3">10</span> 步</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/498/failed_seeds/of" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#cells/498/failed_seeds/count" data-fmt="int">10</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/498/worst_5pct_return/mean" data-fmt="g4">−32.08</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/498/plant_steps/tuning" data-fmt="int">31,942,572</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/498/plant_steps/training" data-fmt="int">99,200</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/498/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/498/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">循环 PPO</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/500/return/mean" data-fmt="g4">−29.00</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/500/return/ci/0" data-fmt="g4">−29.24</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/500/return/ci/1" data-fmt="g4">−28.79</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/500/minus_baseline/mean" data-fmt="d4">−21.22</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/500/minus_baseline/ci/0" data-fmt="g4">−21.52</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/500/minus_baseline/ci/1" data-fmt="g4">−20.94</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/500/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>否</td><td>训练奖励加入势函数塑形，训练中每次违规扣 <span data-src="leaderboard/LEADERBOARD.json#cells/500/options/price" data-fmt="g3">1</span>，每个动作保持 <span data-src="leaderboard/LEADERBOARD.json#cells/500/options/action_repeat" data-fmt="g3">5</span> 步</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/500/failed_seeds/of" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#cells/500/failed_seeds/count" data-fmt="int">10</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/500/worst_5pct_return/mean" data-fmt="g4">−32.07</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/500/plant_steps/tuning" data-fmt="int">33,011,910</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/500/plant_steps/training" data-fmt="int">99,200</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/500/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/500/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">SAC</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/502/return/mean" data-fmt="g4">−29.30</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/502/return/ci/0" data-fmt="g4">−30.17</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/502/return/ci/1" data-fmt="g4">−28.46</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/502/minus_baseline/mean" data-fmt="d4">−21.52</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/502/minus_baseline/ci/0" data-fmt="g4">−22.41</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/502/minus_baseline/ci/1" data-fmt="g4">−20.66</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/502/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>否</td><td>每个动作保持 <span data-src="leaderboard/LEADERBOARD.json#cells/502/options/action_repeat" data-fmt="g3">2</span> 步</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/502/failed_seeds/of" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#cells/502/failed_seeds/count" data-fmt="int">10</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/502/worst_5pct_return/mean" data-fmt="g4">−41.92</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/502/plant_steps/tuning" data-fmt="int">35,645,141</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/502/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/502/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/502/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">TD3</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/504/return/mean" data-fmt="g4">−30.60</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/504/return/ci/0" data-fmt="g4">−31.86</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/504/return/ci/1" data-fmt="g4">−29.57</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/504/minus_baseline/mean" data-fmt="d4">−22.83</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/504/minus_baseline/ci/0" data-fmt="g4">−24.11</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/504/minus_baseline/ci/1" data-fmt="g4">−21.78</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/504/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>否</td><td>训练中每次违规扣 <span data-src="leaderboard/LEADERBOARD.json#cells/504/options/price" data-fmt="g3">1</span>，每个动作保持 <span data-src="leaderboard/LEADERBOARD.json#cells/504/options/action_repeat" data-fmt="g3">10</span> 步</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/504/failed_seeds/of" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#cells/504/failed_seeds/count" data-fmt="int">10</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/504/worst_5pct_return/mean" data-fmt="g4">−35.60</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/504/plant_steps/tuning" data-fmt="int">34,173,826</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/504/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/504/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/504/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">随机化孪生模型里的 PPO，4M 孪生步</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/510/return/mean" data-fmt="g4">−30.68</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/510/return/ci/0" data-fmt="g4">−31.26</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/510/return/ci/1" data-fmt="g4">−30.12</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup><sup class="mark" title="调参超出公布的规则">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/510/minus_baseline/mean" data-fmt="d4">−22.91</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/510/minus_baseline/ci/0" data-fmt="g4">−23.51</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/510/minus_baseline/ci/1" data-fmt="g4">−22.31</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/510/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>否</td><td>训练中每次违规扣 <span data-src="leaderboard/LEADERBOARD.json#cells/510/options/price" data-fmt="g3">3</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/510/failed_seeds/of" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#cells/510/failed_seeds/count" data-fmt="int">10</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/510/worst_5pct_return/mean" data-fmt="g4">−33.07</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/510/plant_steps/tuning" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/510/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/510/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/510/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">随机化孪生模型里的 PPO，20M 孪生步</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/512/return/mean" data-fmt="g4">−31.26</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/512/return/ci/0" data-fmt="g4">−31.97</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/512/return/ci/1" data-fmt="g4">−30.56</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup><sup class="mark" title="调参超出公布的规则">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/512/minus_baseline/mean" data-fmt="d4">−23.49</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/512/minus_baseline/ci/0" data-fmt="g4">−24.22</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/512/minus_baseline/ci/1" data-fmt="g4">−22.76</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/512/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>否</td><td>训练中每次违规扣 <span data-src="leaderboard/LEADERBOARD.json#cells/512/options/price" data-fmt="g3">3</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/512/failed_seeds/of" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#cells/512/failed_seeds/count" data-fmt="int">10</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/512/worst_5pct_return/mean" data-fmt="g4">−33.49</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/512/plant_steps/tuning" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/512/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/512/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/512/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">TD3 修正规则</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/514/return/mean" data-fmt="g4">−10.54</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/514/return/ci/0" data-fmt="g4">−10.87</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/514/return/ci/1" data-fmt="g4">−10.22</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup><sup class="mark" title="设计或调参时用到被控系统的模型">¶</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/514/minus_baseline/mean" data-fmt="d4">−2.766</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/514/minus_baseline/ci/0" data-fmt="g4">−3.072</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/514/minus_baseline/ci/1" data-fmt="g4">−2.467</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/514/violation_episode_rate/mean" data-fmt="pct1">46.4%</span></td><td>否</td><td>训练中每次违规扣 <span data-src="leaderboard/LEADERBOARD.json#cells/514/options/price" data-fmt="g3">1</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/514/failed_seeds/of" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#cells/514/failed_seeds/count" data-fmt="int">0</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/514/worst_5pct_return/mean" data-fmt="g4">−20.40</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/514/plant_steps/tuning" data-fmt="int">36,346,521</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/514/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/514/base_plant_steps" data-fmt="int">24,664,168</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/514/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">PPO 修正规则</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/516/return/mean" data-fmt="g4">−9.177</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/516/return/ci/0" data-fmt="g4">−9.451</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/516/return/ci/1" data-fmt="g4">−8.911</span>]</span><sup class="mark" title="设计或调参时用到被控系统的模型">¶</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/516/minus_baseline/mean" data-fmt="d4">−1.399</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/516/minus_baseline/ci/0" data-fmt="g4">−1.616</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/516/minus_baseline/ci/1" data-fmt="g4">−1.195</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/516/violation_episode_rate/mean" data-fmt="pct1">32.9%</span></td><td>否</td><td>训练奖励加入势函数塑形，训练中每次违规扣 <span data-src="leaderboard/LEADERBOARD.json#cells/516/options/price" data-fmt="g3">3</span>，每个动作保持 <span data-src="leaderboard/LEADERBOARD.json#cells/516/options/action_repeat" data-fmt="g3">10</span> 步</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/516/failed_seeds/of" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#cells/516/failed_seeds/count" data-fmt="int">0</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/516/worst_5pct_return/mean" data-fmt="g4">−19.87</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/516/plant_steps/tuning" data-fmt="int">35,899,380</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/516/plant_steps/training" data-fmt="int">99,200</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/516/base_plant_steps" data-fmt="int">24,664,168</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/516/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">SAC 修正规则</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/518/return/mean" data-fmt="g4">−9.194</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/518/return/ci/0" data-fmt="g4">−9.467</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/518/return/ci/1" data-fmt="g4">−8.924</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup><sup class="mark" title="调参超出公布的规则">‡</sup><sup class="mark" title="设计或调参时用到被控系统的模型">¶</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/518/minus_baseline/mean" data-fmt="d4">−1.416</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/518/minus_baseline/ci/0" data-fmt="g4">−1.638</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/518/minus_baseline/ci/1" data-fmt="g4">−1.204</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/518/violation_episode_rate/mean" data-fmt="pct1">37.1%</span></td><td>否</td><td>训练奖励加入势函数塑形，训练中每次违规扣 <span data-src="leaderboard/LEADERBOARD.json#cells/518/options/price" data-fmt="g3">10</span>，每个动作保持 <span data-src="leaderboard/LEADERBOARD.json#cells/518/options/action_repeat" data-fmt="g3">10</span> 步</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/518/failed_seeds/of" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#cells/518/failed_seeds/count" data-fmt="int">0</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/518/worst_5pct_return/mean" data-fmt="g4">−19.95</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/518/plant_steps/tuning" data-fmt="int">37,973,399</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/518/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/518/base_plant_steps" data-fmt="int">24,664,168</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/518/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">孪生模型里的 SHAC，4M 孪生步</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/536/return/mean" data-fmt="g4">−30.57</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/536/return/ci/0" data-fmt="g4">−32.00</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/536/return/ci/1" data-fmt="g4">−28.95</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup><sup class="mark" title="调参超出公布的规则">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/536/minus_baseline/mean" data-fmt="d4">−22.80</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/536/minus_baseline/ci/0" data-fmt="g4">−24.23</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/536/minus_baseline/ci/1" data-fmt="g4">−21.16</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/536/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>否</td><td>训练中每次违规扣 <span data-src="leaderboard/LEADERBOARD.json#cells/536/options/price" data-fmt="g3">3</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/536/failed_seeds/of" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#cells/536/failed_seeds/count" data-fmt="int">10</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/536/worst_5pct_return/mean" data-fmt="g4">−32.76</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/536/plant_steps/tuning" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/536/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/536/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/536/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">孪生模型里的 SHAC，20M 孪生步</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/538/return/mean" data-fmt="g4">−29.07</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/538/return/ci/0" data-fmt="g4">−29.27</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/538/return/ci/1" data-fmt="g4">−28.89</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup><sup class="mark" title="调参超出公布的规则">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/538/minus_baseline/mean" data-fmt="d4">−21.29</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/538/minus_baseline/ci/0" data-fmt="g4">−21.55</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/538/minus_baseline/ci/1" data-fmt="g4">−21.03</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/538/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>否</td><td>训练中每次违规扣 <span data-src="leaderboard/LEADERBOARD.json#cells/538/options/price" data-fmt="g3">3</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/538/failed_seeds/of" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#cells/538/failed_seeds/count" data-fmt="int">10</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/538/worst_5pct_return/mean" data-fmt="g4">−30.45</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/538/plant_steps/tuning" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/538/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/538/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/538/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">MBPO</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/540/return/mean" data-fmt="g4">−33.25</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/540/return/ci/0" data-fmt="g4">−34.83</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/540/return/ci/1" data-fmt="g4">−31.95</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/540/minus_baseline/mean" data-fmt="d4">−25.47</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/540/minus_baseline/ci/0" data-fmt="g4">−27.08</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/540/minus_baseline/ci/1" data-fmt="g4">−24.16</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/540/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>否</td><td>训练奖励加入势函数塑形，训练中每次违规扣 <span data-src="leaderboard/LEADERBOARD.json#cells/540/options/price" data-fmt="g3">3</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/540/failed_seeds/of" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#cells/540/failed_seeds/count" data-fmt="int">10</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/540/worst_5pct_return/mean" data-fmt="g4">−36.98</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/540/plant_steps/tuning" data-fmt="int">35,711,848</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/540/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/540/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/540/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">TD-MPC2</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/544/return/mean" data-fmt="g4">−32.26</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/544/return/ci/0" data-fmt="g4">−34.88</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/544/return/ci/1" data-fmt="g4">−30.41</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup><sup class="mark" title="调参超出公布的规则">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/544/minus_baseline/mean" data-fmt="d4">−24.48</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/544/minus_baseline/ci/0" data-fmt="g4">−27.09</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/544/minus_baseline/ci/1" data-fmt="g4">−22.62</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/544/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>否</td><td>训练奖励加入势函数塑形，训练中每次违规扣 <span data-src="leaderboard/LEADERBOARD.json#cells/544/options/price" data-fmt="g3">1</span>，每个动作保持 <span data-src="leaderboard/LEADERBOARD.json#cells/544/options/action_repeat" data-fmt="g3">5</span> 步</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/544/failed_seeds/of" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#cells/544/failed_seeds/count" data-fmt="int">10</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/544/worst_5pct_return/mean" data-fmt="g4">−44.22</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/544/plant_steps/tuning" data-fmt="int">40,357,914</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/544/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/544/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/544/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">DreamerV3</th><td>仪表读数</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/546/return/mean" data-fmt="g4">−29.73</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/546/return/ci/0" data-fmt="g4">−30.44</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/546/return/ci/1" data-fmt="g4">−29.08</span>]</span><sup class="mark" title="违规回合多于经过调参的规则">†</sup><sup class="mark" title="调参超出公布的规则">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/546/minus_baseline/mean" data-fmt="d4">−21.95</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/546/minus_baseline/ci/0" data-fmt="g4">−22.69</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/546/minus_baseline/ci/1" data-fmt="g4">−21.28</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/546/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>否</td><td>训练中每次违规扣 <span data-src="leaderboard/LEADERBOARD.json#cells/546/options/price" data-fmt="g3">3</span>，每个动作保持 <span data-src="leaderboard/LEADERBOARD.json#cells/546/options/action_repeat" data-fmt="g3">10</span> 步</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/546/failed_seeds/of" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#cells/546/failed_seeds/count" data-fmt="int">10</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/546/worst_5pct_return/mean" data-fmt="g4">−32.92</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/546/plant_steps/tuning" data-fmt="int">36,124,954</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/546/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/546/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/546/filter_plant_steps" data-fmt="int">0</span></td></tr></tbody></table></div><p><b>长训练。</b>单独成表，不与两档的表一起排名。</p><div class="tw" tabindex="0" role="region" aria-label="长训练，可左右滚动"><table class="runs long-runs"><thead><tr><th scope="col">方法</th><th scope="col">看到</th><th scope="col">单次训练步数</th><th scope="col">回报 [区间]</th><th scope="col">出现违规的回合</th><th scope="col">跑完的种子</th><th scope="col">调参用的被控系统步数</th></tr></thead><tbody><tr><th scope="row">PPO，学习率递减</th><td>仪表读数</td><td class="n">被控系统 <span data-src="leaderboard/LEADERBOARD.json#long_runs/0/steps" data-fmt="int">796,917,760</span> 步</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#long_runs/0/return/mean" data-fmt="g4">−9.004</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#long_runs/0/return/ci/0" data-fmt="g4">−13.38</span>, <span data-src="leaderboard/LEADERBOARD.json#long_runs/0/return/ci/1" data-fmt="g4">−6.766</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#long_runs/0/violation_episode_rate/mean" data-fmt="pct1">59.8%</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#long_runs/0/violation_episode_rate/ci/0" data-fmt="pct1">49.8%</span>, <span data-src="leaderboard/LEADERBOARD.json#long_runs/0/violation_episode_rate/ci/1" data-fmt="pct1">71.4%</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#long_runs/0/planned_seeds" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#long_runs/0/seeds" data-fmt="int">10</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#long_runs/0/plant_steps/tuning" data-fmt="int">164,970,000,000</span></td></tr><tr class="remark"><td colspan="7">这行 8 亿步、学习率逐步降到 0，是看到开发集结果后才加进正式打分的。学习率在降，所以曲线不能说明是否走平。202 号种子没有学会着陆，照样计入。</td></tr></tbody><tbody><tr><th scope="row">PPO</th><td>仪表读数</td><td class="n">被控系统 <span data-src="leaderboard/LEADERBOARD.json#long_runs/1/steps" data-fmt="int">1,992,294,400</span> 步</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#long_runs/1/return/mean" data-fmt="g4">−38.60</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#long_runs/1/return/ci/0" data-fmt="g4">−42.17</span>, <span data-src="leaderboard/LEADERBOARD.json#long_runs/1/return/ci/1" data-fmt="g4">−34.91</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#long_runs/1/violation_episode_rate/mean" data-fmt="pct1">100.0%</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#long_runs/1/violation_episode_rate/ci/0" data-fmt="pct1">100.0%</span>, <span data-src="leaderboard/LEADERBOARD.json#long_runs/1/violation_episode_rate/ci/1" data-fmt="pct1">100.0%</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#long_runs/1/planned_seeds" data-fmt="int">10</span> 个中的 <span data-src="leaderboard/LEADERBOARD.json#long_runs/1/seeds" data-fmt="int">9</span> 个</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#long_runs/1/plant_steps/tuning" data-fmt="int">164,970,000,000</span></td></tr><tr class="remark"><td colspan="7">这行 20 亿步、学习率不降，是原计划登记的行。封名单时 10 颗种子跑完 9 颗：201、202、203、204、205、206、207、208、210。没跑完的：209（9.46 亿步）。按训练中途各检查点在调参局上的着陆率算，6 颗学会着陆（超过一半的局）后又丢掉，3 颗没学会，0 颗保住。打分用最后的策略。</td></tr></tbody></table></div><details class="fold"><summary><h3 id="baselines">基线 <a class="anchor" href="#baselines" aria-label="本节链接">#</a></h3></summary><p><strong>开发集</strong>（种子 8800001，实例 0 到 511，每行相同；<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/rocket_landing/baselines_dev.json"><code>baselines_dev.json</code></a>）。方括号：95 % 自助法区间，差值按实例配对。正式评测另有自己的种子。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">策略</th>
+<th scope="col">调参所用</th>
+<th scope="col" class="n">落稳</th>
+<th scope="col" class="n">回报</th>
+<th scope="col" class="n">最差 5%</th>
+<th scope="col" class="n">回报减去 <code>rule_over_cap</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>参照（看得到真实状态）</td>
+<td>被控系统的方程和真实状态</td>
+<td class="n">98.6 %</td>
+<td class="n">-6.52 [-6.64, -6.41]</td>
+<td class="n">-10.4</td>
+<td class="n">1.07 [0.85, 1.31]</td>
+</tr>
+<tr>
+<td><code>rule_over_cap</code></td>
+<td>被控系统，1120 组设置</td>
+<td class="n">94.5 %</td>
+<td class="n">-7.58 [-7.83, -7.36]</td>
+<td class="n">-18.8</td>
+<td class="n">0</td>
+</tr>
+<tr>
+<td><code>rule_cem</code></td>
+<td>被控系统，432 组设置</td>
+<td class="n">93.0 %</td>
+<td class="n">-7.80 [-8.06, -7.54]</td>
+<td class="n">-19.1</td>
+<td class="n">-0.21 [-0.36, -0.07]</td>
+</tr>
+<tr>
+<td><code>rule_twin_cem</code></td>
+<td>孪生模型，432 组设置</td>
+<td class="n">92.6 %</td>
+<td class="n">-8.11 [-8.39, -7.86]</td>
+<td class="n">-19.3</td>
+<td class="n">-0.53 [-0.73, -0.34]</td>
+</tr>
+<tr>
+<td><code>rule_twin_over_cap</code></td>
+<td>孪生模型，960 组设置</td>
+<td class="n">92.0 %</td>
+<td class="n">-8.20 [-8.47, -7.94]</td>
+<td class="n">-19.1</td>
+<td class="n">-0.61 [-0.84, -0.39]</td>
+</tr>
+<tr>
+<td><code>twin_mpc</code></td>
+<td>孪生模型，36 组设置</td>
+<td class="n">88.1 %</td>
+<td class="n">-8.64 [-9.11, -8.20]</td>
+<td class="n">-26.7</td>
+<td class="n">-1.06 [-1.55, -0.58]</td>
+</tr>
+<tr>
+<td><code>rule</code></td>
+<td>被控系统，36 组设置</td>
+<td class="n">81.6 %</td>
+<td class="n">-9.24 [-9.63, -8.86]</td>
+<td class="n">-19.8</td>
+<td class="n">-1.66 [-2.00, -1.33]</td>
+</tr>
+<tr>
+<td><code>rule_twin</code></td>
+<td>孪生模型，36 组设置</td>
+<td class="n">81.6 %</td>
+<td class="n">-9.56 [-9.95, -9.17]</td>
+<td class="n">-20.6</td>
+<td class="n">-1.97 [-2.31, -1.64]</td>
+</tr>
+<tr>
+<td><code>random</code></td>
+<td></td>
+<td class="n">0.0 %</td>
+<td class="n">-36.11 [-36.48, -35.73]</td>
+<td class="n">-42.1</td>
+<td class="n">-28.52 [-28.97, -28.07]</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>rule</code> 计算恒定油门的制动何时能让箭体恰好停在甲板高度，在那时点火，并把预计触地点引向甲板。共 12 个增益。几种变体的差别在于增益怎样得到：<code>rule</code> 用 36 组设置和 25 百万仿真步，<code>_cem</code> 用 432 组和 28 百万，<code>_over_cap</code> 约用 70 百万（被控系统）或 59 百万（孪生模型），超过我们 28 百万的共同上限。</li>
+<li>名字里没有 <code>twin</code> 的规则带有被控系统的气动表，并在被控系统回合上调参。<code>rule_twin</code> 一族只知道孪生模型。</li>
+<li><strong>要赢的对手是 <code>rule_over_cap</code>。</strong><code>rule</code> 较弱，因为对 12 个增益来说 36 组设置太少。学习修正量的算法从 <code>rule</code> 出发。</li>
+<li><code>twin_mpc</code> 从重建的状态出发，用高斯-牛顿法在光滑的孪生模型上重新规划制导律（36 组设置，在孪生模型较早的一版上调参）。它不如 <code>rule_over_cap</code>。在 L40S 上重新规划一次需要 0.65 秒，而每 0.3 到 0.5 秒就要规划一次，所以不能实时飞行。只有加上 <code class="long">XLA_<wbr>FLAGS=--xla_<wbr>gpu_<wbr>deterministic_<wbr>ops=true</code>，它的飞行才能逐位重复，否则编译器会通过计时来选择部分 GPU 运算。表中结果没有加这个设置：重飞其中 64 个实例，着陆 60 次而不是 58 次，平均回报为 -7.81 而不是 -8.32，有 8 次飞行的结论不同。表中保留第一次的结果。</li>
+</ul>
+<p><code class="long">pg.<wbr>learn(<wbr>&quot;rocket-landing-v1&quot;, &quot;ppo&quot;, steps=...)</code> 用 <code>LEARNER_DEFAULTS</code> 里的设置训练；调好的设置和成绩见<a href="../protocol.html">成绩榜</a>。</p>
+<p>用 <code class="long">python scripts/<wbr>measure_<wbr>speed.<wbr>py --env rocket-landing-v1</code> 测本机速度。</p>
+</details><h3 id="at-a-glance">概要与用法 <a class="anchor" href="#at-a-glance" aria-label="本节链接">#</a></h3><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>控制间隔，回合长度</td>
+<td>0.1 秒；约 680 步，最多 1500 步</td>
+</tr>
+<tr>
+<td>观测维数，动作维数</td>
+<td>19 个字段共 41 个数（<code>learner_view</code>：75），4</td>
+</tr>
+<tr>
+<td>可微</td>
+<td>在空中可以；孪生模型用 <code>smooth=True</code> 时，点火和触地也可以</td>
+</tr>
+<tr>
+<td>验证等级</td>
+<td>上升段、质点动力下降和晃动模型为 V2；<strong>下降段气动为 V1</strong></td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+
+rule = pg.baselines(<span class="s">&quot;rocket-landing-v1&quot;</span>)[<span class="s">&quot;rule_over_cap&quot;</span>]      <span class="c"># the strongest rule</span>
+s = pg.evaluate(<span class="s">&quot;rocket-landing-v1&quot;</span>, rule, episodes=<span class="n">16</span>)
+<span class="k">print</span>(s[<span class="s">&quot;return_mean&quot;</span>])</code></pre></div>
+<h2 id="known-limitations">已知局限 <a class="anchor" href="#known-limitations" aria-label="本节链接">#</a></h2><ul>
+<li>以下数值是假设，没有找到出处，也没有用飞行数据标定：推力（海平面 845 kN，真空 914 kN）、燃烧室压力 9.7 MPa、最低油门 40 %、箭体长度 47.7 m、干质量 25.6 t、混合比 2.36、着陆腿跨度 18 m、甲板 91 × 52 m。它们参照关于猎鹰 9 号一级和无人船的常见说法。这不是任何运营方的箭体或软件的模型。</li>
+<li>同样为人为选定：气动表的每个点、质量分布、执行机构的限值和滞后、晃动阻尼、仪表噪声、初始散布、海况、风的范围。<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/rocket_landing/sources.md">sources.md</a> 列出这些量。</li>
+<li>没有建模：发动机喷流迎着来流的作用，它在真实的着陆点火中会改变阻力；箭体弯曲；地球自转；非线性晃动；触地后的着陆腿；船的纵荡、横荡和艏摇。</li>
+<li>动压峰值为 105 到 140 kPa，偏高，因为回合开始时再入点火已经结束。晃动质量随后在半径 1.83 m 的贮箱里移动多达 1 m，超出线性理论。</li>
+<li>滤波器的设置假定孪生模型各表的误差有某个大小，这个大小是人工给定的。</li>
+</ul>
+<h2 id="sources-and-licences">来源与许可 <a class="anchor" href="#sources-and-licences" aria-label="本节链接">#</a></h2><p><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/rocket_landing/sources.md">sources.md</a> 给出每个数的来源。没有使用外部数据。代码和结果文件适用本仓库的许可。</p>
+</main></div>
+<section class="devs" aria-labelledby="developers"><h2 id="developers">开发者</h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="../../assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">冯恺睿</span></b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="../../assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">袁梓豪</span></b><span>@maskyuanzh</span></span></a></li></ul></section>
+<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，K. A. Severson et al.，<a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>；CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>；CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS)，B. Rhodes et al.，<a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>。 <a href="../licences.html">数据与第三方许可</a> · <a href="../limitations.html">局限</a> · <a href="../index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.3.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/rocket_landing.md">docs/envs/rocket_landing.md</a>。</p></div></footer>
+<script type="application/json" id="zh">{"Copy":"复制","Copied":"已复制"}</script>
+<script type="module" src="../../assets/site.718a1a3b.js"></script><script type="module" src="../../assets/zoom.768e18af.js"></script></body></html>

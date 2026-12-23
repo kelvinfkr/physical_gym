@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adding a method · Physical Gym</title><meta name="description" content="What a new learning method has to provide"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/en/adding-an-algorithm.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/adding-an-algorithm.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/adding-an-algorithm.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/adding-an-algorithm.html"><meta property="og:title" content="Adding a method"><meta property="og:description" content="What a new learning method has to provide"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/en/adding-an-algorithm.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="en_US">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/source-serif-4-400-normal.02194deb.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-serif-4-600-normal.f2b7e1cf.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.44bcb920.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'en';u.searchParams.delete('lang');if(w in S&&w!=='en')location.replace('../'+S[w]+'adding-an-algorithm.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class=""><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="Main"><a href="index.html">Overview</a><a href="environments/index.html">Environments</a><a href="algorithms.html">Algorithms</a><a href="leaderboard.html">Leaderboard</a><a href="protocol.html">Protocol</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../adding-an-algorithm.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/adding-an-algorithm.html" data-l="zh" lang="zh-CN">中文</a><a href="../en/adding-an-algorithm.html" data-l="en" lang="en" aria-current="true">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="Dark theme" title="Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="On this page"><p>On this page</p><a class="toc-b" href="#toc">On this page</a><ul><li class="l2"><a href="#1-write-the-module">1. Write the module</a></li><li class="l2"><a href="#2-register-it">2. Register it</a></li><li class="l2"><a href="#3-check-it">3. Check it</a></li><li class="l2"><a href="#4-compare-it">4. Compare it</a></li><li class="l2"><a href="#5-stop-and-resume">5. Stop and resume</a></li><li class="l2"><a href="#using-a-network-in-place-of-the-twin">Using a network in place of the twin</a></li><li class="l3"><a href="#train-or-plan-in-a-network-with-model">Train or plan in a network with model=</a></li><li class="l3"><a href="#plan-with-learned-dynamics">Plan with learned dynamics</a></li><li class="l3"><a href="#forecast-of-a-filter">Forecast of a filter</a></li></ul></nav>
+<main id="main"><h1 id="adding-a-learning-method">Adding a learning method <a class="anchor" href="#adding-a-learning-method" aria-label="Link to this section">#</a></h1>
+<p>Run <code class="long">python examples/<wbr>own_<wbr>algorithm.<wbr>py</code> from the repository root. <a href="https://github.com/kelvinfkr/physical_gym/blob/main/examples/own_algorithm.py">The example</a> searches for the weights of a linear policy.
+Copy it into an importable module to try another training loop.</p>
+<h2 id="1-write-the-module">1. Write the module <a class="anchor" href="#1-write-the-module" aria-label="Link to this section">#</a></h2>
+<p>This is a signature sketch. Use a dataclass so the runner can discover the fields.</p>
+<div class="code"><pre tabindex="0"><code><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+
+@dataclass
+<span class="k">class</span> Config: ...                                     <span class="c"># the settings, all with defaults</span>
+
+<span class="c"># -&gt; policy, snapshots, curves, used</span>
+<span class="k">def</span> train(pair, cfg, key, steps): ...
+<span class="k">def</span> make_act(pair, cfg): ...                          <span class="c"># -&gt; act, memory</span></code></pre></div><p><strong><code>train</code></strong> gets</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Argument</th>
+<th scope="col">What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pair.plant</code></td>
+<td>the sealed plant: actions in [-1, 1], a new instance at every reset, no access to state or parameters</td>
+</tr>
+<tr>
+<td><code>pair.twin</code>, <code>pair.twin_sample(key)</code></td>
+<td>The twin uses the same actions. Draw its parameters with <code>pair.twin_sample(key)</code>. Log twin steps separately. Check <code>pair.differentiable</code> before using gradients.</td>
+</tr>
+<tr>
+<td><code>pair.gamma</code>, <code>pair.reward_scale</code></td>
+<td>discount and factor on the reward for training</td>
+</tr>
+<tr>
+<td><code>pair.episode_steps</code></td>
+<td>time limit</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td>budget of plant steps</td>
+</tr>
+</tbody>
+</table></div>
+<p>and returns</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Value</th>
+<th scope="col">What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>policy</code></td>
+<td>Policy parameters as a JAX pytree. Keep sealed plant state out of the policy and snapshots.</td>
+</tr>
+<tr>
+<td><code>snapshots</code></td>
+<td>the same with a leading axis of checkpoints; with one checkpoint <code class="long">jax.tree.map(lambda x: x[None], policy)</code></td>
+</tr>
+<tr>
+<td><code>curves</code></td>
+<td>dict of training curves</td>
+</tr>
+<tr>
+<td><code>used</code></td>
+<td>dict with <code>real_steps</code> (plant steps taken), <code>num_checkpoints</code>, <code>checkpoint_real_steps</code>; also <code>twin_steps</code>, <code>model_steps</code> where they apply, and <code>state</code> if training can be resumed</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use <code class="long">from physical_gym.mbrl import VecPlant</code>. With <code class="long">vp = VecPlant(pair.plant, n)</code>, call <code>state, obs = vp.reset(key)</code>.
+Then call <code class="long">state, obs, reward, done, info = vp.step(state, actions, key)</code>. Actions have shape <code>(n, pair.plant.act_dim)</code>.
+Split the key for each operation. Each vector step adds <code>n</code> to <code>state.real_steps</code>, including warm-up. An explicit reset starts a new counter.
+Sum across explicit resets. Automatic resets preserve the count.</p>
+<p>For a finished slot, <code>obs</code> already belongs to the next episode. Store <code>info[&quot;terminal_obs&quot;]</code> as the successor for that transition.
+Bootstrap on time cuts (<code>info[&quot;truncated&quot;]</code>), never on true termination. The <a href="api.html#end-of-an-episode">table of flags</a> shows the names in each interface. The plant passes through <code>truncated</code>, <code>costs</code> and <code>violations</code> when present.</p>
+<p><strong>Observation shapes.</strong> Training gets the pair's observations.
+For vector input use <code class="long">from physical_gym.train import ObsFlattener</code>, then <code class="long">see = ObsFlattener(<wbr>vp.<wbr>observation_<wbr>space(<wbr>))</code> and <code>see(obs)</code>.
+It keeps batch and time axes and follows the declared field order. It replaces nonfinite <code>Box</code> values, clips them and one-hot encodes <code>Discrete</code> fields with up to 64 choices.
+<code>flat_obs=False</code> skips only the runner's final flattening for <code>make_act</code>. Check <code>vp.observation_space()</code> first.
+A controller, <code>stack &gt; 1</code>, <code>scale != 1</code>, nonzero <code>reward_shift</code> or a learner view or action hook can already produce a vector.</p>
+<p><strong><code>make_act(pair, cfg)</code></strong> returns a function for one observation and initial memory.
+Return <code>(act, None)</code> for <code class="long">act(policy, obs, key) -&gt; action</code>.
+With memory use <code class="long">act(policy, memory, obs, first, key) -&gt; (action, memory)</code>.
+Initial memory can be a pytree or a function of the policy parameters. Reset memory on <code>first</code>.
+Return a vector of shape <code>(pair.plant.act_dim,)</code> in [-1, 1]. The runner batches the function and decodes actions.</p>
+<p><strong>Checks on return.</strong> Only <code>real_steps</code> is subject to the plant budget. Report nonnegative integer counts for plant, twin and learned model work.
+Return at least one checkpoint. Give each snapshot leaf a leading axis of length <code>num_checkpoints</code>.
+Provide the same number of nondecreasing <code>checkpoint_real_steps</code> between 0 and <code>real_steps</code>.
+The guard closes the borrowed plant when <code>train</code> returns. Do all plant interaction inside training.
+The runner supplies the run seed if <code>Config</code> has a <code>seed</code> field. These checks catch mistakes in cooperative code.</p>
+<h2 id="2-register-it">2. Register it <a class="anchor" href="#2-register-it" aria-label="Link to this section">#</a></h2>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+
+pg.register_algo(<span class="s">&quot;linear_cem&quot;</span>, __name__)</code></pre></div><p>Place this in your module. Choose a fresh name and use one import path per process. Reloading the module or rerunning the registration cell raises <code>ValueError</code>.
+You can also register a module object or import path from a separate module. Use the <code>config</code>, <code>train</code> and <code>make_act</code> keywords to name different definitions.
+For automatic command-line discovery, add an entry point to the installed package's <code>pyproject.toml</code>.</p>
+<div class="code"><pre tabindex="0"><code>[project.entry-points.physical_gym]
+my_package = &quot;my_package&quot;            # a module whose import registers everything</code></pre></div><p>In Python, import your module or call <code>pg.load_plugins()</code>. To run the examples below in a fresh session, use these imports.</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+<span class="k">import</span> examples.own_algorithm</code></pre></div><p>The checkpoint runner requires an environment, method and plant budget. This command uses the bundled example.</p>
+<div class="code"><pre tabindex="0"><code><span class="k">python</span><span class="n"> -m</span> physical_gym.mbrl.train<span class="n"> --env</span> toy-tank-v1<span class="n"> --algo</span> linear_cem<span class="n"> --budget</span> 10000<span class="n"> --import</span> examples.own_algorithm</code></pre></div><p>Use <code>pg.learn</code> for the <code>on</code>, <code>scale</code> and <code>stack</code> options. Use <code>obs=&quot;belief&quot;</code> only where both roles support it.</p>
+<h2 id="3-check-it">3. Check it <a class="anchor" href="#3-check-it" aria-label="Link to this section">#</a></h2>
+<div class="code"><pre tabindex="0"><code>pg.check_algo(<span class="s">&quot;linear_cem&quot;</span>)</code></pre></div><p>The default check trains twice on the tank. It counts plant steps, checks the budget, runs <code>evaluate</code> and checks for plant calls during scoring.
+It compares actions and returns within tolerance. Use <code>env=</code> and <code>steps=</code> if your method needs another task or a larger budget.</p>
+<div class="code"><pre tabindex="0"><code><span class="k">python</span><span class="n"> -m</span> physical_gym.check<span class="n"> --algo</span> linear_cem<span class="n"> --import</span> examples.own_algorithm</code></pre></div><h2 id="4-compare-it">4. Compare it <a class="anchor" href="#4-compare-it" aria-label="Link to this section">#</a></h2>
+<div class="code"><pre tabindex="0"><code>result = pg.compare(<span class="s">&quot;toy-tank-v1&quot;</span>, {<span class="s">&quot;linear CEM&quot;</span>: <span class="s">&quot;linear_cem&quot;</span>, <span class="s">&quot;PPO&quot;</span>: <span class="s">&quot;ppo&quot;</span>}, steps=<span class="n">100_000</span>, seeds=<span class="n">5</span>)
+<span class="k">print</span>(pg.table(result))</code></pre></div><p>This trains each learner with five seeds and scores all of them on the same episodes. The <a href="quickstart.html#4-compare-and-read-the-table">columns</a> are explained in the quickstart. The same from the shell, with the numbers kept in a file:</p>
+<div class="code"><pre tabindex="0"><code><span class="k">python</span><span class="n"> -m</span> physical_gym.compare toy-tank-v1<span class="n"> --import</span> examples.own_algorithm<span class="n"> --algo</span> linear_cem<span class="n"> --algo</span> ppo<span class="n"> --steps</span> 100000<span class="n"> --seeds</span> 5<span class="n"> --json</span> tank.json</code></pre></div><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Your comparison</th>
+<th scope="col">The <a href="protocol.html">leaderboard</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Made by</td>
+<td><code>pg.compare</code> or the command above</td>
+<td>the maintainers, once per method</td>
+</tr>
+<tr>
+<td>Episodes</td>
+<td>drawn from <code>episode_seed</code>, which you can change</td>
+<td>a sealed set, the same for every method</td>
+</tr>
+<tr>
+<td>Settings</td>
+<td>whatever you pass</td>
+<td>searched before, with a limit on the search</td>
+</tr>
+<tr>
+<td>Training seeds</td>
+<td><code>seeds=</code></td>
+<td>ten</td>
+</tr>
+<tr>
+<td>Says &quot;Unofficial&quot;</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<p>Registering a method or an environment submits nothing. Each table covers one task; returns of different tasks cannot be compared.</p>
+<p>To compare with an official row, follow <a href="https://github.com/kelvinfkr/physical_gym/blob/main/reproduce/README.md">reproduce/</a> to train it with its registered settings.
+Score both policies on the same development episodes. The official evaluation instances are not public yet.</p>
+<h2 id="5-stop-and-resume">5. Stop and resume <a class="anchor" href="#5-stop-and-resume" aria-label="Link to this section">#</a></h2>
+<p>Give <code>Config</code> a field <code>start</code> and return everything the next run needs as <code>used[&quot;state&quot;]</code>: weights, optimiser, replay buffer, random key, and
+the state of the plants if a run may stop in the middle of an episode. It comes back as <code>log[&quot;state&quot;]</code>:</p>
+<div class="code"><pre tabindex="0"><code>policy, log = pg.learn(<span class="s">&quot;toy-tank-v1&quot;</span>, <span class="s">&quot;linear_cem&quot;</span>, steps=<span class="n">50_000</span>)
+pg.save(<span class="s">&quot;run.pkl&quot;</span>, log[<span class="s">&quot;state&quot;</span>])
+<span class="c"># 50,000 more</span>
+policy, log = pg.learn(<span class="s">&quot;toy-tank-v1&quot;</span>, <span class="s">&quot;linear_cem&quot;</span>, steps=<span class="n">50_000</span>, seed=<span class="n">1</span>, start=pg.load(<span class="s">&quot;run.pkl&quot;</span>))</code></pre></div><p>Add <code>plant_steps</code> across calls. The example resumes the search distribution with a new seed.
+Only load trusted files. <code>pg.load</code> uses pickle. The built-in methods have no common resume option.</p>
+<h2 id="using-a-network-in-place-of-the-twin">Using a network in place of the twin <a class="anchor" href="#using-a-network-in-place-of-the-twin" aria-label="Link to this section">#</a></h2>
+<p>A learned model for planning, a simulator for training and the forecast of a filter have different interfaces.</p>
+<h3 id="train-or-plan-in-a-network-with-model">Train or plan in a network with <code>model=</code> <a class="anchor" href="#train-or-plan-in-a-network-with-model" aria-label="Link to this section">#</a></h3>
+<p><code class="long">pg.learn(env, algo, model=...)</code> puts a network in the place of both simulators: every step of training or planning is a step of the network, the plant is
+not touched, and the score is still taken on the plant with <code>pg.evaluate</code>. <code>model</code> is one of three things:</p>
+<ul>
+<li>the name of an environment whose physics is a network trained on the equations, such as <code class="long">&quot;battery-fastcharge-pinn-v1&quot;</code> (<a href="network-environments.html">network environments</a>);</li>
+<li>a network fitted to steps of the plant or the twin with <code>pg.fit_surrogate</code>, or your own one (<a href="surrogates.html">surrogates</a>);</li>
+<li>your own loss and equations, as in <a href="surrogates.html#a-pendulum-driven-by-a-network">the pendulum example</a>.</li>
+</ul>
+<p>A method added with <code>register_algo</code> needs no change: <code>pair.plant</code> and <code>pair.twin</code> that it receives are both the network, and the log counts <code>surrogate_steps</code> apart from <code>plant_steps</code>.</p>
+<h3 id="plan-with-learned-dynamics">Plan with learned dynamics <a class="anchor" href="#plan-with-learned-dynamics" aria-label="Link to this section">#</a></h3>
+<p>For a built-in example use <a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/mbrl/pets.py">PETS</a>. It fits an ensemble from plant transitions and scores action sequences inside that model.
+<a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/mbrl/mbpo.py">MBPO</a> uses model rollouts to train a policy. Neither changes the registered twin.
+If you want to avoid the supplied filter, collect sensor observations. For a hidden state, initialise a latent state from reading and action history.</p>
+<p>The objective takes <code>N</code> action sequences in [-1, 1] with shape <code>(N, horizon, act_dim)</code>. Return scores of shape <code>(N,)</code> to maximise.
+<code class="long">predict(weights, x, action)</code> returns a fixed-shape next state, a scalar reward and a scalar JAX boolean.
+For a continuing model use <code>jnp.bool_(False)</code> because <code>~False</code> is an integer in Python.
+This example still calls <code>predict</code> after the ending step but ignores later rewards. For stochastic predictions split the key for each draw.</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> jax
+<span class="k">import</span> jax.numpy <span class="k">as</span> jnp
+<span class="k">from</span> physical_gym.mbrl.planners <span class="k">import</span> CEMConfig, make_planner
+
+<span class="k">def</span> network_planner(predict, act_dim):
+    <span class="k">def</span> objective(weights, x0, candidates, key):
+        <span class="k">def</span> score(actions):
+            <span class="k">def</span> step(carry, action):
+                x, alive = carry
+                x, reward, done = predict(weights, x, action)
+                <span class="k">return</span> (x, alive &amp; ~done), jnp.where(alive, reward, <span class="n">0.0</span>)
+
+            _, rewards = jax.lax.scan(step, (x0, jnp.bool_(<span class="k">True</span>)), actions)
+            <span class="k">return</span> rewards.sum()
+
+        <span class="k">return</span> jax.vmap(score)(candidates)
+
+    <span class="k">return</span> make_planner(CEMConfig(), objective, act_dim)</code></pre></div><p>In <code>make_act</code>, build the planner with <code>pair.plant.act_dim</code>. Reset the plan with <code>planner.init()</code> on <code>first</code>.
+Call <code class="long">action, plan, info = planner.<wbr>plan(<wbr>weights, x0, plan, key)</code>. Return the normalised action and carry the new plan. Update <code>x0</code> from the next readings.</p>
+<p>For a standalone <code>pg.Policy</code>, use <code class="long">from physical_<wbr>gym.<wbr>mbrl.<wbr>planners import make_mpc</code>. <code>mpc = make_mpc(planner)</code> shares weights across the batch.
+Start with <code>plans = mpc.init(n)</code>. <code class="long">actions, plans, info = mpc.act(weights, x0, plans, first, key)</code> resets each plan on <code>first</code>.
+Return native actions with <code class="long">jax.<wbr>vmap(<wbr>pair.<wbr>twin.<wbr>decode)(<wbr>actions)</code>.
+See <a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/mbrl/pets.py">the PETS action function</a>. Count training rollouts in <code>model_steps</code> and report planning work per decision separately.</p>
+<h3 id="forecast-of-a-filter">Forecast of a filter <a class="anchor" href="#forecast-of-a-filter" aria-label="Link to this section">#</a></h3>
+<p>Implement <a href="state-reconstruction.html#attaching-an-estimator-to-an-environment"><code>assim.TwinModel</code></a> with the network as the transition and a sensor model.
+Pass explicit noise to the transition. Supply a mapping from filter samples to planner states when they differ.</p>
+<p>Check predictions over many steps on episodes that were not used for the fit, then score the policy on the plant with the observation setting of the training.
+Say which data trained the network, count the plant samples among them and keep evaluation episodes out of the fit.</p>
+</main></div>
+<section class="devs" aria-labelledby="developers"><h2 id="developers">Developers</h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="../assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b>Kairui Feng</b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="../assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b>Zihao Yuan</b><span>@maskyuanzh</span></span></a></li></ul></section>
+<footer><div><p>Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</p><p>Code: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>. Data: CC BY 4.0, K. A. Severson et al., <a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>; CC BY 4.0, T. Gomes et al., <a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>; CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS), B. Rhodes et al., <a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>. <a href="licences.html">Data and third-party licences</a> · <a href="limitations.html">Limitations</a> · <a href="index.html#cite">Cite</a></p><p>Generated from the files of the repository, version 0.3.0: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/adding_an_algorithm.md">docs/adding_an_algorithm.md</a>.</p></div></footer>
+<script type="module" src="../assets/site.718a1a3b.js"></script></body></html>

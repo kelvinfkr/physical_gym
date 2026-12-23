@@ -3,14 +3,14 @@
 <title>接口 · Physical Gym</title><meta name="description" content="编程接口"><meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/zh/api.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/api.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/api.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/api.html"><meta property="og:title" content="接口"><meta property="og:description" content="编程接口"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/zh/api.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="zh_CN">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
-<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.43e25280.css">
+<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.44bcb920.css">
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'zh';u.searchParams.delete('lang');if(w in S&&w!=='zh')location.replace('../'+S[w]+'api.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
 <body class=""><a class="skip" href="#main">跳到正文</a>
 <header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="主导航"><a href="index.html">概览</a><a href="environments/index.html">环境</a><a href="algorithms.html">算法</a><a href="leaderboard.html">成绩榜</a><a href="protocol.html">评测规程</a><a href="api.html" aria-current="page">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../api.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/api.html" data-l="zh" lang="zh-CN" aria-current="true">中文</a><a href="../en/api.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题" title="浅色或深色"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
-<div class="layout has-toc"><nav class="toc" aria-label="本页内容"><p>本页内容</p><ul><li class="l2"><a href="#using-an-environment">使用环境</a></li><li class="l3"><a href="#practice-tasks">练习任务</a></li><li class="l3"><a href="#numpy-adapters">NumPy 适配器</a></li><li class="l2"><a href="#writing-an-environment">编写环境</a></li><li class="l3"><a href="#rules">规则</a></li><li class="l2"><a href="#observation-levels">观测级别</a></li><li class="l2"><a href="#plant-and-twin">装置与孪生</a></li><li class="l2"><a href="#tools">工具</a></li></ul></nav>
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="本页内容"><p>本页内容</p><a class="toc-b" href="#toc">本页内容</a><ul><li class="l2"><a href="#using-an-environment">使用环境</a></li><li class="l3"><a href="#end-of-an-episode">回合结束</a></li><li class="l3"><a href="#wrappers">包装器</a></li><li class="l3"><a href="#practice-tasks">练习任务</a></li><li class="l3"><a href="#numpy-adapters">NumPy 适配器</a></li><li class="l2"><a href="#writing-an-environment">编写环境</a></li><li class="l3"><a href="#rules">规则</a></li><li class="l2"><a href="#observation-levels">观测级别</a></li><li class="l2"><a href="#plant-and-twin">被控系统与孪生模型</a></li><li class="l2"><a href="#policies-of-your-own">自己的策略</a></li><li class="l2"><a href="#training">训练</a></li><li class="l2"><a href="#tools">工具</a></li><li class="l3"><a href="#logs-and-command-line">日志和命令行</a></li></ul></nav>
 <main id="main"><h1 id="interface">接口 <a class="anchor" href="#interface" aria-label="本节链接">#</a></h1>
 <h2 id="using-an-environment">使用环境 <a class="anchor" href="#using-an-environment" aria-label="本节链接">#</a></h2>
-<p><code>import physical_gym as pg</code>。名称和含义沿用 Gymnasium，不同的是一切都是纯函数。</p>
+<p>从 <code>import physical_gym as pg</code> 开始。公开接口先传随机键，先返回观测；<a href="#writing-an-environment">底层接口</a>先返回状态，供编写任务时使用。</p>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
 <tr>
@@ -20,82 +20,118 @@
 </thead>
 <tbody>
 <tr>
-<td><code class="long">pg.<wbr>make(<wbr>id, role=&quot;plant&quot;, obs=None, randomize=False, max_<wbr>episode_<wbr>steps=None, **kw)</code></td>
-<td><code>(env, params)</code>；<code>role=&quot;twin&quot;</code> 给出同一任务的模型</td>
+<td><code class="long">pg.make(id, *, role=&quot;plant&quot;, obs=None, randomize=False, max_<wbr>episode_<wbr>steps=None, **kwargs)</code></td>
+<td><code>(env, params)</code>。已注册的孪生模型用 <code>role=&quot;twin&quot;</code>。</td>
 </tr>
 <tr>
-<td><code class="long">pg.<wbr>make_<wbr>vec(<wbr>id, num_<wbr>envs, autoreset_<wbr>mode=&quot;same_<wbr>step&quot;, .<wbr>.<wbr>.<wbr>)</code></td>
-<td><code>(envs, params)</code>；另有 <code>&quot;next_step&quot;</code> 和 <code>&quot;disabled&quot;</code></td>
+<td><code class="long">pg.make_vec(id, num_envs, *, autoreset_<wbr>mode=&quot;same_<wbr>step&quot;, batched_<wbr>params=False, **kwargs)</code></td>
+<td><code>(envs, params)</code>。其他模式为 <code>&quot;next_step&quot;</code> 和 <code>&quot;disabled&quot;</code>。</td>
 </tr>
 <tr>
-<td><code>env.reset(key, params)</code></td>
+<td><code class="long">env.reset(key, params=None)</code></td>
 <td><code>(obs, state)</code></td>
 </tr>
 <tr>
-<td><code class="long">env.<wbr>step(<wbr>key, state, action, params)</code></td>
-<td><code class="long">(<wbr>obs, state, reward, terminated, truncated, info)</code></td>
+<td><code class="long">env.step(key, state, action, params=None)</code></td>
+<td><code class="long">(obs, state, reward, terminated, truncated, info)</code></td>
 </tr>
 <tr>
-<td><code class="long">env.<wbr>observation_<wbr>space(<wbr>params)</code>, <code>env.action_space(params)</code>, <code class="long">env.<wbr>sample_<wbr>action(<wbr>key, params)</code></td>
+<td><code class="long">env.<wbr>observation_<wbr>space(<wbr>params=None)</code>, <code class="long">env.<wbr>action_<wbr>space(<wbr>params=None)</code>, <code class="long">env.<wbr>sample_<wbr>action(<wbr>key, params=None)</code></td>
 <td>带单位的空间；一个随机动作</td>
 </tr>
 <tr>
-<td><code class="long">pg.<wbr>model_<wbr>state(<wbr>model, obs, mparams)</code></td>
-<td>观测对应的模型状态，仅限状态完全可见的任务</td>
+<td><code class="long">pg.<wbr>model_<wbr>state(<wbr>model, obs, params=None, **kwargs)</code></td>
+<td>与一个观测一致的状态。需要未加包装、带 <code>state_from_obs</code> 的模型。练习任务请用 <code>t</code> 传入当前步数。</td>
 </tr>
 <tr>
-<td><code class="long">pg.<wbr>rollout(<wbr>model, state, actions, mparams)</code></td>
-<td>对一段动作序列做开环预测，可微</td>
+<td><code class="long">pg.rollout(model, state, actions, params=None, *, key=None, discount=1.0, reward_fn=None, terminal_value=None, remat=False)</code></td>
+<td>一个模型的开环预测，不自动重置。动作以时间为第一维。结果包含 <code>active</code> 和 <code>total</code>。</td>
 </tr>
 <tr>
-<td><code>pg.rollout_return(...)</code>, <code class="long">pg.<wbr>rollout_<wbr>value_<wbr>and_<wbr>grad(<wbr>.<wbr>.<wbr>.<wbr>)</code></td>
-<td>这段序列的回报，以及回报对动作的梯度</td>
+<td><code class="long">pg.<wbr>rollout_<wbr>return(<wbr>model, state, actions, params=None, **kwargs)</code>, <code class="long">pg.<wbr>rollout_<wbr>value_<wbr>and_<wbr>grad(<wbr>model, state, actions, params=None, **kwargs)</code></td>
+<td>前者返回总和，后者返回总和及其对动作的梯度，要求模型可微、动作为浮点数。</td>
 </tr>
 </tbody>
 </table></div>
-<p>设 <code>same_step</code> 重置时，回合最后一步之后的 <code>obs</code> 已经属于下一个回合，<code>info[&quot;final_obs&quot;]</code> 里存着旧回合的最后一个观测。<code>truncated</code> 为真时用它做自举，<code>terminated</code> 为真时不要自举。</p>
-<p><code>make(id)</code> 运行标称实例。<code>make(id, randomize=True)</code> 在每次重置时抽一个新实例，<code>pg.learn</code> 和 <code>pg.evaluate</code> 也是这样做的。</p>
-<p>包装器：<code>Autoreset</code>、<code>ClipAction</code>、<code>FlattenObservation</code>、<code>NormalizeObservation</code>、<code>NormalizeReward</code>、<code>RecordEpisodeStatistics</code>、<code>RescaleAction</code>、<code>TimeLimit</code>。</p>
+<p>使用 <code>same_step</code> 重置时，回合最后一步之后的 <code>obs</code> 属于下一个回合，<code>info[&quot;final_obs&quot;]</code> 保存旧回合的最后一个观测。只有截断时才从它自举；两个标志同时为真时，以终止为准。在 <code>next_step</code> 模式下，对已结束的槽位，下一次调用会忽略动作，返回重置后的观测，奖励为零。训练时请排除这些槽位（前一步的 <code>state.needs_reset</code>）。在 <code>disabled</code> 模式下，需要自己处理重置。</p>
+<p>直接调用 <code>pg.make</code> 时使用环境默认值。水箱固定流入量中位数和阀门容量，但初始状态和泄漏会随机抽取。自适应光学和电池默认重新抽取。想要标称实例，在未加包装的环境上把 <code>env.core.nominal_params()</code> 传给 reset 和 step。加上 <code>randomize=True</code> 后，reset 会调用 <code>sample_params</code>，并把抽取结果存在状态里。经典任务的物理常数是固定的。<code>pg.learn</code> 在重置时抽取训练实例。<code>pg.evaluate</code> 每个回合抽取一次，除非传入 <code>params=</code>；这样会跳过抽取，但传入的参数仍可能要求在重置时重新抽取。</p>
+<h3 id="end-of-an-episode">回合结束 <a class="anchor" href="#end-of-an-episode" aria-label="本节链接">#</a></h3>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"><code>pg.make_vec</code>, <code>same_step</code></th>
+<th scope="col"><code>VecPlant</code>，用于学习方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>结束</td>
+<td><code>terminated | truncated</code></td>
+<td><code>done</code></td>
+</tr>
+<tr>
+<td>旧回合的最后一个观测</td>
+<td><code>info[&quot;final_obs&quot;]</code></td>
+<td><code>info[&quot;terminal_obs&quot;]</code></td>
+</tr>
+<tr>
+<td>何时计入后继状态的价值</td>
+<td><code>truncated &amp; ~terminated</code></td>
+<td><code>~done</code>；有 <code>info[&quot;truncated&quot;]</code> 时用后者</td>
+</tr>
+<tr>
+<td>新回合的第一个观测</td>
+<td><code>obs</code></td>
+<td><code>obs</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>策略会收到 <code>first</code>，它在每个回合的第一步为真：此时重置策略的记忆。</p>
+<h3 id="wrappers">包装器 <a class="anchor" href="#wrappers" aria-label="本节链接">#</a></h3>
+<p>公开的包装器有 <code>pg.Autoreset</code>、<code>ClipAction</code>、<code>FlattenObservation</code>、<code>NormalizeObservation</code>、<code>NormalizeReward</code>、<code>RecordEpisodeStatistics</code>、<code>RescaleAction</code>、<code>TimeLimit</code>。归一化和回合统计请放在 <code>Autoreset</code> 外面。</p>
 <h3 id="practice-tasks">练习任务 <a class="anchor" href="#practice-tasks" aria-label="本节链接">#</a></h3>
-<p><code>CartPole-v1</code>、<code>Pendulum-v1</code>、<code>Acrobot-v1</code>、<code>MountainCar-v0</code> 和 <code>MountainCarContinuous-v0</code> 的常数、限幅、奖励和空间与 Gymnasium 同名任务相同。64 位下，单步结果与 Gymnasium 的差在 1.4.0 到 4e-13 以内，每一次终止也都一致（<code class="long">docs/<wbr>envs/<wbr>classic/<wbr>parity.<wbr>json</code>）。32 位下，Pendulum 和 Acrobot 的整个回合可能走到别处去，因为这两个系统会放大舍入误差：请比较平均回报，不要比单个回合。<code class="long">make(<wbr>&quot;CartPole-v1&quot;, continuous=True)</code> 的推力是连续的。CartPole 和 Pendulum 带有孪生，质量、长度和力都不准。</p>
+<p><code>CartPole-v1</code>、<code>Pendulum-v1</code>、<code>Acrobot-v1</code>、<code>MountainCar-v0</code> 和 <code>MountainCarContinuous-v0</code> 的常数、限值、奖励和空间与 Gymnasium 的同名任务相同。64 位精度下，单步结果与 Gymnasium 1.4.0 的差不超过 4e-13，<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/classic/parity.json">保存的比对</a>中所有终止判定一致。连续版 MountainCar 的轨迹比对在每步之间把两边状态都舍入到 float32。32 位精度下，Pendulum 和 Acrobot 会放大舍入误差，整个回合可能走向不同结果，请比较多个回合的平均回报。<code class="long">pg.<wbr>make(<wbr>&quot;CartPole-v1&quot;, continuous=True)</code> 启用连续推力。CartPole 的孪生模型改变杆的质量、半长和推力；Pendulum 的孪生模型改变质量和长度。</p>
+<p>练习任务中只有 Pendulum 能成对用于 <code>pg.learn</code>，请用 <code>against=&quot;random&quot;</code> 加 <code>pg.compare</code>。CartPole 的孪生模型只能直接仿真，即使用连续力也一样。Acrobot 和两种 MountainCar 没有注册孪生模型。Pendulum 给出角度的余弦、正弦和角速度，不给出已走的步数和转过的圈数。请把当前步数作为 <code>t</code> 传给 <code>pg.model_state</code>（默认值为 0）。</p>
 <h3 id="numpy-adapters">NumPy 适配器 <a class="anchor" href="#numpy-adapters" aria-label="本节链接">#</a></h3>
-<p>用 <code>pip install gymnasium</code>，任何基于 Gymnasium 的库都能使用这些环境：</p>
+<p>可选的适配器在项目根目录用 <code class="long">python -m pip install -e &quot;.<wbr>[gymnasium]&quot;</code> 安装。</p>
 <div class="code"><pre tabindex="0"><code><span class="k">import</span> gymnasium, physical_gym <span class="k">as</span> pg
 
 <span class="c"># passes gymnasium.utils.env_checker.check_env</span>
 env = pg.GymnasiumEnv(<span class="s">&quot;toy-tank-v1&quot;</span>, obs=<span class="s">&quot;belief&quot;</span>)
 envs = pg.GymnasiumVectorEnv(<span class="s">&quot;Pendulum-v1&quot;</span>, num_envs=<span class="n">1024</span>)
 pg.register_gymnasium()
-env = gymnasium.make(<span class="s">&quot;physical_gym/Pendulum-v1&quot;</span>)</code></pre></div><p>适配器每一步都要把数据拷回主机，速度大部分就损失在这里。</p>
+env = gymnasium.make(<span class="s">&quot;physical_gym/Pendulum-v1&quot;</span>)</code></pre></div><p>向量适配器默认使用 <code>next_step</code> 并输出 NumPy 数组。用 <code>output=&quot;jax&quot;</code> 可把数组留在设备上。</p>
 <h2 id="writing-an-environment">编写环境 <a class="anchor" href="#writing-an-environment" aria-label="本节链接">#</a></h2>
-<p>环境实现 <code>physical_gym.core</code> 里的底层约定，<code>pg.make</code> 再把它包装成上面的接口。它是一组纯函数，结果只取决于入参，因此 <code>jit</code>、<code>vmap</code>、<code>lax.scan</code>，以及（环境声明支持时）<code>grad</code> 可以直接作用在上面。</p>
-<div class="code"><pre tabindex="0"><code><span class="k">class</span> MyEnv(pg.Env):                 <span class="c"># note the order: state first, key third</span>
+<p>环境实现 <code>physical_gym.core</code> 中的底层约定，再由 <code>pg.make</code> 包装成上面的接口。它由一组纯函数组成，结果只取决于参数，所以 <code>jit</code>、<code>vmap</code> 和 <code>lax.scan</code> 可以直接使用。求梯度时，请对连续输入的标量函数求导。</p>
+<p>在未加包装的公开环境上用 <code>core = pg.core.make(name)</code> 或 <code>core = env.core</code>。底层的 reset 返回 <code>(state, obs)</code>；底层的 step 把随机键放在动作之后，返回一个结束标志。公开包装器把这个标志拆成两个，并从 <code>info</code> 中去掉 <code>terminated</code> 和 <code>truncated</code>。下面只示意底层方法，注册见<a href="adding-an-environment.html">添加环境</a>。</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+
+<span class="k">class</span> MyEnv(pg.Env):
     name = <span class="s">&quot;my-env-v0&quot;</span>
-    role = <span class="s">&quot;plant&quot;</span>                    <span class="c"># or &quot;twin&quot;</span>
-    dt_s = <span class="n">60.0</span>                       <span class="c"># control interval in seconds</span>
+    role = <span class="s">&quot;plant&quot;</span>
+    dt_s = <span class="n">60.0</span>
     obs_levels = (<span class="s">&quot;full&quot;</span>, <span class="s">&quot;sensors_ideal&quot;</span>, <span class="s">&quot;sensors&quot;</span>)
-    <span class="c"># may step be differentiated with respect to state and action?</span>
+    obs_level = <span class="s">&quot;sensors&quot;</span>
     differentiable = <span class="k">True</span>
 
-    <span class="c"># NamedTuple of arrays; must have `horizon` (steps)</span>
-    <span class="k">def</span> default_params(self) -&gt; Params
-    <span class="k">def</span> sample_params(self, key) -&gt; Params                      <span class="c"># one random instance</span>
-    <span class="k">def</span> reset(self, key, params) -&gt; (state, obs)
-    <span class="k">def</span> step(self, state, action, key, params) -&gt; (state, obs, reward, done, info)
-    <span class="k">def</span> observation_space(self, params), action_space(self, params) -&gt; Space
-    <span class="c"># the sensor model; reset and step call it</span>
-    <span class="k">def</span> observe(self, state, params, key) -&gt; obs
-    <span class="c"># true hidden quantities, for offline scoring only</span>
-    <span class="k">def</span> privileged(self, state, params)
-    <span class="c"># optional; needed by pg.twin_mpc</span>
-    <span class="k">def</span> log_likelihood(self, obs, state, params) -&gt; scalar</code></pre></div><h3 id="rules">规则 <a class="anchor" href="#rules" aria-label="本节链接">#</a></h3>
+    <span class="k">def</span> default_params(self): ...                  <span class="c"># include horizon in steps</span>
+    <span class="k">def</span> sample_params(self, key): ...              <span class="c"># one instance</span>
+    <span class="k">def</span> reset(self, key, params): ...              <span class="c"># state, obs</span>
+    <span class="k">def</span> step(self, state, action, key, params): ...  <span class="c"># state, obs, reward, done, info</span>
+    <span class="k">def</span> observation_space(self, params): ...
+    <span class="k">def</span> action_space(self, params): ...
+    <span class="k">def</span> observe(self, state, params, key): ...
+    <span class="k">def</span> privileged(self, state, params): ...       <span class="c"># optional, offline scoring</span>
+    <span class="k">def</span> log_likelihood(self, obs, state, params): ...  <span class="c"># needed by pg.twin_mpc</span></code></pre></div><h3 id="rules">规则 <a class="anchor" href="#rules" aria-label="本节链接">#</a></h3>
 <ul>
 <li><strong>形状固定。</strong><code>state</code>、<code>obs</code> 和 <code>info</code> 每一步的结构都相同。</li>
-<li><strong>随机数。</strong>每个环境每一步用一个 key。<code>VecEnv</code> 自己拆分 key，所以成批运行与单独运行结果相同。<code>rollout</code> 保证同一个 key 下，不同策略遇到同样的扰动。</li>
-<li><strong>回合结束。</strong><code class="long">done = terminated | truncated</code>；<code>info[&quot;truncated&quot;]</code> 表示到时，这时应当用 <code>info[&quot;terminal_obs&quot;]</code> 的价值自举。</li>
-<li><strong><code>info</code> 里总有</strong> <code>truncated</code>、<code>converged</code>（内部求解失败时为 False）和 <code>costs</code>，后者是一组正的代价项。除非环境页写明只有哪些项计分，奖励就是它们之和取负。带约束的环境还给出 <code>violations</code>，一组布尔量。</li>
+<li><strong>随机数。</strong>请使用新的随机键。底层的 <code>VecEnv</code> 会拆分批次随机键；要与单独运行对照，请使用拆分后各槽位的随机键。随机键相同时，<code>pg.core.rollout</code> 让不同策略受到同样的扰动。</li>
+<li><strong>回合结束。</strong><code class="long">done = terminated | truncated</code>；<code>info[&quot;truncated&quot;]</code> 标记到达时间上限。两者可能同时发生时，还要给出 <code>info[&quot;terminated&quot;]</code>。底层的单步函数直接返回最后的观测。<code>pg.core.AutoReset</code> 会加上 <code>info[&quot;terminal_obs&quot;]</code>，供截断时自举。</li>
+<li><strong>新的物理任务需要给出</strong> <code>truncated</code>、<code>converged</code>（内层求解失败时为 False）和 <code>costs</code>（由非负项组成的字典）。奖励是各项之和的负值，除非环境页面写明哪些项计分。有限值的环境还要给出 <code>violations</code>，一个布尔值字典。</li>
 <li><strong>单位</strong>写在空间的元数据里：<code class="long">env.<wbr>observation_<wbr>space(<wbr>params).<wbr>to_<wbr>dict(<wbr>)</code>。</li>
 <li><strong>慢传感器。</strong>不是每步都测的量，会附上读数的年龄和有效标志。</li>
+<li><strong>批处理。</strong>不设置 <code>step_batch</code> 即可使用 <code>vmap</code>。也可以自己实现 <code class="long">step_batch(states, actions, keys, params, batched_<wbr>params=False)</code>。<code>pg.check_env</code> 调用时传四个参数。批量调用时还传第五个标志，指明是否为每个环境分别指定参数。</li>
 </ul>
 <h2 id="observation-levels">观测级别 <a class="anchor" href="#observation-levels" aria-label="本节链接">#</a></h2>
 <p>用 <code>pg.make(id, obs=...)</code> 选择；练习任务只有 <code>full</code>。</p>
@@ -113,26 +149,26 @@ env = gymnasium.make(<span class="s">&quot;physical_gym/Pendulum-v1&quot;</span>
 </tr>
 <tr>
 <td><code>sensors_ideal</code></td>
-<td>同样的仪表，不加噪声</td>
+<td>仪器相同，去掉了读出噪声。如果启用了缓慢变化的随机斜率误差，自适应光学的孪生模型仍保留这项误差</td>
 </tr>
 <tr>
 <td><code>belief</code></td>
-<td>读数，加上滤波器借助孪生由读数重建出的状态及其不确定度；见 <a href="state-reconstruction.html">state_reconstruction.md</a></td>
+<td>读数，加上滤波器借助孪生模型由读数重建出的状态及其不确定度；见 <a href="state-reconstruction.html">state_reconstruction.md</a></td>
 </tr>
 <tr>
 <td><code>full</code></td>
-<td>仿真器的状态；参照（能看到真实状态），不排名</td>
+<td>各任务自己的隐藏量；在物理任务上只供参考，<code>pg.learn</code> 会拒绝这一级别</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="plant-and-twin">装置与孪生 <a class="anchor" href="#plant-and-twin" aria-label="本节链接">#</a></h2>
-<p>除 Acrobot 和两个 MountainCar 外，每个环境都注册两次。</p>
+<h2 id="plant-and-twin">被控系统与孪生模型 <a class="anchor" href="#plant-and-twin" aria-label="本节链接">#</a></h2>
+<p>物理任务以及练习任务 CartPole 和 Pendulum 都注册了孪生模型。除非任务页面另有说明，孪生模型的版本与被控系统相同。</p>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
 <tr>
 <th scope="col"></th>
-<th scope="col">装置 <code>&lt;name&gt;-v&lt;k&gt;</code></th>
-<th scope="col">孪生 <code>&lt;name&gt;-twin-v&lt;k&gt;</code></th>
+<th scope="col">被控系统 <code>&lt;name&gt;-v&lt;k&gt;</code></th>
+<th scope="col">孪生模型 <code>&lt;name&gt;-twin-v&lt;m&gt;</code></th>
 </tr>
 </thead>
 <tbody>
@@ -142,9 +178,9 @@ env = gymnasium.make(<span class="s">&quot;physical_gym/Pendulum-v1&quot;</span>
 <td>工程师为它建的模型</td>
 </tr>
 <tr>
-<td>空间、奖励、回合长度</td>
-<td>相同</td>
-<td>相同</td>
+<td>成对物理任务默认的传感器和动作空间、计分规则和时间上限</td>
+<td>共用</td>
+<td>共用</td>
 </tr>
 <tr>
 <td>物理与参数</td>
@@ -152,14 +188,61 @@ env = gymnasium.make(<span class="s">&quot;physical_gym/Pendulum-v1&quot;</span>
 <td>不同，差别列在 <code>pg.mismatch(name)</code></td>
 </tr>
 <tr>
-<td>策略可以读</td>
-<td>观测、奖励、<code>done</code></td>
+<td>策略可以使用</td>
+<td>观测，以及新回合开始的信号</td>
 <td>一切，包括状态和梯度</td>
 </tr>
 </tbody>
 </table></div>
-<p><code>pg.baselines(name)</code> 返回一个字典，至少有 <code>random</code>、<code>rule</code>、<code>twin_mpc</code> 三种策略；练习任务只有 <code>random</code>。</p>
-<p>学习函数拿到的装置是封装好的句柄（<code>mbrl.make_pair(name).plant</code>）：每次重置都抽一个新实例，读取它的状态或参数会直接报错。</p>
+<p><code>pg.baselines(name)</code> 接受被控系统的编号。自带的物理任务包含 <code>random</code>、<code>rule</code> 和 <code>twin_mpc</code>。插件只需 <code>random</code> 和 <code>rule</code> 就能通过检查。练习任务只有 <code>random</code>。</p>
+<p>用 <code class="long">from physical_gym.mbrl import make_pair</code> 和 <code>pair = make_pair(name)</code> 可以查看学习接口。<code>pair.plant</code> 每次重置都会抽取一个实例。返回的状态请当作不透明对象。学习方法得到观测、奖励、<code>done</code>，以及可用的 <code>truncated</code>、<code>costs</code> 和 <code>violations</code>。被评分的策略得到观测和回合开始标志。想查看内部，请用 <code>pg.make</code> 给出的开放仿真器。</p>
+<h2 id="policies-of-your-own">自己的策略 <a class="anchor" href="#policies-of-your-own" aria-label="本节链接">#</a></h2>
+<p>函数 <code>fn(key, obs)</code> 接受一批观测，返回一批环境原来形式的动作，可直接传给 <code>pg.evaluate</code>。用于 <code>pg.compare</code> 时，请用 <code>pg.core.as_policy</code> 包装，标签不要用 <code>random</code> 或参照方法的名字。</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> jax.numpy <span class="k">as</span> jnp
+<span class="k">import</span> physical_gym <span class="k">as</span> pg
+
+<span class="k">def</span> hold(key, obs):
+    level = obs[<span class="s">&quot;level&quot;</span>]
+    <span class="k">return</span> {<span class="s">&quot;valve&quot;</span>: jnp.full_like(level, <span class="n">0.6</span>), <span class="s">&quot;measure&quot;</span>: jnp.zeros_like(level, dtype=jnp.int32)}
+
+name = <span class="s">&quot;toy-tank-v1&quot;</span>
+mine, rule = (pg.evaluate(name, policy, seed=<span class="n">1000</span>, episodes=<span class="n">256</span>) <span class="k">for</span> policy <span class="k">in</span> (hold, pg.baselines(name)[<span class="s">&quot;rule&quot;</span>]))
+<span class="k">print</span>((mine[<span class="s">&quot;returns&quot;</span>] - rule[<span class="s">&quot;returns&quot;</span>]).mean())           <span class="c"># same seed, same episodes</span></code></pre></div><p>需要记忆时用 <code class="long">pg.Policy(apply, init_carry)</code>。调用 <code>init_carry(batch_size)</code> 建立初始记忆，<code class="long">apply(theta, carry, obs, done, key)</code> 返回 <code>(action, carry)</code>。观测、标志、记忆数组和动作都有批次维。整批共用策略参数和一个随机键。这里的 <code>done</code> 标记回合的第一个观测。</p>
+<p><code>evaluate</code> 把奖励相加，不打折扣。它返回 <code>return_mean</code>、<code>return_std</code>、<code>worst_5pct</code>（取回报最低的 5 % 的回合求平均，回合数向上取整）、<code>violation_rate</code>、<code>costs_per_episode</code>、<code>length_mean</code>、<code>returns</code>（每个回合一个）和 <code>scored_on</code>（<code>&quot;plant&quot;</code> 或 <code>&quot;twin&quot;</code>；为孪生模型时给出警告）。训练（<code>learn</code> 从 0 开始）、调参和评分（<code>evaluate</code> 从 1000 开始）请用不同的种子。它接受未加包装的环境，或外面套一层 <code>RandomizeParams</code> 的环境；其他公开包装器会报错。如果 <code>max_steps</code> 缩短了时限，即使每个回合都提前结束，<code>complete</code> 也为假。<code>evaluate</code> 没有 <code>success</code> 字段。<code>pg.compare</code> 只保留汇总结果。各回合的回报请用 <code>pg.evaluate</code> 查看。</p>
+<h2 id="training">训练 <a class="anchor" href="#training" aria-label="本节链接">#</a></h2>
+<p>对学习方法，<code>steps</code> 是上限，实际步数见 <code>log</code>。PPO 需要完整的一次推演，SHAC 需要完整的一次更新。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"><code>pg.learn</code> 方法</th>
+<th scope="col">环境数 × 步数</th>
+<th scope="col">网络</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ppo</code>、<code>ppo_twin</code>，水箱和 Pendulum</td>
+<td>64 × 128</td>
+<td>循环</td>
+</tr>
+<tr>
+<td>同样的方法，自适应光学</td>
+<td>256 × 32</td>
+<td>前馈</td>
+</tr>
+<tr>
+<td>同样的方法，电池</td>
+<td>256 × 64</td>
+<td>前馈</td>
+</tr>
+<tr>
+<td><code>ppo_recurrent</code></td>
+<td>32 × 128，再按预算缩短</td>
+<td>循环</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>ppo_recurrent</code> 在动作边界处截断高斯样本。<code>pg.learn</code> 中的 <code>asymmetric=False</code> 请不要改。被控系统和孪生模型上的 PPO 都使用拒绝隐藏量的包装器。要另做参考实验，可以用<a href="#tools">独立训练器</a>，它接受实现了 <code>privileged</code> 的开放底层环境。</p>
 <h2 id="tools">工具 <a class="anchor" href="#tools" aria-label="本节链接">#</a></h2>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
@@ -170,48 +253,68 @@ env = gymnasium.make(<span class="s">&quot;physical_gym/Pendulum-v1&quot;</span>
 </thead>
 <tbody>
 <tr>
-<td><code>core.make</code>, <code>core.VecEnv</code>, <code>AutoReset</code>, <code>EpisodeStats</code>, <code>FreezeDone</code>, <code>History</code></td>
-<td>同上，但在底层约定这一级</td>
+<td><code>pg.core.make</code>, <code>pg.core.VecEnv</code>, <code>pg.core.AutoReset</code>, <code>pg.core.EpisodeStats</code>, <code>pg.core.FreezeDone</code>, <code>pg.core.History</code></td>
+<td>底层工厂函数和包装器</td>
 </tr>
 <tr>
-<td><code class="long">core.<wbr>rollout(<wbr>env, params, policy, key, num_<wbr>steps, num_<wbr>envs)</code></td>
-<td>一个编译好的 <code>scan</code>；每个叶子数组都是 <code>[time, env, ...]</code></td>
+<td><code class="long">pg.core.rollout(env, params, policy, key, num_steps, num_envs=1, ...)</code></td>
+<td>返回 <code>(trajectory, last_state)</code>。只有轨迹在环境维之前还有时间维；其中的 <code>obs</code> 是每个动作之前的量。</td>
 </tr>
 <tr>
-<td><code class="long">pg.<wbr>evaluate(<wbr>env, policy, seed, episodes)</code></td>
-<td>整回合统计，种子配对；策略若是用该观测训练的，加上 <code>obs=&quot;belief&quot;</code></td>
+<td><code class="long">pg.evaluate(env, policy, *, seed=1000, episodes=64, ...)</code></td>
+<td>整个回合。传入编号时，请使用与训练相同的观测选项。</td>
 </tr>
 <tr>
-<td><code class="long">pg.<wbr>Policy(<wbr>apply, init_<wbr>carry)</code></td>
-<td><code class="long">apply(<wbr>theta, carry, obs, done, key) -&gt; (<wbr>action, carry)</code>；直接支持循环网络策略</td>
+<td><code class="long">pg.compare(env, methods, *, steps, seeds=5, first_seed=0, episodes=256, episode_seed=1000, against=&quot;rule&quot;)</code>, <code>pg.table(result)</code></td>
+<td>在相同的回合上评分，并排成非正式的表。传入 <code>Policy</code>，可在默认观测上只评分一次。</td>
 </tr>
 <tr>
-<td><code>pg.twin_mpc(twin)</code></td>
-<td>用粒子滤波估计状态和本回合的参数，再在孪生里做交叉熵规划</td>
+<td><code class="long">python -m physical_<wbr>gym.<wbr>leaderboard.<wbr>recompute</code></td>
+<td>由每个回合的得分重新计算成绩榜的各张表，见 <a href="protocol.html">leaderboard/README.md</a></td>
 </tr>
 <tr>
-<td><code class="long">pg.<wbr>shooting_<wbr>mpc(<wbr>twin, config)</code></td>
-<td>CEM、iCEM 或 MPPI，用于状态完全可见的任务</td>
+<td><code>pg.register_env</code>, <code>pg.register_algo</code>, <code>pg.load_plugins</code></td>
+<td>自己的<a href="adding-an-environment.html">环境</a>或<a href="adding-an-algorithm.html">方法</a>，不用改动软件包</td>
 </tr>
 <tr>
-<td><code class="long">pg.<wbr>learn(<wbr>name, algo, steps=.<wbr>.<wbr>.<wbr>)</code></td>
-<td>用 <code>&quot;ppo&quot;</code>、<code>&quot;ppo_recurrent&quot;</code>、<code>&quot;sac&quot;</code>、<code>&quot;td3&quot;</code>、<code>&quot;mbpo&quot;</code>、<code>&quot;pets&quot;</code>、<code>&quot;tdmpc2&quot;</code>、<code>&quot;dreamer&quot;</code>、<code>&quot;shac&quot;</code> 或 <code>&quot;ppo_twin&quot;</code>（在随机化孪生里的 PPO）训练；<code>&quot;cem&quot;</code>（即 iCEM）和 <code>&quot;mppi&quot;</code> 在孪生里规划，不接受 <code>steps</code>：iCEM 执行最后一轮里最好候选的第一个动作，MPPI 执行各方案加权平均的第一个动作；返回策略和一份日志，日志记有装置、孪生和模型的步数。<code>obs=&quot;belief&quot;</code> 用读数加重建状态训练</td>
+<td><code>pg.check_env(name)</code>, <code>pg.check_algo(algo)</code></td>
+<td>运行抽样检查。加 <code>raise_error=False</code> 可得到报告，见 <code class="long">python -m physical_gym.check --help</code>。</td>
 </tr>
 <tr>
-<td><code class="long">pg.<wbr>learn(<wbr>.<wbr>.<wbr>.<wbr>, on=&quot;rule&quot;, scale=0.2, stack=4)</code></td>
-<td>同样的方法，改为做修正：学出的动作最多占动作范围的 <code>scale</code>，加到 <code>pg.baselines(name)</code> 里某个控制器的动作上，学习器能看到后者。<code>stack</code> 用多帧读数代替一帧。返回的策略里包含该控制器，评分方式与其他策略相同。组成部分：<code>correction.wrap</code>、<code>correction.plain</code></td>
+<td><code>pg.save(path, tree)</code>, <code>pg.load(path)</code></td>
+<td>把训练状态存入文件，包括封闭的被控系统</td>
 </tr>
 <tr>
-<td><code>log[&quot;nonfinite_updates&quot;]</code>，PPO 为 <code class="long">log[&quot;nonfinite_<wbr>update_<wbr>fraction&quot;]</code></td>
-<td>因梯度为 NaN 或无穷大而跳过的更新次数，<code>{&quot;skipped&quot;, &quot;total&quot;}</code>；超过 1%（<code>max_nonfinite_fraction</code>）时训练以 <code>NonFiniteGradientError</code> 停止</td>
+<td><code class="long">pg.Policy(apply, init_carry)</code></td>
+<td><code class="long">apply(theta, carry, obs, done, key) -&gt; (action, carry)</code>；直接支持循环网络策略</td>
+</tr>
+<tr>
+<td><code class="long">pg.twin_mpc(twin, params=None, *, horizon=15, particles=1024, ...)</code></td>
+<td>粒子滤波加交叉熵规划。传入带 <code>log_likelihood</code> 的公开或底层孪生模型。任务中名为 <code>twin_mpc</code> 的控制器可能用了另一种实现。</td>
+</tr>
+<tr>
+<td><code class="long">pg.<wbr>shooting_<wbr>mpc(<wbr>twin, config=None, params=None)</code></td>
+<td>CEM、iCEM 或 MPPI，用 <code>state_from_obs</code> 和连续动作。见 <a href="https://github.com/kelvinfkr/physical_gym/blob/main/examples/planning.py">planning.py</a>。</td>
+</tr>
+<tr>
+<td><code class="long">pg.learn(env, algo, *, steps=0, seed=0, obs=None, on=None, scale=1.0, stack=1, reward_shift=0.0, **config)</code></td>
+<td>返回策略和日志。见<a href="algorithms.html">方法和设置</a>。</td>
+</tr>
+<tr>
+<td><code class="long">pg.learn(..., on=&quot;rule&quot;, scale=0.2, stack=4)</code></td>
+<td>学习方法看到控制器的动作和近期读数，修正量不超过动作半幅的 <code>scale</code> 倍。返回的策略也会运行控制器。</td>
 </tr>
 <tr>
 <td><code class="long">python -m physical_<wbr>gym.<wbr>mbrl.<wbr>train --help</code></td>
-<td>同样的事在命令行里做，可以限定装置步数，并输出 JSON 报告；<code>--algo mpc --budget 0</code> 从环境自带估计器重建出的状态出发，在孪生里规划</td>
+<td>单独的检查点运行程序，带被控系统步数预算和 JSON 输出，示例见下。</td>
 </tr>
 <tr>
-<td><code class="long">physical_<wbr>gym.<wbr>train.<wbr>train_<wbr>ppo(<wbr>env, cfg=PPOConfig(<wbr>.<wbr>.<wbr>.<wbr>))</code></td>
-<td>PPO 训练器本身，前馈或循环网络</td>
+<td><code class="long">from physical_gym.train import train_ppo, PPOConfig</code></td>
+<td><code class="long">theta, policy, history = train_ppo(core_env, cfg=PPOConfig())</code>。把 <code>policy_params=theta</code> 传给 <code>pg.evaluate</code>。</td>
+</tr>
+<tr>
+<td><code>pg.fit_surrogate</code>, <code>pg.learn(..., model=sur)</code>, <code>pg.check_surrogate</code>, <code>pg.Surrogate</code></td>
+<td>实验性：用孪生模型或被控系统的数据拟合网络（也可自带网络），在网络里训练或规划，再检验网络；见 <a href="surrogates.html">surrogates.md</a></td>
 </tr>
 <tr>
 <td><code>physical_gym.mbrl.shac</code></td>
@@ -219,10 +322,10 @@ env = gymnasium.make(<span class="s">&quot;physical_gym/Pendulum-v1&quot;</span>
 </tr>
 <tr>
 <td><code>physical_gym.core.twin</code></td>
-<td>传感器记录和集合卡尔曼滤波</td>
+<td>底层传感器记录和 <code>EnsembleKalman</code>。选 <code>obs=&quot;belief&quot;</code> 时用 <code>pg.assim</code>。为本模块编写的滤波器可用 <code>pg.assim.FromCore</code> 适配</td>
 </tr>
 <tr>
-<td><code class="long">python scripts/<wbr>measure_<wbr>speed.<wbr>py --env .<wbr>.<wbr>. [--obs belief]</code></td>
+<td><code class="long">python scripts/<wbr>measure_<wbr>speed.<wbr>py --env ... [--obs belief]</code></td>
 <td>在你的机器上测一个环境每秒能走多少步。<code class="long">python -m physical_<wbr>gym.<wbr>compat.<wbr>bench</code> 测经典任务，加 <code>--gymnasium</code> 会同时测 Gymnasium 的同名任务</td>
 </tr>
 <tr>
@@ -231,8 +334,13 @@ env = gymnasium.make(<span class="s">&quot;physical_gym/Pendulum-v1&quot;</span>
 </tr>
 </tbody>
 </table></div>
-<p>在带 TF32 的 NVIDIA GPU（Ampere 及更新）上，请设置 <code class="long">jax.<wbr>config.<wbr>update(<wbr>&quot;jax_<wbr>default_<wbr>matmul_<wbr>precision&quot;, &quot;float32&quot;)</code>。那里默认的单精度矩阵乘法精度较低，对其中一部分物理有影响。</p>
+<h3 id="logs-and-command-line">日志和命令行 <a class="anchor" href="#logs-and-command-line" aria-label="本节链接">#</a></h3>
+<p><code>log[&quot;plant_steps&quot;]</code> 和 <code>log[&quot;twin_steps&quot;]</code> 计训练用的步数；有 <code>model_steps</code> 时也请查看。在孪生模型里用 <code>cem</code> 或 <code>mppi</code> 时，两项训练步数都是零，规划的计算量见 <code>twin_steps_per_decision</code>。用 <code>model=</code> 时，拟合步数也计入其中。网络里的训练步数见 <code>surrogate_steps</code>，规划步数见 <code class="long">surrogate_<wbr>steps_<wbr>per_<wbr>decision</code>。训练曲线可能包含探索，返回的策略请用 <code>pg.evaluate</code> 评分。</p>
+<p>PPO 和孪生 PPO 报告 <code>nonfinite_update_fraction</code>，循环 PPO 在训练中检查这一占比。超过设定的阈值（默认 1%）时，它们抛出 <code>FloatingPointError</code>。SHAC 和 MBPO 报告 <code>nonfinite_updates</code>，并附 <code>skipped</code> 和 <code>total</code>。MBPO 还可能报告 <code>nonfinite_model_updates</code>。这些检查抛出 <code>NonFiniteGradientError</code>，它是 <code>FloatingPointError</code> 的子类。</p>
+<div class="code"><pre tabindex="0"><code><span class="k">python</span><span class="n"> -m</span> physical_gym.mbrl.train<span class="n"> --env</span> toy-tank-v1<span class="n"> --algo</span> mpc<span class="n"> --budget</span> 0</code></pre></div><p>这个运行程序默认用 <code>mpc</code> 加 iCEM，MPPI 用 <code class="long">--override '{&quot;planner&quot;:&quot;mppi&quot;}'</code>。它有自己的 PPO 默认值，没有 <code>ppo_twin</code> 这一项。<code>--budget</code> 计的是被控系统步数。SHAC 用 <code>--twin-steps</code>。保存完整报告用 <code>--out-dir</code>。</p>
+<p>在带 TF32 的 NVIDIA GPU（Ampere 及更新架构）上，默认的单精度矩阵乘法精度较低，会影响部分物理计算，也会改变网络给出的动作。<code>learn</code>、<code>evaluate</code> 和训练器会自动改用完整的 32 位精度计算矩阵乘积。在自己的代码里调用 <code>rollout</code> 或 <code>env.step</code> 时，请先设置 <code class="long">jax.<wbr>config.<wbr>update(<wbr>&quot;jax_<wbr>default_<wbr>matmul_<wbr>precision&quot;, &quot;float32&quot;)</code>。</p>
 </main></div>
-<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>。 <a href="licences.html">数据与第三方许可</a> · <a href="limitations.html">局限</a> · <a href="index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.2.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/api.md">docs/api.md</a>。</p></div></footer>
+<section class="devs" aria-labelledby="developers"><h2 id="developers">开发者</h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="../assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">冯恺睿</span></b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="../assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">袁梓豪</span></b><span>@maskyuanzh</span></span></a></li></ul></section>
+<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，K. A. Severson et al.，<a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>；CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>；CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS)，B. Rhodes et al.，<a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>。 <a href="licences.html">数据与第三方许可</a> · <a href="limitations.html">局限</a> · <a href="index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.3.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/api.md">docs/api.md</a>。</p></div></footer>
 <script type="application/json" id="zh">{"Copy":"复制","Copied":"已复制"}</script>
-<script type="module" src="../assets/site.20e0ac66.js"></script></body></html>
+<script type="module" src="../assets/site.718a1a3b.js"></script></body></html>

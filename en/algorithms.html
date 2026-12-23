@@ -3,18 +3,211 @@
 <title>Baselines and algorithms · Physical Gym</title><meta name="description" content="Five classes of baselines, and when to use each"><meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/en/algorithms.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/algorithms.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/algorithms.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/algorithms.html"><meta property="og:title" content="Baselines and algorithms"><meta property="og:description" content="Five classes of baselines, and when to use each"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/en/algorithms.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="en_US">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
-<link rel="preload" href="../assets/source-serif-4-400-normal.02194deb.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-serif-4-600-normal.f2b7e1cf.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.43e25280.css">
+<link rel="preload" href="../assets/source-serif-4-400-normal.02194deb.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-serif-4-600-normal.f2b7e1cf.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.44bcb920.css">
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'en';u.searchParams.delete('lang');if(w in S&&w!=='en')location.replace('../'+S[w]+'algorithms.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
 <body class=""><a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="Main"><a href="index.html">Overview</a><a href="environments/index.html">Environments</a><a href="algorithms.html" aria-current="page">Algorithms</a><a href="leaderboard.html">Leaderboard</a><a href="protocol.html">Protocol</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../algorithms.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/algorithms.html" data-l="zh" lang="zh-CN">中文</a><a href="../en/algorithms.html" data-l="en" lang="en" aria-current="true">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="Dark theme" title="Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
-<div class="layout has-toc"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#reference">Reference</a></li><li class="l2"><a href="#classical-control">Classical control</a></li><li class="l2"><a href="#model-free-rl">Model-free RL</a></li><li class="l2"><a href="#model-based-rl">Model-based RL</a></li><li class="l2"><a href="#upper-limit">Upper limit</a></li></ul></nav>
-<main id="main"><h1>Baselines and algorithms</h1><p>The baselines fall into five classes. They differ in what they may know: nothing, a hand-written rule, the twin, a model learned from
-data, or the plant itself.</p>
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="On this page"><p>On this page</p><a class="toc-b" href="#toc">On this page</a><ul><li class="l2"><a href="#reference">Reference</a></li><li class="l2"><a href="#classical-control">Classical control</a></li><li class="l2"><a href="#model-free-rl">Model-free RL</a></li><li class="l2"><a href="#model-based-rl">Model-based RL</a></li><li class="l2"><a href="#calls">How to call them</a></li><li class="l2"><a href="#which-one-to-try-first">Which one to try first</a></li><li class="l2"><a href="#options-for-learners">Options for learners</a></li><li class="l2"><a href="#plan-with-a-model-yourself">Plan with a model yourself</a></li><li class="l2"><a href="#references">References</a></li></ul></nav>
+<main id="main"><h1>Baselines and algorithms</h1><p>The baselines fall into four classes. They differ in what they may know: nothing, a hand-written rule, the twin, or a model learned
+from data.</p>
 <h2 id="reference">Reference <a class="anchor" href="#reference" aria-label="Link to this section">#</a></h2><p>Policies that do not learn. Any other method has to be compared with them first.</p>
-<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table class="algos"><thead><tr><th scope="col">Algorithm</th><th scope="col">Model it uses</th><th scope="col">Use it when</th><th scope="col">Do not use it when</th><th scope="col">Status</th></tr></thead><tbody><tr><th scope="row">random</th><td>no</td><td>you need the floor of the scale</td><td>you want evidence that a method works; beating it shows little</td><td><span class="ok">available</span><br><code class="long">pg.<wbr>baselines(<wbr>env)[&quot;random&quot;]</code></td></tr><tr><th scope="row">rule, tuned on the plant</th><td>no</td><td>the task has a known operating practice; it is the number to beat</td><td>its tuning steps are left out of the comparison</td><td><span class="ok">available</span><br><code>pg.baselines(env)[&quot;rule&quot;]</code></td></tr><tr><th scope="row">do nothing</th><td>no</td><td>a task could be scored well by inaction, or by an early end of the episode</td><td>inaction is not a valid action</td><td><span class="dev">in development</span></td></tr><tr><th scope="row">rule, tuned in the twin only</th><td>twin</td><td>you want to know what the twin alone is worth, without learning</td><td>the rule depends on something the twin gets wrong</td><td><span class="dev">in development</span></td></tr></tbody></table></div><h2 id="classical-control">Classical control <a class="anchor" href="#classical-control" aria-label="Link to this section">#</a></h2><p>Methods that plan or solve with the twin and have no training phase.</p>
-<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table class="algos"><thead><tr><th scope="col">Algorithm</th><th scope="col">Model it uses</th><th scope="col">Use it when</th><th scope="col">Do not use it when</th><th scope="col">Status</th></tr></thead><tbody><tr><th scope="row">twin MPC with a state filter</th><td>twin</td><td>constraints matter and the twin is roughly right</td><td>an action is needed faster than the planner can solve, or the filter is overconfident</td><td><span class="ok">available</span><br><code class="long">pg.<wbr>baselines(<wbr>env)[&quot;twin_<wbr>mpc&quot;]</code>, <code>pg.twin_mpc(twin)</code></td></tr><tr><th scope="row">iCEM, MPPI<span class="ref"><a href="https://arxiv.org/abs/2008.06389">iCEM</a>, <a href="https://arxiv.org/abs/1707.02342">MPPI</a></span></th><td>twin</td><td>costs are not smooth, or gradients of the twin are not available</td><td>the action sequence is long and high-dimensional, or the state is hidden</td><td><span class="ok">available</span><br><code>pg.learn(env, &quot;cem&quot;)</code> (this is iCEM), <code>&quot;mppi&quot;</code>: no training; state visible: <code class="long">pg.<wbr>shooting_<wbr>mpc(<wbr>twin, config)</code>, also plain CEM</td></tr><tr><th scope="row">LQG, for adaptive optics</th><td>twin</td><td>the dynamics are linear and the noise is known</td><td>hard limits or strong nonlinearity dominate</td><td><span class="ok">available</span><br><code class="long">pg.<wbr>baselines(<wbr>&quot;adaptive-optics-v1&quot;)[&quot;lqg&quot;]</code></td></tr><tr><th scope="row">iLQR, gradient MPC</th><td>twin</td><td>the dynamics are close to linear along the trajectory and costs are smooth</td><td>contacts, switches or hard limits dominate</td><td><span class="dev">in development</span></td></tr><tr><th scope="row">MPC after system identification</th><td>twin</td><td>a few plant steps are enough to correct the parameters of the twin</td><td>the error of the twin is structural, not a matter of parameters</td><td><span class="dev">in development</span></td></tr></tbody></table></div><h2 id="model-free-rl">Model-free RL <a class="anchor" href="#model-free-rl" aria-label="Link to this section">#</a></h2><p>Policies learned from interaction alone. On the plant, every step they take is counted.</p>
-<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table class="algos"><thead><tr><th scope="col">Algorithm</th><th scope="col">Model it uses</th><th scope="col">Use it when</th><th scope="col">Do not use it when</th><th scope="col">Status</th></tr></thead><tbody><tr><th scope="row">PPO<span class="ref"><a href="https://arxiv.org/abs/1707.06347">paper</a></span></th><td>no</td><td>steps are cheap, for example when training in the twin</td><td>plant steps are the scarce resource</td><td><span class="ok">available</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;ppo&quot;, steps=.<wbr>.<wbr>.<wbr>)</code>, <code>&quot;ppo_recurrent&quot;</code></td></tr><tr><th scope="row">SAC<span class="ref"><a href="https://arxiv.org/abs/1801.01290">paper</a></span></th><td>no</td><td>actions are continuous and past data should be reused</td><td>memory of past readings is needed and the network has none</td><td><span class="ok">available</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;sac&quot;, steps=.<wbr>.<wbr>.<wbr>)</code>, <code>&quot;td3&quot;</code></td></tr><tr><th scope="row">TD3<span class="ref"><a href="https://arxiv.org/abs/1802.09477">paper</a></span></th><td>no</td><td>as for SAC, with a deterministic policy</td><td>exploration needs more than small action noise</td><td><span class="ok">available</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;sac&quot;, steps=.<wbr>.<wbr>.<wbr>)</code>, <code>&quot;td3&quot;</code></td></tr><tr><th scope="row">DQN / PQN<span class="ref"><a href="https://arxiv.org/abs/1312.5602">DQN</a>, <a href="https://arxiv.org/abs/2407.04811">PQN</a></span></th><td>no</td><td>actions are discrete and few</td><td>actions are continuous</td><td><span class="dev">in development</span></td></tr><tr><th scope="row">any learner of this table as a correction on top of a controller<span class="ref"><a href="https://arxiv.org/abs/1812.03201">paper</a></span></th><td>as the learner</td><td>a good rule exists and only a correction has to be learned</td><td>the rule is far from the best behaviour</td><td><span class="ok">available</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;td3&quot;, on=&quot;rule&quot;, scale=0.2, steps=.<wbr>.<wbr>.<wbr>)</code></td></tr><tr><th scope="row">PPO in the twin with randomised parameters<span class="ref"><a href="https://arxiv.org/abs/1703.06907">paper</a></span></th><td>twin</td><td>no plant steps are available for learning</td><td>the plant lies outside the randomised range</td><td><span class="ok">available</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;ppo_<wbr>twin&quot;, steps=.<wbr>.<wbr>.<wbr>)</code></td></tr></tbody></table></div><h2 id="model-based-rl">Model-based RL <a class="anchor" href="#model-based-rl" aria-label="Link to this section">#</a></h2><p>Policies learned with a model: the twin, a model fitted to data, or both.</p>
-<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table class="algos"><thead><tr><th scope="col">Algorithm</th><th scope="col">Model it uses</th><th scope="col">Use it when</th><th scope="col">Do not use it when</th><th scope="col">Status</th></tr></thead><tbody><tr><th scope="row">SHAC<span class="ref"><a href="https://arxiv.org/abs/2204.07137">paper</a></span></th><td>twin</td><td>the twin is differentiable and close to the plant</td><td>gradients through the physics are discontinuous, or the twin is wrong where it matters</td><td><span class="ok">available</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;shac&quot;, steps=.<wbr>.<wbr>.<wbr>)</code></td></tr><tr><th scope="row">MBPO<span class="ref"><a href="https://arxiv.org/abs/1906.08253">paper</a></span></th><td>learned</td><td>few plant steps are available and there is no usable twin</td><td>model errors grow quickly along short rollouts</td><td><span class="ok">available</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;mbpo&quot;, steps=.<wbr>.<wbr>.<wbr>)</code>, <code>&quot;pets&quot;</code>, <code>&quot;tdmpc2&quot;</code>, <code>&quot;dreamer&quot;</code></td></tr><tr><th scope="row">PETS<span class="ref"><a href="https://arxiv.org/abs/1805.12114">paper</a></span></th><td>learned</td><td>very few plant steps are available and planning at run time is affordable</td><td>the policy must react faster than the planner</td><td><span class="ok">available</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;mbpo&quot;, steps=.<wbr>.<wbr>.<wbr>)</code>, <code>&quot;pets&quot;</code>, <code>&quot;tdmpc2&quot;</code>, <code>&quot;dreamer&quot;</code></td></tr><tr><th scope="row">TD-MPC2<span class="ref"><a href="https://arxiv.org/abs/2310.16828">paper</a></span></th><td>learned</td><td>observations are high-dimensional and planning at run time is affordable</td><td>an interpretable state is needed</td><td><span class="ok">available</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;mbpo&quot;, steps=.<wbr>.<wbr>.<wbr>)</code>, <code>&quot;pets&quot;</code>, <code>&quot;tdmpc2&quot;</code>, <code>&quot;dreamer&quot;</code></td></tr><tr><th scope="row">DreamerV3<span class="ref"><a href="https://arxiv.org/abs/2301.04104">paper</a></span></th><td>learned</td><td>the state is hidden and memory matters</td><td>training time matters more than plant steps</td><td><span class="ok">available</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;mbpo&quot;, steps=.<wbr>.<wbr>.<wbr>)</code>, <code>&quot;pets&quot;</code>, <code>&quot;tdmpc2&quot;</code>, <code>&quot;dreamer&quot;</code></td></tr><tr><th scope="row">twin plus learned residual</th><td>twin + learned</td><td>the twin is right in structure but biased</td><td>too little plant data exists to fit the residual</td><td><span class="dev">in development</span></td></tr><tr><th scope="row">physics-informed surrogate</th><td>twin + learned</td><td>the twin is too slow for training or planning</td><td>the twin already runs fast enough</td><td><span class="dev">in development</span></td></tr></tbody></table></div><h2 id="upper-limit">Upper limit <a class="anchor" href="#upper-limit" aria-label="Link to this section">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table class="algos"><thead><tr><th scope="col">Algorithm</th><th scope="col">Model it uses</th><th scope="col">Use it when</th><th scope="col">Do not use it when</th><th scope="col">Status</th></tr></thead><tbody><tr><th scope="row">MPC that knows the true state and parameters</th><td>the plant itself</td><td>you want to know how much is left to gain</td><td>ranking methods; it reads what no policy may read</td><td><span class="dev">in development</span></td></tr></tbody></table></div><p>End-to-end training speed has not been measured yet.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table class="algos"><thead><tr><th scope="col">Algorithm</th><th scope="col">Model it uses</th><th scope="col">Use it when</th><th scope="col">Do not use it when</th><th scope="col">Call</th></tr></thead><tbody><tr><th scope="row">random</th><td>no</td><td>you need the floor of the scale</td><td>you want evidence that a method works; beating it shows little</td><td><code class="long">pg.<wbr>baselines(<wbr>env)[&quot;random&quot;]</code></td></tr><tr><th scope="row">rule, tuned on the plant</th><td>no</td><td>the task has a known operating practice; it is the number to beat</td><td>its tuning steps are left out of the comparison</td><td><code>pg.baselines(env)[&quot;rule&quot;]</code></td></tr></tbody></table></div><h2 id="classical-control">Classical control <a class="anchor" href="#classical-control" aria-label="Link to this section">#</a></h2><p>Methods that plan or solve with the twin and have no training phase.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table class="algos"><thead><tr><th scope="col">Algorithm</th><th scope="col">Model it uses</th><th scope="col">Use it when</th><th scope="col">Do not use it when</th><th scope="col">Call</th></tr></thead><tbody><tr><th scope="row">twin MPC with a state filter</th><td>twin</td><td>constraints matter and the twin is roughly right</td><td>an action is needed faster than the planner can solve, or the filter is overconfident</td><td><code class="long">pg.<wbr>baselines(<wbr>env)[&quot;twin_<wbr>mpc&quot;]</code></td></tr><tr><th scope="row">iCEM, MPPI<span class="ref"><a href="https://arxiv.org/abs/2008.06389">iCEM</a>, <a href="https://arxiv.org/abs/1707.02342">MPPI</a></span></th><td>twin</td><td>costs are not smooth, or gradients of the twin are not available</td><td>the action sequence is long and high-dimensional, or the state is hidden</td><td><code>&quot;cem&quot;</code>, <code>&quot;mppi&quot;</code></td></tr><tr><th scope="row">LQG, for adaptive optics</th><td>twin</td><td>the dynamics are linear and the noise is known</td><td>hard limits or strong nonlinearity dominate</td><td><code>pg.baselines(env)[&quot;lqg&quot;]</code></td></tr></tbody></table></div><h2 id="model-free-rl">Model-free RL <a class="anchor" href="#model-free-rl" aria-label="Link to this section">#</a></h2><p>Policies learned from interaction alone. On the plant, every step they take is counted.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table class="algos"><thead><tr><th scope="col">Algorithm</th><th scope="col">Model it uses</th><th scope="col">Use it when</th><th scope="col">Do not use it when</th><th scope="col">Call</th></tr></thead><tbody><tr><th scope="row">PPO<span class="ref"><a href="https://arxiv.org/abs/1707.06347">paper</a></span></th><td>no</td><td>steps are cheap, for example when training in the twin</td><td>plant steps are the scarce resource</td><td><code>&quot;ppo&quot;</code>, <code>&quot;ppo_recurrent&quot;</code></td></tr><tr><th scope="row">SAC<span class="ref"><a href="https://arxiv.org/abs/1801.01290">paper</a></span></th><td>no</td><td>actions are continuous and past data should be reused</td><td>memory of past readings is needed and the network has none</td><td><code>&quot;sac&quot;</code></td></tr><tr><th scope="row">TD3<span class="ref"><a href="https://arxiv.org/abs/1802.09477">paper</a></span></th><td>no</td><td>as for SAC, with a deterministic policy</td><td>exploration needs more than small action noise</td><td><code>&quot;td3&quot;</code></td></tr><tr><th scope="row">any learner of this table as a correction on top of a controller<span class="ref"><a href="https://arxiv.org/abs/1812.03201">paper</a></span></th><td>as the learner</td><td>a good rule exists and only a correction has to be learned</td><td>the rule is far from the best behaviour</td><td>any of them with <code>on=&quot;rule&quot;</code></td></tr><tr><th scope="row">PPO in the twin with randomised parameters<span class="ref"><a href="https://arxiv.org/abs/1703.06907">paper</a></span></th><td>twin</td><td>no plant steps are available for learning</td><td>the plant lies outside the randomised range</td><td><code>&quot;ppo_twin&quot;</code></td></tr></tbody></table></div><h2 id="model-based-rl">Model-based RL <a class="anchor" href="#model-based-rl" aria-label="Link to this section">#</a></h2><p>Policies learned with a model: the twin, a model fitted to data, or both.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table class="algos"><thead><tr><th scope="col">Algorithm</th><th scope="col">Model it uses</th><th scope="col">Use it when</th><th scope="col">Do not use it when</th><th scope="col">Call</th></tr></thead><tbody><tr><th scope="row">SHAC<span class="ref"><a href="https://arxiv.org/abs/2204.07137">paper</a></span></th><td>twin</td><td>the twin is differentiable and close to the plant</td><td>gradients through the physics are discontinuous, or the twin is wrong where it matters</td><td><code>&quot;shac&quot;</code></td></tr><tr><th scope="row">MBPO<span class="ref"><a href="https://arxiv.org/abs/1906.08253">paper</a></span></th><td>learned</td><td>few plant steps are available and there is no usable twin</td><td>model errors grow quickly along short rollouts</td><td><code>&quot;mbpo&quot;</code></td></tr><tr><th scope="row">PETS<span class="ref"><a href="https://arxiv.org/abs/1805.12114">paper</a></span></th><td>learned</td><td>very few plant steps are available and planning at run time is affordable</td><td>the policy must react faster than the planner</td><td><code>&quot;pets&quot;</code></td></tr><tr><th scope="row">TD-MPC2<span class="ref"><a href="https://arxiv.org/abs/2310.16828">paper</a></span></th><td>learned</td><td>observations are high-dimensional and planning at run time is affordable</td><td>an interpretable state is needed</td><td><code>&quot;tdmpc2&quot;</code></td></tr><tr><th scope="row">DreamerV3<span class="ref"><a href="https://arxiv.org/abs/2301.04104">paper</a></span></th><td>learned</td><td>the state is hidden and memory matters</td><td>training time matters more than plant steps</td><td><code>&quot;dreamer&quot;</code></td></tr><tr><th scope="row">physics-informed surrogate</th><td>learned</td><td>the twin is too slow for training or planning</td><td>the twin already runs fast enough</td><td>as with the twin, on the environment with the PINN</td></tr></tbody></table></div><h2 id="calls">How to call them <a class="anchor" href="#calls" aria-label="Link to this section">#</a></h2><p>Use the plant ID in <code class="long">policy, log = pg.learn(env, algo, steps=...)</code>. The policy can go straight to <code>pg.evaluate</code>.
+For planners, omit <code>steps</code>. They return an empty <code>log[&quot;curves&quot;]</code>.</p>
+<p>To train a <a href="protocol.html">leaderboard</a> row, use <a href="https://github.com/kelvinfkr/physical_gym/blob/main/reproduce/README.md">reproduce/</a>.
+The official learners have extra settings for holding actions, penalising violations, shaping rewards with a potential,
+widening the twin's prior and clipping Gaussian actions in PPO. <code>pg.learn</code> does not have all of them.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"><code>algo</code></th>
+<th scope="col">Kind</th>
+<th scope="col"><code>steps</code> counts</th>
+<th scope="col">Settings to look at first (default)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&quot;ppo&quot;</code></td>
+<td>model-free, on-policy, with a GRU</td>
+<td>plant steps</td>
+<td><code>num_envs</code> (64), <code>num_steps</code> (128), <code>lr</code> (1e-3), <code>ent_coef</code> (0.01), <code>recurrent</code> (True)</td>
+</tr>
+<tr>
+<td><code>&quot;ppo_recurrent&quot;</code></td>
+<td>PPO with memory, clipped Gaussian actions and a large value clipping threshold</td>
+<td>plant steps</td>
+<td><code>num_envs</code> (32), <code>num_steps</code> (128), <code>lr</code> (3e-4), <code>hidden_dim</code> (64), <code>vf_clip_eps</code> (1e9)</td>
+</tr>
+<tr>
+<td><code>&quot;sac&quot;</code></td>
+<td>model-free, off-policy, maximum entropy</td>
+<td>plant steps</td>
+<td><code>num_envs</code> (1), <code>grad_steps</code> (1), <code>lr</code> (3e-4), <code>init_log_std</code> (0), <code>n_step</code> (1)</td>
+</tr>
+<tr>
+<td><code>&quot;td3&quot;</code></td>
+<td>model-free, off-policy, deterministic policy</td>
+<td>plant steps</td>
+<td><code>expl_noise</code> (0.1), <code>lr</code> (3e-4), <code>noise_corr</code> (0)</td>
+</tr>
+<tr>
+<td><code>&quot;mbpo&quot;</code></td>
+<td>SAC on short rollouts of a learned ensemble</td>
+<td>plant steps</td>
+<td><code>updates_per_step</code> (20), <code>rollout_schedule</code>, <code>model_train_steps</code> (500)</td>
+</tr>
+<tr>
+<td><code>&quot;pets&quot;</code></td>
+<td>ensemble of learned models, plans with CEM at every step</td>
+<td>plant steps</td>
+<td><code>horizon</code> (25), <code>samples</code> (400), <code>action_repeat</code> (1)</td>
+</tr>
+<tr>
+<td><code>&quot;tdmpc2&quot;</code></td>
+<td>latent model without decoder, plans with MPPI and a learned value</td>
+<td>plant steps</td>
+<td><code>horizon</code> (3), <code>utd</code> (1), <code>action_repeat</code> (1), <code>history</code> (1)</td>
+</tr>
+<tr>
+<td><code>&quot;dreamer&quot;</code></td>
+<td>DreamerV3, small, for vectors</td>
+<td>plant steps</td>
+<td><code>train_ratio</code> (256), <code>imag_length</code> (15), <code>entropy</code> (3e-4), <code>action_repeat</code> (1)</td>
+</tr>
+<tr>
+<td><code>&quot;shac&quot;</code></td>
+<td>gradient through the physics of the twin</td>
+<td>twin steps</td>
+<td><code>horizon</code> (32), <code>num_envs</code> (64), <code>actor_lr</code> (2e-3), <code>hidden</code> (64, 64)</td>
+</tr>
+<tr>
+<td><code>&quot;ppo_twin&quot;</code></td>
+<td>PPO in the twin, parameters drawn anew for every episode</td>
+<td>twin steps</td>
+<td>as <code>&quot;ppo&quot;</code></td>
+</tr>
+<tr>
+<td><code>&quot;cem&quot;</code>, <code>&quot;mppi&quot;</code></td>
+<td>iCEM or MPPI in the twin, starting from an estimate or an observed state</td>
+<td>none</td>
+<td><code>horizon</code> (25), <code>samples</code> (200), <code>iterations</code> (5), <code>particles</code> (16)</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are general settings for <code>pg.learn</code>. Both <code>ppo</code> and <code>ppo_twin</code> switch to feed-forward networks on optics and battery.
+They use <code>hidden_dim=128</code> and <code>num_minibatches=8</code>. Optics uses <code class="long">num_envs=256, num_steps=32, ent_coef=0.0</code>.
+Battery uses <code class="long">num_envs=256, num_steps=64, ent_coef=0.001</code>.</p>
+<p><code>&quot;ppo&quot;</code> and <code>&quot;ppo_twin&quot;</code> take whole rollouts of <code>num_envs * num_steps</code>. The default is 8,192 steps on the tank and optics, 16,384 on the battery.
+<code>&quot;ppo_recurrent&quot;</code> can shrink its 4,096-step rollout to fit. SHAC needs at least 2,048 twin steps by default.
+SAC needs at least <code>num_envs</code> steps and rounds down to whole batches. Random warm-up counts. Read <code>log[&quot;plant_steps&quot;]</code> and <code>log[&quot;twin_steps&quot;]</code> for actual counts.</p>
+<p>Pass overrides as keywords to <code>pg.learn</code>. The method selects a config class and applies task defaults before your overrides.
+See <a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/agents.py">learn</a>, <a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/train/ppo.py">PPOConfig</a>, <a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/mbrl/shac.py">SHACConfig</a>,
+<a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/mbrl/planners.py">planner settings</a> and the <a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/mbrl/train.py">method registry</a>.</p>
+<h2 id="which-one-to-try-first">Which one to try first <a class="anchor" href="#which-one-to-try-first" aria-label="Link to this section">#</a></h2><ul>
+<li>To train without plant steps, try <code>&quot;shac&quot;</code> with a differentiable twin or <code>&quot;ppo_twin&quot;</code>.</li>
+<li>To use a controller, try <code>on=&quot;rule&quot;, scale=0.2</code>. Zero correction preserves continuous actions within bounds. Discrete actions stay at their defaults even if the controller chose otherwise.
+On the tank <code>pg.learn</code> fixes <code>measure=0</code>. A native policy can request a measurement.</li>
+<li>To learn from plant transitions, try <code>&quot;sac&quot;</code> or <code>&quot;td3&quot;</code> for a policy, or <code>&quot;pets&quot;</code> for an ensemble and planner.</li>
+<li>For delayed readings, try <code>obs=&quot;belief&quot;</code>, <code>&quot;ppo_recurrent&quot;</code> or <code>stack=4</code>.</li>
+</ul>
+<h2 id="options-for-learners">Options for learners <a class="anchor" href="#options-for-learners" aria-label="Link to this section">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Option</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>obs=&quot;belief&quot;</code></td>
+<td>Adds estimates and uncertainty when both roles support them. Score with <code class="long">pg.evaluate(env, policy, obs=&quot;belief&quot;)</code>.</td>
+</tr>
+<tr>
+<td><code>on=&quot;rule&quot;, scale=0.2</code></td>
+<td>learn a correction, at most 0.2 of half the action range, that is added to the action of a controller from <code>pg.baselines(env)</code></td>
+</tr>
+<tr>
+<td><code>stack=4</code></td>
+<td>Current input and prior readings. Reset repeats the initial frame. Past frames omit belief entries.</td>
+</tr>
+<tr>
+<td><code>reward_shift</code></td>
+<td>Subtracted during training. Use only for fixed-length episodes. Otherwise the shift can reward early or late endings.</td>
+</tr>
+<tr>
+<td><code>gamma</code></td>
+<td>Sets the pair discount shown in <code>log[&quot;gamma&quot;]</code> for learners. An explicit TD-MPC2 <code>discount</code> takes precedence. PETS uses <code>plan_gamma</code> for search.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td>Sets the training key. Use separate seeds for training, tuning and evaluation.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For <code>&quot;cem&quot;</code> and <code>&quot;mppi&quot;</code>, omit <code>obs</code>, <code>stack</code>, <code>reward_shift</code> and <code>steps</code>. Use <code>plan_gamma</code> for the planning discount.
+On hidden-state tasks the planner uses the twin estimator. For corrections with <code>on</code> and <code>scale</code>, the controller must also appear in the core twin’s <code>baselines()</code>.
+The tank has no such method. On optics the twin offers <code>rule</code> but omits <code>lqg</code>. Leave out <code>on</code> in those unsupported cases.
+iCEM takes the first action of its best final candidate. MPPI takes the first action of its weighted plan.</p>
+<p>Planning still uses random keys during evaluation. TD-MPC2 samples from its elites by default. <code>act_mean=True</code> uses the final plan mean.
+PETS, iCEM and MPPI sample candidates. Another <code>search_batch</code>, device or JAX version rounds differently and can change single episodes, so compare means. Dreamer uses the actor mean given a sampled latent state.
+PPO, SHAC, SAC, MBPO and TD3 omit action exploration during scoring.</p>
+<p>To use your own dynamics, see <a href="adding-an-algorithm.html#using-a-network-in-place-of-the-twin">using a network in place of the twin</a>.</p>
+<h2 id="plan-with-a-model-yourself">Plan with a model yourself <a class="anchor" href="#plan-with-a-model-yourself" aria-label="Link to this section">#</a></h2><p>Initialise the Pendulum twin from the first observation. Improve a sequence of torques by gradient ascent on its return.</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> jax, jax.numpy <span class="k">as</span> jnp, physical_gym <span class="k">as</span> pg
+
+env, params = pg.make(<span class="s">&quot;Pendulum-v1&quot;</span>)                      <span class="c"># the plant</span>
+model, mparams = pg.make(<span class="s">&quot;Pendulum-v1&quot;</span>, role=<span class="s">&quot;twin&quot;</span>)      <span class="c"># wrong mass, wrong length</span>
+obs, _ = env.reset(jax.random.PRNGKey(<span class="n">0</span>), params)
+
+<span class="c"># what the observation says about the state</span>
+state = pg.model_state(model, obs, mparams)
+actions = jnp.zeros((<span class="n">20</span>, <span class="n">1</span>))
+value_and_grad = jax.jit(<span class="k">lambda</span> a: pg.rollout_value_and_grad(model, state, a, mparams))
+<span class="k">for</span> _ <span class="k">in</span> range(<span class="n">100</span>):
+    value, grad = value_and_grad(actions)
+    actions = jnp.clip(actions + <span class="n">0.05</span> * grad, -<span class="n">2</span>, <span class="n">2</span>)
+<span class="k">print</span>(pg.rollout_return(model, state, actions, mparams))</code></pre></div><p>Run <code class="long">python examples/planning.py</code> to compare CEM, iCEM and MPPI with the same Pendulum twin.
+Scores on 64 episodes with seed 1000, on a CPU. Running the script again there gave the same numbers. On another processor the CEM row can come out a little different,
+because the search amplifies rounding.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Policy</th>
+<th scope="col" class="n">Return</th>
+<th scope="col" class="n">Worst 5%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>random</td>
+<td class="n">−1269.7</td>
+<td class="n">−1759.2</td>
+</tr>
+<tr>
+<td>CEM</td>
+<td class="n">−196.0</td>
+<td class="n">−421.2</td>
+</tr>
+<tr>
+<td>iCEM</td>
+<td class="n">−162.2</td>
+<td class="n">−332.7</td>
+</tr>
+<tr>
+<td>MPPI</td>
+<td class="n">−191.0</td>
+<td class="n">−403.4</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="references">References <a class="anchor" href="#references" aria-label="Link to this section">#</a></h2><p>PPO: Schulman et al., arXiv:1707.06347. SAC: Haarnoja et al., arXiv:1812.05905. TD3: Fujimoto et al., arXiv:1802.09477. MBPO: Janner et al., arXiv:1906.08253.
+PETS: Chua et al., arXiv:1805.12114. TD-MPC2: Hansen et al., arXiv:2310.16828. DreamerV3: Hafner et al., arXiv:2301.04104. SHAC: Xu et al., arXiv:2204.07137.
+iCEM: Pinneri et al., arXiv:2008.06389. MPPI: Williams et al., arXiv:1707.02342. Correction of a controller: Silver et al., arXiv:1812.06298; Johannink et al., arXiv:1812.03201.</p>
+<p>Your own method: <a href="adding-an-algorithm.html">adding_an_algorithm.md</a>.</p>
 </main></div>
-<footer><div><p>Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</p><p>Code: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>. Data: CC BY 4.0, T. Gomes et al., <a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>. <a href="licences.html">Data and third-party licences</a> · <a href="limitations.html">Limitations</a> · <a href="index.html#cite">Cite</a></p><p>Generated from the files of the repository, version 0.2.0: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/README.md">README.md</a>.</p></div></footer>
-<script type="module" src="../assets/site.20e0ac66.js"></script></body></html>
+<section class="devs" aria-labelledby="developers"><h2 id="developers">Developers</h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="../assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b>Kairui Feng</b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="../assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b>Zihao Yuan</b><span>@maskyuanzh</span></span></a></li></ul></section>
+<footer><div><p>Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</p><p>Code: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>. Data: CC BY 4.0, K. A. Severson et al., <a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>; CC BY 4.0, T. Gomes et al., <a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>; CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS), B. Rhodes et al., <a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>. <a href="licences.html">Data and third-party licences</a> · <a href="limitations.html">Limitations</a> · <a href="index.html#cite">Cite</a></p><p>Generated from the files of the repository, version 0.3.0: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/algorithms.md">docs/algorithms.md</a>.</p></div></footer>
+<script type="module" src="../assets/site.718a1a3b.js"></script></body></html>

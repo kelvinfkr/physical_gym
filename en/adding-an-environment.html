@@ -3,52 +3,146 @@
 <title>Adding an environment · Physical Gym</title><meta name="description" content="What a new environment has to provide"><meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/en/adding-an-environment.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/adding-an-environment.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/adding-an-environment.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/adding-an-environment.html"><meta property="og:title" content="Adding an environment"><meta property="og:description" content="What a new environment has to provide"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/en/adding-an-environment.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="en_US">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
-<link rel="preload" href="../assets/source-serif-4-400-normal.02194deb.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-serif-4-600-normal.f2b7e1cf.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.43e25280.css">
+<link rel="preload" href="../assets/source-serif-4-400-normal.02194deb.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-serif-4-600-normal.f2b7e1cf.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.44bcb920.css">
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'en';u.searchParams.delete('lang');if(w in S&&w!=='en')location.replace('../'+S[w]+'adding-an-environment.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
 <body class=""><a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="Main"><a href="index.html">Overview</a><a href="environments/index.html">Environments</a><a href="algorithms.html">Algorithms</a><a href="leaderboard.html">Leaderboard</a><a href="protocol.html">Protocol</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../adding-an-environment.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/adding-an-environment.html" data-l="zh" lang="zh-CN">中文</a><a href="../en/adding-an-environment.html" data-l="en" lang="en" aria-current="true">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="Dark theme" title="Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
-<div class="layout">
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="On this page"><p>On this page</p><a class="toc-b" href="#toc">On this page</a><ul><li class="l2"><a href="#1-write-the-module">1. Write the module</a></li><li class="l2"><a href="#2-register-it">2. Register it</a></li><li class="l2"><a href="#3-check-it">3. Check it</a></li><li class="l2"><a href="#4-compare-methods-on-it">4. Compare methods on it</a></li><li class="l2"><a href="#5-test-the-physics">5. Test the physics</a></li><li class="l2"><a href="#what-we-ask-of-environments-that-join-this-repository">What we ask of environments that join this repository</a></li></ul></nav>
 <main id="main"><h1 id="adding-an-environment">Adding an environment <a class="anchor" href="#adding-an-environment" aria-label="Link to this section">#</a></h1>
-<ol>
-<li>
-<p><strong>Create <code>physical_gym/envs/&lt;name&gt;/</code></strong> with a module-level</p>
+<p>Start with <a href="https://github.com/kelvinfkr/physical_gym/blob/main/examples/own_environment.py">the room example</a>. Run <code class="long">python examples/<wbr>own_<wbr>environment.<wbr>py</code> from the repository root.
+It checks the task and compares PPO with controllers. Copy it into an importable module to change the physics.</p>
+<h2 id="1-write-the-module">1. Write the module <a class="anchor" href="#1-write-the-module" aria-label="Link to this section">#</a></h2>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Name in the module</th>
+<th scope="col">What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code class="long">make_<wbr>env(<wbr>role=&quot;plant&quot;, obs_<wbr>level=&quot;sensors&quot;)</code></td>
+<td>the environment, once as the plant and once as the twin; the methods it needs are in <a href="api.html#writing-an-environment">api.md</a></td>
+</tr>
+<tr>
+<td><code>MISMATCH</code></td>
+<td>A nonempty dict. Each difference needs <code>plant</code> and <code>twin</code> values. Document the <code>kind</code> and source or mark it chosen.</td>
+</tr>
+<tr>
+<td><code>baselines()</code></td>
+<td><code class="long">{&quot;random&quot;: Policy, &quot;rule&quot;: Policy}</code>; add <code class="long">&quot;twin_<wbr>mpc&quot;: pg.<wbr>twin_<wbr>mpc(<wbr>make_<wbr>env(<wbr>&quot;twin&quot;))</code> if the twin has <code>log_likelihood</code></td>
+</tr>
+<tr>
+<td><code>learner_view</code>, <code>learner_action</code>, <code>controller_executed</code></td>
+<td>Optional module functions. See <a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/envs/__init__.py">LearnerHooks</a>.</td>
+</tr>
+<tr>
+<td><code>LEARNER_DEFAULTS</code></td>
+<td>optional: <code>{&quot;ppo&quot;: {&quot;num_envs&quot;: 256}}</code>, settings of <code>learn</code> for this environment. An entry <code>&quot;ppo_on_rule&quot;</code> replaces <code>&quot;ppo&quot;</code> when <code>on=&quot;rule&quot;</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Subclass <code>pg.Env</code>. Set <code>name</code> for each role, <code>role</code>, <code>dt_s</code>, <code>obs_level</code>, <code>obs_levels</code> and <code>differentiable</code>.
+Keep <code>default_params()</code> and <code>sample_params(key)</code> compatible. Put the time limit in <code>params.horizon</code>, <code>params.max_steps</code> or <code>env.max_steps</code>, in that order of preference.
+Use fixed-shape JAX pytrees for parameters and state. Both roles need the same time step and horizon.
+Their spaces must match in <code>to_dict()</code>, including metadata and the order of nested fields.</p>
+<p>Return <code>state, obs</code> from <code>reset(key, params)</code>. Return <code class="long">state, obs, reward, done, info</code> from <code class="long">step(state, action, key, params)</code>.
+Draw randomness from the supplied key. Split it for independent draws. Return a scalar floating reward and scalar boolean flags.
+Include <code>truncated</code>, <code>converged</code> and a dict of nonnegative scalar <code>costs</code> in <code>info</code>. Put limit flags in <code>violations</code>.
+End the episode yourself and return the last observation. Set <code>truncated</code> for a time cut. If reaching a deadline is a failure in the task, terminate instead.
+Keep privileged fields out of observations. See the <a href="api.html#rules">core contract</a>.</p>
+<p>For <code>learn</code>, include a bounded floating <code>pg.spaces.Box</code> action. The pair flattens these actions into a vector in [-1, 1].
+It fixes discrete leaves at their defaults. Baselines use batched native actions.
+Optional settings include <code>gamma</code> (default 0.99), <code>reward_scale</code> and <code>costly_reset</code>.
+<code>learner_view(obs)</code> returns a vector. <code>learner_action(u, obs)</code> changes a normalised action when there is no base controller.
+<code class="long">controller_<wbr>executed(<wbr>memory, action)</code> updates controller memory after a correction.</p>
+<p>For <code>obs=&quot;belief&quot;</code>, implement <a href="state-reconstruction.html#attaching-an-estimator-to-an-environment">an estimator</a> for both roles.
+For sampling planners, supply a way to <a href="state-reconstruction.html#starting-a-planner">initialise the twin</a>.
+The particle controller <code>pg.twin_mpc</code> instead needs a scalar <code class="long">log_likelihood(obs, state, params)</code>.</p>
+<h2 id="2-register-it">2. Register it <a class="anchor" href="#2-register-it" aria-label="Link to this section">#</a></h2>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+
+pg.register_env(<span class="s">&quot;own-room-v0&quot;</span>, __name__)</code></pre></div><p>Put this call in your module. Choose a fresh plant ID matching <code>[A-Za-z0-9_-]+-v[0-9]+</code>. Reserve <code>-twin-vK</code> for the twin.
+The twin takes the plant's version by default. Only the version may differ, as in <code>twin=&quot;own-room-twin-v2&quot;</code>.
+Leave <code>role</code> out of registration. Both <code>make_env</code> and <code>baselines</code> must accept any extra options. Import the module once per process.
+For a module named <code>my_package.room</code>, use <code>--import my_package.room</code> with the check and comparison commands or install an <a href="adding-an-algorithm.html#2-register-it">entry point</a>.</p>
+<p>Pass the plant ID to <code>pg.make</code>, <code>pg.baselines</code>, <code>pg.learn</code>, <code>pg.evaluate</code> or <code>pg.compare</code>.
+For particle control pass the twin object, as in <code class="long">pg.<wbr>twin_<wbr>mpc(<wbr>pg.<wbr>core.<wbr>make(<wbr>&quot;toy-tank-twin-v1&quot;))</code>.</p>
+<h2 id="3-check-it">3. Check it <a class="anchor" href="#3-check-it" aria-label="Link to this section">#</a></h2>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+<span class="k">import</span> examples.own_environment            <span class="c"># registers own-room-v0</span>
+
+pg.check_env(<span class="s">&quot;own-room-v0&quot;</span>)</code></pre></div><div class="code"><pre tabindex="0"><code><span class="k">python</span><span class="n"> -m</span> physical_gym.check own-room-v0<span class="n"> --import</span> examples.own_environment</code></pre></div><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Check</th>
+<th scope="col">What the check samples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>registration</td>
+<td>plant, twin and the learner pair can be built and have a time limit; the line is shown only if this fails</td>
+</tr>
+<tr>
+<td>interface</td>
+<td>shapes and types stay the same, observations are finite and inside their space, <code>info</code> has <code>truncated</code>, <code>converged</code> and <code>costs</code>; flags are single booleans, costs single numbers that are not negative; <code>name</code> and <code>role</code> are right</td>
+</tr>
+<tr>
+<td>pure functions</td>
+<td>Repeated calls agree. Retracing gives close results. The environment retains no traced arrays.</td>
+</tr>
+<tr>
+<td>jit and vmap</td>
+<td>the same numbers with and without <code>jit</code>, alone, in a batch and in <a href="api.html#rules"><code>step_batch</code></a>, up to rounding</td>
+</tr>
+<tr>
+<td>same key, same episode</td>
+<td>Repeating a key gives the same trajectory. Changing the key with actions fixed must change observations in both roles. A fully deterministic task fails this check.</td>
+</tr>
+<tr>
+<td>time limit and reset</td>
+<td>episodes end at the limit at the latest, <code>truncated</code> is set there only, steps are counted right, the next episode starts like a reset with the same key</td>
+</tr>
+<tr>
+<td>plant and twin</td>
+<td>Spaces, timing and trajectory structure agree. The plant is sealed. With default parameters and matched random actions, identical observations and <code>np.allclose</code> rewards fail. A difference in <code>sample_params</code> alone fails.</td>
+</tr>
+<tr>
+<td>controllers are blind</td>
+<td>On a plant replay, <code>random</code>, <code>rule</code> and any <code>twin_mpc</code> keep their actions when hidden data are scrambled and rewards randomised.</td>
+</tr>
+<tr>
+<td>reconstruction is blind</td>
+<td>If supplied, the plant estimator passes isolation and causality checks.</td>
+</tr>
+<tr>
+<td>gradient</td>
+<td>On a differentiable twin, the sum of five rewards has finite action derivatives. This sum or the sum of the final floating-point readings must respond to the five actions. The check enables smooth costs where available.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>pg.check_env</code> targets paired physics tasks. A failure raises <code>pg.CheckFailed</code>. Use <code>raise_error=False</code> to inspect the report.
+Inspect skipped checks. The checker samples short runs and cannot verify the physical meaning of a mismatch.</p>
+<h2 id="4-compare-methods-on-it">4. Compare methods on it <a class="anchor" href="#4-compare-methods-on-it" aria-label="Link to this section">#</a></h2>
+<div class="code"><pre tabindex="0"><code><span class="k">python</span><span class="n"> -m</span> physical_gym.compare own-room-v0<span class="n"> --import</span> examples.own_environment<span class="n"> --algo</span> ppo<span class="n"> --algo</span> sac<span class="n"> --steps</span> 20000<span class="n"> --seeds</span> 3<span class="n"> --json</span> room.json</code></pre></div><p>The command prints a table with your <code>random</code> and <code>rule</code> and the trained methods on the same episodes. <code>--json</code> keeps the numbers.
+In Python: <code class="long">print(<wbr>pg.<wbr>table(<wbr>pg.<wbr>compare(<wbr>&quot;own-room-v0&quot;, {&quot;PPO&quot;: &quot;ppo&quot;, &quot;SAC&quot;: &quot;sac&quot;}, steps=20_000, seeds=3)))</code>.</p>
+<p>This table is yours alone. An environment gets into the official tables only as part of this repository, see <a href="#what-we-ask-of-environments-that-join-this-repository">below</a>.
+Registering it submits nothing.</p>
+<h2 id="5-test-the-physics">5. Test the physics <a class="anchor" href="#5-test-the-physics" aria-label="Link to this section">#</a></h2>
+<p>Test conservation laws and limiting cases. Check end flags at the horizon, sensor timing, and agreement with independent data or another program. Run a short training and evaluation with the observation levels you support.</p>
+<h2 id="what-we-ask-of-environments-that-join-this-repository">What we ask of environments that join this repository <a class="anchor" href="#what-we-ask-of-environments-that-join-this-repository" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><code class="long">make_<wbr>env(<wbr>role=&quot;plant&quot;, obs_<wbr>level=&quot;sensors&quot;)</code>; give the environment an <code>estimator()</code> if <code>obs=&quot;belief&quot;</code> should work
-(<a href="state-reconstruction.html">state_reconstruction.md</a>),</li>
-<li><code>MISMATCH</code>: a dict, one entry per difference between plant and twin, with both values, the unit and the source,</li>
-<li><code>baselines()</code>: <code class="long">{&quot;random&quot;: Policy, &quot;rule&quot;: Policy, &quot;twin_<wbr>mpc&quot;: Policy}</code>.</li>
-</ul>
-<p><a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/envs/toy_tank/__init__.py"><code>envs/toy_tank</code></a> is the smallest complete example, and
-<a href="api.html">api.md</a> lists the methods.</p>
-</li>
-<li>
-<p><strong>Register the pair</strong> with one <code>_register_pair(...)</code> line in <code class="long">physical_<wbr>gym/<wbr>envs/<wbr>_<wbr>_<wbr>init_<wbr>_<wbr>.<wbr>py</code>.</p>
-</li>
-<li>
-<p><strong>Run <code>pytest</code>.</strong> <code>tests/test_envs.py</code> picks up every environment registered this way and checks that plant and twin have the same
-spaces and different physics, that rollouts are finite and stay inside the spaces, that the reward equals minus the cost terms,
-that seeds reproduce and batching changes nothing, and that gradients agree with finite differences where
-<code>differentiable = True</code>.</p>
-</li>
-<li>
-<p><strong>Add physics tests</strong> in <code>tests/test_&lt;name&gt;.py</code>: conservation laws, limiting cases, and the comparison your page quotes.</p>
-</li>
-<li>
-<p><strong>Write the page</strong> <code>docs/envs/&lt;name&gt;.md</code> from <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/_template.md">the template</a>.</p>
-</li>
-<li>
-<p><strong>Declare data.</strong> Every data file goes in <code>DATA_LICENSES.md</code> with its source and licence. Files must be small (under 1 MB) and
-under a licence that allows redistribution. Third-party code or parameters go in <code>THIRD_PARTY_NOTICES.md</code>.</p>
-</li>
-</ol>
-<h2 id="what-we-ask-of-the-physics">What we ask of the physics <a class="anchor" href="#what-we-ask-of-the-physics" aria-label="Link to this section">#</a></h2>
-<ul>
+<li>They register in <code class="long">physical_<wbr>gym/<wbr>envs/<wbr>_<wbr>_<wbr>init_<wbr>_<wbr>.<wbr>py</code>, have tests in <code>tests/test_&lt;name&gt;.py</code> and a page <code>docs/envs/&lt;name&gt;.md</code> from <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/_template.md">the template</a>.</li>
 <li>Every parameter has a source or is marked as chosen.</li>
 <li>The plant has been compared with something independent: measured data or a separate program. The page gives the error.</li>
 <li>The reward is made of physical quantities and costs. Shaping terms are off by default.</li>
 <li>What was not modelled and what failed validation are written down.</li>
 <li>If the step cannot be differentiated, say <code>differentiable = False</code> and why.</li>
+<li>Every data file is listed in <code>DATA_LICENSES.md</code> with its source and licence, is small (under 1 MB) and may be redistributed. Third-party code or parameters go in
+<code>THIRD_PARTY_NOTICES.md</code>.</li>
 </ul>
 </main></div>
-<footer><div><p>Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</p><p>Code: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>. Data: CC BY 4.0, T. Gomes et al., <a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>. <a href="licences.html">Data and third-party licences</a> · <a href="limitations.html">Limitations</a> · <a href="index.html#cite">Cite</a></p><p>Generated from the files of the repository, version 0.2.0: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/adding_an_environment.md">docs/adding_an_environment.md</a>.</p></div></footer>
-<script type="module" src="../assets/site.20e0ac66.js"></script></body></html>
+<section class="devs" aria-labelledby="developers"><h2 id="developers">Developers</h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="../assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b>Kairui Feng</b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="../assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b>Zihao Yuan</b><span>@maskyuanzh</span></span></a></li></ul></section>
+<footer><div><p>Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</p><p>Code: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>. Data: CC BY 4.0, K. A. Severson et al., <a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>; CC BY 4.0, T. Gomes et al., <a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>; CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS), B. Rhodes et al., <a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>. <a href="licences.html">Data and third-party licences</a> · <a href="limitations.html">Limitations</a> · <a href="index.html#cite">Cite</a></p><p>Generated from the files of the repository, version 0.3.0: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/adding_an_environment.md">docs/adding_an_environment.md</a>.</p></div></footer>
+<script type="module" src="../assets/site.718a1a3b.js"></script></body></html>

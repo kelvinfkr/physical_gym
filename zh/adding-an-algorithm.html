@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>添加方法 · Physical Gym</title><meta name="description" content="新的学习方法需要提供什么"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/zh/adding-an-algorithm.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/adding-an-algorithm.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/adding-an-algorithm.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/adding-an-algorithm.html"><meta property="og:title" content="添加方法"><meta property="og:description" content="新的学习方法需要提供什么"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/zh/adding-an-algorithm.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="zh_CN">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.44bcb920.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'zh';u.searchParams.delete('lang');if(w in S&&w!=='zh')location.replace('../'+S[w]+'adding-an-algorithm.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class=""><a class="skip" href="#main">跳到正文</a>
+<header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="主导航"><a href="index.html">概览</a><a href="environments/index.html">环境</a><a href="algorithms.html">算法</a><a href="leaderboard.html">成绩榜</a><a href="protocol.html">评测规程</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../adding-an-algorithm.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/adding-an-algorithm.html" data-l="zh" lang="zh-CN" aria-current="true">中文</a><a href="../en/adding-an-algorithm.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题" title="浅色或深色"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="本页内容"><p>本页内容</p><a class="toc-b" href="#toc">本页内容</a><ul><li class="l2"><a href="#1-write-the-module">1. 编写模块</a></li><li class="l2"><a href="#2-register-it">2. 注册</a></li><li class="l2"><a href="#3-check-it">3. 检查</a></li><li class="l2"><a href="#4-compare-it">4. 比较</a></li><li class="l2"><a href="#5-stop-and-resume">5. 停止与续跑</a></li><li class="l2"><a href="#using-a-network-in-place-of-the-twin">用网络代替孪生模型</a></li><li class="l3"><a href="#train-or-plan-in-a-network-with-model">用 model= 在网络里训练或规划</a></li><li class="l3"><a href="#plan-with-learned-dynamics">用学到的动力学做规划</a></li><li class="l3"><a href="#forecast-of-a-filter">滤波器的预报</a></li></ul></nav>
+<main id="main"><h1 id="adding-a-learning-method">添加学习方法 <a class="anchor" href="#adding-a-learning-method" aria-label="本节链接">#</a></h1>
+<p>在仓库根目录运行 <code class="long">python examples/<wbr>own_<wbr>algorithm.<wbr>py</code>。<a href="https://github.com/kelvinfkr/physical_gym/blob/main/examples/own_algorithm.py">示例</a>搜索线性策略的权重。把它复制成可导入的模块，再试别的训练循环。</p>
+<h2 id="1-write-the-module">1. 编写模块 <a class="anchor" href="#1-write-the-module" aria-label="本节链接">#</a></h2>
+<p>这里只示意函数形式。请使用 dataclass，运行程序才能识别各个字段。</p>
+<div class="code"><pre tabindex="0"><code><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+
+@dataclass
+<span class="k">class</span> Config: ...                                     <span class="c"># the settings, all with defaults</span>
+
+<span class="c"># -&gt; policy, snapshots, curves, used</span>
+<span class="k">def</span> train(pair, cfg, key, steps): ...
+<span class="k">def</span> make_act(pair, cfg): ...                          <span class="c"># -&gt; act, memory</span></code></pre></div><p><strong><code>train</code></strong> 得到</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">参数</th>
+<th scope="col">含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pair.plant</code></td>
+<td>封闭的被控系统：动作在 [-1, 1] 内，每次重置得到新的实例，读不到状态和参数</td>
+</tr>
+<tr>
+<td><code>pair.twin</code>, <code>pair.twin_sample(key)</code></td>
+<td>孪生模型使用同样的动作。参数用 <code>pair.twin_sample(key)</code> 抽取。孪生模型步数另行记录。使用梯度前先检查 <code>pair.differentiable</code>。</td>
+</tr>
+<tr>
+<td><code>pair.gamma</code>, <code>pair.reward_scale</code></td>
+<td>训练用的折扣和奖励系数</td>
+</tr>
+<tr>
+<td><code>pair.episode_steps</code></td>
+<td>时间上限</td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td>被控系统步数预算</td>
+</tr>
+</tbody>
+</table></div>
+<p>并返回</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">返回值</th>
+<th scope="col">含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>policy</code></td>
+<td>策略参数，写成 JAX pytree。策略和快照中不要包含封闭的被控系统状态。</td>
+</tr>
+<tr>
+<td><code>snapshots</code></td>
+<td>同样的结构，第一维为检查点；只有一个检查点时用 <code class="long">jax.tree.map(lambda x: x[None], policy)</code></td>
+</tr>
+<tr>
+<td><code>curves</code></td>
+<td>训练曲线的字典</td>
+</tr>
+<tr>
+<td><code>used</code></td>
+<td>字典，含 <code>real_steps</code>（用掉的被控系统步数）、<code>num_checkpoints</code>、<code>checkpoint_real_steps</code>；适用时还有 <code>twin_steps</code>、<code>model_steps</code>；训练可以续跑时含 <code>state</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>使用 <code class="long">from physical_gym.mbrl import VecPlant</code>。有 <code class="long">vp = VecPlant(pair.plant, n)</code> 时调用 <code>state, obs = vp.reset(key)</code>，然后调用 <code class="long">state, obs, reward, done, info = vp.step(state, actions, key)</code>。动作的形状为 <code>(n, pair.plant.act_dim)</code>。每次操作都要拆分随机键。每个向量步给 <code>state.real_steps</code> 加上 <code>n</code>，预热也算在内。显式重置会重新计数，请自行累加；自动重置不影响计数。</p>
+<p>槽位结束后，<code>obs</code> 已经属于下一个回合。请把 <code>info[&quot;terminal_obs&quot;]</code> 存为这次转移的后继状态。时间截断（<code>info[&quot;truncated&quot;]</code>）时可以自举，真正终止时不可以。<a href="api.html#end-of-an-episode">标志对照表</a>列出各接口中的名称。<code>truncated</code>、<code>costs</code> 和 <code>violations</code> 存在时，被控系统会原样传出。</p>
+<p><strong>观测的形状。</strong>训练得到的是成对接口的观测。需要向量输入时，先用 <code class="long">from physical_gym.train import ObsFlattener</code>，再用 <code class="long">see = ObsFlattener(<wbr>vp.<wbr>observation_<wbr>space(<wbr>))</code> 和 <code>see(obs)</code>。展平时保留批次轴和时间轴，字段按声明顺序排列。先替换 <code>Box</code> 中的非有限值，再限幅；选项不超过 64 个的 <code>Discrete</code> 字段用独热编码。<code>flat_obs=False</code> 只跳过运行程序为 <code>make_act</code> 做的最后一次展平。请先查看 <code>vp.observation_space()</code>。控制器、<code>stack &gt; 1</code>、<code>scale != 1</code>、非零的 <code>reward_shift</code>、学习器视图或动作钩子都可能已经把输入变成向量。</p>
+<p><strong><code>make_act(pair, cfg)</code></strong> 返回一个处理单个观测的函数和初始记忆。<code class="long">act(policy, obs, key) -&gt; action</code> 返回 <code>(act, None)</code>。带记忆时用 <code class="long">act(policy, memory, obs, first, key) -&gt; (action, memory)</code>。初始记忆可以是 pytree，也可以是策略参数的函数。<code>first</code> 时重置记忆。返回形状为 <code>(pair.plant.act_dim,)</code>、取值在 [-1, 1] 内的向量。成批运行和动作解码由运行程序完成。</p>
+<p><strong>返回时的检查。</strong>只有 <code>real_steps</code> 受被控系统预算限制。被控系统、孪生模型和学到模型的步数都报告为非负整数。至少返回一个检查点。快照的每个数组都要有长度为 <code>num_checkpoints</code> 的第一维，并给出同样多的 <code>checkpoint_real_steps</code>，不减，取值在 0 和 <code>real_steps</code> 之间。<code>train</code> 返回后，借用的被控系统即关闭，与它的交互都要在训练中完成。<code>Config</code> 若有 <code>seed</code> 字段，运行程序会填入本次的种子。这些检查用来发现无意的错误。</p>
+<h2 id="2-register-it">2. 注册 <a class="anchor" href="#2-register-it" aria-label="本节链接">#</a></h2>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+
+pg.register_algo(<span class="s">&quot;linear_cem&quot;</span>, __name__)</code></pre></div><p>把这段放进你的模块。选一个没用过的名字，每个进程只用一条导入路径。重新加载模块或重新运行注册用的代码单元都会引发 <code>ValueError</code>。也可以在另一个模块里，用模块对象或导入路径注册。定义用了别的名字时，用关键字 <code>config</code>、<code>train</code> 和 <code>make_act</code> 指明。想让命令行自动找到，在已安装软件包的 <code>pyproject.toml</code> 中加入入口点。</p>
+<div class="code"><pre tabindex="0"><code>[project.entry-points.physical_gym]
+my_package = &quot;my_package&quot;            # a module whose import registers everything</code></pre></div><p>在 Python 中导入你的模块，或调用 <code>pg.load_plugins()</code>。在新的会话里运行下面的例子时，先执行这些导入。</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+<span class="k">import</span> examples.own_algorithm</code></pre></div><p>检查点运行程序需要环境、方法和被控系统步数预算。下面的命令使用自带的示例。</p>
+<div class="code"><pre tabindex="0"><code><span class="k">python</span><span class="n"> -m</span> physical_gym.mbrl.train<span class="n"> --env</span> toy-tank-v1<span class="n"> --algo</span> linear_cem<span class="n"> --budget</span> 10000<span class="n"> --import</span> examples.own_algorithm</code></pre></div><p><code>on</code>、<code>scale</code> 和 <code>stack</code> 选项用 <code>pg.learn</code> 传入。<code>obs=&quot;belief&quot;</code> 只在被控系统和孪生模型都支持时使用。</p>
+<h2 id="3-check-it">3. 检查 <a class="anchor" href="#3-check-it" aria-label="本节链接">#</a></h2>
+<div class="code"><pre tabindex="0"><code>pg.check_algo(<span class="s">&quot;linear_cem&quot;</span>)</code></pre></div><p>默认检查在水箱上训练两次：统计被控系统步数，核对预算，运行 <code>evaluate</code>，并检查评分时有没有调用被控系统；还在容差内比较动作和回报。你的方法需要别的任务或更大预算时，用 <code>env=</code> 和 <code>steps=</code>。</p>
+<div class="code"><pre tabindex="0"><code><span class="k">python</span><span class="n"> -m</span> physical_gym.check<span class="n"> --algo</span> linear_cem<span class="n"> --import</span> examples.own_algorithm</code></pre></div><h2 id="4-compare-it">4. 比较 <a class="anchor" href="#4-compare-it" aria-label="本节链接">#</a></h2>
+<div class="code"><pre tabindex="0"><code>result = pg.compare(<span class="s">&quot;toy-tank-v1&quot;</span>, {<span class="s">&quot;linear CEM&quot;</span>: <span class="s">&quot;linear_cem&quot;</span>, <span class="s">&quot;PPO&quot;</span>: <span class="s">&quot;ppo&quot;</span>}, steps=<span class="n">100_000</span>, seeds=<span class="n">5</span>)
+<span class="k">print</span>(pg.table(result))</code></pre></div><p>这会让每种学习方法用五个种子训练，并全部在相同的回合上评分。各<a href="quickstart.html#4-compare-and-read-the-table">列</a>的含义见快速上手。在命令行里做同样的事，并把数据存成文件：</p>
+<div class="code"><pre tabindex="0"><code><span class="k">python</span><span class="n"> -m</span> physical_gym.compare toy-tank-v1<span class="n"> --import</span> examples.own_algorithm<span class="n"> --algo</span> linear_cem<span class="n"> --algo</span> ppo<span class="n"> --steps</span> 100000<span class="n"> --seeds</span> 5<span class="n"> --json</span> tank.json</code></pre></div><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">你自己的比较</th>
+<th scope="col"><a href="protocol.html">成绩榜</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>由谁生成</td>
+<td><code>pg.compare</code> 或上面的命令</td>
+<td>维护者，每种方法一次</td>
+</tr>
+<tr>
+<td>回合</td>
+<td>由 <code>episode_seed</code> 抽取，可以更改</td>
+<td>一组封存的回合，所有方法相同</td>
+</tr>
+<tr>
+<td>设置</td>
+<td>你传入的设置</td>
+<td>事先搜索得到，搜索量有上限</td>
+</tr>
+<tr>
+<td>训练种子</td>
+<td><code>seeds=</code></td>
+<td>十个</td>
+</tr>
+<tr>
+<td>标注“非正式”</td>
+<td>是</td>
+<td>否</td>
+</tr>
+</tbody>
+</table></div>
+<p>注册方法或环境不会提交任何东西。每张表只对应一个任务；不同任务的回报不能相互比较。</p>
+<p>要与正式结果的某一行比较，请按 <a href="https://github.com/kelvinfkr/physical_gym/blob/main/reproduce/README.md">reproduce/</a> 用登记的设置训练它，再让两个策略在同一批开发回合上评分。正式评测的实例尚未公开。</p>
+<h2 id="5-stop-and-resume">5. 停止与续跑 <a class="anchor" href="#5-stop-and-resume" aria-label="本节链接">#</a></h2>
+<p>给 <code>Config</code> 加一个字段 <code>start</code>，并把续跑需要的一切放进 <code>used[&quot;state&quot;]</code> 返回：权重、优化器、回放缓冲、随机键；如果可能在回合中途停下，还包括被控系统的状态。之后可从 <code>log[&quot;state&quot;]</code> 取回：</p>
+<div class="code"><pre tabindex="0"><code>policy, log = pg.learn(<span class="s">&quot;toy-tank-v1&quot;</span>, <span class="s">&quot;linear_cem&quot;</span>, steps=<span class="n">50_000</span>)
+pg.save(<span class="s">&quot;run.pkl&quot;</span>, log[<span class="s">&quot;state&quot;</span>])
+<span class="c"># 50,000 more</span>
+policy, log = pg.learn(<span class="s">&quot;toy-tank-v1&quot;</span>, <span class="s">&quot;linear_cem&quot;</span>, steps=<span class="n">50_000</span>, seed=<span class="n">1</span>, start=pg.load(<span class="s">&quot;run.pkl&quot;</span>))</code></pre></div><p>多次调用时，请把 <code>plant_steps</code> 相加。示例用新的种子从已有的搜索分布继续。<code>pg.load</code> 使用 pickle，只载入可信的文件。自带的方法没有统一的续跑选项。</p>
+<h2 id="using-a-network-in-place-of-the-twin">用网络代替孪生模型 <a class="anchor" href="#using-a-network-in-place-of-the-twin" aria-label="本节链接">#</a></h2>
+<p>用于规划的学到模型、用于训练的仿真器和滤波器的预报，接口各不相同。</p>
+<h3 id="train-or-plan-in-a-network-with-model">用 <code>model=</code> 在网络里训练或规划 <a class="anchor" href="#train-or-plan-in-a-network-with-model" aria-label="本节链接">#</a></h3>
+<p><code class="long">pg.learn(env, algo, model=...)</code> 用一个网络替代两个仿真器。训练或规划的每一步都在网络里走，不调用被控系统，评分仍用 <code>pg.evaluate</code> 在被控系统上完成。<code>model</code> 可以是以下三种之一：</p>
+<ul>
+<li>环境名，如 <code class="long">&quot;battery-fastcharge-pinn-v1&quot;</code>。这类环境用方程训练神经网络，模拟物理过程（<a href="network-environments.html">网络环境</a>）；</li>
+<li>用 <code>pg.fit_surrogate</code> 根据被控系统或孪生模型的单步数据拟合的网络，也可以是你自己的网络（<a href="surrogates.html">代理</a>）；</li>
+<li>你自己的损失函数和方程，见<a href="surrogates.html#a-pendulum-driven-by-a-network">单摆示例</a>。</li>
+</ul>
+<p>用 <code>register_algo</code> 添加的方法不用改：它收到的 <code>pair.plant</code> 和 <code>pair.twin</code> 都是这个网络，日志把 <code>surrogate_steps</code> 和 <code>plant_steps</code> 分开计数。</p>
+<h3 id="plan-with-learned-dynamics">用学到的动力学做规划 <a class="anchor" href="#plan-with-learned-dynamics" aria-label="本节链接">#</a></h3>
+<p>自带的例子是 <a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/mbrl/pets.py">PETS</a>：用被控系统的数据拟合集成模型，再在模型里给动作序列评分。<a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/mbrl/mbpo.py">MBPO</a> 用模型推演训练策略。两者都不改动已注册的孪生模型。不想用自带的滤波器时，请收集传感器观测。状态有隐藏部分时，用读数和动作的历史初始化隐状态。</p>
+<p>目标函数接受 <code>N</code> 条动作序列，动作取值在 [-1, 1] 内，输入形状为 <code>(N, horizon, act_dim)</code>。请返回形状为 <code>(N,)</code> 的评分，目标是让评分尽可能高。<code class="long">predict(weights, x, action)</code> 返回形状固定的下一状态、标量奖励和一个 JAX 布尔标量。模型没有终止条件时请用 <code>jnp.bool_(False)</code>，因为 <code>~False</code> 在 Python 中是整数。示例在回合结束后仍调用 <code>predict</code>，但忽略后续奖励。做随机预测时，每次抽样都要拆分随机键。</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> jax
+<span class="k">import</span> jax.numpy <span class="k">as</span> jnp
+<span class="k">from</span> physical_gym.mbrl.planners <span class="k">import</span> CEMConfig, make_planner
+
+<span class="k">def</span> network_planner(predict, act_dim):
+    <span class="k">def</span> objective(weights, x0, candidates, key):
+        <span class="k">def</span> score(actions):
+            <span class="k">def</span> step(carry, action):
+                x, alive = carry
+                x, reward, done = predict(weights, x, action)
+                <span class="k">return</span> (x, alive &amp; ~done), jnp.where(alive, reward, <span class="n">0.0</span>)
+
+            _, rewards = jax.lax.scan(step, (x0, jnp.bool_(<span class="k">True</span>)), actions)
+            <span class="k">return</span> rewards.sum()
+
+        <span class="k">return</span> jax.vmap(score)(candidates)
+
+    <span class="k">return</span> make_planner(CEMConfig(), objective, act_dim)</code></pre></div><p>在 <code>make_act</code> 中用 <code>pair.plant.act_dim</code> 建立规划器。<code>first</code> 为真时，用 <code>planner.init()</code> 重置计划。调用 <code class="long">action, plan, info = planner.<wbr>plan(<wbr>weights, x0, plan, key)</code>。返回归一化的动作，保留新计划供下次使用。用下一次读数更新 <code>x0</code>。</p>
+<p>单独使用 <code>pg.Policy</code> 时，请用 <code class="long">from physical_<wbr>gym.<wbr>mbrl.<wbr>planners import make_mpc</code>。<code>mpc = make_mpc(planner)</code> 在整个批次内共享权重。先用 <code>plans = mpc.init(n)</code> 初始化。<code class="long">actions, plans, info = mpc.act(weights, x0, plans, first, key)</code> 在 <code>first</code> 为真时重置相应的计划。用 <code class="long">jax.<wbr>vmap(<wbr>pair.<wbr>twin.<wbr>decode)(<wbr>actions)</code> 返回环境原始形式的动作。见 <a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/mbrl/pets.py">PETS 的动作函数</a>。训练用的推演计入 <code>model_steps</code>，每次决策的规划量另行报告。</p>
+<h3 id="forecast-of-a-filter">滤波器的预报 <a class="anchor" href="#forecast-of-a-filter" aria-label="本节链接">#</a></h3>
+<p>以网络为转移函数，加上传感器模型，实现 <a href="state-reconstruction.html#attaching-an-estimator-to-an-environment"><code>assim.TwinModel</code></a>。噪声要显式传给转移函数。滤波器样本与规划器状态形式不同时，请提供转换函数。</p>
+<p>先在没有用于拟合的回合上检查多步预测，再用与训练相同的观测设置，在被控系统上给策略评分。请说明网络用什么数据训练，把其中的被控系统样本计入步数，并且不要把评测回合用于拟合。</p>
+</main></div>
+<section class="devs" aria-labelledby="developers"><h2 id="developers">开发者</h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="../assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">冯恺睿</span></b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="../assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">袁梓豪</span></b><span>@maskyuanzh</span></span></a></li></ul></section>
+<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，K. A. Severson et al.，<a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>；CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>；CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS)，B. Rhodes et al.，<a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>。 <a href="licences.html">数据与第三方许可</a> · <a href="limitations.html">局限</a> · <a href="index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.3.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/adding_an_algorithm.md">docs/adding_an_algorithm.md</a>。</p></div></footer>
+<script type="application/json" id="zh">{"Copy":"复制","Copied":"已复制"}</script>
+<script type="module" src="../assets/site.718a1a3b.js"></script></body></html>

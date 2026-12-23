@@ -3,18 +3,192 @@
 <title>基线与算法 · Physical Gym</title><meta name="description" content="五类基线，以及各自适合什么时候用"><meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/zh/algorithms.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/algorithms.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/algorithms.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/algorithms.html"><meta property="og:title" content="基线与算法"><meta property="og:description" content="五类基线，以及各自适合什么时候用"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/zh/algorithms.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="zh_CN">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
-<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.43e25280.css">
+<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.44bcb920.css">
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'zh';u.searchParams.delete('lang');if(w in S&&w!=='zh')location.replace('../'+S[w]+'algorithms.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
 <body class=""><a class="skip" href="#main">跳到正文</a>
 <header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="主导航"><a href="index.html">概览</a><a href="environments/index.html">环境</a><a href="algorithms.html" aria-current="page">算法</a><a href="leaderboard.html">成绩榜</a><a href="protocol.html">评测规程</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../algorithms.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/algorithms.html" data-l="zh" lang="zh-CN" aria-current="true">中文</a><a href="../en/algorithms.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题" title="浅色或深色"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
-<div class="layout has-toc"><nav class="toc" aria-label="本页内容"><p>本页内容</p><ul><li class="l2"><a href="#reference">参照</a></li><li class="l2"><a href="#classical-control">经典控制</a></li><li class="l2"><a href="#model-free-rl">无模型强化学习</a></li><li class="l2"><a href="#model-based-rl">有模型强化学习</a></li><li class="l2"><a href="#upper-limit">上限</a></li></ul></nav>
-<main id="main"><h1>基线与算法</h1><p>基线分五类，区别在于允许它们知道什么：什么都不知道，一条手写规则，孪生，从数据学来的模型，或者装置本身。</p>
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="本页内容"><p>本页内容</p><a class="toc-b" href="#toc">本页内容</a><ul><li class="l2"><a href="#reference">参照</a></li><li class="l2"><a href="#classical-control">经典控制</a></li><li class="l2"><a href="#model-free-rl">无模型强化学习</a></li><li class="l2"><a href="#model-based-rl">有模型强化学习</a></li><li class="l2"><a href="#calls">如何调用</a></li><li class="l2"><a href="#which-one-to-try-first">先试哪一种</a></li><li class="l2"><a href="#options-for-learners">学习方法的选项</a></li><li class="l2"><a href="#plan-with-a-model-yourself">自己用模型做规划</a></li><li class="l2"><a href="#references">参考文献</a></li></ul></nav>
+<main id="main"><h1>基线与算法</h1><p>基线分为四类，区别在于可以利用什么：什么都不用、人工编写的规则、孪生模型，或由数据学到的模型。</p>
 <h2 id="reference">参照 <a class="anchor" href="#reference" aria-label="本节链接">#</a></h2><p>不学习的策略。任何方法都要先和它们比。</p>
-<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table class="algos"><thead><tr><th scope="col">算法</th><th scope="col">用什么模型</th><th scope="col">适合</th><th scope="col">不适合</th><th scope="col">状态</th></tr></thead><tbody><tr><th scope="row">随机</th><td>否</td><td>想知道分数的下限在哪里</td><td>想证明方法有效；胜过它说明不了什么</td><td><span class="ok">可用</span><br><code class="long">pg.<wbr>baselines(<wbr>env)[&quot;random&quot;]</code></td></tr><tr><th scope="row">规则，在装置上调参</th><td>否</td><td>任务已有成熟的操作惯例；它就是要超过的目标</td><td>比较时没有把它的调参步数算进去</td><td><span class="ok">可用</span><br><code>pg.baselines(env)[&quot;rule&quot;]</code></td></tr><tr><th scope="row">什么都不做</th><td>否</td><td>不作为或让回合提前结束，也可能得高分</td><td>不作为不是合法动作</td><td><span class="dev">开发中</span></td></tr><tr><th scope="row">规则，只在孪生上调参</th><td>孪生</td><td>想知道不经学习、光靠孪生值多少</td><td>规则依赖的东西正好是孪生弄错的</td><td><span class="dev">开发中</span></td></tr></tbody></table></div><h2 id="classical-control">经典控制 <a class="anchor" href="#classical-control" aria-label="本节链接">#</a></h2><p>用孪生做规划或求解、没有训练阶段的方法。</p>
-<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table class="algos"><thead><tr><th scope="col">算法</th><th scope="col">用什么模型</th><th scope="col">适合</th><th scope="col">不适合</th><th scope="col">状态</th></tr></thead><tbody><tr><th scope="row">带状态滤波的孪生 MPC</th><td>孪生</td><td>约束很重要，而且孪生大致正确</td><td>要求动作比规划器求解更快，或者滤波器过于自信</td><td><span class="ok">可用</span><br><code class="long">pg.<wbr>baselines(<wbr>env)[&quot;twin_<wbr>mpc&quot;]</code>, <code>pg.twin_mpc(twin)</code></td></tr><tr><th scope="row">iCEM, MPPI<span class="ref"><a href="https://arxiv.org/abs/2008.06389">iCEM</a>, <a href="https://arxiv.org/abs/1707.02342">MPPI</a></span></th><td>孪生</td><td>代价不光滑，或者拿不到孪生的梯度</td><td>动作序列又长又高维，或者状态看不见</td><td><span class="ok">可用</span><br><code>pg.learn(env, &quot;cem&quot;)</code>（就是 iCEM）、<code>&quot;mppi&quot;</code>：不用训练；状态可见时：<code class="long">pg.<wbr>shooting_<wbr>mpc(<wbr>twin, config)</code>，也有普通 CEM</td></tr><tr><th scope="row">LQG（自适应光学用）</th><td>孪生</td><td>动力学是线性的，噪声已知</td><td>硬约束或强非线性起主导作用</td><td><span class="ok">可用</span><br><code class="long">pg.<wbr>baselines(<wbr>&quot;adaptive-optics-v1&quot;)[&quot;lqg&quot;]</code></td></tr><tr><th scope="row">iLQR、梯度 MPC</th><td>孪生</td><td>沿轨迹的动力学接近线性，代价光滑</td><td>以接触、切换或硬限幅为主</td><td><span class="dev">开发中</span></td></tr><tr><th scope="row">系统辨识后的 MPC</th><td>孪生</td><td>几步装置数据就足以修正孪生的参数</td><td>孪生的误差是结构性的，不是参数问题</td><td><span class="dev">开发中</span></td></tr></tbody></table></div><h2 id="model-free-rl">无模型强化学习 <a class="anchor" href="#model-free-rl" aria-label="本节链接">#</a></h2><p>只靠交互学出来的策略。在装置上，每走一步都要计数。</p>
-<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table class="algos"><thead><tr><th scope="col">算法</th><th scope="col">用什么模型</th><th scope="col">适合</th><th scope="col">不适合</th><th scope="col">状态</th></tr></thead><tbody><tr><th scope="row">PPO<span class="ref"><a href="https://arxiv.org/abs/1707.06347">论文</a></span></th><td>否</td><td>步数便宜，例如在孪生里训练</td><td>装置步数是稀缺资源</td><td><span class="ok">可用</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;ppo&quot;, steps=.<wbr>.<wbr>.<wbr>)</code>, <code>&quot;ppo_recurrent&quot;</code></td></tr><tr><th scope="row">SAC<span class="ref"><a href="https://arxiv.org/abs/1801.01290">论文</a></span></th><td>否</td><td>动作连续，而且想反复利用旧数据</td><td>需要记住过去的读数，而网络没有记忆</td><td><span class="ok">可用</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;sac&quot;, steps=.<wbr>.<wbr>.<wbr>)</code>, <code>&quot;td3&quot;</code></td></tr><tr><th scope="row">TD3<span class="ref"><a href="https://arxiv.org/abs/1802.09477">论文</a></span></th><td>否</td><td>同 SAC，但用确定性策略</td><td>探索不能只靠给动作加一点噪声</td><td><span class="ok">可用</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;sac&quot;, steps=.<wbr>.<wbr>.<wbr>)</code>, <code>&quot;td3&quot;</code></td></tr><tr><th scope="row">DQN / PQN<span class="ref"><a href="https://arxiv.org/abs/1312.5602">DQN</a>, <a href="https://arxiv.org/abs/2407.04811">PQN</a></span></th><td>否</td><td>动作离散且数目少</td><td>动作连续</td><td><span class="dev">开发中</span></td></tr><tr><th scope="row">本表任何一种学习方法，叠加在控制器上做修正<span class="ref"><a href="https://arxiv.org/abs/1812.03201">论文</a></span></th><td>与所用的学习方法相同</td><td>已有一条好规则，只需要学一个修正量</td><td>规则离最优行为太远</td><td><span class="ok">可用</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;td3&quot;, on=&quot;rule&quot;, scale=0.2, steps=.<wbr>.<wbr>.<wbr>)</code></td></tr><tr><th scope="row">在参数随机化的孪生里训练的 PPO<span class="ref"><a href="https://arxiv.org/abs/1703.06907">论文</a></span></th><td>孪生</td><td>学习阶段没有装置步数可用</td><td>装置落在随机化范围之外</td><td><span class="ok">可用</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;ppo_<wbr>twin&quot;, steps=.<wbr>.<wbr>.<wbr>)</code></td></tr></tbody></table></div><h2 id="model-based-rl">有模型强化学习 <a class="anchor" href="#model-based-rl" aria-label="本节链接">#</a></h2><p>借助模型学出来的策略：模型可以是孪生，可以由数据拟合，也可以两者都用。</p>
-<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table class="algos"><thead><tr><th scope="col">算法</th><th scope="col">用什么模型</th><th scope="col">适合</th><th scope="col">不适合</th><th scope="col">状态</th></tr></thead><tbody><tr><th scope="row">SHAC<span class="ref"><a href="https://arxiv.org/abs/2204.07137">论文</a></span></th><td>孪生</td><td>孪生可微，而且接近装置</td><td>穿过物理方程的梯度不连续，或者孪生恰好错在要紧的地方</td><td><span class="ok">可用</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;shac&quot;, steps=.<wbr>.<wbr>.<wbr>)</code></td></tr><tr><th scope="row">MBPO<span class="ref"><a href="https://arxiv.org/abs/1906.08253">论文</a></span></th><td>从数据学</td><td>装置步数很少，又没有可用的孪生</td><td>很短的推演就会让模型误差迅速增大</td><td><span class="ok">可用</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;mbpo&quot;, steps=.<wbr>.<wbr>.<wbr>)</code>, <code>&quot;pets&quot;</code>, <code>&quot;tdmpc2&quot;</code>, <code>&quot;dreamer&quot;</code></td></tr><tr><th scope="row">PETS<span class="ref"><a href="https://arxiv.org/abs/1805.12114">论文</a></span></th><td>从数据学</td><td>装置步数极少，而且运行时负担得起规划</td><td>策略必须比规划器反应更快</td><td><span class="ok">可用</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;mbpo&quot;, steps=.<wbr>.<wbr>.<wbr>)</code>, <code>&quot;pets&quot;</code>, <code>&quot;tdmpc2&quot;</code>, <code>&quot;dreamer&quot;</code></td></tr><tr><th scope="row">TD-MPC2<span class="ref"><a href="https://arxiv.org/abs/2310.16828">论文</a></span></th><td>从数据学</td><td>观测维数高，而且运行时负担得起规划</td><td>需要能解释的状态</td><td><span class="ok">可用</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;mbpo&quot;, steps=.<wbr>.<wbr>.<wbr>)</code>, <code>&quot;pets&quot;</code>, <code>&quot;tdmpc2&quot;</code>, <code>&quot;dreamer&quot;</code></td></tr><tr><th scope="row">DreamerV3<span class="ref"><a href="https://arxiv.org/abs/2301.04104">论文</a></span></th><td>从数据学</td><td>状态看不见，记忆很重要</td><td>训练时间比装置步数更要紧</td><td><span class="ok">可用</span><br><code class="long">pg.<wbr>learn(<wbr>env, &quot;mbpo&quot;, steps=.<wbr>.<wbr>.<wbr>)</code>, <code>&quot;pets&quot;</code>, <code>&quot;tdmpc2&quot;</code>, <code>&quot;dreamer&quot;</code></td></tr><tr><th scope="row">孪生加学习残差</th><td>孪生 + 从数据学</td><td>孪生结构正确，但有偏差</td><td>装置数据太少，拟合不出残差</td><td><span class="dev">开发中</span></td></tr><tr><th scope="row">物理约束代理模型</th><td>孪生 + 从数据学</td><td>孪生太慢，没法用来训练或规划</td><td>孪生本来就够快</td><td><span class="dev">开发中</span></td></tr></tbody></table></div><h2 id="upper-limit">上限 <a class="anchor" href="#upper-limit" aria-label="本节链接">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table class="algos"><thead><tr><th scope="col">算法</th><th scope="col">用什么模型</th><th scope="col">适合</th><th scope="col">不适合</th><th scope="col">状态</th></tr></thead><tbody><tr><th scope="row">知道真实状态和参数的 MPC</th><td>装置本身</td><td>想知道还有多少提升空间</td><td>给方法排名；它读了任何策略都不许读的东西</td><td><span class="dev">开发中</span></td></tr></tbody></table></div><p>端到端训练速度还没有测过。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table class="algos"><thead><tr><th scope="col">算法</th><th scope="col">用什么模型</th><th scope="col">适合</th><th scope="col">不适合</th><th scope="col">调用</th></tr></thead><tbody><tr><th scope="row">随机</th><td>否</td><td>想知道分数的下限在哪里</td><td>想证明方法有效；只胜过它还不够</td><td><code class="long">pg.<wbr>baselines(<wbr>env)[&quot;random&quot;]</code></td></tr><tr><th scope="row">规则，在被控系统上调参</th><td>否</td><td>任务已有成熟的操作惯例；它就是要超过的目标</td><td>比较时没有把它的调参步数算进去</td><td><code>pg.baselines(env)[&quot;rule&quot;]</code></td></tr></tbody></table></div><h2 id="classical-control">经典控制 <a class="anchor" href="#classical-control" aria-label="本节链接">#</a></h2><p>用孪生模型做规划或求解、没有训练阶段的方法。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table class="algos"><thead><tr><th scope="col">算法</th><th scope="col">用什么模型</th><th scope="col">适合</th><th scope="col">不适合</th><th scope="col">调用</th></tr></thead><tbody><tr><th scope="row">带状态滤波的孪生 MPC</th><td>孪生模型</td><td>约束很重要，而且孪生模型大致正确</td><td>要求动作比规划器求解更快，或者滤波器过于自信</td><td><code class="long">pg.<wbr>baselines(<wbr>env)[&quot;twin_<wbr>mpc&quot;]</code></td></tr><tr><th scope="row">iCEM, MPPI<span class="ref"><a href="https://arxiv.org/abs/2008.06389">iCEM</a>, <a href="https://arxiv.org/abs/1707.02342">MPPI</a></span></th><td>孪生模型</td><td>代价不光滑，或者拿不到孪生模型的梯度</td><td>动作序列又长又高维，或者状态观测不到</td><td><code>&quot;cem&quot;</code>, <code>&quot;mppi&quot;</code></td></tr><tr><th scope="row">LQG（自适应光学用）</th><td>孪生模型</td><td>动力学是线性的，噪声已知</td><td>硬约束或强非线性起主导作用</td><td><code>pg.baselines(env)[&quot;lqg&quot;]</code></td></tr></tbody></table></div><h2 id="model-free-rl">无模型强化学习 <a class="anchor" href="#model-free-rl" aria-label="本节链接">#</a></h2><p>只靠交互学出来的策略。在被控系统上，每走一步都要计数。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table class="algos"><thead><tr><th scope="col">算法</th><th scope="col">用什么模型</th><th scope="col">适合</th><th scope="col">不适合</th><th scope="col">调用</th></tr></thead><tbody><tr><th scope="row">PPO<span class="ref"><a href="https://arxiv.org/abs/1707.06347">论文</a></span></th><td>否</td><td>步数便宜，例如在孪生模型里训练</td><td>被控系统步数是稀缺资源</td><td><code>&quot;ppo&quot;</code>, <code>&quot;ppo_recurrent&quot;</code></td></tr><tr><th scope="row">SAC<span class="ref"><a href="https://arxiv.org/abs/1801.01290">论文</a></span></th><td>否</td><td>动作连续，而且想反复利用旧数据</td><td>需要记住过去的读数，而网络没有记忆</td><td><code>&quot;sac&quot;</code></td></tr><tr><th scope="row">TD3<span class="ref"><a href="https://arxiv.org/abs/1802.09477">论文</a></span></th><td>否</td><td>同 SAC，但用确定性策略</td><td>探索不能只靠给动作加一点噪声</td><td><code>&quot;td3&quot;</code></td></tr><tr><th scope="row">本表任何一种学习方法，叠加在控制器上做修正<span class="ref"><a href="https://arxiv.org/abs/1812.03201">论文</a></span></th><td>与所用的学习方法相同</td><td>已有一条好规则，只需要学一个修正量</td><td>规则离最优行为太远</td><td>其中任何一种，加上 <code>on=&quot;rule&quot;</code></td></tr><tr><th scope="row">在参数随机化的孪生模型里训练的 PPO<span class="ref"><a href="https://arxiv.org/abs/1703.06907">论文</a></span></th><td>孪生模型</td><td>学习阶段没有被控系统步数可用</td><td>被控系统落在随机化范围之外</td><td><code>&quot;ppo_twin&quot;</code></td></tr></tbody></table></div><h2 id="model-based-rl">有模型强化学习 <a class="anchor" href="#model-based-rl" aria-label="本节链接">#</a></h2><p>借助模型学出来的策略：模型可以是孪生模型，可以由数据拟合，也可以两者都用。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table class="algos"><thead><tr><th scope="col">算法</th><th scope="col">用什么模型</th><th scope="col">适合</th><th scope="col">不适合</th><th scope="col">调用</th></tr></thead><tbody><tr><th scope="row">SHAC<span class="ref"><a href="https://arxiv.org/abs/2204.07137">论文</a></span></th><td>孪生模型</td><td>孪生模型可微，而且接近被控系统</td><td>穿过物理方程的梯度不连续，或者孪生模型恰好错在要紧的地方</td><td><code>&quot;shac&quot;</code></td></tr><tr><th scope="row">MBPO<span class="ref"><a href="https://arxiv.org/abs/1906.08253">论文</a></span></th><td>从数据学</td><td>被控系统步数很少，又没有可用的孪生模型</td><td>很短的推演就会让模型误差迅速增大</td><td><code>&quot;mbpo&quot;</code></td></tr><tr><th scope="row">PETS<span class="ref"><a href="https://arxiv.org/abs/1805.12114">论文</a></span></th><td>从数据学</td><td>被控系统步数极少，而且运行时负担得起规划</td><td>策略必须比规划器反应更快</td><td><code>&quot;pets&quot;</code></td></tr><tr><th scope="row">TD-MPC2<span class="ref"><a href="https://arxiv.org/abs/2310.16828">论文</a></span></th><td>从数据学</td><td>观测维数高，而且运行时负担得起规划</td><td>需要能解释的状态</td><td><code>&quot;tdmpc2&quot;</code></td></tr><tr><th scope="row">DreamerV3<span class="ref"><a href="https://arxiv.org/abs/2301.04104">论文</a></span></th><td>从数据学</td><td>状态观测不到，记忆很重要</td><td>训练时间比被控系统步数更要紧</td><td><code>&quot;dreamer&quot;</code></td></tr><tr><th scope="row">物理约束代理模型</th><td>从数据学</td><td>孪生模型太慢，没法用来训练或规划</td><td>孪生模型本来就够快</td><td>与孪生模型相同，换用带 PINN 的环境</td></tr></tbody></table></div><h2 id="calls">如何调用 <a class="anchor" href="#calls" aria-label="本节链接">#</a></h2><p>把被控系统编号写入 <code class="long">policy, log = pg.learn(env, algo, steps=...)</code>。得到的策略可以直接交给 <code>pg.evaluate</code>。规划器不写 <code>steps</code>，返回的 <code>log[&quot;curves&quot;]</code> 为空。</p>
+<p>要训练<a href="protocol.html">成绩榜</a>中的某一行，请用 <a href="https://github.com/kelvinfkr/physical_gym/blob/main/reproduce/README.md">reproduce/</a>。正式评测所用的学习算法多几项设置：动作保持、越限惩罚、用势函数塑造奖励、放宽孪生模型的先验，以及 PPO 中高斯动作的截断。<code>pg.learn</code> 没有全部包含。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"><code>algo</code></th>
+<th scope="col">类型</th>
+<th scope="col"><code>steps</code> 计的是</th>
+<th scope="col">先看哪些设置（默认值）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&quot;ppo&quot;</code></td>
+<td>无模型，同策略，带 GRU</td>
+<td>被控系统步数</td>
+<td><code>num_envs</code>（64）、<code>num_steps</code>（128）、<code>lr</code>（1e-3）、<code>ent_coef</code>（0.01）、<code>recurrent</code>（True）</td>
+</tr>
+<tr>
+<td><code>&quot;ppo_recurrent&quot;</code></td>
+<td>带记忆的 PPO，动作取自截断的高斯分布，价值截断阈值很大</td>
+<td>被控系统步数</td>
+<td><code>num_envs</code> (32), <code>num_steps</code> (128), <code>lr</code> (3e-4), <code>hidden_dim</code> (64), <code>vf_clip_eps</code> (1e9)</td>
+</tr>
+<tr>
+<td><code>&quot;sac&quot;</code></td>
+<td>无模型，异策略，最大熵</td>
+<td>被控系统步数</td>
+<td><code>num_envs</code> (1), <code>grad_steps</code> (1), <code>lr</code> (3e-4), <code>init_log_std</code> (0), <code>n_step</code> (1)</td>
+</tr>
+<tr>
+<td><code>&quot;td3&quot;</code></td>
+<td>无模型，异策略，确定性策略</td>
+<td>被控系统步数</td>
+<td><code>expl_noise</code> (0.1), <code>lr</code> (3e-4), <code>noise_corr</code> (0)</td>
+</tr>
+<tr>
+<td><code>&quot;mbpo&quot;</code></td>
+<td>在学到的集成模型上做短推演的 SAC</td>
+<td>被控系统步数</td>
+<td><code>updates_per_step</code> (20), <code>rollout_schedule</code>, <code>model_train_steps</code> (500)</td>
+</tr>
+<tr>
+<td><code>&quot;pets&quot;</code></td>
+<td>学到的集成模型，每一步用 CEM 规划</td>
+<td>被控系统步数</td>
+<td><code>horizon</code> (25), <code>samples</code> (400), <code>action_repeat</code> (1)</td>
+</tr>
+<tr>
+<td><code>&quot;tdmpc2&quot;</code></td>
+<td>没有解码器的隐空间模型，用 MPPI 和学到的价值规划</td>
+<td>被控系统步数</td>
+<td><code>horizon</code> (3), <code>utd</code> (1), <code>action_repeat</code> (1), <code>history</code> (1)</td>
+</tr>
+<tr>
+<td><code>&quot;dreamer&quot;</code></td>
+<td>DreamerV3，小规模，用于向量观测</td>
+<td>被控系统步数</td>
+<td><code>train_ratio</code> (256), <code>imag_length</code> (15), <code>entropy</code> (3e-4), <code>action_repeat</code> (1)</td>
+</tr>
+<tr>
+<td><code>&quot;shac&quot;</code></td>
+<td>梯度穿过孪生模型的物理</td>
+<td>孪生步数</td>
+<td><code>horizon</code> (32), <code>num_envs</code> (64), <code>actor_lr</code> (2e-3), <code>hidden</code> (64, 64)</td>
+</tr>
+<tr>
+<td><code>&quot;ppo_twin&quot;</code></td>
+<td>在孪生模型里做 PPO，每个回合重新抽取参数</td>
+<td>孪生步数</td>
+<td>同 <code>&quot;ppo&quot;</code></td>
+</tr>
+<tr>
+<td><code>&quot;cem&quot;</code>, <code>&quot;mppi&quot;</code></td>
+<td>在孪生模型里用 iCEM 或 MPPI，从估计或观测到的状态出发</td>
+<td>无</td>
+<td><code>horizon</code> (25), <code>samples</code> (200), <code>iterations</code> (5), <code>particles</code> (16)</td>
+</tr>
+</tbody>
+</table></div>
+<p>这些是 <code>pg.learn</code> 的通用设置。<code>ppo</code> 和 <code>ppo_twin</code> 在光学和电池环境上都改用前馈网络，并采用 <code>hidden_dim=128</code> 和 <code>num_minibatches=8</code>。光学用 <code class="long">num_envs=256, num_steps=32, ent_coef=0.0</code>，电池用 <code class="long">num_envs=256, num_steps=64, ent_coef=0.001</code>。</p>
+<p><code>&quot;ppo&quot;</code> 和 <code>&quot;ppo_twin&quot;</code> 只做完整的推演，每次 <code>num_envs * num_steps</code> 步。水箱和自适应光学默认 8,192 步，电池默认 16,384 步。<code>&quot;ppo_recurrent&quot;</code> 可以缩短原本 4,096 步的推演以适应预算。SHAC 默认至少需要 2,048 孪生步。SAC 至少需要 <code>num_envs</code> 步，按整批向下取整。随机预热也计入步数。实际步数见 <code>log[&quot;plant_steps&quot;]</code> 和 <code>log[&quot;twin_steps&quot;]</code>。</p>
+<p>要改的设置以关键字传给 <code>pg.learn</code>。每种方法先选定配置类，套用任务默认值，再应用你的改动。见 <a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/agents.py">learn</a>、<a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/train/ppo.py">PPOConfig</a>、<a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/mbrl/shac.py">SHACConfig</a>、<a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/mbrl/planners.py">规划器设置</a>和<a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/mbrl/train.py">方法注册表</a>。</p>
+<h2 id="which-one-to-try-first">先试哪一种 <a class="anchor" href="#which-one-to-try-first" aria-label="本节链接">#</a></h2><ul>
+<li>不想用被控系统步数训练时，孪生模型可微就试 <code>&quot;shac&quot;</code>，否则试 <code>&quot;ppo_twin&quot;</code>。</li>
+<li>已有控制器时，试 <code>on=&quot;rule&quot;, scale=0.2</code>。修正量为零时，界内的连续动作保持不变。离散动作保持默认值，即使控制器选了别的值也一样。在水箱任务中，<code>pg.learn</code> 固定使用 <code>measure=0</code>。直接用环境原始动作的策略可以请求测量。</li>
+<li>要从被控系统的数据学习：学策略用 <code>&quot;sac&quot;</code> 或 <code>&quot;td3&quot;</code>，学集成模型再规划用 <code>&quot;pets&quot;</code>。</li>
+<li>读数有延迟时，试 <code>obs=&quot;belief&quot;</code>、<code>&quot;ppo_recurrent&quot;</code> 或 <code>stack=4</code>。</li>
+</ul>
+<h2 id="options-for-learners">学习方法的选项 <a class="anchor" href="#options-for-learners" aria-label="本节链接">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">选项</th>
+<th scope="col">含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>obs=&quot;belief&quot;</code></td>
+<td>被控系统和孪生模型都支持时，加入估计值和不确定度。评分时加 <code class="long">pg.evaluate(env, policy, obs=&quot;belief&quot;)</code>。</td>
+</tr>
+<tr>
+<td><code>on=&quot;rule&quot;, scale=0.2</code></td>
+<td>学习一个修正量，至多为动作半幅的 0.2，加到 <code>pg.baselines(env)</code> 中某个控制器的动作上</td>
+</tr>
+<tr>
+<td><code>stack=4</code></td>
+<td>当前输入和之前的读数。重置时重复第一帧。历史帧不含 belief 字段。</td>
+</tr>
+<tr>
+<td><code>reward_shift</code></td>
+<td>训练时从奖励中减去。只用于长度固定的回合，否则这一平移会鼓励提前或推迟结束。</td>
+</tr>
+<tr>
+<td><code>gamma</code></td>
+<td>为学习器设置成对接口的折扣，取值见 <code>log[&quot;gamma&quot;]</code>。显式指定的 TD-MPC2 参数 <code>discount</code> 优先。PETS 在搜索中用 <code>plan_gamma</code>。</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td>设定训练随机键。训练、调参和评测请用不同的种子。</td>
+</tr>
+</tbody>
+</table></div>
+<p>用 <code>&quot;cem&quot;</code> 和 <code>&quot;mppi&quot;</code> 时，不要给出 <code>obs</code>、<code>stack</code>、<code>reward_shift</code> 和 <code>steps</code>。规划的折扣用 <code>plan_gamma</code> 设定。在有隐藏状态的任务上，规划器使用孪生模型的估计器。用 <code>on</code> 和 <code>scale</code> 做修正时，控制器还必须列在核心孪生模型的 <code>baselines()</code> 中。水箱没有这种方法。自适应光学的孪生模型提供 <code>rule</code>，但没有 <code>lqg</code>。遇到这些不支持的情况，请去掉 <code>on</code>。iCEM 执行最后一轮最优候选的第一个动作，MPPI 执行加权计划的第一个动作。</p>
+<p>评测时，规划仍要用随机键。TD-MPC2 默认从精英候选中抽样，<code>act_mean=True</code> 则取最终计划的均值。PETS、iCEM 和 MPPI 对候选抽样。换用不同的 <code>search_batch</code>、设备或 JAX 版本，舍入会有差别，可能改变个别回合的结果，所以请比较均值。Dreamer 在抽取隐状态后取策略均值。PPO、SHAC、SAC、MBPO 和 TD3 评分时不加动作探索。</p>
+<p>想用自己的动力学模型，见<a href="adding-an-algorithm.html#using-a-network-in-place-of-the-twin">用网络代替孪生模型</a>。</p>
+<h2 id="plan-with-a-model-yourself">自己用模型做规划 <a class="anchor" href="#plan-with-a-model-yourself" aria-label="本节链接">#</a></h2><p>用首次观测初始化 Pendulum 的孪生模型，再对一串力矩的回报做梯度上升，改进这串力矩。</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> jax, jax.numpy <span class="k">as</span> jnp, physical_gym <span class="k">as</span> pg
+
+env, params = pg.make(<span class="s">&quot;Pendulum-v1&quot;</span>)                      <span class="c"># the plant</span>
+model, mparams = pg.make(<span class="s">&quot;Pendulum-v1&quot;</span>, role=<span class="s">&quot;twin&quot;</span>)      <span class="c"># wrong mass, wrong length</span>
+obs, _ = env.reset(jax.random.PRNGKey(<span class="n">0</span>), params)
+
+<span class="c"># what the observation says about the state</span>
+state = pg.model_state(model, obs, mparams)
+actions = jnp.zeros((<span class="n">20</span>, <span class="n">1</span>))
+value_and_grad = jax.jit(<span class="k">lambda</span> a: pg.rollout_value_and_grad(model, state, a, mparams))
+<span class="k">for</span> _ <span class="k">in</span> range(<span class="n">100</span>):
+    value, grad = value_and_grad(actions)
+    actions = jnp.clip(actions + <span class="n">0.05</span> * grad, -<span class="n">2</span>, <span class="n">2</span>)
+<span class="k">print</span>(pg.rollout_return(model, state, actions, mparams))</code></pre></div><p>运行 <code class="long">python examples/planning.py</code>，用同一个 Pendulum 孪生模型比较 CEM、iCEM 和 MPPI。下面是 64 个回合、种子 1000 的成绩，在 CPU 上测得。在同一台机器上重跑，数值相同。换一种处理器，CEM 一行可能略有出入，因为搜索会放大舍入误差。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">策略</th>
+<th scope="col" class="n">回报</th>
+<th scope="col" class="n">最差 5%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>随机</td>
+<td class="n">−1269.7</td>
+<td class="n">−1759.2</td>
+</tr>
+<tr>
+<td>CEM</td>
+<td class="n">−196.0</td>
+<td class="n">−421.2</td>
+</tr>
+<tr>
+<td>iCEM</td>
+<td class="n">−162.2</td>
+<td class="n">−332.7</td>
+</tr>
+<tr>
+<td>MPPI</td>
+<td class="n">−191.0</td>
+<td class="n">−403.4</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="references">参考文献 <a class="anchor" href="#references" aria-label="本节链接">#</a></h2><p>PPO：Schulman 等，arXiv:1707.06347。SAC：Haarnoja 等，arXiv:1812.05905。TD3：Fujimoto 等，arXiv:1802.09477。MBPO：Janner 等，arXiv:1906.08253。PETS：Chua 等，arXiv:1805.12114。TD-MPC2：Hansen 等，arXiv:2310.16828。DreamerV3：Hafner 等，arXiv:2301.04104。SHAC：Xu 等，arXiv:2204.07137。iCEM：Pinneri 等，arXiv:2008.06389。MPPI：Williams 等，arXiv:1707.02342。控制器修正：Silver 等，arXiv:1812.06298；Johannink 等，arXiv:1812.03201。</p>
+<p>自己的方法：<a href="adding-an-algorithm.html">adding_an_algorithm.md</a>。</p>
 </main></div>
-<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>。 <a href="licences.html">数据与第三方许可</a> · <a href="limitations.html">局限</a> · <a href="index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.2.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/README.md">README.md</a>。</p></div></footer>
+<section class="devs" aria-labelledby="developers"><h2 id="developers">开发者</h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="../assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">冯恺睿</span></b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="../assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">袁梓豪</span></b><span>@maskyuanzh</span></span></a></li></ul></section>
+<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，K. A. Severson et al.，<a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>；CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>；CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS)，B. Rhodes et al.，<a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>。 <a href="licences.html">数据与第三方许可</a> · <a href="limitations.html">局限</a> · <a href="index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.3.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/algorithms.md">docs/algorithms.md</a>。</p></div></footer>
 <script type="application/json" id="zh">{"Copy":"复制","Copied":"已复制"}</script>
-<script type="module" src="../assets/site.20e0ac66.js"></script></body></html>
+<script type="module" src="../assets/site.718a1a3b.js"></script></body></html>

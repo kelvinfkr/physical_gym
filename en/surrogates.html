@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neural surrogates · Physical Gym</title><meta name="description" content="A network fitted to a model or to data, for training and planning"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/en/surrogates.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/surrogates.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/surrogates.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/surrogates.html"><meta property="og:title" content="Neural surrogates"><meta property="og:description" content="A network fitted to a model or to data, for training and planning"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/en/surrogates.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="en_US">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/source-serif-4-400-normal.02194deb.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-serif-4-600-normal.f2b7e1cf.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.44bcb920.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'en';u.searchParams.delete('lang');if(w in S&&w!=='en')location.replace('../'+S[w]+'surrogates.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class=""><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="Main"><a href="index.html">Overview</a><a href="environments/index.html">Environments</a><a href="algorithms.html">Algorithms</a><a href="leaderboard.html">Leaderboard</a><a href="protocol.html">Protocol</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../surrogates.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/surrogates.html" data-l="zh" lang="zh-CN">中文</a><a href="../en/surrogates.html" data-l="en" lang="en" aria-current="true">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="Dark theme" title="Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="On this page"><p>On this page</p><a class="toc-b" href="#toc">On this page</a><ul><li class="l2"><a href="#a-pendulum-driven-by-a-network">A Pendulum driven by a network</a></li><li class="l2"><a href="#what-to-fit">What to fit</a></li><li class="l2"><a href="#members-range-and-trust">Members, range and trust</a></li><li class="l2"><a href="#a-network-of-your-own">A network of your own</a></li><li class="l2"><a href="#does-it-pay">Does it pay?</a></li><li class="l2"><a href="#references">References</a></li></ul></nav>
+<main id="main"><h1 id="neural-surrogates-experimental">Neural surrogates (experimental) <a class="anchor" href="#neural-surrogates-experimental" aria-label="Link to this section">#</a></h1>
+<p>A surrogate is a network that stands in for the simulator: fit it, train or plan inside it, and score the result on the plant. The names and defaults on this page may
+still change.</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+
+sur, fit = pg.fit_surrogate(<span class="s">&quot;Pendulum-v1&quot;</span>, data=<span class="s">&quot;plant&quot;</span>, steps=<span class="n">20_000</span>, kind=<span class="s">&quot;residual&quot;</span>, members=<span class="n">3</span>, hidden=(<span class="n">64</span>, <span class="n">64</span>), iterations=<span class="n">3000</span>)
+<span class="c"># errors after 1, 5 and 20 steps, inside and outside the data, beside the twin</span>
+<span class="k">print</span>(pg.check_surrogate(<span class="s">&quot;Pendulum-v1&quot;</span>, sur))
+<span class="c"># steps inside the surrogate</span>
+policy, log = pg.learn(<span class="s">&quot;Pendulum-v1&quot;</span>, <span class="s">&quot;sac&quot;</span>, model=sur, steps=<span class="n">30_000</span>)
+<span class="c"># the block takes 3 to 8 minutes on a CPU; the defaults of `fit_surrogate` are larger</span>
+<span class="k">print</span>(pg.evaluate(<span class="s">&quot;Pendulum-v1&quot;</span>, policy, seed=<span class="n">9001</span>)[<span class="s">&quot;return_mean&quot;</span>])</code></pre></div><p><code class="long">python examples/<wbr>neural_<wbr>surrogate.<wbr>py</code> runs this and a planner. <code>model=</code> works with <code>&quot;ppo&quot;</code>, <code>&quot;ppo_recurrent&quot;</code>, <code>&quot;sac&quot;</code>, <code>&quot;td3&quot;</code>, <code>&quot;shac&quot;</code>, <code>&quot;cem&quot;</code>, <code>&quot;mppi&quot;</code> and methods
+of your own (<a href="adding-an-algorithm.html"><code>register_algo</code></a>: <code>pair.plant</code> and <code>pair.twin</code> are both the surrogate then); those that learn a model themselves (MBPO, PETS, TD-MPC2, DreamerV3) refuse it. Without <code>model=</code> nothing about <code>learn</code> changes.</p>
+<h2 id="a-pendulum-driven-by-a-network">A Pendulum driven by a network <a class="anchor" href="#a-pendulum-driven-by-a-network" aria-label="Link to this section">#</a></h2>
+<p>A complete small example of an environment whose physics is a network: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/examples/physics_pendulum.py"><code class="long">examples/<wbr>physics_<wbr>pendulum.<wbr>py</code></a>. It samples angles, speeds, torques and
+twin parameters, fits a small MLP to the equation of the angular speed alone, saves it, trains SAC in it and scores the policy on <code>Pendulum-v1</code>.</p>
+<div class="code"><pre tabindex="0"><code><span class="c"># from the root of the repository; --load skips the fit</span>
+<span class="k">python</span><span class="n"> -m</span> examples.physics_pendulum</code></pre></div><p>One run, seed as in the file, 2.5 minutes on 4 CPU cores for all of it:</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fit</td>
+<td>4,000 updates, no step of plant or twin; mean squared residual of the speed 1.0e-5 (rad/s)²</td>
+</tr>
+<tr>
+<td>Error after 20 steps, in units of the spread of the readings</td>
+<td>0.013 inside the range of the fit, 0.037 outside; 1.49 and 1.21 for &quot;nothing changes&quot;</td>
+</tr>
+<tr>
+<td>SAC, 30,000 steps in the network, none on the plant</td>
+<td>return −141.7 on <code>Pendulum-v1</code>, 32 episodes; a random policy gets about −1,270</td>
+</tr>
+</tbody>
+</table></div>
+<p>It works because the task is easy and the equation is short. PPO with its default settings did not learn it in 262,144 steps of the network (−1,245).</p>
+<p>A network gets a name of its own with <code>register</code>; the name lasts as long as the Python process.</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+<span class="k">from</span> examples.physics_pendulum <span class="k">import</span> network, points
+
+sur, fit = pg.fit_surrogate(<span class="s">&quot;Pendulum-v1&quot;</span>, kind=network(), data=<span class="k">None</span>, collocation=points, members=<span class="n">1</span>, iterations=<span class="n">4000</span>, batch=<span class="n">256</span>, lr=<span class="n">0.003</span>)
+sur.save(<span class="s">&quot;neural_pendulum.npz&quot;</span>)
+sur = pg.Surrogate.load(<span class="s">&quot;neural_pendulum.npz&quot;</span>, like=network())
+sur.register(<span class="s">&quot;LearnedPendulum-v1&quot;</span>)
+
+policy, log = pg.learn(<span class="s">&quot;LearnedPendulum-v1&quot;</span>, <span class="s">&quot;cem&quot;</span>, samples=<span class="n">32</span>, elites=<span class="n">4</span>, iterations=<span class="n">2</span>, particles=<span class="n">1</span>)
+<span class="k">print</span>(pg.evaluate(<span class="s">&quot;Pendulum-v1&quot;</span>, policy, episodes=<span class="n">32</span>)[<span class="s">&quot;return_mean&quot;</span>])</code></pre></div><p>Every method accepts the name, also those that learn a model themselves: their <code>model_steps</code> are counted apart from <code>surrogate_steps</code>. The name is for training and planning only.
+The network follows the twin, so it inherits the wrong mass and length of the twin.</p>
+<h2 id="what-to-fit">What to fit <a class="anchor" href="#what-to-fit" aria-label="Link to this section">#</a></h2>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data=&quot;twin&quot;</code></td>
+<td>transitions of the twin, whose parameters are drawn anew for every episode. Free of plant steps</td>
+</tr>
+<tr>
+<td><code>data=&quot;plant&quot;</code></td>
+<td>transitions of the plant. Every step is counted. Recorded are readings, actions, rewards, ends of episodes and broken limits: what a model-free learner gets, no more. State and parameters of the plant stay sealed</td>
+</tr>
+<tr>
+<td><code>data=None</code></td>
+<td>no data: a network of your own, trained on its equations</td>
+</tr>
+<tr>
+<td><code>kind=&quot;mlp&quot;</code></td>
+<td>the last <code>history</code> readings and actions → next readings, reward, end of the episode, broken limits</td>
+</tr>
+<tr>
+<td><code>kind=&quot;residual&quot;</code></td>
+<td>one step of the nominal twin plus a learned correction of its readings and reward. The state of the twin is found from the readings; the twin alone decides about ends and limits</td>
+</tr>
+<tr>
+<td><code>kind=pg.Surrogate(...)</code></td>
+<td>your network</td>
+</tr>
+<tr>
+<td><code>policy=</code></td>
+<td>what acts while the data are recorded: <code>&quot;random&quot;</code> (default), the name of a controller of <code>pg.baselines(env)</code>, a policy, or a mixture, <code class="long">{&quot;random&quot;: 0.5, &quot;rule&quot;: 0.5}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Rewards and limit flags are used for fitting, as in model-free training. The policy that comes out acts on readings alone; a test scrambles the rewards, the flags
+and <code>info</code> of the plant and finds the same actions.</p>
+<p>Data fits use at least two parallel sequences. Only training sequences set the scales. Held-out sequences select weights. Equation-only fits keep the final weights.
+The log keeps the kinds of steps apart: <code>plant_steps</code>, <code>twin_steps</code>,
+<code>surrogate_steps</code>, <code>fit_time_s</code>, <code>wall_time_s</code>. A surrogate that serves several runs reports its steps in each of them under the same <code>fit_id</code>: count them once.</p>
+<h2 id="members-range-and-trust">Members, range and trust <a class="anchor" href="#members-range-and-trust" aria-label="Link to this section">#</a></h2>
+<p><code>members=5</code> networks are fitted from different starting weights. An episode draws one of them. The planners spread their particles over all members and average every
+candidate over the particles, so no plan rests on one network; they need at least as many particles as members. The time of a decision grows with the
+particles. With the defaults one decision uses 282,400 network steps for iCEM and 400,000 for MPPI. The iCEM count includes
+the slots evaluated for reused elites and the mean. Range checks count their own steps separately.</p>
+<p>A network is only good where it has seen data, and a policy looks for the places where it is wrong. After training, <code>log[&quot;range_check&quot;]</code> therefore says which share of the
+steps in the surrogate left the range of the data (<code>share_outside</code>) and how much the members disagreed (<code>disagreement_q99</code>, beside <code>limit</code>, the same number on held-out
+data). Above 5 % outside there is a warning. <code>trust=2.0</code> in <code>fit_surrogate</code> goes further: an episode ends as a failure where the members disagree by more than twice that
+limit, and every step that is left is charged the worst reward in the data. This is the pessimistic model of MOReL [1]; the unit of the threshold is ours. It is off by default,
+and it evaluates all members at every step.</p>
+<h2 id="a-network-of-your-own">A network of your own <a class="anchor" href="#a-network-of-your-own" aria-label="Link to this section">#</a></h2>
+<p><code class="long">pg.Surrogate(env, step, init, physics_loss=...)</code> takes three functions; the pendulum example defines all of them in 30 lines.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>init(key)</code></td>
+<td>returns the weights. Weights that are trained already can be given instead, then no fit is needed</td>
+</tr>
+<tr>
+<td><code class="long">step(weights, state, action, key)</code></td>
+<td>returns the new state, the readings, the reward, a logit for the end of the episode, and optionally a dictionary of broken limits. <code>&quot;shac&quot;</code> differentiates through it: a flag instead of a logit is refused there, and so is a gradient that is not finite</td>
+</tr>
+<tr>
+<td><code class="long">physics_loss(state, action, next_state)</code></td>
+<td>returns the residuals of the equations, zero where they hold</td>
+</tr>
+<tr>
+<td><code>collocation(key)</code></td>
+<td>given to <code>fit_surrogate</code>: returns the state and the action at which the equations are to hold</td>
+</tr>
+</tbody>
+</table></div>
+<p>The state is that of the twin with its parameters (<code>TwinState</code>) unless you give <code>reset</code> and <code>encode</code>.</p>
+<h2 id="does-it-pay">Does it pay? <a class="anchor" href="#does-it-pay" aria-label="Link to this section">#</a></h2>
+<p>For the battery there is a network of this kind in the package, <a href="network-environments.html"><code>battery-fastcharge-pinn-v1</code></a>. It did not pass its registered tests: the error of the cost was too large, and it missed plating violations close to the limit. Planning in it was about as good as planning in the twin (0.012 apart in a return of about −20, 95 % interval 0.004 to 0.021), but it is not worth its training, because the twin is cheap already. A surrogate can pay where one step of the simulator is expensive. Compare it with a cheaper solver first: in many published comparisons the simulator was a weak one [2].</p>
+<h2 id="references">References <a class="anchor" href="#references" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Kidambi et al., <em>MOReL: Model-Based Offline Reinforcement Learning</em>, NeurIPS 2020, arXiv:2005.05951.</li>
+<li>McGreivy and Hakim, <em>Weak baselines and reporting biases lead to overoptimism in machine learning for fluid-related partial differential equations</em>, 2024, arXiv:2407.07218.</li>
+</ol>
+</main></div>
+<section class="devs" aria-labelledby="developers"><h2 id="developers">Developers</h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="../assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b>Kairui Feng</b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="../assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b>Zihao Yuan</b><span>@maskyuanzh</span></span></a></li></ul></section>
+<footer><div><p>Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</p><p>Code: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>. Data: CC BY 4.0, K. A. Severson et al., <a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>; CC BY 4.0, T. Gomes et al., <a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>; CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS), B. Rhodes et al., <a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>. <a href="licences.html">Data and third-party licences</a> · <a href="limitations.html">Limitations</a> · <a href="index.html#cite">Cite</a></p><p>Generated from the files of the repository, version 0.3.0: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/surrogates.md">docs/surrogates.md</a>.</p></div></footer>
+<script type="module" src="../assets/site.718a1a3b.js"></script></body></html>

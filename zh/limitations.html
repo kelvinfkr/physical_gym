@@ -3,29 +3,55 @@
 <title>局限 · Physical Gym</title><meta name="description" content="哪些没有验证，哪些会失效"><meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/zh/limitations.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/limitations.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/limitations.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/limitations.html"><meta property="og:title" content="局限"><meta property="og:description" content="哪些没有验证，哪些会失效"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/zh/limitations.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="zh_CN">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
-<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.43e25280.css">
+<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.44bcb920.css">
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'zh';u.searchParams.delete('lang');if(w in S&&w!=='zh')location.replace('../'+S[w]+'limitations.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
 <body class=""><a class="skip" href="#main">跳到正文</a>
 <header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="主导航"><a href="index.html">概览</a><a href="environments/index.html">环境</a><a href="algorithms.html">算法</a><a href="leaderboard.html">成绩榜</a><a href="protocol.html">评测规程</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../limitations.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/limitations.html" data-l="zh" lang="zh-CN" aria-current="true">中文</a><a href="../en/limitations.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题" title="浅色或深色"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
-<div class="layout has-toc"><nav class="toc" aria-label="本页内容"><p>本页内容</p><ul><li class="l2"><a href="#general">总体</a></li><li class="l2"><a href="#adaptive_optics">自适应光学</a></li><li class="l2"><a href="#toy_tank">教学水箱</a></li></ul></nav>
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="本页内容"><p>本页内容</p><a class="toc-b" href="#toc">本页内容</a><ul><li class="l2"><a href="#general">总体</a></li><li class="l2"><a href="#tokamak">托卡马克</a></li><li class="l2"><a href="#rocket_landing">火箭着陆</a></li><li class="l2"><a href="#loon_balloon">平流层气球</a></li><li class="l2"><a href="#adaptive_optics">自适应光学</a></li><li class="l2"><a href="#battery_fastcharge">电池快充</a></li><li class="l2"><a href="#toy_tank">教学水箱</a></li></ul></nav>
 <main id="main"><h1>局限</h1><h2 id="general">总体 <a class="anchor" href="#general" aria-label="本节链接">#</a></h2><ul>
-<li><strong>所有装置都是仿真。</strong>装置代表一套真实系统，它与孪生的差别是登记过的，但它本身不是那套系统。在这里得分高，不等于在硬件上能用。</li>
-<li><strong>装置与孪生的失配是设计出来的。</strong>有的有数据依据，有的是假设，各环境页都写明了。真实的模型误差，可能是谁也没登记过的那一种。</li>
-<li><strong>能比对的才算验证过。</strong>没有公开数据可比的量就是没有验证，环境页会逐项点名。</li>
-<li><strong>不同环境的回报不能互相比较。</strong>各自的奖励有各自的单位和权重。</li>
-<li><strong>覆盖面还很小。</strong>只有标为“可用”的环境能运行；成绩榜有结果之前，没有任何排名。</li>
+<li><strong>所有被控系统都是仿真。</strong>它与孪生模型的差别逐项登记。</li>
+<li><strong>被控系统与孪生模型的差别是设计出来的。</strong>有的有数据依据，有的是假设，各环境页都写明了。</li>
+<li><strong>能比对的都做了比对。</strong>哪些量没有公开数据可比，各环境页逐项列出。</li>
+<li><strong>每个环境的回报各有尺度。</strong>奖励的单位和权重各不相同。</li>
+</ul>
+<h2 id="tokamak">托卡马克 <a class="anchor" href="#tokamak" aria-label="本节链接">#</a></h2><ul>
+<li>33 x 65 点的网格会低估某些偏滤器位形等离子体的增长率（见验证卡）。</li>
+<li>自带的控制器和估计器只适用于这套网格和 0.1 ms。其他网格可以运行（<code>grid=&quot;17x33&quot;</code>），但没有配套的控制器和估计器。</li>
+<li>梯度与有限差分一致，但会随不稳定性增长：没有反馈时，限制器位形的扰动约每 11 ms 增大 e 倍，超过约 100 步后，单个梯度样本大半是噪声（<code>gradient.json</code>）。求导时请接上起稳定作用的控制器，或只取短窗口。</li>
+<li>一开始就丢失等离子体，得分（-40,331）比随机动作（-40,441）略高：随机动作平均维持 83 个周期，而不是 9 个，每个周期约付出 25，高于丢失后每个周期计入的 20。所以策略在训练初期得不到“维持更久更好”的信号。无模型方法在这个任务上学得困难，这可能是原因之一，但没有检验过。（<code>tokamak-v2</code>，32 个开发回合。）</li>
+<li>孪生模型的求解器比产生已发布成绩的代码多一行：某次扫描的 3 × 3 方程组在单精度下奇异时，改做普通扫描。没有这一行，20.5 百万个随机步中有 32 步的导数不是有限值，其中 14 步还把等离子体误判为丢失。其他结果逐位相同；被控系统不用这个求解器。</li>
+<li>迭代 40 次后，如果最后一次迭代仍使平衡解变化超过 0.05，就算没有找到平衡。在开发用回合中，能维持等离子体的控制器从未遇到这种情况。采用其他策略时，有些回合会因此提前结束。改用 200 次迭代重新求解，从头训练的策略有 4 到 11 % 的回合本可再维持超过 5 个周期。平均回报最多会变 0.3 %，各项违规率都不会变。训练时如果不让这些回合提前结束，能否找到更好的策略，还没有检验过。</li>
+<li>在规则控制下，动作上的白噪声有害：标准差 0.1 时，<code>tokamak-v2</code> 的线圈超限的步数，用 <code>rule</code> 时占 71 %，用 <code>rule_over_cap</code> 时占 50 %。用 <code>lqg</code> 时不会（<code>baselines_development.json</code>）。</li>
+<li>在 GPU 上，两个进程的末位数字可能不同，反馈回路会放大这种差别。请用许多回合来比较。在 CPU 上重复运行逐位相同。</li>
+<li>环境用单精度计算。在 CPU 上使用 JAX 0.12.2 时，舍入误差比在 GPU 上或使用 JAX 0.5.0 时大几倍：8 个周期后，等离子体电流与双精度运行最多相差 56 A（总量 250 kA），其他情况最多相差 8 A。</li>
+</ul>
+<h2 id="rocket_landing">火箭着陆 <a class="anchor" href="#rocket_landing" aria-label="本节链接">#</a></h2><p>没有验证：<strong>下降段气动</strong>。与 RocketPy 的比对是头朝前、到最高点为止；箭体发动机朝下坠落时，它的阻力约定含义不同，轴向力表、栅格舵和着陆腿都没有找到独立来源。阵风、波浪、甲板运动和触地也没有外部比对。</p>
+<ul>
+<li>以下数值是假设，没有找到出处，也没有用飞行数据标定：推力（海平面 845 kN，真空 914 kN）、燃烧室压力 9.7 MPa、最低油门 40 %、箭体长度 47.7 m、干质量 25.6 t、混合比 2.36、着陆腿跨度 18 m、甲板 91 × 52 m。它们参照关于猎鹰 9 号一级和无人船的常见说法。这不是任何运营方的箭体或软件的模型。</li>
+<li>同样为人为选定：气动表的每个点、质量分布、执行机构的限值和滞后、晃动阻尼、仪表噪声、初始散布、海况、风的范围。<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/rocket_landing/sources.md">sources.md</a> 列出这些量。</li>
+<li>没有建模：发动机喷流迎着来流的作用，它在真实的着陆点火中会改变阻力；箭体弯曲；地球自转；非线性晃动；触地后的着陆腿；船的纵荡、横荡和艏摇。</li>
+<li>动压峰值为 105 到 140 kPa，偏高，因为回合开始时再入点火已经结束。晃动质量随后在半径 1.83 m 的贮箱里移动多达 1 m，超出线性理论。</li>
+<li>滤波器的设置假定孪生模型各表的误差有某个大小，这个大小是人工给定的。</li>
+</ul>
+<h2 id="loon_balloon">平流层气球 <a class="anchor" href="#loon_balloon" aria-label="本节链接">#</a></h2><ul>
+<li><strong>合成风比真实的热带风更难应对：</strong><code>rule</code> 在合成风上的回报为 33.0（0.5），在八个真实区域上为 42.4（2.0）。相隔四分之一高度范围，风的变化偏小 15 %；同时有多个风向可选的风柱更少；未分辨的风偏强 15 %。</li>
+<li>风取自 2020 年 11 月、5 S 到 5 N 之间。其他季节、年份和纬度没有试过。</li>
+<li>八个真实区域太少：在真实风上，策略之间差值的区间很宽。</li>
+<li>每 30 分钟给一个目标、而不是每 3 分钟一条指令，没有可测出的损失：在 50 km 以内的时间为 29.1 对 27.5 %，差值 1.6（1.3），80 次调参用飞行（<code>env_command_interval.json</code>）。</li>
+<li>重建只用这只气球自己测到的风，没有用整个机队的。这样损失多少没有测过。</li>
 </ul>
 <h2 id="adaptive_optics">自适应光学 <a class="anchor" href="#adaptive_optics" aria-label="本节链接">#</a></h2><p>未验证：真实望远镜的波前（从来没有记录过），以及对真实望远镜的控制。</p>
 <ul>
-<li><strong>全部实测数据来自同一夜、同样的 30 秒、同一颗星</strong>，只是换了四台望远镜。换一夜、换一个台址会怎样，这里说明不了。</li>
+<li><strong>所有记录都来自同一晚、同一颗星、同样的 30 秒</strong>，由四台望远镜拍摄。</li>
 <li><strong>在实测湍流上，预测几乎没有好处</strong>：回放遥测数据时，最初的预测控制器只把残余斜率降低了 0.8%。更大的收益只出现在合成望远镜上。</li>
-<li>传感器是几何模型：没有衍射，没有光子噪声模型，10 Hz 以上功率偏低。</li>
+<li>传感器是几何模型：没有衍射，没有光子噪声模型，10 Hz 以上功率偏低。</li>
 <li>额外延迟和镜面偏移都是假设，不是这台仪器的实测值。</li>
-<li>假定指令总能按时送到。<code>twin_mpc</code> 算一台望远镜需要多久没有测过，因此不能说它快到能跑 500 Hz。</li>
+<li>假定指令准时到达。<code>twin_mpc</code> 控制一台望远镜所需的时间没有测过；500 Hz 只留出 2 ms。</li>
 <li>没有建模的：镜面动力学、传感器光路之外的误差、倾斜校正回路、闪烁，以及各湍流层的高度。行程极限 1 是我们定的；实测记录里最大的指令是 0.81。</li>
 <li>68 个微透镜在 9×9 网格上的排布，是我们从数据里读出来的，没有找到给出它的文献。</li>
 </ul>
-<h2 id="toy_tank">教学水箱 <a class="anchor" href="#toy_tank" aria-label="本节链接">#</a></h2><p>教学用环境，没有与任何东西比对过。</p></main></div>
-<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>。 <a href="licences.html">数据与第三方许可</a> · <a href="limitations.html">局限</a> · <a href="index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.2.0。</p></div></footer>
+<h2 id="battery_fastcharge">电池快充 <a class="anchor" href="#battery_fastcharge" aria-label="本节链接">#</a></h2><p>见该环境页。</p><h2 id="toy_tank">教学水箱 <a class="anchor" href="#toy_tank" aria-label="本节链接">#</a></h2><p>教学用环境。</p></main></div>
+<section class="devs" aria-labelledby="developers"><h2 id="developers">开发者</h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="../assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">冯恺睿</span></b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="../assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">袁梓豪</span></b><span>@maskyuanzh</span></span></a></li></ul></section>
+<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，K. A. Severson et al.，<a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>；CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>；CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS)，B. Rhodes et al.，<a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>。 <a href="licences.html">数据与第三方许可</a> · <a href="limitations.html">局限</a> · <a href="index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.3.0。</p></div></footer>
 <script type="application/json" id="zh">{"Copy":"复制","Copied":"已复制"}</script>
-<script type="module" src="../assets/site.20e0ac66.js"></script></body></html>
+<script type="module" src="../assets/site.718a1a3b.js"></script></body></html>

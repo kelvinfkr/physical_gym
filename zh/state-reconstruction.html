@@ -3,18 +3,23 @@
 <title>状态重建 · Physical Gym</title><meta name="description" content="怎样由读数算出状态及其不确定度"><meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/zh/state-reconstruction.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/state-reconstruction.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/state-reconstruction.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/state-reconstruction.html"><meta property="og:title" content="状态重建"><meta property="og:description" content="怎样由读数算出状态及其不确定度"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/zh/state-reconstruction.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="zh_CN">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
-<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.43e25280.css">
+<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.44bcb920.css">
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'zh';u.searchParams.delete('lang');if(w in S&&w!=='zh')location.replace('../'+S[w]+'state-reconstruction.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
 <body class=""><a class="skip" href="#main">跳到正文</a>
 <header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="主导航"><a href="index.html">概览</a><a href="environments/index.html">环境</a><a href="algorithms.html">算法</a><a href="leaderboard.html">成绩榜</a><a href="protocol.html">评测规程</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../state-reconstruction.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/state-reconstruction.html" data-l="zh" lang="zh-CN" aria-current="true">中文</a><a href="../en/state-reconstruction.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题" title="浅色或深色"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
-<div class="layout has-toc"><nav class="toc" aria-label="本页内容"><p>本页内容</p><ul><li class="l2"><a href="#attaching-an-estimator-to-an-environment">给环境接上估计器</a></li><li class="l2"><a href="#rules">规则</a></li><li class="l3"><a href="#tuning-without-the-plant-s-truth">不用装置真值调参</a></li><li class="l3"><a href="#a-short-view-of-the-belief">精简的信念视图</a></li><li class="l2"><a href="#generic-estimators">通用估计器</a></li><li class="l2"><a href="#scoring-and-isolation-one-call-each">评分与隔离检查，各一次调用</a></li><li class="l2"><a href="#checking-a-new-estimator-in-order">检查新估计器的顺序</a></li></ul></nav>
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="本页内容"><p>本页内容</p><a class="toc-b" href="#toc">本页内容</a><ul><li class="l2"><a href="#learning-from-the-estimates-alone">只用估计值学习</a></li><li class="l2"><a href="#starting-a-planner">启动规划器</a></li><li class="l2"><a href="#attaching-an-estimator-to-an-environment">给环境接上估计器</a></li><li class="l2"><a href="#rules">规则</a></li><li class="l3"><a href="#tuning-without-the-plant-s-truth">不用被控系统真值调参</a></li><li class="l2"><a href="#generic-estimators">通用估计器</a></li><li class="l2"><a href="#scoring-and-isolation-one-call-each">评分与隔离检查，各一次调用</a></li><li class="l2"><a href="#checking-a-new-estimator-in-order">检查新估计器的顺序</a></li></ul></nav>
 <main id="main"><h1 id="observation-state-reconstruction-and-assimilation">观测、状态重建与同化 <a class="anchor" href="#observation-state-reconstruction-and-assimilation" aria-label="本节链接">#</a></h1>
-<p>这个软件包里的一个环境，就是操作者面对的整条链路：</p>
-<div class="code"><pre tabindex="0"><code>real plant  -&gt;  instruments (noise, delay, gaps)  -&gt;  mechanistic twin assimilates  -&gt;  state and uncertainty</code></pre></div><div class="code"><pre tabindex="0"><code><span class="k">from</span> physical_gym <span class="k">import</span> assim
-env = assim.make(<span class="s">&quot;toy-tank-v1&quot;</span>, obs=<span class="s">&quot;sensors&quot;</span>)   <span class="c"># raw instrument readings</span>
-env = assim.make(<span class="s">&quot;toy-tank-v1&quot;</span>, obs=<span class="s">&quot;belief&quot;</span>)    <span class="c"># readings + reconstructed state</span>
-<span class="c"># reference (sees the true state), not ranked</span>
-env = assim.make(<span class="s">&quot;toy-tank-v1&quot;</span>, obs=<span class="s">&quot;full&quot;</span>)</code></pre></div><p><code>obs=&quot;belief&quot;</code> 会在观测字典里加入</p>
+<p>在物理任务上，<code>obs=&quot;belief&quot;</code> 给传感器通路加一个滤波器。它结合已到达的读数、过去的动作和模型，估计隐藏的量并给出不确定度。</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> jax
+<span class="k">import</span> physical_gym <span class="k">as</span> pg
+<span class="k">from</span> physical_gym <span class="k">import</span> assim
+
+name = <span class="s">&quot;toy-tank-v1&quot;</span>
+env = assim.make(name, obs=<span class="s">&quot;belief&quot;</span>)
+key = jax.random.PRNGKey(<span class="n">1000</span>)
+state, obs = env.reset(key, env.default_params())
+<span class="k">print</span>(obs[<span class="s">&quot;belief_mean&quot;</span>], obs[<span class="s">&quot;belief_param_mean&quot;</span>])</code></pre></div><p><code>assim.make</code> 返回底层环境。读数用 <code>obs=&quot;sensors&quot;</code>，不参与排名的参考用 <code>obs=&quot;full&quot;</code>。公开接口请用 <code class="long">env, params = pg.make(name, obs=&quot;belief&quot;)</code> 和 <code class="long">obs, state = env.reset(key, params)</code>。水箱默认使用 128 个成员的串行 EnKF。把 <code class="long">estimator_<wbr>options={&quot;method&quot;: &quot;ekf&quot;}</code> 或 <code>{&quot;method&quot;: &quot;variational&quot;}</code> 传给任一工厂函数，可换用水箱的其他滤波器。</p>
+<p>默认情况下，观测保留每个传感器字段。光学这类数组观测放在 <code>sensors</code> 下。在水箱的 belief 包装器上，用 <code>env.est.fields</code> 可查看名称、单位和顺序。水箱的状态字段为液位和流入量，参数字段为泄漏和阀门容量。只出现非空的组。</p>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
 <tr>
@@ -35,18 +40,112 @@ env = assim.make(<span class="s">&quot;toy-tank-v1&quot;</span>, obs=<span class
 <td>缓慢变化或恒定的未知参数</td>
 </tr>
 <tr>
-<td><code>belief_ensemble</code>（设 <code>outputs=(..., &quot;ensemble&quot;)</code> 时）</td>
+<td><code>belief_ensemble</code>（EnKF，<code class="long">outputs=(<wbr>&quot;mean&quot;, &quot;std&quot;, &quot;ensemble&quot;)</code>）</td>
 <td>[成员数, 字段数]</td>
-<td>集合的各个成员，供规划器使用</td>
+<td>每个成员给出的量</td>
 </tr>
 </tbody>
 </table></div>
-<p><code class="long">env.<wbr>twin_<wbr>states(<wbr>state, key, n)</code> 返回从重建分布里抽出的 <code>n</code> 个完整孪生状态，规划器和有模型学习算法从这里开始推演。包装器推进内部环境时不改动 key，因此只要 key 和动作相同，<code>sensors</code> 和 <code>belief</code> 的回合就有同样的装置、扰动和仪表噪声。<code>BeliefEnv</code> 要放在 <code>AutoReset</code> 里面，这样每个回合都会重新开始估计。</p>
-<h2 id="attaching-an-estimator-to-an-environment">给环境接上估计器 <a class="anchor" href="#attaching-an-estimator-to-an-environment" aria-label="本节链接">#</a></h2>
-<p>给环境加一个方法（参数是孪生的参数，<code>None</code> 表示用默认值）：</p>
-<p>只有函数签名（示意，不能单独运行）：</p>
-<div class="code"><pre tabindex="0"><code><span class="k">def</span> estimator(self, params=<span class="k">None</span>, **options) -&gt; assim.BeliefEstimator</code></pre></div><p>它必须自己构造孪生环境，绝不能把装置实例或装置参数传进来。有两条路：</p>
-<p><strong>1. 描述孪生，用通用估计器。</strong>填写 <code>assim.TwinModel</code>：</p>
+<p>包装器保留仿真器的随机键，另外派生滤波器的随机键。随机键和动作相同时，传感器记录相同。把 <code>BeliefEnv</code> 放在底层 <code>AutoReset</code> 里面，重置时滤波器也会重新开始。</p>
+<h2 id="learning-from-the-estimates-alone">只用估计值学习 <a class="anchor" href="#learning-from-the-estimates-alone" aria-label="本节链接">#</a></h2>
+<p>这些选项决定策略能看到什么。滤波器本身始终完整运行。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">选项</th>
+<th scope="col">默认</th>
+<th scope="col">作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>keep_sensors=False</code></td>
+<td><code>True</code></td>
+<td>不给出原始读数</td>
+</tr>
+<tr>
+<td><code>outputs=(&quot;mean&quot;,)</code></td>
+<td><code>(&quot;mean&quot;, &quot;std&quot;)</code></td>
+<td>不给出不确定度；<code>&quot;ensemble&quot;</code> 会加上集合成员</td>
+</tr>
+<tr>
+<td><code>fields=(&quot;level&quot;, &quot;inflow&quot;)</code></td>
+<td>全部</td>
+<td>只给出这些量。名称用 <code>env.est.fields</code> 查看</td>
+</tr>
+<tr>
+<td><code>scale=(1.0, 0.01)</code></td>
+<td>无</td>
+<td>给出一项 <code>belief_bounded</code> = [tanh(均值 / 尺度), tanh(标准差 / 尺度)]，代替物理数值；每个字段一个尺度，单位与字段相同</td>
+</tr>
+</tbody>
+</table></div>
+<p>训练时，请给视图起一个名字。成对任务中，<code>pg.learn</code>、<code>pg.evaluate</code> 和 <code>assim.make</code> 都用这个名字。用 <code>pg.make</code> 时直接传入选项。</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+<span class="k">from</span> physical_gym <span class="k">import</span> assim
+
+assim.register_view(<span class="s">&quot;toy-tank-v1&quot;</span>, <span class="s">&quot;two estimates&quot;</span>, (<span class="s">&quot;level&quot;</span>, <span class="s">&quot;inflow&quot;</span>), scale=(<span class="n">1.0</span>, <span class="n">0.01</span>), keep_sensors=<span class="k">False</span>)
+policy, log = pg.learn(<span class="s">&quot;toy-tank-v1&quot;</span>, <span class="s">&quot;ppo&quot;</span>, steps=<span class="n">10_000</span>, obs=<span class="s">&quot;two estimates&quot;</span>)
+<span class="k">print</span>(pg.evaluate(<span class="s">&quot;toy-tank-v1&quot;</span>, policy, obs=<span class="s">&quot;two estimates&quot;</span>)[<span class="s">&quot;return_mean&quot;</span>])</code></pre></div><p>训练和评分要用同一个名字。<a href="https://github.com/kelvinfkr/physical_gym/blob/main/examples/estimates_only.py"><code>examples/estimates_only.py</code></a> 比较 PPO 只用读数、两者都用、只用两个估计量的结果。字段和尺度请由孪生模型回合确定。名字在 Python 进程结束后失效。</p>
+<p>自己写循环时，把选项传给 <code>make</code>。两个工厂函数返回同样的数值，顺序不同：</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"><code class="long">pg.make(name, obs=&quot;belief&quot;, keep_sensors=False)</code></th>
+<th scope="col"><code class="long">assim.make(name, obs=&quot;belief&quot;, keep_sensors=False)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>返回</td>
+<td><code>env, params</code></td>
+<td><code>env</code></td>
+</tr>
+<tr>
+<td><code>reset</code></td>
+<td><code>env.reset(key, params)</code> → <code>obs, state</code></td>
+<td><code>env.reset(key, params)</code> → <code>state, obs</code></td>
+</tr>
+<tr>
+<td><code>step</code></td>
+<td><code class="long">env.step(key, state, action, params)</code> → <code class="long">obs, state, reward, terminated, truncated, info</code></td>
+<td><code class="long">env.step(state, action, key, params)</code> → <code class="long">state, obs, reward, done, info</code></td>
+</tr>
+<tr>
+<td>估计量的列表</td>
+<td><code>env.core.est.fields</code></td>
+<td><code>env.est.fields</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><pre tabindex="0"><code>env, params = pg.make(<span class="s">&quot;toy-tank-v1&quot;</span>, obs=<span class="s">&quot;belief&quot;</span>, keep_sensors=<span class="k">False</span>, outputs=(<span class="s">&quot;mean&quot;</span>,), fields=(<span class="s">&quot;level&quot;</span>, <span class="s">&quot;inflow&quot;</span>))
+<span class="k">print</span>([(f.name, f.unit) <span class="k">for</span> f <span class="k">in</span> env.core.est.fields])</code></pre></div><h2 id="starting-a-planner">启动规划器 <a class="anchor" href="#starting-a-planner" aria-label="本节链接">#</a></h2>
+<p>自带的规划器（<code>&quot;cem&quot;</code>、<code>&quot;mppi&quot;</code>、<code>twin_mpc</code>）会自动完成这一步。自己写规划器时，<code>twin_start</code> 返回需要的三样东西：</p>
+<div class="code"><pre tabindex="0"><code><span class="k">from</span> physical_gym.mbrl <span class="k">import</span> make_pair
+<span class="k">from</span> physical_gym.mbrl.planners <span class="k">import</span> twin_start
+
+est, start, params = twin_start(make_pair(<span class="s">&quot;toy-tank-v1&quot;</span>))</code></pre></div><ol>
+<li>重置后调用 <code class="long">belief, _ = est.start(key, obs)</code>，第 <code>t</code> 步之后调用 <code class="long">belief, _ = est.advance(belief, action, obs, t, key)</code>。<code>action</code> 是实际施加的动作，用物理单位。</li>
+<li><code class="long">samples = est.ensemble(belief, key, n)</code> 抽取 <code>n</code> 个可能的状态，形式由估计器决定。</li>
+<li><code class="long">state, p = start(sample, params)</code> 把一个样本变成孪生模型的状态和对应的参数。之后调用孪生模型的 <code>step</code>。</li>
+</ol>
+<p><a href="https://github.com/kelvinfkr/physical_gym/blob/main/examples/own_planner.py"><code>examples/own_planner.py</code></a> 是一个 40 行的完整规划器，在每个有估计器的任务上都能运行。<code>params</code> 取孪生模型先验的中位数；被控系统的参数拿不到。回合结束后不要再累加奖励。</p>
+<p>用在自己的环境上时，状态可完全观测的孪生模型需实现 <code class="long">state_from_obs(obs, params)</code>；否则给它一个带 <code>ensemble</code> 的估计器，样本不是孪生模型状态时再加 <code class="long">belief_start(sample, params)</code>。</p>
+<p>在自己写的循环里，被控系统和估计器要用各自的随机键。共用一个随机键时，估计器的抽样可能与被控系统的噪声重复：</p>
+<div class="code"><pre tabindex="0"><code>env = assim.make(<span class="s">&quot;toy-tank-v1&quot;</span>, obs=<span class="s">&quot;sensors&quot;</span>)
+params, est = env.default_params(), assim.get_estimator(env)
+k_plant, k_est = jax.random.split(jax.random.PRNGKey(<span class="n">0</span>))
+state, obs = env.reset(k_plant, params)
+belief, _ = est.start(k_est, obs)
+action = env.action_space(params).sample(jax.random.PRNGKey(<span class="n">1</span>))
+<span class="k">for</span> t <span class="k">in</span> range(<span class="n">1</span>, <span class="n">6</span>):
+    state, obs, reward, done, info = env.step(state, action, jax.random.fold_in(k_plant, t), params)
+    belief, _ = est.advance(belief, action, obs, t, jax.random.fold_in(k_est, t))
+<span class="k">print</span>(est.summary(belief)[<span class="s">&quot;mean&quot;</span>])</code></pre></div><h2 id="attaching-an-estimator-to-an-environment">给环境接上估计器 <a class="anchor" href="#attaching-an-estimator-to-an-environment" aria-label="本节链接">#</a></h2>
+<p>在被控系统和孪生模型上都定义这个方法。支持时传入孪生模型参数。光学估计器只接受 <code>params=None</code>。</p>
+<div class="code"><pre tabindex="0"><code><span class="k">def</span> estimator(self, params=<span class="k">None</span>, **options) -&gt; assim.BeliefEstimator: ...</code></pre></div><p>请使用单独的孪生模型。只有公开的标定和采样安排可以取自环境，回合状态和被控系统参数不得传入。也可以为两边分别调用 <code class="long">assim.<wbr>register_<wbr>estimator(<wbr>name, factory)</code>，工厂函数的参数为 <code>(env, params, **options)</code>；环境自带的方法优先。见<a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/assim/__init__.py">水箱的注册</a>。</p>
+<p><strong>1. 描述孪生模型，用通用估计器。</strong>填写 <code>assim.TwinModel</code>：</p>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
 <tr>
@@ -56,12 +155,12 @@ env = assim.make(<span class="s">&quot;toy-tank-v1&quot;</span>, obs=<span class
 </thead>
 <tbody>
 <tr>
-<td><code class="long">init(<wbr>key, params, context) -&gt; x</code></td>
-<td>从先验里抽一个样本；<code>x</code> 可以是任意 pytree，一般就是孪生自己的环境状态</td>
+<td><code class="long">init(key, params, context) -&gt; x</code></td>
+<td>从先验里抽一个样本；<code>x</code> 可以是任意 pytree，一般就是孪生模型自己的环境状态</td>
 </tr>
 <tr>
-<td><code class="long">step(<wbr>x, action, w, params) -&gt; x</code></td>
-<td>推进一个控制间隔。<code>w</code> 是标准正态的 [n_w]，也就是说过程噪声是显式给出的。直接调用孪生环境自己的状态转移</td>
+<td><code class="long">step(x, action, w, params) -&gt; x</code></td>
+<td>推进一个控制间隔。<code>w</code> 是标准正态的 [n_w]，也就是说过程噪声是显式给出的。直接调用孪生模型环境自己的状态转移</td>
 </tr>
 <tr>
 <td><code>vec(x)</code>, <code>set(x, v)</code></td>
@@ -72,17 +171,29 @@ env = assim.make(<span class="s">&quot;toy-tank-v1&quot;</span>, obs=<span class
 <td>在 <code>x</code> 时刻每个传感器的无噪声读数</td>
 </tr>
 <tr>
+<td><code>n_w</code>, <code>n_sensors</code></td>
+<td>噪声向量和传感器向量的规定长度</td>
+</tr>
+<tr>
 <td><code>fields</code>, <code>report(x, params)</code></td>
 <td>报告哪些量：名称、单位、<code>kind=&quot;state&quot;</code> 或 <code>&quot;param&quot;</code></td>
 </tr>
 <tr>
-<td><code class="long">mean_<wbr>prior(<wbr>params, context) -&gt; (<wbr>x, P)</code></td>
+<td><code class="long">mean_prior(params, context) -&gt; (x, P)</code></td>
 <td>高斯先验；只有扩展滤波和变分方法需要</td>
 </tr>
 </tbody>
 </table></div>
-<p>另外还要 <code class="long">records(<wbr>obs, t, params) -&gt; ObsBatch</code>，它把策略观测变成带时间戳的记录（同时读出的通道用 <code>assim.dense_records</code>）。完整例子见 <code class="long">physical_<wbr>gym/<wbr>assim/<wbr>toy_<wbr>tank.<wbr>py</code>。</p>
-<p><strong>2. 接入现成的同化程序。</strong>继承 <code>assim.BeliefEstimator</code>，实现 <code>init</code>、<code>records</code>、<code>predict</code>、<code>update</code>、<code>summary</code>（至少含 <code>mean</code> 和 <code>std</code>）；如果规划器需要孪生状态，再实现 <code>ensemble</code>。估计的内部状态可以是任意形状固定的 pytree。</p>
+<p>加上 <code class="long">records(obs, t, params) -&gt; ObsBatch</code>，把策略观测转成带时间戳的记录（<code>assim.dense_records</code> 用于同时读取的通道）。这一项作为 <code>records_fn</code> 单独传入。记录中的时间和延迟以秒为单位。把 <code>dt_s</code> 设为控制间隔。EnKF 和 EKF 默认用 <code>max_lag=0</code>，步数不够时会丢弃迟到的样本。Variational 需要 <code>window</code> 和 <code>action_example</code>。<code class="long">physical_<wbr>gym/<wbr>assim/<wbr>toy_<wbr>tank.<wbr>py</code> 是完整的例子。</p>
+<p><strong>2. 接入已有的同化程序。</strong>继承 <code>assim.BeliefEstimator</code>，设置 <code>params</code>、<code>fields</code> 和 <code>dt_s</code>。belief 的形状要固定。实现以下方法。</p>
+<ul>
+<li><code class="long">init(key, params, context=None)</code> 返回先验。</li>
+<li><code>records(obs, t, params)</code> 返回已到达的测量。</li>
+<li><code class="long">predict(belief, action, t_next, key, params)</code> 返回预报。</li>
+<li><code class="long">update(prior, observed, key, params)</code> 返回 <code>(belief, stats)</code>。</li>
+<li><code>summary(belief)</code> 返回字典，<code>mean</code> 和 <code>std</code> 按字段顺序排列。需要在观测中给出 <code>ensemble</code> 时，也放进来。</li>
+</ul>
+<p>包装器在重置时刻 0 做一次更新，之后每步先预报再更新。时间以秒为单位。</p>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
 <tr>
@@ -110,28 +221,19 @@ env = assim.make(<span class="s">&quot;toy-tank-v1&quot;</span>, obs=<span class
 </tbody>
 </table></div>
 <p>回合开始前就公开的信息（预报、探空、出厂检验单）经 <code class="long">env.<wbr>public_<wbr>context(<wbr>state, params)</code> 传入，以 <code>init(key, params, context)</code> 的形式到达。</p>
-<p>如果装置是封装好的，状态没法包装，<code class="long">assim.<wbr>belief_<wbr>policy(<wbr>est, policy, env, params)</code> 会把估计放在策略内部，只读观测。</p>
+<p>被控系统封闭、状态无法包装时：<code class="long">assim.<wbr>belief_<wbr>policy(<wbr>est, policy, env, params)</code> 把 belief 放在策略里，只读取观测。估计器需要公开的环境信息时，请用环境包装器。</p>
 <h2 id="rules">规则 <a class="anchor" href="#rules" aria-label="本节链接">#</a></h2>
 <ol>
-<li>
-<p>估计器只使用已到达的记录、已施加的动作和孪生。它没有任何入参能接收装置的状态或参数。</p>
-</li>
-<li>
-<p>滤波、规划和梯度用的是同一个孪生。</p>
-</li>
-<li>
-<p>不会为了凑覆盖率而加宽区间；没覆盖到，就照实报告没覆盖到。</p>
-</li>
-<li>
-<p>估计器的噪声水平、先验等设置，来自公开文献、装置的读数或孪生的回合。不允许拿估计与装置的隐藏状态相比来选设置，也不允许用装置的奖励或代价来选，因为它们是由隐藏状态算出来的。调参脚本必须在下面的保护下运行。</p>
-</li>
+<li>估计器只使用已到达的记录、已施加的动作和孪生模型。它没有任何入参能接收被控系统的状态或参数。</li>
+<li>滤波、规划和梯度用的是同一个孪生模型。</li>
+<li>不会为了凑覆盖率而加宽区间；没覆盖到，就照实报告没覆盖到。</li>
+<li>估计器的噪声水平、先验等设置，来自公开文献、被控系统的读数或孪生模型的回合。不允许拿估计与被控系统的隐藏状态相比来选设置，也不允许用被控系统的奖励或代价来选，因为它们是由隐藏状态算出来的。调参脚本必须在下面的保护下运行。</li>
 </ol>
-<h3 id="tuning-without-the-plant-s-truth">不用装置真值调参 <a class="anchor" href="#tuning-without-the-plant-s-truth" aria-label="本节链接">#</a></h3>
+<h3 id="tuning-without-the-plant-s-truth">不用被控系统真值调参 <a class="anchor" href="#tuning-without-the-plant-s-truth" aria-label="本节链接">#</a></h3>
 <div class="code"><pre tabindex="0"><code>python -m physical_gym.assim.blind path/to/tuning_script.py ARGS
 # built without the registry
-python -m physical_gym.assim.blind --maker package.module:make_env path/to/tuning_script.py ARGS</code></pre></div><p>此时凡不是孪生（<code>env.role != &quot;twin&quot;</code>）的环境都只给读数。读它的状态、<code>belief_truth</code>、<code>truth</code>、<code>privileged</code>、<code>frame</code> 或任何能看到状态的观测档，都会抛出 <code>PlantTruthError</code>；奖励和代价是 NaN；<code>info</code> 是空的，只留用 <code>--public-info</code> 指名的条目。孪生不受影响。在代码里用 <code class="long">with assim.<wbr>no_<wbr>plant_<wbr>truth(<wbr>): .<wbr>.<wbr>.</code>（在代码块内部创建环境）。作为测试：<code class="long">assim.<wbr>assert_<wbr>blind_<wbr>choice(<wbr>tune)</code> 在有真值和没有真值时各运行一次 <code>tune()</code>，要求选出的设置相同。它能抓住疏忽，防不住存心绕过的代码。</p>
-<h3 id="a-short-view-of-the-belief">精简的信念视图 <a class="anchor" href="#a-short-view-of-the-belief" aria-label="本节链接">#</a></h3>
-<p><code class="long">assim.<wbr>make(<wbr>name, obs=&quot;belief&quot;, fields=(<wbr>&quot;level&quot;,<wbr>), scale=0.5)</code> 只显示指名的字段，估计器仍完整运行。加上 <code>scale</code>（单位与字段相同）后，观测里得到一个有界的条目 <code>belief_bounded</code> = [tanh(均值 / 尺度), tanh(标准差 / 尺度)]，代替物理数值；不加则是 <code>belief_mean</code> 和 <code>belief_std</code>。<code class="long">assim.<wbr>register_<wbr>view(<wbr>name, view, fields, scale)</code> 给这样的视图起名。尺度取自该量在孪生回合里的分布，绝不取自回报或装置。为什么要有界，见“A belief among a policy's inputs”一节。</p>
+python -m physical_gym.assim.blind --maker package.module:make_env path/to/tuning_script.py ARGS</code></pre></div><p>在代码块内用注册表或指定的工厂函数建立被控系统。读取隐藏状态或真值的方法会抛出 <code>PlantTruthError</code>。被控系统仍返回读数和结束标志，奖励变为 NaN。<code>info</code> 的各项（含代价）会被去掉，除非用 <code>--public-info</code> 明确放行；只应放行操作者能得到的信息。孪生模型保持开放。</p>
+<p>在 Python 中用 <code class="long">with assim.<wbr>no_<wbr>plant_<wbr>truth(<wbr>): ...</code>。在此之前建立的对象，以及绕过指定工厂函数直接构造的对象，仍是开放的。请核对报告中封闭的被控系统个数。<code class="long">assim.<wbr>assert_<wbr>blind_<wbr>choice(<wbr>tune)</code> 比较使用和不使用隔离时选出的设置，用来发现无意的依赖。</p>
 <h2 id="generic-estimators">通用估计器 <a class="anchor" href="#generic-estimators" aria-label="本节链接">#</a></h2>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
@@ -145,44 +247,58 @@ python -m physical_gym.assim.blind --maker package.module:make_env path/to/tunin
 <tr>
 <td><code>EnKF(analysis=&quot;serial&quot;)</code></td>
 <td>平方根集合滤波，逐条同化记录；迟到的记录按它自己的时刻处理</td>
-<td>线性高斯问题的精确后验，含延迟、乱序和缺测：无过程噪声时 1e-8，有过程噪声时 1/sqrt(成员数)</td>
+<td>带延迟、乱序和缺测的线性高斯问题的精确后验：以 16 个初始成员的均值和协方差作为先验，无过程噪声时误差为 1e-8。有过程噪声时，误差随集合增大而减小。</td>
 </tr>
 <tr>
 <td><code class="long">EnKF(<wbr>analysis=&quot;stochastic&quot;)</code></td>
 <td>扰动观测，所有记录一起同化</td>
-<td>同一问题，1/sqrt(成员数)</td>
+<td>同一问题。测试检查误差是否按预期的 1/sqrt(成员数) 减小。</td>
 </tr>
 <tr>
 <td><code>EKF</code></td>
-<td>误差状态扩展滤波；雅可比由孪生的前向微分得到；迟到的记录通过与过去状态的联合协方差处理</td>
+<td>误差状态扩展滤波；雅可比由孪生模型的前向微分得到；迟到的记录通过与过去状态的联合协方差处理</td>
 <td>同一问题：1e-6</td>
 </tr>
 <tr>
 <td><code>Variational</code></td>
-<td>固定窗口、弱约束、高斯牛顿法；背景场由扩展滤波推进；可用 <code>solver=&quot;dense&quot;</code>，或不显式构造矩阵的 <code>&quot;adjoint&quot;</code>（对孪生做反向微分）</td>
+<td>固定窗口、弱约束、高斯牛顿法；背景场由扩展滤波推进；可用 <code>solver=&quot;dense&quot;</code>，或不显式构造矩阵的 <code>&quot;adjoint&quot;</code>（对孪生模型做反向微分）</td>
 <td>同一问题：1e-6，两种求解器都是</td>
 </tr>
 </tbody>
 </table></div>
-<p>参考后验由整条轨迹的联合高斯分布取条件得到，与各滤波器没有共用代码（<code>assim/linear_gaussian.py</code>、<code>tests/test_assim_exact.py</code>）。</p>
-<p>怎么选：<code>EnKF</code> 不需要导数，能应付截断和阈值，代价是有抽样误差（成员太少时，弱可观的参数会有偏差，离散度也会偏小）。<code>EKF</code> 在变量不多、孪生光滑时很便宜。<code>Variational</code> 能处理更强的非线性和迟到的记录，也最贵。后两种要求估计可能到达的每一处导数都有限（空水箱，即 <code>sqrt(0)</code>，就不满足）。</p>
+<p>参考后验由整条轨迹的联合高斯分布取条件得到，计算时不依赖各滤波器（<code>assim/linear_gaussian.py</code>）。<a href="https://github.com/kelvinfkr/physical_gym/blob/main/tests/test_assim_exact.py">这项测试</a>中，串行 EnKF 的均值和标准差的绝对容差都为 <code>1e-8</code>。</p>
+<p>怎么选：<code>EnKF</code> 不需要导数，能应付截断和阈值，代价是有抽样误差（成员太少时，弱可观的参数会有偏差，离散度也会偏小）。<code>EKF</code> 在变量不多、孪生模型光滑时很便宜。<code>Variational</code> 能处理更强的非线性和迟到的记录，也最贵。后两种要求估计可能到达的每一处导数都有限（空水箱，即 <code>sqrt(0)</code>，就不满足）。</p>
 <h2 id="scoring-and-isolation-one-call-each">评分与隔离检查，各一次调用 <a class="anchor" href="#scoring-and-isolation-one-call-each" aria-label="本节链接">#</a></h2>
-<p>示意：<code>plant</code>、<code>params</code>、<code>est</code>、<code>policy</code>、<code>key</code> 以及写成 <code>...</code> 的部分由你补全。完整的调用见 <code class="long">tests/<wbr>test_<wbr>assim_<wbr>evaluate.<wbr>py</code>。</p>
-<div class="code"><pre tabindex="0"><code>r = assim.evaluate_reconstruction(plant, params, est, policy, key, num_envs=<span class="n">1024</span>, num_steps=<span class="n">200</span>,
-                                  sample_params=..., truth=..., hold=..., warmup=<span class="n">0</span>)
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> jax, jax.numpy <span class="k">as</span> jnp
+<span class="k">import</span> physical_gym <span class="k">as</span> pg
+<span class="k">from</span> physical_gym <span class="k">import</span> assim, core
+<span class="k">from</span> physical_gym.assim.toy_tank <span class="k">import</span> tank_estimator, tank_truth
+
+plant = core.make(<span class="s">&quot;toy-tank-v1&quot;</span>)
+params, est = plant.default_params(), tank_estimator(plant)
+
+<span class="c"># the only sensor reads the level; the other three fields are never read</span>
+<span class="k">def</span> hold(obs):
+    level = jnp.where(obs[<span class="s">&quot;level_valid&quot;</span>] &gt; <span class="n">0.5</span>, obs[<span class="s">&quot;level&quot;</span>], jnp.nan)
+    <span class="k">return</span> jnp.stack([level, jnp.nan, jnp.nan, jnp.nan])
+
+r = assim.evaluate_reconstruction(plant, params, est, pg.baselines(<span class="s">&quot;toy-tank-v1&quot;</span>)[<span class="s">&quot;rule&quot;</span>], jax.random.PRNGKey(<span class="n">0</span>),
+                                  num_envs=<span class="n">256</span>, num_steps=<span class="n">200</span>, truth=tank_truth, hold=hold)
 <span class="c"># RMSE, gain over last reading and ridge, 90 % coverage with interval</span>
 <span class="k">print</span>(r[<span class="s">&quot;table&quot;</span>])
-assim.assert_isolated(plant, params, est, policy)</code></pre></div><p><code>truth(state, params)</code> 返回每个字段的真值（也可以自己定义 <code>env.belief_truth</code>），<code>hold(obs)</code> 返回每个字段的最近读数，没有仪表读的字段为 NaN（也可以用 <code>env.belief_hold</code>）。岭回归基线是在另外的回合上用真值标签训练的，真实装置给不出这种标签，所以输给它并不说明滤波器有问题；无论输赢都照实报告。</p>
-<p><code>check_isolation</code> 会录下一段读数，再放进隐藏状态和参数分别为真值、NaN 和随机数的环境里重放，要求估计结果逐位相同；它还检查：后来的读数不能改变先前的估计，读数确实起作用，估计器没有持有装置对象的引用。<code class="long">tests/<wbr>test_<wbr>assim_<wbr>evaluate.<wbr>py</code> 用来确认故意制造的泄漏会被抓到。</p>
-<p>奖励和 <code>info</code> 由隐藏状态算出，所以策略在评分时不得读取它们。估计器从来拿不到它们。对运行策略的代码，<code class="long">assim.<wbr>assert_<wbr>feedback_<wbr>ignored(<wbr>env, run)</code> 会再调用一次 <code>run(env)</code>，把奖励和 <code>info</code> 换成随机数，逐位比较动作。如果环境把自己的奖励放进读数里，它发现不了；这一点请在环境里测试。</p>
-<p><code>stats[&quot;nis&quot;]</code>（归一化新息平方）不需要真值：设定的噪声和模型误差合适时约为 1，孪生过于自信时会明显高于 1。请在调参种子上用它来调孪生的模型误差。</p>
+assim.assert_isolated(plant, params, est)</code></pre></div><p>示例用默认参数跑 256 个测试回合，另跑 256 个回合拟合基线。要在每个回合重新抽取参数，请传入 <code class="long">sample_<wbr>params=plant.<wbr>sample_<wbr>params</code>。策略需要 belief 输入时，用 <code>policy_sees=&quot;belief&quot;</code>。自适应光学请在未加包装的底层被控系统上用 <code class="long">truth=lambda s, p: plant.truth(s)</code>。</p>
+<p><code>truth(state, params)</code> 返回每个字段的真值（也可定义 <code>env.belief_truth</code>），<code>hold(obs)</code> 返回每个字段最近的读数，没有仪表读取时为 NaN（或用 <code>env.belief_hold</code>）。岭回归基线用另外的仿真回合中的真值作标签。保持基线对没有测量的字段取训练均值。</p>
+<p><code>check_isolation</code> 先用原来的隐藏状态和参数重放同一条数据流，再换成 NaN 和随机值重放。它逐值比较每次的 belief 摘要和最终的 belief。相同位置的浮点 NaN 视为相等。它还扰动后面的浮点读数，检查先前的摘要是否保持不变，后面是否至少有一个均值发生变化，并检查有没有对被控系统对象的引用。</p>
+<p>奖励和 <code>info</code> 由隐藏状态算出，评分时策略不得读取这两项。估计器始终收不到它们。为检查运行策略的代码，<code class="long">assim.<wbr>assert_<wbr>feedback_<wbr>ignored(<wbr>env, run)</code> 把奖励和 <code>info</code> 换成随机数，再调用一次 <code>run(env)</code>，要求两次动作一致。如果环境把自己的奖励混入读数，这项检查发现不了，须在环境里另做测试。</p>
+<p>开放环境给出的 <code>info[&quot;assim&quot;][&quot;nis&quot;]</code>（如有），学习器拿不到。卡尔曼滤波器给出的是归一化新息平方，Variational 给出的是代价统计量。计算这项统计量不需要真值。设定的噪声和模型误差合适时约为 1，孪生模型过于自信时明显高于 1。请用调参种子做这项检查。<code>r[&quot;stats&quot;]</code> 是离线评分的平均值。光学估计器给出的是 <code>refit</code> 和 <code>latency</code>。</p>
 <h2 id="checking-a-new-estimator-in-order">检查新估计器的顺序 <a class="anchor" href="#checking-a-new-estimator-in-order" aria-label="本节链接">#</a></h2>
 <ol>
-<li>孪生与装置完全一致：从孪生自己的先验里抽取装置。覆盖率应当接近 90%，<code>nis</code> 应当接近 1。若不是，要么实现有错，要么成员太少，这时不要去调参。</li>
+<li>先从动力学和先验都一致的情况开始。核对覆盖率与标称区间，有 <code>nis</code> 时查看其均值。调参之前先查清偏差的原因，包括抽样误差。</li>
 <li>在调参种子上加入登记的失配：只调模型误差和回合开始时的不确定度。</li>
 <li>最后用评测种子，只用一次。</li>
 </ol>
 </main></div>
-<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>。 <a href="licences.html">数据与第三方许可</a> · <a href="limitations.html">局限</a> · <a href="index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.2.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/state_reconstruction.md">docs/state_reconstruction.md</a>。</p></div></footer>
+<section class="devs" aria-labelledby="developers"><h2 id="developers">开发者</h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="../assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">冯恺睿</span></b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="../assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">袁梓豪</span></b><span>@maskyuanzh</span></span></a></li></ul></section>
+<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，K. A. Severson et al.，<a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>；CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>；CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS)，B. Rhodes et al.，<a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>。 <a href="licences.html">数据与第三方许可</a> · <a href="limitations.html">局限</a> · <a href="index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.3.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/state_reconstruction.md">docs/state_reconstruction.md</a>。</p></div></footer>
 <script type="application/json" id="zh">{"Copy":"复制","Copied":"已复制"}</script>
-<script type="module" src="../assets/site.20e0ac66.js"></script></body></html>
+<script type="module" src="../assets/site.718a1a3b.js"></script></body></html>

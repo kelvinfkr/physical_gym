@@ -3,14 +3,13 @@
 <title>教学水箱 / Toy tank · Physical Gym</title><meta name="description" content="出口装阀门，把水箱液位稳住；液位计又慢又迟，还有噪声。 / Hold the level of a tank with an outlet valve while the gauge is slow, late and noisy."><meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/environments/toy_tank.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/environments/toy_tank.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/environments/toy_tank.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/environments/toy_tank.html"><meta property="og:title" content="教学水箱 / Toy tank"><meta property="og:description" content="出口装阀门，把水箱液位稳住；液位计又慢又迟，还有噪声。 / Hold the level of a tank with an outlet valve while the gauge is slow, late and noisy."><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/environments/toy_tank.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="en_US">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
-<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.43e25280.css">
+<link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.44bcb920.css">
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:sessionStorage.lang??localStorage.lang;u.searchParams.delete('lang');if(w in S&&w!=='both')location.replace('../'+S[w]+'environments/toy_tank.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
 <body class=""><a class="skip" href="#main"><span class="bi l"><span class="zh" lang="zh-CN">跳到正文</span><span class="sl"> / </span><span class="en" lang="en">Skip to content</span></span></a>
 <header class="top"><div class="bar"><a class="brand" href="../index.html">Physical Gym</a><nav aria-label="主导航 / Main"><a href="../index.html"><span class="bi h"><span class="zh" lang="zh-CN">概览</span><span class="sl"> / </span><span class="en" lang="en">Overview</span></span></a><a href="../environments/index.html" aria-current="page"><span class="bi h"><span class="zh" lang="zh-CN">环境</span><span class="sl"> / </span><span class="en" lang="en">Environments</span></span></a><a href="../algorithms.html"><span class="bi h"><span class="zh" lang="zh-CN">算法</span><span class="sl"> / </span><span class="en" lang="en">Algorithms</span></span></a><a href="../leaderboard.html"><span class="bi h"><span class="zh" lang="zh-CN">成绩榜</span><span class="sl"> / </span><span class="en" lang="en">Leaderboard</span></span></a><a href="../protocol.html"><span class="bi h"><span class="zh" lang="zh-CN">评测规程</span><span class="sl"> / </span><span class="en" lang="en">Protocol</span></span></a><a href="../api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../environments/toy_tank.html" data-l="both" lang="zh-CN" aria-current="true">双语</a><a href="../zh/environments/toy_tank.html" data-l="zh" lang="zh-CN">中文</a><a href="../en/environments/toy_tank.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题 / Dark theme" title="浅色或深色 / Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
-<div class="layout has-toc"><nav class="toc" aria-label="本页内容 / On this page"><p><span class="bi l"><span class="zh" lang="zh-CN">本页内容</span><span class="sl"> / </span><span class="en" lang="en">On this page</span></span></p><ul><li class="l2"><a href="#action"><span class="bi h"><span class="zh" lang="zh-CN">动作</span><span class="sl"> / </span><span class="en" lang="en">Action</span></span></a></li><li class="l2"><a href="#observation"><span class="bi h"><span class="zh" lang="zh-CN">观测</span><span class="sl"> / </span><span class="en" lang="en">Observation</span></span></a></li><li class="l2"><a href="#reward"><span class="bi h"><span class="zh" lang="zh-CN">奖励</span><span class="sl"> / </span><span class="en" lang="en">Reward</span></span></a></li><li class="l2"><a href="#physics"><span class="bi h"><span class="zh" lang="zh-CN">物理</span><span class="sl"> / </span><span class="en" lang="en">Physics</span></span></a></li><li class="l2"><a href="#plant-and-twin"><span class="bi h"><span class="zh" lang="zh-CN">装置与孪生</span><span class="sl"> / </span><span class="en" lang="en">Plant and twin</span></span></a></li><li class="l2"><a href="#state-reconstruction"><span class="bi h"><span class="zh" lang="zh-CN">状态重建</span><span class="sl"> / </span><span class="en" lang="en">State reconstruction</span></span></a></li><li class="l2"><a href="#baselines"><span class="bi h"><span class="zh" lang="zh-CN">基线</span><span class="sl"> / </span><span class="en" lang="en">Baselines</span></span></a></li></ul></nav>
-<main id="main"><p class="crumb"><a href="index.html"><span class="bi l"><span class="zh" lang="zh-CN">环境</span><span class="sl"> / </span><span class="en" lang="en">Environments</span></span></a></p><h1><span class="bi h"><span class="zh" lang="zh-CN">教学水箱</span><span class="sl"> / </span><span class="en" lang="en">Toy tank</span></span></h1><p class="ids"><span class="plant"><span class="bi l"><span class="zh" lang="zh-CN">装置</span><span class="sl"> / </span><span class="en" lang="en">plant</span></span></span> <code>toy-tank-v1</code> <span class="twin"><span class="bi l"><span class="zh" lang="zh-CN">孪生</span><span class="sl"> / </span><span class="en" lang="en">twin</span></span></span> <code>toy-tank-twin-v1</code></p><p><span class="bi c"><span class="zh" lang="zh-CN"><em>出口装阀门，把水箱液位稳住；液位计又慢又迟，还有噪声。</em></span><span class="sl"> / </span><span class="en" lang="en"><em>Hold the level of a tank with an outlet valve while the gauge is slow, late and noisy.</em></span></span></p>
-<p><span class="bi c"><span class="zh" lang="zh-CN">教学用环境。笔记本电脑上几秒就能跑完，而且整套接口都会用到。它<strong>没有做过任何验证</strong>，也不上成绩榜。</span><span class="sl"> / </span><span class="en" lang="en">A tutorial environment. It runs in seconds on a laptop and exercises the whole interface. It is <strong>not validated</strong> against
-anything and is not on the leaderboard.</span></span></p>
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="本页内容 / On this page"><p><span class="bi l"><span class="zh" lang="zh-CN">本页内容</span><span class="sl"> / </span><span class="en" lang="en">On this page</span></span></p><a class="toc-b" href="#toc"><span class="bi l"><span class="zh" lang="zh-CN">本页内容</span><span class="sl"> / </span><span class="en" lang="en">On this page</span></span></a><ul><li class="l2"><a href="#action" title="Action"><span class="bi h"><span class="zh" lang="zh-CN">动作</span><span class="sl"> / </span><span class="sr" lang="en">Action</span></span></a></li><li class="l2"><a href="#observation" title="Observation"><span class="bi h"><span class="zh" lang="zh-CN">观测</span><span class="sl"> / </span><span class="sr" lang="en">Observation</span></span></a></li><li class="l2"><a href="#reward" title="Reward"><span class="bi h"><span class="zh" lang="zh-CN">奖励</span><span class="sl"> / </span><span class="sr" lang="en">Reward</span></span></a></li><li class="l2"><a href="#physics" title="Physics"><span class="bi h"><span class="zh" lang="zh-CN">物理</span><span class="sl"> / </span><span class="sr" lang="en">Physics</span></span></a></li><li class="l2"><a href="#plant-and-twin" title="Plant and twin"><span class="bi h"><span class="zh" lang="zh-CN">被控系统与孪生模型</span><span class="sl"> / </span><span class="sr" lang="en">Plant and twin</span></span></a></li><li class="l2"><a href="#state-reconstruction" title="State reconstruction"><span class="bi h"><span class="zh" lang="zh-CN">状态重建</span><span class="sl"> / </span><span class="sr" lang="en">State reconstruction</span></span></a></li><li class="l2"><a href="#baselines" title="Baselines"><span class="bi h"><span class="zh" lang="zh-CN">基线</span><span class="sl"> / </span><span class="sr" lang="en">Baselines</span></span></a></li></ul></nav>
+<main id="main"><p class="crumb"><a href="index.html"><span class="bi l"><span class="zh" lang="zh-CN">环境</span><span class="sl"> / </span><span class="en" lang="en">Environments</span></span></a></p><h1><span class="bi h"><span class="zh" lang="zh-CN">教学水箱</span><span class="sl"> / </span><span class="en" lang="en">Toy tank</span></span></h1><p class="ids"><span class="plant"><span class="bi l"><span class="zh" lang="zh-CN">被控系统</span><span class="sl"> / </span><span class="en" lang="en">plant</span></span></span> <code>toy-tank-v1</code> <span class="twin"><span class="bi l"><span class="zh" lang="zh-CN">孪生模型</span><span class="sl"> / </span><span class="en" lang="en">twin</span></span></span> <code>toy-tank-twin-v1</code></p><p><span class="bi c"><span class="zh" lang="zh-CN"><em>出口装阀门，把水箱液位稳住；液位计又慢又迟，还有噪声。</em></span><span class="sl"> / </span><span class="en" lang="en"><em>Hold the level of a tank with an outlet valve while the gauge is slow, late and noisy.</em></span></span></p>
+<p><span class="bi c"><span class="zh" lang="zh-CN">这个教学任务没有独立的物理验证，也不进成绩榜。</span><span class="sl"> / </span><span class="en" lang="en">This tutorial has no independent physics validation or leaderboard entry.</span></span></p>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
 <thead>
 <tr>
@@ -21,7 +20,7 @@ anything and is not on the leaderboard.</span></span></p>
 <tbody>
 <tr>
 <td><span class="bi h"><span class="zh" lang="zh-CN">控制间隔，回合长度</span><span class="sl"> / </span><span class="en" lang="en">Control interval, episode length</span></span></td>
-<td>60 s, 200 steps</td>
+<td>60 s, 200 steps</td>
 </tr>
 <tr>
 <td><span class="bi l"><span class="zh" lang="zh-CN">观测，动作</span><span class="sl"> / </span><span class="en" lang="en">Observation, action</span></span></td>
@@ -29,7 +28,7 @@ anything and is not on the leaderboard.</span></span></p>
 </tr>
 <tr>
 <td><span class="bi l"><span class="zh" lang="zh-CN">可微</span><span class="sl"> / </span><span class="en" lang="en">Differentiable</span></span></td>
-<td><span class="bi l"><span class="zh" lang="zh-CN">是</span><span class="sl"> / </span><span class="en" lang="en">yes</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">阀门通路是连续的，测量请求是离散的。</span><span class="sl"> / </span><span class="en" lang="en">Continuous valve path. The measurement request is discrete.</span></span></td>
 </tr>
 </tbody>
 </table></div>
@@ -39,7 +38,7 @@ anything and is not on the leaderboard.</span></span></p>
 <tr>
 <th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">名称</span><span class="sl"> / </span><span class="en" lang="en">Name</span></span></th>
 <th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">范围</span><span class="sl"> / </span><span class="en" lang="en">Range</span></span></th>
-<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">单位</span><span class="sl"> / </span><span class="en" lang="en">Unit</span></span></th>
+<th scope="col" class="n"><span class="bi h"><span class="zh" lang="zh-CN">单位</span><span class="sl"> / </span><span class="en" lang="en">Unit</span></span></th>
 <th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">含义</span><span class="sl"> / </span><span class="en" lang="en">Meaning</span></span></th>
 </tr>
 </thead>
@@ -53,8 +52,8 @@ anything and is not on the leaderboard.</span></span></p>
 <tr>
 <td><code>measure</code></td>
 <td>0 or 1</td>
-<td></td>
-<td><span class="bi h"><span class="zh" lang="zh-CN">取 1 表示花钱多读一次液位计</span><span class="sl"> / </span><span class="en" lang="en">1 pays for an extra gauge reading</span></span></td>
+<td class="n"></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">1 为本步结束时的一次采样付费，即使这次采样本来就安排好了</span><span class="sl"> / </span><span class="en" lang="en">1 pays for a sample at the end of the step, even if already scheduled</span></span></td>
 </tr>
 </tbody>
 </table></div>
@@ -71,7 +70,7 @@ anything and is not on the leaderboard.</span></span></p>
 <tr>
 <td><code>level</code></td>
 <td>m</td>
-<td><span class="bi h"><span class="zh" lang="zh-CN">最近一次报出的液位读数：每 5 步采样一次，迟 2 步报出，噪声 0.03 m</span><span class="sl"> / </span><span class="en" lang="en">last reported gauge reading: sampled every 5 steps, reported 2 steps later, noise 0.03 m</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">最近一次报出的液位读数：每 5 步采样一次，迟 2 步报出，噪声 0.03 m</span><span class="sl"> / </span><span class="en" lang="en">last reported gauge reading: sampled every 5 steps, reported 2 steps later, noise 0.03 m</span></span></td>
 </tr>
 <tr>
 <td><code>level_age</code></td>
@@ -85,45 +84,48 @@ anything and is not on the leaderboard.</span></span></p>
 </tr>
 <tr>
 <td><code>valve_last</code></td>
-<td class="n">1</td>
+<td>1</td>
 <td><span class="bi l"><span class="zh" lang="zh-CN">上一步的阀门开度</span><span class="sl"> / </span><span class="en" lang="en">last valve opening</span></span></td>
 </tr>
 <tr>
 <td><code>time</code></td>
-<td class="n">1</td>
+<td>1</td>
 <td><span class="bi l"><span class="zh" lang="zh-CN">回合进行到的比例</span><span class="sl"> / </span><span class="en" lang="en">fraction of the episode</span></span></td>
 </tr>
 </tbody>
 </table></div>
-<p><span class="bi c"><span class="zh" lang="zh-CN">策略看不到的：真实液位、进水量（随机过程），以及每个回合抽取的量：</span><span class="sl"> / </span><span class="en" lang="en">Hidden: the true level, the inflow (a random process), and what is drawn for each episode:</span></span></p>
+<p><span class="bi c"><span class="zh" lang="zh-CN">第一次采样在重置时进行，第 2 步之后到达，读数已有 120 s。主动请求的采样延迟相同。同一时刻既有定时采样又有请求采样时，只产生一个读数。<code>pg.learn</code> 固定 <code>measure=0</code>。<code>full</code> 参考级别用 <code>level</code>、<code>inflow</code>、<code>leak</code> 和 <code>time</code> 代替传感器字段。</span><span class="sl"> / </span><span class="en" lang="en">The first sample is taken at reset and arrives after step 2 with age 120 s. Requested samples have the same delay.
+A scheduled and requested sample at the same time produce one reading. <code>pg.learn</code> fixes <code>measure=0</code>.
+The <code>full</code> reference replaces sensor fields with <code>level</code>, <code>inflow</code>, <code>leak</code> and <code>time</code>.</span></span></p>
+<p><span class="bi c"><span class="zh" lang="zh-CN">传感器看不到真实液位、流入量和泄漏。参数抽样和重置抽取的是不同的量。</span><span class="sl"> / </span><span class="en" lang="en">The sensors hide the true level, inflow and leak. Parameter sampling and reset draw different quantities.</span></span></p>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
 <thead>
 <tr>
-<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">每次重置时抽取</span><span class="sl"> / </span><span class="en" lang="en">Drawn at every reset</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">物理量</span><span class="sl"> / </span><span class="en" lang="en">Quantity</span></span></th>
 <th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">范围</span><span class="sl"> / </span><span class="en" lang="en">Range</span></span></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><span class="bi h"><span class="zh" lang="zh-CN">阀门流通能力、平均进水量</span><span class="sl"> / </span><span class="en" lang="en">Valve capacity, mean inflow</span></span></td>
-<td><span class="bi l"><span class="zh" lang="zh-CN">见<a href="#plant-and-twin">装置和孪生</a></span><span class="sl"> / </span><span class="en" lang="en">see <a href="#plant-and-twin">Plant and twin</a></span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">阀门容量和流入量中位数，在抽取参数时</span><span class="sl"> / </span><span class="en" lang="en">Valve capacity and median inflow, when parameters are sampled</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">见<a href="#plant-and-twin">被控系统和孪生模型</a></span><span class="sl"> / </span><span class="en" lang="en">see <a href="#plant-and-twin">Plant and twin</a></span></span></td>
 </tr>
 <tr>
-<td><span class="bi l"><span class="zh" lang="zh-CN">泄漏系数</span><span class="sl"> / </span><span class="en" lang="en">Leak coefficient</span></span></td>
-<td><span class="bi h"><span class="zh" lang="zh-CN">从 0 到最大值均匀抽取，见<a href="#plant-and-twin">装置和孪生</a></span><span class="sl"> / </span><span class="en" lang="en">uniform from 0 to its largest value, see <a href="#plant-and-twin">Plant and twin</a></span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">泄漏系数，在重置时</span><span class="sl"> / </span><span class="en" lang="en">Leak coefficient, at reset</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">从 0 到最大值均匀抽取，见<a href="#plant-and-twin">被控系统和孪生模型</a></span><span class="sl"> / </span><span class="en" lang="en">uniform from 0 to its largest value, see <a href="#plant-and-twin">Plant and twin</a></span></span></td>
 </tr>
 <tr>
 <td><span class="bi l"><span class="zh" lang="zh-CN">初始液位</span><span class="sl"> / </span><span class="en" lang="en">Level at the start</span></span></td>
-<td><span class="bi h"><span class="zh" lang="zh-CN">0.8 到 1.2 m，孪生相同</span><span class="sl"> / </span><span class="en" lang="en">0.8 to 1.2 m, the same in the twin</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">0.8 到 1.2 m，孪生模型相同</span><span class="sl"> / </span><span class="en" lang="en">0.8 to 1.2 m, the same in the twin</span></span></td>
 </tr>
 <tr>
 <td><span class="bi l"><span class="zh" lang="zh-CN">初始进水量</span><span class="sl"> / </span><span class="en" lang="en">Inflow at the start</span></span></td>
-<td><span class="bi h"><span class="zh" lang="zh-CN">从平稳分布抽取，孪生相同</span><span class="sl"> / </span><span class="en" lang="en">from its stationary distribution, the same in the twin</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">以回合中位数为中心的对数正态分布，被控系统和孪生模型的对数离散度相同</span><span class="sl"> / </span><span class="en" lang="en">lognormal about the episode median, with the same log spread in both roles</span></span></td>
 </tr>
 </tbody>
 </table></div>
-<p><span class="bi c"><span class="zh" lang="zh-CN"><code>pg.evaluate</code>、<code>pg.learn</code> 和 <code class="long">pg.<wbr>make(<wbr>.<wbr>.<wbr>.<wbr>, randomize=True)</code> 会抽取阀门流通能力和平均进水量；单用 <code>pg.make</code> 时，两者都取范围的中点。其他量每次都抽。</span><span class="sl"> / </span><span class="en" lang="en"><code>pg.evaluate</code>, <code>pg.learn</code> and <code class="long">pg.<wbr>make(<wbr>.<wbr>.<wbr>.<wbr>, randomize=True)</code> draw valve capacity and mean inflow; plain <code>pg.make</code> keeps both at the middle of
-their range. The other quantities are drawn in every case.</span></span></p>
+<p><span class="bi c"><span class="zh" lang="zh-CN"><code>pg.evaluate</code> 不固定参数时，以及在被控系统上训练和 <code class="long">pg.make(..., randomize=True)</code> 时，都会抽取阀门容量和流入量中位数。直接调用 <code>pg.make</code> 时两者取中点。初始状态和泄漏在每次重置时抽取。只在孪生模型里训练时，从孪生模型的范围抽取。</span><span class="sl"> / </span><span class="en" lang="en"><code>pg.evaluate</code> with no fixed parameters, plant training and <code class="long">pg.make(..., randomize=True)</code> sample capacity and median inflow.
+Plain <code>pg.make</code> keeps them at their midpoints. Reset always draws the initial state and leak. Twin-only training samples the twin's ranges.</span></span></p>
 
 <h2 id="reward"><span class="bi h"><span class="zh" lang="zh-CN">奖励</span><span class="sl"> / </span><span class="en" lang="en">Reward</span></span> <a class="anchor" href="#reward" aria-label="本节链接 / Link to this section">#</a></h2><p><span class="bi l"><span class="zh" lang="zh-CN">以下各项之和取负</span><span class="sl"> / </span><span class="en" lang="en">Minus the sum of</span></span></p>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
@@ -136,77 +138,77 @@ their range. The other quantities are drawn in every case.</span></span></p>
 <tbody>
 <tr>
 <td><code>tracking</code></td>
-<td><span class="bi h"><span class="zh" lang="zh-CN">每步 ((液位 − 1 m) / 2 m)²；用这一步结束时的真实液位，不用液位计读数</span><span class="sl"> / </span><span class="en" lang="en">((level − 1 m) / 2 m)² per step; the true level at the end of the step, not the gauge reading</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">每步 ((液位 − 1 m) / 2 m)²；用这一步结束时的真实液位，不用液位计读数</span><span class="sl"> / </span><span class="en" lang="en">((level − 1 m) / 2 m)² per step; the true level at the end of the step, not the gauge reading</span></span></td>
 </tr>
 <tr>
 <td><code>spill</code></td>
-<td><span class="bi h"><span class="zh" lang="zh-CN">真实液位每超过池沿一米扣 10，池沿在 2 m</span><span class="sl"> / </span><span class="en" lang="en">10 per metre by which the true level would pass the rim, at 2 m</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">真实液位每超过池沿一米扣 10，池沿在 2 m</span><span class="sl"> / </span><span class="en" lang="en">10 per metre by which the true level would pass the rim, at 2 m</span></span></td>
 </tr>
 <tr>
 <td><code>measurement</code></td>
-<td>0.05 per extra reading</td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">每次请求 0.05，即使液位计本来就安排了采样</span><span class="sl"> / </span><span class="en" lang="en">0.05 per request, even when the gauge was already scheduled to sample</span></span></td>
 </tr>
 <tr>
 <td><code>early_end</code></td>
-<td><span class="bi h"><span class="zh" lang="zh-CN">溢流后剩下的每一步都按 0.25（跟踪代价的最大值）计，因此提前结束绝不划算</span><span class="sl"> / </span><span class="en" lang="en">0.25 (the largest tracking cost) for every step left after an overflow, so ending early never pays</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">溢出后剩余的每一步按 0.25（最大跟踪代价）计，补上损失的跟踪时间</span><span class="sl"> / </span><span class="en" lang="en">0.25 (the largest tracking cost) for every step left after an overflow, to charge for lost tracking time</span></span></td>
 </tr>
 </tbody>
 </table></div>
 <p><span class="bi c"><span class="zh" lang="zh-CN">溢流会结束回合，并记入 <code>info[&quot;violations&quot;]</code>。进水不凑巧时，溢流并不总能避免。</span><span class="sl"> / </span><span class="en" lang="en">An overflow ends the episode and is reported in <code>info[&quot;violations&quot;]</code>. With an unlucky inflow it cannot always be avoided.</span></span></p>
 
-<h2 id="physics"><span class="bi h"><span class="zh" lang="zh-CN">物理</span><span class="sl"> / </span><span class="en" lang="en">Physics</span></span> <a class="anchor" href="#physics" aria-label="本节链接 / Link to this section">#</a></h2><p><span class="bi c"><span class="zh" lang="zh-CN"><code class="long">area · d(<wbr>level)/<wbr>dt = inflow − flow(<wbr>valve) · max_<wbr>outflow − leak · √level</code>，面积 3 m²。进水量的对数是平稳的 AR(1) 过程：标准差 0.5，相邻两步的系数 0.95。下文的“平均进水量”指它的中位数。</span><span class="sl"> / </span><span class="en" lang="en"><code class="long">area · d(<wbr>level)/<wbr>dt = inflow − flow(<wbr>valve) · max_<wbr>outflow − leak · √level</code>, with an area of 3 m². The logarithm of the inflow is a
-stationary AR(1) process: standard deviation 0.5, factor 0.95 from one step to the next. &quot;Mean inflow&quot; below is its median.</span></span></p>
+<h2 id="physics"><span class="bi h"><span class="zh" lang="zh-CN">物理</span><span class="sl"> / </span><span class="en" lang="en">Physics</span></span> <a class="anchor" href="#physics" aria-label="本节链接 / Link to this section">#</a></h2><p><span class="bi c"><span class="zh" lang="zh-CN"><code class="long">area · d(level)/dt = inflow − flow(valve) · max_outflow − leak · √level</code>，面积 3 m²。流入量的对数是平稳 AR(1) 过程：标准差 0.5，每步系数 0.95。参数 <code>inflow_mean</code> 决定中位数。</span><span class="sl"> / </span><span class="en" lang="en"><code class="long">area · d(level)/dt = inflow − flow(valve) · max_outflow − leak · √level</code>, with an area of 3 m². The logarithm of the inflow is a
+stationary AR(1) process: standard deviation 0.5, factor 0.95 from one step to the next. The parameter <code>inflow_mean</code> sets the median.</span></span></p>
 
-<h2 id="plant-and-twin"><span class="bi h"><span class="zh" lang="zh-CN">装置与孪生</span><span class="sl"> / </span><span class="en" lang="en">Plant and twin</span></span> <a class="anchor" href="#plant-and-twin" aria-label="本节链接 / Link to this section">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
+<h2 id="plant-and-twin"><span class="bi h"><span class="zh" lang="zh-CN">被控系统与孪生模型</span><span class="sl"> / </span><span class="en" lang="en">Plant and twin</span></span> <a class="anchor" href="#plant-and-twin" aria-label="本节链接 / Link to this section">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
 <thead>
 <tr>
 <th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">哪里不同</span><span class="sl"> / </span><span class="en" lang="en">What differs</span></span></th>
-<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">装置</span><span class="sl"> / </span><span class="en" lang="en">Plant</span></span></th>
-<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">孪生</span><span class="sl"> / </span><span class="en" lang="en">Twin</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">被控系统</span><span class="sl"> / </span><span class="en" lang="en">Plant</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">孪生模型</span><span class="sl"> / </span><span class="en" lang="en">Twin</span></span></th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><span class="bi h"><span class="zh" lang="zh-CN">阀门特性（结构性差别）</span><span class="sl"> / </span><span class="en" lang="en">Valve characteristic (structural)</span></span></td>
-<td><span class="bi l"><span class="zh" lang="zh-CN">流量 = 开度^1.6</span><span class="sl"> / </span><span class="en" lang="en">flow = opening^1.6</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">流量 = max(开度, 1e-6)^1.6</span><span class="sl"> / </span><span class="en" lang="en">flow = max(opening, 1e-6)^1.6</span></span></td>
 <td><span class="bi l"><span class="zh" lang="zh-CN">流量 = 开度</span><span class="sl"> / </span><span class="en" lang="en">flow = opening</span></span></td>
 </tr>
 <tr>
-<td><span class="bi h"><span class="zh" lang="zh-CN">平均进水量，m³/s，每回合抽取</span><span class="sl"> / </span><span class="en" lang="en">Mean inflow, m³/s, drawn per episode</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">流入量中位数，m³/s，抽样时</span><span class="sl"> / </span><span class="en" lang="en">Median inflow, m³/s, when sampled</span></span></td>
 <td>0.0035 to 0.0055</td>
 <td>0.0030 to 0.0050</td>
 </tr>
 <tr>
-<td><span class="bi h"><span class="zh" lang="zh-CN">阀门通流能力，m³/s，每回合抽取</span><span class="sl"> / </span><span class="en" lang="en">Valve capacity, m³/s, drawn per episode</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">阀门容量，m³/s，抽样时</span><span class="sl"> / </span><span class="en" lang="en">Valve capacity, m³/s, when sampled</span></span></td>
 <td>0.0085 to 0.0110</td>
 <td>0.0090 to 0.0110</td>
 </tr>
 <tr>
 <td><span class="bi h"><span class="zh" lang="zh-CN">最大泄漏系数，m^2.5/s</span><span class="sl"> / </span><span class="en" lang="en">Largest leak coefficient, m^2.5/s</span></span></td>
-<td class="n">0.003</td>
-<td class="n">0.002</td>
+<td>0.003</td>
+<td>0.002</td>
 </tr>
 <tr>
 <td><span class="bi l"><span class="zh" lang="zh-CN">液位计噪声，m</span><span class="sl"> / </span><span class="en" lang="en">Gauge noise, m</span></span></td>
-<td class="n">0.03</td>
-<td class="n">0.02</td>
+<td>0.03</td>
+<td>0.02</td>
 </tr>
 </tbody>
 </table></div>
 <p><span class="bi l"><span class="zh" lang="zh-CN">这些数字只为演示，没有外部出处。</span><span class="sl"> / </span><span class="en" lang="en">These numbers are illustrative and have no external source.</span></span></p>
 
-<h2 id="state-reconstruction"><span class="bi h"><span class="zh" lang="zh-CN">状态重建</span><span class="sl"> / </span><span class="en" lang="en">State reconstruction</span></span> <a class="anchor" href="#state-reconstruction" aria-label="本节链接 / Link to this section">#</a></h2><p><span class="bi c"><span class="zh" lang="zh-CN"><code class="long">pg.<wbr>make(<wbr>&quot;toy-tank-v1&quot;, obs=&quot;belief&quot;)</code> 会附上集合卡尔曼滤波的估计，集合由 128 份孪生组成，只读液位计和阀位。下表是在 512 个装置回合上的误差和区间覆盖率，分别用随机动作和规则：</span><span class="sl"> / </span><span class="en" lang="en"><code class="long">pg.<wbr>make(<wbr>&quot;toy-tank-v1&quot;, obs=&quot;belief&quot;)</code> adds the estimate of an ensemble Kalman filter with 128 copies of the twin, which reads the gauge and
-the valve position only. Error and interval coverage on 512 plant episodes with random actions, and with the rule:</span></span></p>
+<h2 id="state-reconstruction"><span class="bi h"><span class="zh" lang="zh-CN">状态重建</span><span class="sl"> / </span><span class="en" lang="en">State reconstruction</span></span> <a class="anchor" href="#state-reconstruction" aria-label="本节链接 / Link to this section">#</a></h2><p><span class="bi c"><span class="zh" lang="zh-CN"><code class="long">pg.<wbr>make(<wbr>&quot;toy-tank-v1&quot;, obs=&quot;belief&quot;)</code> 在读数之外还给出集合卡尔曼滤波器的估计值。滤波器用 128 个孪生模型副本，根据液位计读数和实际施加的动作做估计。在被控系统上跑 512 个回合，下表分别列出用随机动作和用规则时的误差与区间覆盖率：</span><span class="sl"> / </span><span class="en" lang="en"><code class="long">pg.<wbr>make(<wbr>&quot;toy-tank-v1&quot;, obs=&quot;belief&quot;)</code> adds the estimate of an ensemble Kalman filter with 128 copies of the twin, which uses the
+gauge readings and the applied actions. Error and interval coverage on 512 plant episodes with random actions, and with the rule:</span></span></p>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
 <thead>
 <tr>
 <th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">物理量</span><span class="sl"> / </span><span class="en" lang="en">Quantity</span></span></th>
-<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">RMSE，随机动作</span><span class="sl"> / </span><span class="en" lang="en">RMSE, random actions</span></span></th>
+<th scope="col" class="n"><span class="bi h"><span class="zh" lang="zh-CN">RMSE，随机动作</span><span class="sl"> / </span><span class="en" lang="en">RMSE, random actions</span></span></th>
 <th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">不用滤波器</span><span class="sl"> / </span><span class="en" lang="en">Without the filter</span></span></th>
-<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">落在 90% 区间内</span><span class="sl"> / </span><span class="en" lang="en">Inside the 90 % interval</span></span></th>
-<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">RMSE，规则</span><span class="sl"> / </span><span class="en" lang="en">RMSE, rule</span></span></th>
+<th scope="col" class="n"><span class="bi h"><span class="zh" lang="zh-CN">落在 90% 区间内</span><span class="sl"> / </span><span class="en" lang="en">Inside the 90 % interval</span></span></th>
+<th scope="col" class="n"><span class="bi h"><span class="zh" lang="zh-CN">RMSE，规则</span><span class="sl"> / </span><span class="en" lang="en">RMSE, rule</span></span></th>
 <th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">不用滤波器</span><span class="sl"> / </span><span class="en" lang="en">Without the filter</span></span></th>
-<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">落在 90% 区间内</span><span class="sl"> / </span><span class="en" lang="en">Inside the 90 % interval</span></span></th>
+<th scope="col" class="n"><span class="bi h"><span class="zh" lang="zh-CN">落在 90% 区间内</span><span class="sl"> / </span><span class="en" lang="en">Inside the 90 % interval</span></span></th>
 </tr>
 </thead>
 <tbody>
@@ -214,42 +216,42 @@ the valve position only. Error and interval coverage on 512 plant episodes with 
 <td><span class="bi l"><span class="zh" lang="zh-CN">液位，m</span><span class="sl"> / </span><span class="en" lang="en">Level, m</span></span></td>
 <td class="n">0.081</td>
 <td>0.140 (last reading)</td>
-<td class="n">94 %</td>
+<td class="n">94 %</td>
 <td class="n">0.137</td>
 <td>0.178 (last reading)</td>
-<td class="n">92 %</td>
+<td class="n">92 %</td>
 </tr>
 <tr>
 <td><span class="bi l"><span class="zh" lang="zh-CN">进水量，m³/s</span><span class="sl"> / </span><span class="en" lang="en">Inflow, m³/s</span></span></td>
 <td class="n">0.0018</td>
 <td>0.0023 (mean)</td>
-<td class="n">93 %</td>
+<td class="n">93 %</td>
 <td class="n">0.0021</td>
 <td>0.0026 (mean)</td>
-<td class="n">91 %</td>
+<td class="n">91 %</td>
 </tr>
 <tr>
 <td><span class="bi h"><span class="zh" lang="zh-CN">泄漏系数，m^2.5/s</span><span class="sl"> / </span><span class="en" lang="en">Leak coefficient, m^2.5/s</span></span></td>
 <td class="n">0.0011</td>
 <td>0.0009 (mean)</td>
-<td class="n">45 %</td>
+<td class="n">45 %</td>
 <td class="n">0.0010</td>
 <td>0.0009 (mean)</td>
-<td class="n">53 %</td>
+<td class="n">53 %</td>
 </tr>
 <tr>
 <td><span class="bi l"><span class="zh" lang="zh-CN">阀门通流能力，m³/s</span><span class="sl"> / </span><span class="en" lang="en">Valve capacity, m³/s</span></span></td>
 <td class="n">0.00078</td>
 <td>0.00074 (mean)</td>
-<td class="n">88 %</td>
+<td class="n">88 %</td>
 <td class="n">0.00077</td>
 <td>0.00074 (mean)</td>
-<td class="n">93 %</td>
+<td class="n">93 %</td>
 </tr>
 </tbody>
 </table></div>
-<p><span class="bi c"><span class="zh" lang="zh-CN">两个参数都没有估出来：估计值还不如直接取平均值；泄漏的区间也窄得离谱，因为孪生以为的泄漏比装置实际的小。复现命令：</span><span class="sl"> / </span><span class="en" lang="en">The two parameters are not found: the estimate is worse than their mean, and the interval of the leak is far too narrow, because the twin
-believes in smaller leaks than the plant has. To repeat it:</span></span></p>
+<p><span class="bi c"><span class="zh" lang="zh-CN">泄漏和阀门容量的估计，均方根误差比直接用训练均值还大。泄漏区间覆盖的情况少于预期，因为孪生模型假设的最大泄漏更小。运行本例可得到随机动作一列。要得到规则一列，导入 <code>physical_gym as pg</code> 后把 <code>None</code> 换成 <code class="long">pg.<wbr>baselines(<wbr>&quot;toy-tank-v1&quot;)[&quot;rule&quot;]</code>。</span><span class="sl"> / </span><span class="en" lang="en">The leak and valve capacity estimates have higher RMSE than the training means. The leak intervals cover fewer cases than expected.
+The twin assumes a smaller maximum leak. Run this example for the random-action column. For the rule, replace <code>None</code> with <code class="long">pg.<wbr>baselines(<wbr>&quot;toy-tank-v1&quot;)[&quot;rule&quot;]</code> after importing <code>physical_gym as pg</code>.</span></span></p>
 <div class="code"><pre tabindex="0"><code><span class="k">import</span> jax, jax.numpy <span class="k">as</span> jnp
 <span class="k">from</span> physical_gym <span class="k">import</span> assim, core
 <span class="k">from</span> physical_gym.assim.toy_tank <span class="k">import</span> tank_estimator, tank_truth
@@ -258,105 +260,166 @@ env = core.make(<span class="s">&quot;toy-tank-v1&quot;</span>)
 last = <span class="k">lambda</span> o: jnp.stack([jnp.where(o[<span class="s">&quot;level_valid&quot;</span>] &gt; <span class="n">0.5</span>, o[<span class="s">&quot;level&quot;</span>], jnp.nan), jnp.nan, jnp.nan, jnp.nan])
 r = assim.evaluate_reconstruction(env, env.default_params(), tank_estimator(env), <span class="k">None</span>, key=jax.random.PRNGKey(<span class="n">901</span>), num_envs=<span class="n">512</span>,
                                   num_steps=<span class="n">200</span>, truth=tank_truth, hold=last, sample_params=env.sample_params, bootstrap=<span class="n">100</span>)
-<span class="c"># `None` stands for random actions; pass a policy instead</span>
+<span class="c"># None: random actions; a policy can stand there, e.g. the rule</span>
 <span class="k">print</span>(r[<span class="s">&quot;table&quot;</span>])</code></pre></div>
-<h2 id="baselines"><span class="bi h"><span class="zh" lang="zh-CN">基线</span><span class="sl"> / </span><span class="en" lang="en">Baselines</span></span> <a class="anchor" href="#baselines" aria-label="本节链接 / Link to this section">#</a></h2><p><span class="bi c"><span class="zh" lang="zh-CN">规则是对最近读数做比例控制，两个常数在种子 1 上由网格搜索得到（<code>scripts/tune_toy_rule.py</code>）；示例用种子 1000 计分。</span><span class="sl"> / </span><span class="en" lang="en">The rule is proportional control on the last reading. Its two constants come from a grid search on seed 1
-(<code>scripts/tune_toy_rule.py</code>); the examples score on seed 1000.</span></span></p>
-<p><span class="bi c"><span class="zh" lang="zh-CN">所有方法都在同一组 256 个装置回合上比较，每个学习方法训练五次，取最后一个检查点。这是教学任务的开发运行，不是成绩榜：</span><span class="sl"> / </span><span class="en" lang="en">All methods on the same 256 plant episodes, five training runs per learner, last checkpoint. These are development runs of a tutorial task, not a leaderboard:</span></span></p>
+<h2 id="baselines"><span class="bi h"><span class="zh" lang="zh-CN">基线</span><span class="sl"> / </span><span class="en" lang="en">Baselines</span></span> <a class="anchor" href="#baselines" aria-label="本节链接 / Link to this section">#</a></h2><p><span class="bi c"><span class="zh" lang="zh-CN">规则 <code class="long">pg.<wbr>baselines(<wbr>&quot;toy-tank-v1&quot;)[&quot;rule&quot;]</code> 对最近一次读数做比例控制，偏置 0.6，增益 2。两者从 35 组设置的网格中选出，种子为 1（<code>scripts/tune_toy_rule.py</code>）。</span><span class="sl"> / </span><span class="en" lang="en">The rule <code class="long">pg.<wbr>baselines(<wbr>&quot;toy-tank-v1&quot;)[&quot;rule&quot;]</code> is proportional control on the last reading, with bias 0.6 and gain 2. The two come from a grid of 35 settings on seed 1
+(<code>scripts/tune_toy_rule.py</code>).</span></span></p>
+<p><span class="bi c"><span class="zh" lang="zh-CN"><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/toy_tank/readme_table.json">保存的运行</a>使用 0.3.0 版和训练种子 10 到 14，预算与 README 相同，并用 <code class="long">pg.evaluate(..., seed=1000, episodes=256)</code>。括号内为各次训练的范围。</span><span class="sl"> / </span><span class="en" lang="en">The <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/toy_tank/readme_table.json">saved runs</a> use version 0.3.0 and training seeds 10 to 14.
+They use the README budgets and <code class="long">pg.evaluate(..., seed=1000, episodes=256)</code>. Parentheses give the range across training runs.</span></span></p>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
 <thead>
 <tr>
-<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">方法</span><span class="sl"> / </span><span class="en" lang="en">Method</span></span></th>
-<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">装置步数</span><span class="sl"> / </span><span class="en" lang="en">Plant steps</span></span></th>
-<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">回报，各次训练的平均（范围）</span><span class="sl"> / </span><span class="en" lang="en">Return, mean over runs (range)</span></span></th>
-<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">溢流回合</span><span class="sl"> / </span><span class="en" lang="en">Episodes with overflow</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">策略</span><span class="sl"> / </span><span class="en" lang="en">Policy</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">模型</span><span class="sl"> / </span><span class="en" lang="en">Model</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">学习用的被控系统步数</span><span class="sl"> / </span><span class="en" lang="en">Plant steps to learn</span></span></th>
+<th scope="col" class="n"><span class="bi h"><span class="zh" lang="zh-CN">回报</span><span class="sl"> / </span><span class="en" lang="en">Return</span></span></th>
+<th scope="col" class="n"><span class="bi h"><span class="zh" lang="zh-CN">最差 5%</span><span class="sl"> / </span><span class="en" lang="en">Worst 5%</span></span></th>
+<th scope="col" class="n"><span class="bi h"><span class="zh" lang="zh-CN">溢流回合</span><span class="sl"> / </span><span class="en" lang="en">Episodes with overflow</span></span></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><span class="bi h"><span class="zh" lang="zh-CN">阀门固定在 0.6，四个常数里最好的</span><span class="sl"> / </span><span class="en" lang="en">valve held at 0.6, the best of four constants</span></span></td>
-<td class="n">0</td>
-<td class="n">−36.26</td>
-<td class="n">49 %</td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">随机</span><span class="sl"> / </span><span class="en" lang="en">random</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">否</span><span class="sl"> / </span><span class="en" lang="en">no</span></span></td>
+<td>0</td>
+<td class="n">−37.3</td>
+<td class="n">−50.4</td>
+<td class="n">56%</td>
 </tr>
 <tr>
-<td><span class="bi h"><span class="zh" lang="zh-CN">对液位计读数的<strong>比例规则</strong>，12 组设置里最好的</span><span class="sl"> / </span><span class="en" lang="en"><strong>proportional rule</strong> on the gauge, best of 12 settings</span></span></td>
-<td><span class="bi l"><span class="zh" lang="zh-CN">只用来调参</span><span class="sl"> / </span><span class="en" lang="en">used for tuning only</span></span></td>
-<td class="n">−7.27</td>
-<td class="n">14 %</td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">经过调参的规则</span><span class="sl"> / </span><span class="en" lang="en">tuned rule</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">否</span><span class="sl"> / </span><span class="en" lang="en">no</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">在被控系统上调参，至多 3.6 百万步</span><span class="sl"> / </span><span class="en" lang="en">tuned on the plant, up to 3.6 million</span></span></td>
+<td class="n">−7.6</td>
+<td class="n">−48.4</td>
+<td class="n">17%</td>
 </tr>
 <tr>
-<td><span class="bi l"><span class="zh" lang="zh-CN">SHAC，<code>sensors</code></span><span class="sl"> / </span><span class="en" lang="en">SHAC, <code>sensors</code></span></span></td>
-<td class="n">0</td>
-<td>−7.08 (−7.16 to −7.02)</td>
-<td>16 % (16 % to 17 %)</td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">孪生 MPC</span><span class="sl"> / </span><span class="en" lang="en">twin MPC</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">孪生模型</span><span class="sl"> / </span><span class="en" lang="en">twin</span></span></td>
+<td>0</td>
+<td class="n">−8.5</td>
+<td class="n">−49.9</td>
+<td class="n">20%</td>
 </tr>
 <tr>
-<td><span class="bi l"><span class="zh" lang="zh-CN">SHAC，最近 4 次读数</span><span class="sl"> / </span><span class="en" lang="en">SHAC, last 4 readings</span></span></td>
-<td class="n">0</td>
-<td>−7.05 (−7.15 to −6.94)</td>
-<td>14 % (14 % to 15 %)</td>
+<td>PPO</td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">否</span><span class="sl"> / </span><span class="en" lang="en">no</span></span></td>
+<td>499,712</td>
+<td class="n">−8.8 (−9.3 to −8.0)</td>
+<td class="n">−49.1 (−49.2 to −49.0)</td>
+<td class="n">21% (18% to 24%)</td>
 </tr>
 <tr>
-<td><span class="bi l"><span class="zh" lang="zh-CN">SHAC，最近 8 次读数</span><span class="sl"> / </span><span class="en" lang="en">SHAC, last 8 readings</span></span></td>
-<td class="n">0</td>
-<td>−6.97 (−7.20 to −6.70)</td>
-<td>16 % (15 % to 17 %)</td>
-</tr>
-<tr>
-<td><span class="bi l"><span class="zh" lang="zh-CN">SHAC，<code>belief</code></span><span class="sl"> / </span><span class="en" lang="en">SHAC, <code>belief</code></span></span></td>
-<td class="n">0</td>
-<td>−6.61 (−6.70 to −6.53)</td>
-<td>15 % (15 % to 16 %)</td>
-</tr>
-<tr>
-<td><span class="bi l"><span class="zh" lang="zh-CN">PPO，<code>sensors</code></span><span class="sl"> / </span><span class="en" lang="en">PPO, <code>sensors</code></span></span></td>
-<td class="n">100,000</td>
-<td>−17.69 (−21.57 to −15.78)</td>
-<td>21 % (18 % to 29 %)</td>
-</tr>
-<tr>
-<td><span class="bi l"><span class="zh" lang="zh-CN">PPO，<code>sensors</code></span><span class="sl"> / </span><span class="en" lang="en">PPO, <code>sensors</code></span></span></td>
-<td class="n">1,000,000</td>
-<td>−7.43 (−7.70 to −7.05)</td>
-<td>15 % (14 % to 17 %)</td>
-</tr>
-<tr>
-<td><span class="bi l"><span class="zh" lang="zh-CN">PPO，最近 8 次读数</span><span class="sl"> / </span><span class="en" lang="en">PPO, last 8 readings</span></span></td>
-<td class="n">1,000,000</td>
-<td>−9.59 (−10.88 to −7.96)</td>
-<td>21 % (18 % to 25 %)</td>
-</tr>
-<tr>
-<td><span class="bi l"><span class="zh" lang="zh-CN">PPO，<code>belief</code></span><span class="sl"> / </span><span class="en" lang="en">PPO, <code>belief</code></span></span></td>
-<td class="n">1,000,000</td>
-<td>−6.74 (−7.18 to −6.48)</td>
-<td>14 % (13 % to 15 %)</td>
-</tr>
-<tr>
-<td><em><span class="bi h"><span class="zh" lang="zh-CN">参照，不排名：规则直接用真实状态</span><span class="sl"> / </span><span class="en" lang="en">reference, not ranked: rule on the true state</span></span></em></td>
-<td class="n">0</td>
-<td class="n">−2.85</td>
-<td class="n">9 %</td>
-</tr>
-<tr>
-<td><em><span class="bi h"><span class="zh" lang="zh-CN">参照，不排名：SHAC，<code>full</code></span><span class="sl"> / </span><span class="en" lang="en">reference, not ranked: SHAC, <code>full</code></span></span></em></td>
-<td class="n">0</td>
-<td>−2.78 (−2.81 to −2.74)</td>
-<td>9 % (9 % to 9 %)</td>
-</tr>
-<tr>
-<td><em><span class="bi h"><span class="zh" lang="zh-CN">参照，不排名：PPO，<code>full</code></span><span class="sl"> / </span><span class="en" lang="en">reference, not ranked: PPO, <code>full</code></span></span></em></td>
-<td class="n">1,000,000</td>
-<td>−3.45 (−3.52 to −3.30)</td>
-<td>9 % (9 % to 9 %)</td>
+<td>SHAC</td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">孪生模型</span><span class="sl"> / </span><span class="en" lang="en">twin</span></span></td>
+<td><strong>0</strong> (999,424 in the twin)</td>
+<td class="n">−7.5 (−7.5 to −7.4)</td>
+<td class="n">−49.0 (−49.1 to −48.8)</td>
+<td class="n">17% (16% to 18%)</td>
 </tr>
 </tbody>
 </table></div>
-<p><span class="bi c"><span class="zh" lang="zh-CN">SHAC 在孪生里训练，一步装置都没用，最后与调过的规则打平。PPO 要用一百万装置步才接近。给学习方法看更早的读数，对 SHAC 影响不大，对 PPO 反而有害。用重建出的状态（<code>obs=&quot;belief&quot;</code>）能多得 0.5 到 1 分。与直接看真实状态的策略之间的差距，就是液位计太慢、进水未知带来的损失。</span><span class="sl"> / </span><span class="en" lang="en">SHAC, trained in the twin without one step on the plant, ends level with the tuned rule. PPO needs a million plant steps to come close. Showing the learner earlier
-readings changes little for SHAC and hurts PPO. The reconstructed state (<code>obs=&quot;belief&quot;</code>) is worth 0.5 to 1 point. The distance to the policies that see the true state is what the
-slow gauge and the unknown inflow cost.</span></span></p>
+<p><span class="bi c"><span class="zh" lang="zh-CN">在这批被控系统回合上，规则的平均回报高于孪生 MPC 和 PPO。<code class="long">python scripts/<wbr>measure_<wbr>readme_<wbr>table.<wbr>py</code> 重做这些运行，并<strong>覆盖</strong> <code>toy_tank/readme_table.json</code>。</span><span class="sl"> / </span><span class="en" lang="en">On these plant episodes the rule had higher mean return than twin MPC and PPO.
+<code class="long">python scripts/<wbr>measure_<wbr>readme_<wbr>table.<wbr>py</code> repeats the runs and <strong>overwrites</strong> <code>toy_tank/readme_table.json</code>.</span></span></p>
+<p><span class="bi c"><span class="zh" lang="zh-CN">下表比较学习方法看到的信息不同时的结果。<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/toy_tank/baselines.json">控制器</a>和<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/toy_tank/baselines_learners.json">学习方法</a>在同样的 256 个回合上评分，评测种子 99999，版本 0.3.0，训练种子 10 到 14，取最后一个检查点。这些回合与上表的不同。<code>full</code> 各行使用<a href="https://github.com/kelvinfkr/physical_gym/blob/main/scripts/measure_tank_table.py">脚本</a>里专门的参考环境。</span><span class="sl"> / </span><span class="en" lang="en">The next table compares what the learner sees. <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/toy_tank/baselines.json">Controllers</a> and <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/toy_tank/baselines_learners.json">learners</a> were scored on the same 256 episodes, evaluation seed 99999,
+with version 0.3.0, training seeds 10 to 14 and the last checkpoint. These are other episodes than in the table above.
+The <code>full</code> rows use a special reference pair in <a href="https://github.com/kelvinfkr/physical_gym/blob/main/scripts/measure_tank_table.py">the script</a>.</span></span></p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">方法</span><span class="sl"> / </span><span class="en" lang="en">Method</span></span></th>
+<th scope="col"><span class="bi h"><span class="zh" lang="zh-CN">被控系统步数</span><span class="sl"> / </span><span class="en" lang="en">Plant steps</span></span></th>
+<th scope="col" class="n"><span class="bi h"><span class="zh" lang="zh-CN">回报，各次训练的平均（范围）</span><span class="sl"> / </span><span class="en" lang="en">Return, mean over runs (range)</span></span></th>
+<th scope="col" class="n"><span class="bi h"><span class="zh" lang="zh-CN">溢流回合</span><span class="sl"> / </span><span class="en" lang="en">Episodes with overflow</span></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="bi h"><span class="zh" lang="zh-CN">阀门固定在 0.4，四个常数里最好的</span><span class="sl"> / </span><span class="en" lang="en">valve held at 0.4, the best of four constants</span></span></td>
+<td>0</td>
+<td class="n">−36.80</td>
+<td class="n">82 %</td>
+</tr>
+<tr>
+<td><span class="bi l"><span class="zh" lang="zh-CN"><strong>规则</strong>，偏置 0.6，增益 2</span><span class="sl"> / </span><span class="en" lang="en"><strong>rule</strong>, bias 0.6, gain 2</span></span></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">只用来调参</span><span class="sl"> / </span><span class="en" lang="en">used for tuning only</span></span></td>
+<td class="n">−7.45</td>
+<td class="n">17 %</td>
+</tr>
+<tr>
+<td><span class="bi l"><span class="zh" lang="zh-CN">SHAC，<code>sensors</code></span><span class="sl"> / </span><span class="en" lang="en">SHAC, <code>sensors</code></span></span></td>
+<td>0</td>
+<td class="n">−7.97 (−8.02 to −7.94)</td>
+<td class="n">19 % (19 % to 20 %)</td>
+</tr>
+<tr>
+<td><span class="bi l"><span class="zh" lang="zh-CN">SHAC，最近 4 次读数</span><span class="sl"> / </span><span class="en" lang="en">SHAC, last 4 readings</span></span></td>
+<td>0</td>
+<td class="n">−8.04 (−8.27 to −7.70)</td>
+<td class="n">18 % (18 % to 19 %)</td>
+</tr>
+<tr>
+<td><span class="bi l"><span class="zh" lang="zh-CN">SHAC，最近 8 次读数</span><span class="sl"> / </span><span class="en" lang="en">SHAC, last 8 readings</span></span></td>
+<td>0</td>
+<td class="n">−7.72 (−8.34 to −7.34)</td>
+<td class="n">19 % (18 % to 21 %)</td>
+</tr>
+<tr>
+<td><span class="bi l"><span class="zh" lang="zh-CN">SHAC，<code>belief</code></span><span class="sl"> / </span><span class="en" lang="en">SHAC, <code>belief</code></span></span></td>
+<td>0</td>
+<td class="n">−8.07 (−8.29 to −7.86)</td>
+<td class="n">21 % (20 % to 22 %)</td>
+</tr>
+<tr>
+<td><span class="bi l"><span class="zh" lang="zh-CN">PPO，<code>sensors</code></span><span class="sl"> / </span><span class="en" lang="en">PPO, <code>sensors</code></span></span></td>
+<td>98,304</td>
+<td class="n">−17.71 (−18.89 to −15.85)</td>
+<td class="n">22 % (20 % to 25 %)</td>
+</tr>
+<tr>
+<td><span class="bi l"><span class="zh" lang="zh-CN">PPO，<code>sensors</code></span><span class="sl"> / </span><span class="en" lang="en">PPO, <code>sensors</code></span></span></td>
+<td>999,424</td>
+<td class="n">−8.85 (−9.00 to −8.57)</td>
+<td class="n">18 % (17 % to 19 %)</td>
+</tr>
+<tr>
+<td><span class="bi l"><span class="zh" lang="zh-CN">PPO，最近 8 次读数</span><span class="sl"> / </span><span class="en" lang="en">PPO, last 8 readings</span></span></td>
+<td>999,424</td>
+<td class="n">−9.23 (−9.50 to −8.93)</td>
+<td class="n">22 % (21 % to 23 %)</td>
+</tr>
+<tr>
+<td><span class="bi l"><span class="zh" lang="zh-CN">PPO，<code>belief</code></span><span class="sl"> / </span><span class="en" lang="en">PPO, <code>belief</code></span></span></td>
+<td>999,424</td>
+<td class="n">−7.92 (−8.43 to −7.53)</td>
+<td class="n">20 % (18 % to 22 %)</td>
+</tr>
+<tr>
+<td><em><span class="bi h"><span class="zh" lang="zh-CN">参照，不参加排名：同一规则直接使用真实液位</span><span class="sl"> / </span><span class="en" lang="en">reference, not ranked: the same rule on the true level</span></span></em></td>
+<td>0</td>
+<td class="n">−4.04</td>
+<td class="n">11 %</td>
+</tr>
+<tr>
+<td><em><span class="bi h"><span class="zh" lang="zh-CN">参照，不排名：SHAC，<code>full</code></span><span class="sl"> / </span><span class="en" lang="en">reference, not ranked: SHAC, <code>full</code></span></span></em></td>
+<td>0</td>
+<td class="n">−2.69 (−2.73 to −2.67)</td>
+<td class="n">9 % (9 % to 9 %)</td>
+</tr>
+<tr>
+<td><em><span class="bi h"><span class="zh" lang="zh-CN">参照，不排名：PPO，<code>full</code></span><span class="sl"> / </span><span class="en" lang="en">reference, not ranked: PPO, <code>full</code></span></span></em></td>
+<td>999,424</td>
+<td class="n">−3.38 (−3.61 to −3.13)</td>
+<td class="n">10 % (10 % to 11 %)</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="bi c"><span class="zh" lang="zh-CN">PPO 用 <code>belief</code> 的平均回报高于用 <code>sensors</code>，SHAC 则不是。只看读数或估计的学习方法，平均回报都没有超过规则。溢出使各回合的回报相差很大：规则在 256 个回合上的平均值，95% 区间约为 ±1.5（种子 1000 时为 −9.2 到 −6.2）。小于 1 的差别说明不了问题。<code>full</code> 各行显示多给策略一些信息的效果，不参加排名。</span><span class="sl"> / </span><span class="en" lang="en">PPO had higher mean return with <code>belief</code> than with <code>sensors</code>; SHAC did not. No learner that sees the readings or the estimates had a higher mean than the rule.
+Overflows make the returns uneven: the 95% interval of the rule's mean over 256 episodes is about ±1.5 (−9.2 to −6.2 at seed 1000). Differences below 1 say little.
+The <code>full</code> rows show the effect of giving the policy additional information. They are excluded from ranking.</span></span></p>
 </main></div>
-<footer><div><p><span class="bi h"><span class="zh" lang="zh-CN">源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</span><span class="sl"> / </span><span class="en" lang="en">Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</span></span></p><p><span class="bi l"><span class="zh" lang="zh-CN">代码</span><span class="sl"> / </span><span class="en" lang="en">Code</span></span>：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 <span class="bi l"><span class="zh" lang="zh-CN">数据</span><span class="sl"> / </span><span class="en" lang="en">Data</span></span>：CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>。 <a href="../licences.html"><span class="bi l"><span class="zh" lang="zh-CN">数据与第三方许可</span><span class="sl"> / </span><span class="en" lang="en">Data and third-party licences</span></span></a> · <a href="../limitations.html"><span class="bi l"><span class="zh" lang="zh-CN">局限</span><span class="sl"> / </span><span class="en" lang="en">Limitations</span></span></a> · <a href="../index.html#cite"><span class="bi l"><span class="zh" lang="zh-CN">引用</span><span class="sl"> / </span><span class="en" lang="en">Cite</span></span></a></p><p><span class="bi l"><span class="zh" lang="zh-CN">网页由仓库里的文件生成</span><span class="sl"> / </span><span class="en" lang="en">Generated from the files of the repository</span></span>，<span class="bi l"><span class="zh" lang="zh-CN">版本</span><span class="sl"> / </span><span class="en" lang="en">version</span></span> 0.2.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/toy_tank.md">docs/envs/toy_tank.md</a>。</p></div></footer>
+<section class="devs" aria-labelledby="developers"><h2 id="developers"><span class="bi h"><span class="zh" lang="zh-CN">开发者</span><span class="sl"> / </span><span class="en" lang="en">Developers</span></span></h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="../assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">冯恺睿</span> Kairui Feng</b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="../assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">袁梓豪</span> Zihao Yuan</b><span>@maskyuanzh</span></span></a></li></ul></section>
+<footer><div><p><span class="bi h"><span class="zh" lang="zh-CN">源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</span><span class="sl"> / </span><span class="en" lang="en">Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</span></span></p><p><span class="bi l"><span class="zh" lang="zh-CN">代码</span><span class="sl"> / </span><span class="en" lang="en">Code</span></span>：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 <span class="bi l"><span class="zh" lang="zh-CN">数据</span><span class="sl"> / </span><span class="en" lang="en">Data</span></span>：CC BY 4.0，K. A. Severson et al.，<a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>；CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>；CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS)，B. Rhodes et al.，<a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>。 <a href="../licences.html"><span class="bi l"><span class="zh" lang="zh-CN">数据与第三方许可</span><span class="sl"> / </span><span class="en" lang="en">Data and third-party licences</span></span></a> · <a href="../limitations.html"><span class="bi l"><span class="zh" lang="zh-CN">局限</span><span class="sl"> / </span><span class="en" lang="en">Limitations</span></span></a> · <a href="../index.html#cite"><span class="bi l"><span class="zh" lang="zh-CN">引用</span><span class="sl"> / </span><span class="en" lang="en">Cite</span></span></a></p><p><span class="bi l"><span class="zh" lang="zh-CN">网页由仓库里的文件生成</span><span class="sl"> / </span><span class="en" lang="en">Generated from the files of the repository</span></span>，<span class="bi l"><span class="zh" lang="zh-CN">版本</span><span class="sl"> / </span><span class="en" lang="en">version</span></span> 0.3.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/toy_tank.md">docs/envs/toy_tank.md</a>。</p></div></footer>
 <script type="application/json" id="zh">{"Copy":"复制 / Copy","Copied":"已复制 / Copied"}</script>
-<script type="module" src="../assets/site.20e0ac66.js"></script></body></html>
+<script type="module" src="../assets/site.718a1a3b.js"></script></body></html>

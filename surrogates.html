@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" data-lang="both"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>神经网络代理 / Neural surrogates · Physical Gym</title><meta name="description" content="用模型或数据拟合的网络，供训练和规划使用 / A network fitted to a model or to data, for training and planning"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/surrogates.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/surrogates.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/surrogates.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/surrogates.html"><meta property="og:title" content="神经网络代理 / Neural surrogates"><meta property="og:description" content="用模型或数据拟合的网络，供训练和规划使用 / A network fitted to a model or to data, for training and planning"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/surrogates.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="en_US">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site.44bcb920.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:sessionStorage.lang??localStorage.lang;u.searchParams.delete('lang');if(w in S&&w!=='both')location.replace(''+S[w]+'surrogates.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class=""><a class="skip" href="#main"><span class="bi l"><span class="zh" lang="zh-CN">跳到正文</span><span class="sl"> / </span><span class="en" lang="en">Skip to content</span></span></a>
+<header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="主导航 / Main"><a href="index.html"><span class="bi h"><span class="zh" lang="zh-CN">概览</span><span class="sl"> / </span><span class="en" lang="en">Overview</span></span></a><a href="environments/index.html"><span class="bi h"><span class="zh" lang="zh-CN">环境</span><span class="sl"> / </span><span class="en" lang="en">Environments</span></span></a><a href="algorithms.html"><span class="bi h"><span class="zh" lang="zh-CN">算法</span><span class="sl"> / </span><span class="en" lang="en">Algorithms</span></span></a><a href="leaderboard.html"><span class="bi h"><span class="zh" lang="zh-CN">成绩榜</span><span class="sl"> / </span><span class="en" lang="en">Leaderboard</span></span></a><a href="protocol.html"><span class="bi h"><span class="zh" lang="zh-CN">评测规程</span><span class="sl"> / </span><span class="en" lang="en">Protocol</span></span></a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="surrogates.html" data-l="both" lang="zh-CN" aria-current="true">双语</a><a href="zh/surrogates.html" data-l="zh" lang="zh-CN">中文</a><a href="en/surrogates.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题 / Dark theme" title="浅色或深色 / Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="本页内容 / On this page"><p><span class="bi l"><span class="zh" lang="zh-CN">本页内容</span><span class="sl"> / </span><span class="en" lang="en">On this page</span></span></p><a class="toc-b" href="#toc"><span class="bi l"><span class="zh" lang="zh-CN">本页内容</span><span class="sl"> / </span><span class="en" lang="en">On this page</span></span></a><ul><li class="l2"><a href="#a-pendulum-driven-by-a-network"><span class="bi h"><span class="zh" lang="zh-CN">用网络驱动的 Pendulum</span><span class="sl"> / </span><span class="en" lang="en">A Pendulum driven by a network</span></span></a></li><li class="l2"><a href="#what-to-fit"><span class="bi h"><span class="zh" lang="zh-CN">拟合什么</span><span class="sl"> / </span><span class="en" lang="en">What to fit</span></span></a></li><li class="l2"><a href="#members-range-and-trust"><span class="bi h"><span class="zh" lang="zh-CN">集合成员、适用范围和可信度</span><span class="sl"> / </span><span class="en" lang="en">Members, range and trust</span></span></a></li><li class="l2"><a href="#a-network-of-your-own"><span class="bi h"><span class="zh" lang="zh-CN">你自己的网络</span><span class="sl"> / </span><span class="en" lang="en">A network of your own</span></span></a></li><li class="l2"><a href="#does-it-pay"><span class="bi h"><span class="zh" lang="zh-CN">值得吗？</span><span class="sl"> / </span><span class="en" lang="en">Does it pay?</span></span></a></li><li class="l2"><a href="#references"><span class="bi h"><span class="zh" lang="zh-CN">参考文献</span><span class="sl"> / </span><span class="en" lang="en">References</span></span></a></li></ul></nav>
+<main id="main"><h1 id="neural-surrogates-experimental"><span class="bi h"><span class="zh" lang="zh-CN">神经网络代理（实验性）</span><span class="sl"> / </span><span class="en" lang="en">Neural surrogates (experimental)</span></span> <a class="anchor" href="#neural-surrogates-experimental" aria-label="本节链接 / Link to this section">#</a></h1>
+<p><span class="bi c"><span class="zh" lang="zh-CN">代理是代替仿真器的网络。拟合好网络后，在网络里训练或规划，最后在被控系统上评分。本页的名称和默认值还可能变动。</span><span class="sl"> / </span><span class="en" lang="en">A surrogate is a network that stands in for the simulator: fit it, train or plan inside it, and score the result on the plant. The names and defaults on this page may
+still change.</span></span></p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+
+sur, fit = pg.fit_surrogate(<span class="s">&quot;Pendulum-v1&quot;</span>, data=<span class="s">&quot;plant&quot;</span>, steps=<span class="n">20_000</span>, kind=<span class="s">&quot;residual&quot;</span>, members=<span class="n">3</span>, hidden=(<span class="n">64</span>, <span class="n">64</span>), iterations=<span class="n">3000</span>)
+<span class="c"># errors after 1, 5 and 20 steps, inside and outside the data, beside the twin</span>
+<span class="k">print</span>(pg.check_surrogate(<span class="s">&quot;Pendulum-v1&quot;</span>, sur))
+<span class="c"># steps inside the surrogate</span>
+policy, log = pg.learn(<span class="s">&quot;Pendulum-v1&quot;</span>, <span class="s">&quot;sac&quot;</span>, model=sur, steps=<span class="n">30_000</span>)
+<span class="c"># the block takes 3 to 8 minutes on a CPU; the defaults of `fit_surrogate` are larger</span>
+<span class="k">print</span>(pg.evaluate(<span class="s">&quot;Pendulum-v1&quot;</span>, policy, seed=<span class="n">9001</span>)[<span class="s">&quot;return_mean&quot;</span>])</code></pre></div><p><span class="bi c"><span class="zh" lang="zh-CN"><code class="long">python examples/<wbr>neural_<wbr>surrogate.<wbr>py</code> 运行上面的例子，还会运行一个规划器。<code>model=</code> 可用于 <code>&quot;ppo&quot;</code>、<code>&quot;ppo_recurrent&quot;</code>、<code>&quot;sac&quot;</code>、<code>&quot;td3&quot;</code>、<code>&quot;shac&quot;</code>、<code>&quot;cem&quot;</code>、<code>&quot;mppi&quot;</code> 和你自己的方法（用 <a href="adding-an-algorithm.html"><code>register_algo</code></a> 注册时，<code>pair.plant</code> 和 <code>pair.twin</code> 都是代理）。自己学习模型的方法（MBPO、PETS、TD-MPC2、DreamerV3）不接受这个选项。不传 <code>model=</code>，<code>learn</code> 的行为就完全不变。</span><span class="sl"> / </span><span class="en" lang="en"><code class="long">python examples/<wbr>neural_<wbr>surrogate.<wbr>py</code> runs this and a planner. <code>model=</code> works with <code>&quot;ppo&quot;</code>, <code>&quot;ppo_recurrent&quot;</code>, <code>&quot;sac&quot;</code>, <code>&quot;td3&quot;</code>, <code>&quot;shac&quot;</code>, <code>&quot;cem&quot;</code>, <code>&quot;mppi&quot;</code> and methods
+of your own (<a href="adding-an-algorithm.html"><code>register_algo</code></a>: <code>pair.plant</code> and <code>pair.twin</code> are both the surrogate then); those that learn a model themselves (MBPO, PETS, TD-MPC2, DreamerV3) refuse it. Without <code>model=</code> nothing about <code>learn</code> changes.</span></span></p>
+<h2 id="a-pendulum-driven-by-a-network"><span class="bi h"><span class="zh" lang="zh-CN">用网络驱动的 Pendulum</span><span class="sl"> / </span><span class="en" lang="en">A Pendulum driven by a network</span></span> <a class="anchor" href="#a-pendulum-driven-by-a-network" aria-label="本节链接 / Link to this section">#</a></h2>
+<p><span class="bi c"><span class="zh" lang="zh-CN"><a href="https://github.com/kelvinfkr/physical_gym/blob/main/examples/physics_pendulum.py"><code class="long">examples/<wbr>physics_<wbr>pendulum.<wbr>py</code></a> 是一个完整的小例子，展示怎样用网络模拟环境的物理过程。它抽取角度、角速度、力矩和孪生模型参数，只用角速度方程拟合一个小型多层感知机（MLP）。保存网络后，在网络中训练 SAC，最后在 <code>Pendulum-v1</code> 上给策略评分。</span><span class="sl"> / </span><span class="en" lang="en">A complete small example of an environment whose physics is a network: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/examples/physics_pendulum.py"><code class="long">examples/<wbr>physics_<wbr>pendulum.<wbr>py</code></a>. It samples angles, speeds, torques and
+twin parameters, fits a small MLP to the equation of the angular speed alone, saves it, trains SAC in it and scores the policy on <code>Pendulum-v1</code>.</span></span></p>
+<div class="code"><pre tabindex="0"><code><span class="c"># from the root of the repository; --load skips the fit</span>
+<span class="k">python</span><span class="n"> -m</span> examples.physics_pendulum</code></pre></div><p><span class="bi c"><span class="zh" lang="zh-CN">一次运行用了文件中指定的种子，在 4 个 CPU 核上共耗时 2.5 分钟：</span><span class="sl"> / </span><span class="en" lang="en">One run, seed as in the file, 2.5 minutes on 4 CPU cores for all of it:</span></span></p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="bi l"><span class="zh" lang="zh-CN">拟合</span><span class="sl"> / </span><span class="en" lang="en">Fit</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">更新 4,000 次，被控系统和孪生模型都没走一步。角速度的均方残差为 1.0e-5 (rad/s)²</span><span class="sl"> / </span><span class="en" lang="en">4,000 updates, no step of plant or twin; mean squared residual of the speed 1.0e-5 (rad/s)²</span></span></td>
+</tr>
+<tr>
+<td><span class="bi h"><span class="zh" lang="zh-CN">20 步后的误差，以读数的离散程度为单位</span><span class="sl"> / </span><span class="en" lang="en">Error after 20 steps, in units of the spread of the readings</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">拟合范围内为 0.013，范围外为 0.037。假定“什么都不变”时，分别为 1.49 和 1.21</span><span class="sl"> / </span><span class="en" lang="en">0.013 inside the range of the fit, 0.037 outside; 1.49 and 1.21 for &quot;nothing changes&quot;</span></span></td>
+</tr>
+<tr>
+<td><span class="bi h"><span class="zh" lang="zh-CN">SAC 在网络里走了 30,000 步，在被控系统上没走一步</span><span class="sl"> / </span><span class="en" lang="en">SAC, 30,000 steps in the network, none on the plant</span></span></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">在 <code>Pendulum-v1</code> 上跑 32 个回合，回报为 −141.7。随机策略的回报约为 −1,270</span><span class="sl"> / </span><span class="en" lang="en">return −141.7 on <code>Pendulum-v1</code>, 32 episodes; a random policy gets about −1,270</span></span></td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="bi c"><span class="zh" lang="zh-CN">这个例子之所以能奏效，是因为任务简单、方程简短。用默认设置的 PPO 在网络里走了 262,144 步也没学会（−1,245）。</span><span class="sl"> / </span><span class="en" lang="en">It works because the task is easy and the equation is short. PPO with its default settings did not learn it in 262,144 steps of the network (−1,245).</span></span></p>
+<p><span class="bi c"><span class="zh" lang="zh-CN">用 <code>register</code> 给网络单独起个名字。名字在 Python 进程结束后失效。</span><span class="sl"> / </span><span class="en" lang="en">A network gets a name of its own with <code>register</code>; the name lasts as long as the Python process.</span></span></p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+<span class="k">from</span> examples.physics_pendulum <span class="k">import</span> network, points
+
+sur, fit = pg.fit_surrogate(<span class="s">&quot;Pendulum-v1&quot;</span>, kind=network(), data=<span class="k">None</span>, collocation=points, members=<span class="n">1</span>, iterations=<span class="n">4000</span>, batch=<span class="n">256</span>, lr=<span class="n">0.003</span>)
+sur.save(<span class="s">&quot;neural_pendulum.npz&quot;</span>)
+sur = pg.Surrogate.load(<span class="s">&quot;neural_pendulum.npz&quot;</span>, like=network())
+sur.register(<span class="s">&quot;LearnedPendulum-v1&quot;</span>)
+
+policy, log = pg.learn(<span class="s">&quot;LearnedPendulum-v1&quot;</span>, <span class="s">&quot;cem&quot;</span>, samples=<span class="n">32</span>, elites=<span class="n">4</span>, iterations=<span class="n">2</span>, particles=<span class="n">1</span>)
+<span class="k">print</span>(pg.evaluate(<span class="s">&quot;Pendulum-v1&quot;</span>, policy, episodes=<span class="n">32</span>)[<span class="s">&quot;return_mean&quot;</span>])</code></pre></div><p><span class="bi c"><span class="zh" lang="zh-CN">所有方法都接受这个名字，包括自己学习模型的方法。这些方法的 <code>model_steps</code> 和 <code>surrogate_steps</code> 分开计数。这个名字只用于训练和规划。网络按孪生模型拟合，也就沿用了孪生模型中有误的质量和长度。</span><span class="sl"> / </span><span class="en" lang="en">Every method accepts the name, also those that learn a model themselves: their <code>model_steps</code> are counted apart from <code>surrogate_steps</code>. The name is for training and planning only.
+The network follows the twin, so it inherits the wrong mass and length of the twin.</span></span></p>
+<h2 id="what-to-fit"><span class="bi h"><span class="zh" lang="zh-CN">拟合什么</span><span class="sl"> / </span><span class="en" lang="en">What to fit</span></span> <a class="anchor" href="#what-to-fit" aria-label="本节链接 / Link to this section">#</a></h2>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data=&quot;twin&quot;</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">孪生模型的转移。每个回合重新抽取孪生模型参数，不消耗被控系统步</span><span class="sl"> / </span><span class="en" lang="en">transitions of the twin, whose parameters are drawn anew for every episode. Free of plant steps</span></span></td>
+</tr>
+<tr>
+<td><code>data=&quot;plant&quot;</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">被控系统的转移。每一步都计数。只记录读数、动作、奖励、回合是否结束和哪些量越限，无模型学习器能拿到的也正是这些信息。被控系统的状态和参数仍然封闭</span><span class="sl"> / </span><span class="en" lang="en">transitions of the plant. Every step is counted. Recorded are readings, actions, rewards, ends of episodes and broken limits: what a model-free learner gets, no more. State and parameters of the plant stay sealed</span></span></td>
+</tr>
+<tr>
+<td><code>data=None</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">不用数据，用方程训练自己的网络</span><span class="sl"> / </span><span class="en" lang="en">no data: a network of your own, trained on its equations</span></span></td>
+</tr>
+<tr>
+<td><code>kind=&quot;mlp&quot;</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">最近 <code>history</code> 步的读数和动作 → 下一步的读数、奖励、回合是否结束、哪些量越限</span><span class="sl"> / </span><span class="en" lang="en">the last <code>history</code> readings and actions → next readings, reward, end of the episode, broken limits</span></span></td>
+</tr>
+<tr>
+<td><code>kind=&quot;residual&quot;</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">标称孪生模型走一步，再用学到的修正量调整读数和奖励。孪生模型的状态从读数推得。回合是否结束、是否越限都只由孪生模型判定</span><span class="sl"> / </span><span class="en" lang="en">one step of the nominal twin plus a learned correction of its readings and reward. The state of the twin is found from the readings; the twin alone decides about ends and limits</span></span></td>
+</tr>
+<tr>
+<td><code>kind=pg.Surrogate(...)</code></td>
+<td><span class="bi l"><span class="zh" lang="zh-CN">你自己的网络</span><span class="sl"> / </span><span class="en" lang="en">your network</span></span></td>
+</tr>
+<tr>
+<td><code>policy=</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">记录数据时用什么来选动作：<code>&quot;random&quot;</code>（默认）、<code>pg.baselines(env)</code> 中某个控制器的名称、一个策略，或几种方式的混合，如 <code class="long">{&quot;random&quot;: 0.5, &quot;rule&quot;: 0.5}</code></span><span class="sl"> / </span><span class="en" lang="en">what acts while the data are recorded: <code>&quot;random&quot;</code> (default), the name of a controller of <code>pg.baselines(env)</code>, a policy, or a mixture, <code class="long">{&quot;random&quot;: 0.5, &quot;rule&quot;: 0.5}</code></span></span></td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="bi c"><span class="zh" lang="zh-CN">和无模型训练一样，拟合时要用奖励和限值标志。学到的策略只根据读数选动作。测试打乱了被控系统的奖励、限值标志和 <code>info</code>，策略选出的动作仍然相同。</span><span class="sl"> / </span><span class="en" lang="en">Rewards and limit flags are used for fitting, as in model-free training. The policy that comes out acts on readings alone; a test scrambles the rewards, the flags
+and <code>info</code> of the plant and finds the same actions.</span></span></p>
+<p><span class="bi c"><span class="zh" lang="zh-CN">用数据拟合时，至少要有两条并行序列。尺度只由训练序列确定，权重用留出序列选定。只用方程拟合时，保留最后的权重。日志分项记录步数和用时：<code>plant_steps</code>、<code>twin_steps</code>、<code>surrogate_steps</code>、<code>fit_time_s</code>、<code>wall_time_s</code>。多次运行共用一个代理时，每次都会在同一个 <code>fit_id</code> 下报告它的步数，只计一次。</span><span class="sl"> / </span><span class="en" lang="en">Data fits use at least two parallel sequences. Only training sequences set the scales. Held-out sequences select weights. Equation-only fits keep the final weights.
+The log keeps the kinds of steps apart: <code>plant_steps</code>, <code>twin_steps</code>,
+<code>surrogate_steps</code>, <code>fit_time_s</code>, <code>wall_time_s</code>. A surrogate that serves several runs reports its steps in each of them under the same <code>fit_id</code>: count them once.</span></span></p>
+<h2 id="members-range-and-trust"><span class="bi h"><span class="zh" lang="zh-CN">集合成员、适用范围和可信度</span><span class="sl"> / </span><span class="en" lang="en">Members, range and trust</span></span> <a class="anchor" href="#members-range-and-trust" aria-label="本节链接 / Link to this section">#</a></h2>
+<p><span class="bi c"><span class="zh" lang="zh-CN">设置 <code>members=5</code> 后，各个网络分别从不同的初始权重出发拟合。每个回合抽取其中一个。规划器把粒子分配给所有成员，对每个候选方案，取所有粒子给出的评分的平均值。这样，方案的评估就不依赖单个网络。粒子数至少要和成员数一样多。粒子越多，决策耗时越长。按默认设置，每次决策 iCEM 用 282,400 个网络步，MPPI 用 400,000 个。iCEM 评估复用的精英候选和均值时所用的槽位也计入步数。范围检查所用的步数另计。</span><span class="sl"> / </span><span class="en" lang="en"><code>members=5</code> networks are fitted from different starting weights. An episode draws one of them. The planners spread their particles over all members and average every
+candidate over the particles, so no plan rests on one network; they need at least as many particles as members. The time of a decision grows with the
+particles. With the defaults one decision uses 282,400 network steps for iCEM and 400,000 for MPPI. The iCEM count includes
+the slots evaluated for reused elites and the mean. Range checks count their own steps separately.</span></span></p>
+<p><span class="bi c"><span class="zh" lang="zh-CN">网络只在见过数据的范围内可靠，策略却会寻找网络出错的地方。因此，训练结束后，<code>log[&quot;range_check&quot;]</code> 会列出代理中超出数据范围的步数占比（<code>share_outside</code>）和成员间的分歧程度（<code>disagreement_q99</code>，旁边的 <code>limit</code> 是留出数据上的同一统计量）。这一占比高于 5 % 时会发出警告。如果在 <code>fit_surrogate</code> 中设置 <code>trust=2.0</code>，一旦成员间的分歧超过这一上限的两倍，回合就以失败结束，余下每一步都按数据中最差的奖励计。这是 MOReL［1］的悲观模型，阈值的单位由我们选定。这个选项默认关闭，启用后每一步都要评估所有成员。</span><span class="sl"> / </span><span class="en" lang="en">A network is only good where it has seen data, and a policy looks for the places where it is wrong. After training, <code>log[&quot;range_check&quot;]</code> therefore says which share of the
+steps in the surrogate left the range of the data (<code>share_outside</code>) and how much the members disagreed (<code>disagreement_q99</code>, beside <code>limit</code>, the same number on held-out
+data). Above 5 % outside there is a warning. <code>trust=2.0</code> in <code>fit_surrogate</code> goes further: an episode ends as a failure where the members disagree by more than twice that
+limit, and every step that is left is charged the worst reward in the data. This is the pessimistic model of MOReL [1]; the unit of the threshold is ours. It is off by default,
+and it evaluates all members at every step.</span></span></p>
+<h2 id="a-network-of-your-own"><span class="bi h"><span class="zh" lang="zh-CN">你自己的网络</span><span class="sl"> / </span><span class="en" lang="en">A network of your own</span></span> <a class="anchor" href="#a-network-of-your-own" aria-label="本节链接 / Link to this section">#</a></h2>
+<p><span class="bi c"><span class="zh" lang="zh-CN"><code class="long">pg.Surrogate(env, step, init, physics_loss=...)</code> 接受三个函数。单摆例子用 30 行代码就定义了这三个函数。</span><span class="sl"> / </span><span class="en" lang="en"><code class="long">pg.Surrogate(env, step, init, physics_loss=...)</code> takes three functions; the pendulum example defines all of them in 30 lines.</span></span></p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动 / Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>init(key)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">返回权重。也可以直接传入训练好的权重，这样就无需拟合</span><span class="sl"> / </span><span class="en" lang="en">returns the weights. Weights that are trained already can be given instead, then no fit is needed</span></span></td>
+</tr>
+<tr>
+<td><code class="long">step(weights, state, action, key)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">返回新状态、读数、奖励和表示回合是否结束的 logit，还可以返回一个列出越限项的字典。<code>&quot;shac&quot;</code> 要通过这个函数求导，不接受用标志代替 logit，梯度也必须是有限值</span><span class="sl"> / </span><span class="en" lang="en">returns the new state, the readings, the reward, a logit for the end of the episode, and optionally a dictionary of broken limits. <code>&quot;shac&quot;</code> differentiates through it: a flag instead of a logit is refused there, and so is a gradient that is not finite</span></span></td>
+</tr>
+<tr>
+<td><code class="long">physics_loss(state, action, next_state)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">返回方程的残差，方程成立时残差为零</span><span class="sl"> / </span><span class="en" lang="en">returns the residuals of the equations, zero where they hold</span></span></td>
+</tr>
+<tr>
+<td><code>collocation(key)</code></td>
+<td><span class="bi h"><span class="zh" lang="zh-CN">传给 <code>fit_surrogate</code>，返回一组状态和动作，要求方程在这一点成立</span><span class="sl"> / </span><span class="en" lang="en">given to <code>fit_surrogate</code>: returns the state and the action at which the equations are to hold</span></span></td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="bi c"><span class="zh" lang="zh-CN">除非你提供 <code>reset</code> 和 <code>encode</code>，否则用的是带参数的孪生模型状态（<code>TwinState</code>）。</span><span class="sl"> / </span><span class="en" lang="en">The state is that of the twin with its parameters (<code>TwinState</code>) unless you give <code>reset</code> and <code>encode</code>.</span></span></p>
+<h2 id="does-it-pay"><span class="bi h"><span class="zh" lang="zh-CN">值得吗？</span><span class="sl"> / </span><span class="en" lang="en">Does it pay?</span></span> <a class="anchor" href="#does-it-pay" aria-label="本节链接 / Link to this section">#</a></h2>
+<p><span class="bi c"><span class="zh" lang="zh-CN">软件包自带一个这样的电池网络，见 <a href="network-environments.html"><code>battery-fastcharge-pinn-v1</code></a>。它没有通过登记检验：代价误差过大，还漏判了接近限值的析锂违规。在网络里规划和在孪生模型里规划效果相近（回报约为 −20，相差 0.012，差值的 95 % 区间为 0.004 到 0.021）。孪生模型本来计算成本就低，训练这个网络并不划算。如果仿真器走一步的成本很高，用代理就可能划算。先和计算成本较低的求解器比一比。许多已发表的对比研究选用的仿真器性能较弱［2］。</span><span class="sl"> / </span><span class="en" lang="en">For the battery there is a network of this kind in the package, <a href="network-environments.html"><code>battery-fastcharge-pinn-v1</code></a>. It did not pass its registered tests: the error of the cost was too large, and it missed plating violations close to the limit. Planning in it was about as good as planning in the twin (0.012 apart in a return of about −20, 95 % interval 0.004 to 0.021), but it is not worth its training, because the twin is cheap already. A surrogate can pay where one step of the simulator is expensive. Compare it with a cheaper solver first: in many published comparisons the simulator was a weak one [2].</span></span></p>
+<h2 id="references"><span class="bi h"><span class="zh" lang="zh-CN">参考文献</span><span class="sl"> / </span><span class="en" lang="en">References</span></span> <a class="anchor" href="#references" aria-label="本节链接 / Link to this section">#</a></h2>
+<ol>
+<li><span class="bi c"><span class="zh" lang="zh-CN">Kidambi 等，<em>MOReL: Model-Based Offline Reinforcement Learning</em>，NeurIPS 2020，arXiv:2005.05951。</span><span class="sl"> / </span><span class="en" lang="en">Kidambi et al., <em>MOReL: Model-Based Offline Reinforcement Learning</em>, NeurIPS 2020, arXiv:2005.05951.</span></span></li>
+<li><span class="bi c"><span class="zh" lang="zh-CN">McGreivy 和 Hakim，<em>Weak baselines and reporting biases lead to overoptimism in machine learning for fluid-related partial differential equations</em>，2024，arXiv:2407.07218。</span><span class="sl"> / </span><span class="en" lang="en">McGreivy and Hakim, <em>Weak baselines and reporting biases lead to overoptimism in machine learning for fluid-related partial differential equations</em>, 2024, arXiv:2407.07218.</span></span></li>
+</ol>
+</main></div>
+<section class="devs" aria-labelledby="developers"><h2 id="developers"><span class="bi h"><span class="zh" lang="zh-CN">开发者</span><span class="sl"> / </span><span class="en" lang="en">Developers</span></span></h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">冯恺睿</span> Kairui Feng</b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">袁梓豪</span> Zihao Yuan</b><span>@maskyuanzh</span></span></a></li></ul></section>
+<footer><div><p><span class="bi h"><span class="zh" lang="zh-CN">源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</span><span class="sl"> / </span><span class="en" lang="en">Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</span></span></p><p><span class="bi l"><span class="zh" lang="zh-CN">代码</span><span class="sl"> / </span><span class="en" lang="en">Code</span></span>：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 <span class="bi l"><span class="zh" lang="zh-CN">数据</span><span class="sl"> / </span><span class="en" lang="en">Data</span></span>：CC BY 4.0，K. A. Severson et al.，<a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>；CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>；CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS)，B. Rhodes et al.，<a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>。 <a href="licences.html"><span class="bi l"><span class="zh" lang="zh-CN">数据与第三方许可</span><span class="sl"> / </span><span class="en" lang="en">Data and third-party licences</span></span></a> · <a href="limitations.html"><span class="bi l"><span class="zh" lang="zh-CN">局限</span><span class="sl"> / </span><span class="en" lang="en">Limitations</span></span></a> · <a href="index.html#cite"><span class="bi l"><span class="zh" lang="zh-CN">引用</span><span class="sl"> / </span><span class="en" lang="en">Cite</span></span></a></p><p><span class="bi l"><span class="zh" lang="zh-CN">网页由仓库里的文件生成</span><span class="sl"> / </span><span class="en" lang="en">Generated from the files of the repository</span></span>，<span class="bi l"><span class="zh" lang="zh-CN">版本</span><span class="sl"> / </span><span class="en" lang="en">version</span></span> 0.3.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/surrogates.md">docs/surrogates.md</a>。</p></div></footer>
+<script type="application/json" id="zh">{"Copy":"复制 / Copy","Copied":"已复制 / Copied"}</script>
+<script type="module" src="assets/site.718a1a3b.js"></script></body></html>

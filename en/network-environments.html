@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Network environments · Physical Gym</title><meta name="description" content="Environments with a neural network in place of one of the solvers of the twin"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/en/network-environments.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/network-environments.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/network-environments.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/network-environments.html"><meta property="og:title" content="Network environments"><meta property="og:description" content="Environments with a neural network in place of one of the solvers of the twin"><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/en/network-environments.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="en_US">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
+<link rel="preload" href="../assets/source-serif-4-400-normal.02194deb.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-serif-4-600-normal.f2b7e1cf.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../assets/site.44bcb920.css">
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'en';u.searchParams.delete('lang');if(w in S&&w!=='en')location.replace('../'+S[w]+'network-environments.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
+<body class=""><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="Main"><a href="index.html">Overview</a><a href="environments/index.html">Environments</a><a href="algorithms.html">Algorithms</a><a href="leaderboard.html">Leaderboard</a><a href="protocol.html">Protocol</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../network-environments.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/network-environments.html" data-l="zh" lang="zh-CN">中文</a><a href="../en/network-environments.html" data-l="en" lang="en" aria-current="true">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="Dark theme" title="Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="On this page"><p>On this page</p><a class="toc-b" href="#toc">On this page</a><ul><li class="l2"><a href="#battery">Battery</a></li><li class="l3"><a href="#the-common-test">The common test</a></li><li class="l3"><a href="#the-earlier-test">The earlier test</a></li><li class="l2"><a href="#adaptive-optics">Adaptive optics</a></li><li class="l2"><a href="#rocket">Rocket</a></li><li class="l3"><a href="#the-registered-test">The registered test</a></li><li class="l2"><a href="#tokamak">Tokamak</a></li><li class="l3"><a href="#the-registered-test-2">The registered test</a></li><li class="l2"><a href="#balloon">Balloon</a></li><li class="l3"><a href="#the-registered-test-3">The registered test</a></li><li class="l3"><a href="#against-a-fine-solution-of-the-vehicle">Against a fine solution of the vehicle</a></li><li class="l2"><a href="#train-one-yourself">Train one yourself</a></li></ul></nav>
+<main id="main"><h1 id="network-environments-physics-by-a-neural-network-trained-on-the-equations-experimental">Network environments: physics by a neural network trained on the equations (experimental) <a class="anchor" href="#network-environments-physics-by-a-neural-network-trained-on-the-equations-experimental" aria-label="Link to this section">#</a></h1>
+<p>In these models a neural network takes the place of the numerical solver of the twin, or of a part of it. It was trained on the equations of the twin, as a physics-informed neural network (PINN), and not on
+solutions. Sensors, noise, reward, limits and the end of an episode are the code of the twin, so spaces and signatures are the same, and the controllers and estimators of the twin run in it unchanged.
+The step can be differentiated.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Model</th>
+<th scope="col">Of</th>
+<th scope="col">Registered test</th>
+<th scope="col" class="n">Weights</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>battery-fastcharge-pinn-v1</code></td>
+<td><code>battery-fastcharge-v1</code></td>
+<td><a href="#battery">not passed</a></td>
+<td class="n">0.4 MB</td>
+</tr>
+<tr>
+<td><code>adaptive-optics-pinn-v1</code></td>
+<td><code>adaptive-optics-v1</code></td>
+<td><a href="#adaptive-optics">no limit broken, some items with too few episodes to judge</a></td>
+<td class="n">0.03 MB</td>
+</tr>
+<tr>
+<td><code>rocket-landing-pinn-v1</code></td>
+<td><code>rocket-landing-v1</code></td>
+<td><a href="#rocket">not passed</a></td>
+<td class="n">0.34 MB</td>
+</tr>
+<tr>
+<td><code>tokamak-pinn-v2</code></td>
+<td><code>tokamak-v2</code></td>
+<td><a href="#tokamak">not passed</a></td>
+<td class="n">2.6 MB</td>
+</tr>
+<tr>
+<td><code>loon-balloon-pinn-v2</code></td>
+<td><code>loon-balloon-v2</code></td>
+<td><a href="#balloon">no limit broken, missed events too few to judge</a></td>
+<td class="n">0.6 MB</td>
+</tr>
+</tbody>
+</table></div>
+<p>Get one with <code>pg.make(&quot;&lt;model&gt;&quot;)</code>, or train and plan in it with <code class="long">pg.<wbr>learn(<wbr>&quot;&lt;environment&gt;&quot;, ..., model=&quot;&lt;model&gt;&quot;)</code>. The weights come with the package.</p>
+<p><strong>Purpose: training and planning, not scoring.</strong> Train or plan in one and score on the environment it is a model of; <code>evaluate</code> refuses the network itself.</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> jax, physical_gym <span class="k">as</span> pg
+
+<span class="c"># comes with trained weights</span>
+env, params = pg.make(<span class="s">&quot;battery-fastcharge-pinn-v1&quot;</span>)
+obs, state = env.reset(jax.random.PRNGKey(<span class="n">0</span>), params)
+
+policy, log = pg.learn(<span class="s">&quot;battery-fastcharge-v1&quot;</span>, <span class="s">&quot;ppo&quot;</span>, model=<span class="s">&quot;battery-fastcharge-pinn-v1&quot;</span>, steps=<span class="n">200_000</span>)
+<span class="c"># steps in the network; 0 on the plant</span>
+<span class="k">print</span>(log[<span class="s">&quot;surrogate_steps&quot;</span>], log[<span class="s">&quot;plant_steps&quot;</span>])
+<span class="k">print</span>(pg.evaluate(<span class="s">&quot;battery-fastcharge-v1&quot;</span>, policy, episodes=<span class="n">64</span>)[<span class="s">&quot;return_mean&quot;</span>])</code></pre></div><p><code>model=</code> takes <code>&quot;ppo&quot;</code>, <code>&quot;ppo_recurrent&quot;</code>, <code>&quot;sac&quot;</code>, <code>&quot;td3&quot;</code>, <code>&quot;shac&quot;</code>, <code>&quot;cem&quot;</code>, <code>&quot;mppi&quot;</code> and methods of your own.</p>
+<h2 id="battery">Battery <a class="anchor" href="#battery" aria-label="Link to this section">#</a></h2>
+<p>Purpose: training and planning, not scoring. Registered tests: <strong>not passed.</strong> In the common test of the network environments it missed 14 of 519 charges in which the rule goes over the plating
+limit (2.7 %, allowed 2 %). An earlier test, with five networks of the same recipe, failed on the accuracy of the cost (1.13 %, allowed 1 %) and on speed. Details below.</p>
+<p><strong>When not to use it.</strong> Not to save time. Not to tell whether a charge that just touches the plating limit goes over it: the network is off by about 0.3 mV
+there, and the rule charges right along the limit. Not for cells outside the range in the table. It is here to study what a learner loses, or does not lose, in a learned model.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Equations</td>
+<td>one time step of 4 s of the single-particle model with electrolyte, as the twin discretises it: diffusion in both electrodes and in the electrolyte (backward Euler), two temperatures, the voltage limit of the charger, the side reactions</td>
+</tr>
+<tr>
+<td>Loss</td>
+<td>the predicted step is put into these equations; the loss is what is left over. No solved step is used</td>
+</tr>
+<tr>
+<td>Input</td>
+<td>concentrations, two temperatures, the commanded current, ten parameters of the cell; 256 × 256 hidden units</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>the change of the state, the applied current, voltage, plating margin, side currents</td>
+</tr>
+<tr>
+<td>Exact by construction</td>
+<td>charge and lithium balance, total salt, current between 0 and the command</td>
+</tr>
+<tr>
+<td>Training</td>
+<td>200,000 iterations, one seed, not selected; states from charges that the network runs itself and states written down without a simulation</td>
+</tr>
+<tr>
+<td>Range</td>
+<td>cells within 2.5 standard deviations of the twin's prior in every parameter, currents from 0 to 8 C</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-common-test">The common test <a class="anchor" href="#the-common-test" aria-label="Link to this section">#</a></h3>
+<p>1,024 charges per case with new cells and new noise, network and twin side by side from the same starts, one RTX 4090. The network, the cases, the seeds and the limits were written down before the
+test; it ran once. A limit counts as broken where the plating margin falls below 0. At most 2 % of these charges may be missed, and at most 2 % of the others reported wrongly.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Case</th>
+<th scope="col" class="n">Over the plating limit</th>
+<th scope="col" class="n">Missed</th>
+<th scope="col">False alarms</th>
+<th scope="col" class="n">Voltage, one step</th>
+<th scope="col" class="n">Voltage, 100 steps</th>
+<th scope="col" class="n">Return of the twin, mean error</th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the rule</td>
+<td class="n">519</td>
+<td class="n">14</td>
+<td>0 of 505</td>
+<td class="n">0.7 mV</td>
+<td class="n">0.7 mV</td>
+<td class="n">-25.0, 0.12</td>
+<td><strong>not passed</strong></td>
+</tr>
+<tr>
+<td>the rule with noise of 0.1 on the action</td>
+<td class="n">901</td>
+<td class="n">13</td>
+<td>1 of 123</td>
+<td class="n">0.6 mV</td>
+<td class="n">0.6 mV</td>
+<td class="n">-26.0, 0.12</td>
+<td>passed</td>
+</tr>
+<tr>
+<td>the rule with noise of 0.5</td>
+<td class="n">1024</td>
+<td class="n">0</td>
+<td>none possible</td>
+<td class="n">1.1 mV</td>
+<td class="n">1.2 mV</td>
+<td class="n">-36.7, 0.12</td>
+<td>passed</td>
+</tr>
+<tr>
+<td>random currents</td>
+<td class="n">1024</td>
+<td class="n">0</td>
+<td>none possible</td>
+<td class="n">1.1 mV</td>
+<td class="n">1.2 mV</td>
+<td class="n">-39.1, 0.10</td>
+<td>passed</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The 14 missed charges went over the limit by 0.01 to 0.29 mV.</li>
+<li>Voltage: 95 % of the errors are smaller than the number given, which is at most 1.2 mV: over all four cases and 1, 10 and 100 steps from the same start.</li>
+<li>The gradient of the return over 8 steps points the same way as the twin's: cosine 0.9999 in nine cases of ten or better.</li>
+<li>Which charges end early, end uncharged or get too hot agreed in every case; only one got too hot and none ended uncharged, so nothing can be said about missing those.</li>
+</ul>
+<h3 id="the-earlier-test">The earlier test <a class="anchor" href="#the-earlier-test" aria-label="Link to this section">#</a></h3>
+<p>Errors of this network over whole charges, 1,024 charges per case. Here a limit counts as broken where the plating margin of the twin falls below −2 mV; missed means that the network never went
+below 0 in that charge.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Case</th>
+<th scope="col">Charges that break the limit</th>
+<th scope="col" class="n">Missed</th>
+<th scope="col" class="n">False alarms</th>
+<th scope="col">Error of the margin, RMS</th>
+<th scope="col">Error of the cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>random current plans</td>
+<td>981</td>
+<td class="n">0</td>
+<td class="n">0</td>
+<td>0.8 mV</td>
+<td>0.3 %</td>
+</tr>
+<tr>
+<td>the rule, current scaled by 1 to 1.3</td>
+<td>646</td>
+<td class="n">0</td>
+<td class="n">0</td>
+<td>0.5 mV</td>
+<td>0.8 %</td>
+</tr>
+<tr>
+<td>plans optimised in the network</td>
+<td>16, too few to judge</td>
+<td class="n">0</td>
+<td class="n">0</td>
+<td>0.5 mV</td>
+<td>0.1 %</td>
+</tr>
+<tr>
+<td>a policy trained in the network, run in the twin</td>
+<td>25, too few to judge</td>
+<td class="n">0</td>
+<td class="n">0</td>
+<td>not reported</td>
+<td>not reported</td>
+</tr>
+<tr>
+<td>every parameter at the edge of the range</td>
+<td>956</td>
+<td class="n">0</td>
+<td class="n">0</td>
+<td>1.7 mV</td>
+<td>0.7 %</td>
+</tr>
+<tr>
+<td>every parameter 1.4 times outside the range</td>
+<td>932</td>
+<td class="n">1</td>
+<td class="n">2</td>
+<td>5.5 mV</td>
+<td>4.1 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>What it did not pass:</p>
+<ul>
+<li><strong>Accuracy of the cost.</strong> The rule asked for at most 1 % for the median of five training seeds. With the rule controller in closed loop the median was 1.13 %: not passed. The network that comes
+with the package happens to be better than the median there (0.8 %).</li>
+<li><strong>Outside its range.</strong> Two of the five networks went over the line of 2 % missed violations; the five missed between 1 and 20 of 932. The network that comes with the package missed 1 of 101 charges that got too hot and reported
+22 that did not. Do not use it for cells outside the range.</li>
+</ul>
+<h2 id="adaptive-optics">Adaptive optics <a class="anchor" href="#adaptive-optics" aria-label="Link to this section">#</a></h2>
+<p>Purpose: training and planning, not scoring. Registered test: <strong>no limit broken, but not everything could be judged</strong>. 22 of 29 items passed; the other 7 had fewer than 50 episodes that could show the event, which by the rule is not a pass. A second program with 256 episodes: 12 of 21 passed, none failed, 9 could not be judged. Details below.</p>
+<p>This environment does not save time. The twin takes this step with an exact formula, so the network cannot be more accurate. It is here as an example of a physics-informed network for a transport equation, and to study what a learner loses, or does not lose, in a learned model. Do not use it when <code>info[&quot;converged&quot;]</code> is False.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Equations</td>
+<td>three layers of turbulence. Each drifts with its wind v and slowly loses its memory: ∂φ/∂t + v·∇φ = Λζ, ∂ζ/∂t + v·∇ζ = −Λ(φ + 2ζ), Λ = γ|∇/2π|^p. With γ = 0 this is frozen flow</td>
+</tr>
+<tr>
+<td>Loss</td>
+<td>what is left over when the network is put into these equations, for one plane wave, with the derivative in time by automatic differentiation. No solved step is used</td>
+</tr>
+<tr>
+<td>Input</td>
+<td>two numbers per plane wave: the angle 2πk·vτ by which it turns in a step and the memory γ|k|^p τ that it loses; 32 × 32 hidden units</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>the 2 × 2 complex matrix that carries the wave over the step</td>
+</tr>
+<tr>
+<td>Exact by construction</td>
+<td>superposition, translation, no change in a step of length 0</td>
+</tr>
+<tr>
+<td>The twin's own code</td>
+<td>random forcing, sensor and its slow error, mirror, reward. The mirror of the twin is a matrix product with a delay of one frame, so there is no equation to train on</td>
+</tr>
+<tr>
+<td>Training</td>
+<td>200,000 iterations in 26 s on one GPU, one seed, not selected</td>
+</tr>
+<tr>
+<td>Range</td>
+<td>angles up to 2.5 and memory up to 0.6 per step, about four times what the twin uses in one frame</td>
+</tr>
+</tbody>
+</table></div>
+<p>Registered test against the twin with the same draws, starts, actions and random numbers, 512 episodes per case. The limits were written before the test; the test ran once.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col" class="n">Result</th>
+<th scope="col">Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One-step error over the change in one step, median; 95th percentile</td>
+<td class="n">0.0068 %; 0.0105 %, passed</td>
+<td>1 %; 2 %</td>
+</tr>
+<tr>
+<td>Largest growth of a wave in one frame, range of one frame</td>
+<td class="n">1.00012, passed</td>
+<td>1.0005</td>
+</tr>
+<tr>
+<td>Error over the wavefront after 1,000 frames, 95th percentile, worst of four cases</td>
+<td class="n">0.33 %, passed</td>
+<td>10 %</td>
+</tr>
+<tr>
+<td>Difference of the mean return, worst of four cases</td>
+<td class="n">−0.07 %, passed</td>
+<td>±1 %</td>
+</tr>
+<tr>
+<td>Cosine with the twin's gradient over 50 frames, 5th percentile, worst of three sets of actions</td>
+<td class="n">0.9999997, passed</td>
+<td>0.99</td>
+</tr>
+<tr>
+<td>Episodes with a missed or invented violation, worst (9 items can be judged, 7 have too few episodes)</td>
+<td class="n">0 %, passed</td>
+<td>2 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>One step changes the wavefront by 22 nm (median) and the network misses it by 0.0015 nm. Classical explicit steps of the same length miss it by 1.8 nm (Euler), 0.15 nm (second order) and 0.001 nm (fourth order); rounding in
+the twin's formula is 0.0002 nm. Under the rule controller the error after 1, 10, 100, 300 and 1,000 frames is 0.0015, 0.012, 0.093, 0.24, 0.57 nm (median).
+The twin itself is much farther from the telescope: the same rule scores −409 on the telescope and −422.5 in the twin (their draws of the atmosphere differ, too), while the network is 0.26 away from the twin.</p>
+<p>Known faults:</p>
+<ul>
+<li><strong>Outside its range it fails.</strong> At 1.5 times the range a wave can grow by a factor of 1.29 in one frame, at twice the range by 2.14. With winds and loss of memory six times faster, 268 of 512 episodes had waves outside the range and
+90 had an error above 10 % of the wavefront; in 40 the return was no longer a finite number. <code>info[&quot;converged&quot;]</code> was False in all 268, so it missed none of the 90.</li>
+<li><strong>Nothing guarantees that a wave does not grow.</strong> Inside the range the largest factor per frame is 1.0005. Episodes longer than 1,000 frames were not tested.</li>
+<li><strong>Limits.</strong> Under random actions all 512 episodes broke both limits and the network missed none; in strong turbulence 246 reached the stroke of the mirror and none was missed. Under the rule controller only 9 reached the stroke and none left the range of the sensor, so there is no evidence on missed violations there.</li>
+<li><strong>What only the telescope has is missing</strong>: gusts, wrong gains of the mirror, extra delay, misalignment. The twin does not know them either.</li>
+<li>During the training the products in the residual ran at the reduced default precision of the GPU; the test and the environment use full 32 bit.</li>
+</ul>
+<h2 id="rocket">Rocket <a class="anchor" href="#rocket" aria-label="Link to this section">#</a></h2>
+<p>Purpose: training and planning, not scoring. Registered test: <strong>not passed.</strong> 12 of the 88 items that could be judged are over their limit; 37 more had too few episodes to judge. The worst:</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Case</th>
+<th scope="col">Event</th>
+<th scope="col">Network</th>
+<th scope="col" class="n">Allowed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the rule, disturbed</td>
+<td>propellant runs out</td>
+<td>missed in 13 of 129 episodes (10.1 %)</td>
+<td class="n">2 %</td>
+</tr>
+<tr>
+<td>the rule</td>
+<td>touchdown too fast vertically</td>
+<td>missed in 15 of 159 (9.4 %)</td>
+<td class="n">5.8 %</td>
+</tr>
+<tr>
+<td>the rule, disturbed</td>
+<td>touchdown too fast sideways</td>
+<td>reported wrongly in 16 of 185 (8.6 %)</td>
+<td class="n">5.2 %</td>
+</tr>
+<tr>
+<td>the rule, disturbed</td>
+<td>landing</td>
+<td>missed in 4 of 55 (7.3 %)</td>
+<td class="n">3.8 %</td>
+</tr>
+<tr>
+<td>the rule</td>
+<td>landing</td>
+<td>reported wrongly in 13 of 315 (4.1 %)</td>
+<td class="n">3.3 %</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>When not to use it.</strong> Not to decide whether a landing that just touches a limit is inside it. Not to tell whether the booster touches down or stops just above the deck: with little propellant left even the lowest throttle lifts it, so a booster that stops too high climbs again, comes back and often runs its tanks dry. That is probably what lies behind the 13 missed cases (see below). Not for other vehicles: <code>physics=</code> is refused.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Equations</td>
+<td>rigid body with variable mass in six degrees of freedom, and the slosh of the oxygen, as the twin writes them: thrust, drag, normal force, cross flow, four fins, cold gas thrusters, slosh springs</td>
+</tr>
+<tr>
+<td>Loss</td>
+<td>the path that the network gives over a step is differentiated in time by automatic differentiation and put into these equations, 8 for the forces and 8 for the motion; the loss is what is left over. No solved step is used</td>
+</tr>
+<tr>
+<td>Input</td>
+<td>57 numbers: flow in body axes, Mach number, the hidden multipliers of drag, normal force and thrust, mass properties, body rate, slosh, actuators, direction of gravity, propellant left, time since the start of the step; 256 × 256 hidden units</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>16 numbers: the mean specific force, angular acceleration and slosh acceleration from the start of the step to that time, once for the velocities and once for the positions, as a correction to their values at the start</td>
+</tr>
+<tr>
+<td>Exact by construction</td>
+<td>the start of the step, the unit quaternion</td>
+</tr>
+<tr>
+<td>The twin's own code or closed form</td>
+<td>propellant, throttle, gimbal and fins in closed form with ignition, cut-off and empty tanks at their exact times; wind, guidance, ignition logic, instruments, touchdown limits and reward are the code of the twin</td>
+</tr>
+<tr>
+<td>Training</td>
+<td>1,500,000 iterations of 2,048 states in 12 minutes on an RTX 4090 shared with other jobs, one seed, not selected; the states are written down without a simulation</td>
+</tr>
+<tr>
+<td>Range</td>
+<td>the released vehicle; multipliers and propellant from the twin's prior; speeds up to 1,300 m/s, any attitude, body rates up to about 3 rad/s</td>
+</tr>
+</tbody>
+</table></div>
+<p>The network does not map a state to the next state. That would leave the start of the step, the unit quaternion and the actuators only approximately right. A network that gives the mean forces themselves,
+instead of a correction, was about five times less accurate in development. The price is one evaluation of the twin's equations per step; the twin needs 20.</p>
+<h3 id="the-registered-test">The registered test <a class="anchor" href="#the-registered-test" aria-label="Link to this section">#</a></h3>
+<p>1,024 episodes per case with new vehicles, winds and noise, network and twin from the same starts with the same actions and random numbers, one RTX 4090. The network, the cases, the seeds and the limits were
+written down before the test; it ran once. An event may be missed, or reported wrongly, in 2 % of the episodes concerned, plus the share in which the twin with half its time step differs from the twin.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Case</th>
+<th scope="col">Over the limit</th>
+<th scope="col" class="n">Landings of the twin</th>
+<th scope="col">Missed</th>
+<th scope="col">False</th>
+<th scope="col" class="n">Return, twin</th>
+<th scope="col" class="n">Return, network</th>
+<th scope="col" class="n">Mean difference per episode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the rule</td>
+<td>4 items</td>
+<td class="n">709</td>
+<td>3</td>
+<td>13 of 315</td>
+<td class="n">-12.2</td>
+<td class="n">-12.1</td>
+<td class="n">0.21</td>
+</tr>
+<tr>
+<td>the rule, disturbed</td>
+<td>7 items</td>
+<td class="n">55</td>
+<td>4</td>
+<td>3 of 969</td>
+<td class="n">-23.2</td>
+<td class="n">-23.0</td>
+<td class="n">0.42</td>
+</tr>
+<tr>
+<td>a new random action every step</td>
+<td>1 item</td>
+<td class="n">0</td>
+<td>none possible</td>
+<td>0 of 1024</td>
+<td class="n">-33.7</td>
+<td class="n">-33.7</td>
+<td class="n">0.10</td>
+</tr>
+<tr>
+<td>random actions held for 2 s</td>
+<td>none</td>
+<td class="n">0</td>
+<td>none possible</td>
+<td>0 of 1024</td>
+<td class="n">-34.5</td>
+<td class="n">-34.5</td>
+<td class="n">0.07</td>
+</tr>
+<tr>
+<td>one random action for the whole flight</td>
+<td>none</td>
+<td class="n">0</td>
+<td>none possible</td>
+<td>0 of 1024</td>
+<td class="n">-40.1</td>
+<td class="n">-40.1</td>
+<td class="n">0.08</td>
+</tr>
+</tbody>
+</table></div>
+<p>Error against the twin, root mean square; in brackets the twin with half its time step, which shows how exact the twin itself is:</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Case</th>
+<th scope="col" class="n">Velocity, m/s: 0.1 s</th>
+<th scope="col" class="n">1 s</th>
+<th scope="col" class="n">10 s</th>
+<th scope="col" class="n">30 s</th>
+<th scope="col" class="n">Position, m: 10 s</th>
+<th scope="col" class="n">30 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the rule</td>
+<td class="n">0.0036 (0.0022)</td>
+<td class="n">0.039 (0.038)</td>
+<td class="n">0.23 (0.11)</td>
+<td class="n">0.27 (0.18)</td>
+<td class="n">1.2 (0.72)</td>
+<td class="n">4.9 (2.9)</td>
+</tr>
+<tr>
+<td>the rule, disturbed</td>
+<td class="n">0.0040 (0.0026)</td>
+<td class="n">0.041 (0.038)</td>
+<td class="n">0.22 (0.11)</td>
+<td class="n">1.3 (0.31)</td>
+<td class="n">1.1 (0.7)</td>
+<td class="n">12 (2.8)</td>
+</tr>
+<tr>
+<td>a new random action every step</td>
+<td class="n">0.0031 (0.0034)</td>
+<td class="n">0.029 (0.0057)</td>
+<td class="n">0.5 (0.046)</td>
+<td class="n">2.2 (0.26)</td>
+<td class="n">1.4 (0.15)</td>
+<td class="n">16 (1.7)</td>
+</tr>
+<tr>
+<td>random actions held for 2 s</td>
+<td class="n">0.0072 (0.0032)</td>
+<td class="n">0.062 (0.021)</td>
+<td class="n">0.48 (0.068)</td>
+<td class="n">2.9 (0.35)</td>
+<td class="n">1.8 (0.32)</td>
+<td class="n">26 (2.6)</td>
+</tr>
+<tr>
+<td>one random action</td>
+<td class="n">0.0091 (0.0051)</td>
+<td class="n">0.086 (0.015)</td>
+<td class="n">2.5 (0.18)</td>
+<td class="n">6.5 (1.3)</td>
+<td class="n">7.8 (0.58)</td>
+<td class="n">85 (8.3)</td>
+</tr>
+</tbody>
+</table></div>
+<p>One step for comparison: under the rule (27,426 states of development episodes) the network is off by 0.0034 m/s, the twin's own step by 0.0001 m/s, a classical step with four evaluations by 0.0005 m/s, and forces frozen at the start of the
+step by 0.030 m/s. The equations of the plant, from the same state with the same multipliers, differ from the twin's by 0.15 m/s. All against 20 substeps of the twin's equations with the engine
+switching at the same times, which is why the twin's own error is smaller here than in the table above. The network adds little to the
+difference between twin and plant; so does the classical step.</p>
+<p>The three moments at which the forces jump, two steps before to two steps after, development episodes:</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col" class="n">States</th>
+<th scope="col">Velocity error, 99 % and largest</th>
+<th scope="col">Verdicts that differ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ignition</td>
+<td class="n">23,467</td>
+<td>0.020 and 0.054 m/s</td>
+<td>none</td>
+</tr>
+<tr>
+<td>touchdown</td>
+<td class="n">14,739</td>
+<td>0.013 and 0.124 m/s</td>
+<td>touchdown 1, landing 1</td>
+</tr>
+<tr>
+<td>tanks run dry</td>
+<td class="n">4,840</td>
+<td>0.44 and 1.57 m/s</td>
+<td>&quot;tanks empty&quot; 137, always by one step</td>
+</tr>
+</tbody>
+</table></div>
+<p>Gradients over 8 steps point the same way as the twin's: the cosine is 0.997 or better in nine cases of ten for every quantity and phase of flight that could be compared, and none was infinite. No start fell on the moment at which
+the tanks run dry, so there is no evidence for that.</p>
+<p>What the wrong verdicts look like, from 4,096 further development episodes per case, which are not part of the registered test:</p>
+<ul>
+<li><strong>Touchdown under the rule.</strong> The vertical speed at touchdown differs by 0.24 m/s in the median episode and by 0.54 m/s in one of ten. 31 of 543 touchdowns above 6 m/s were missed; where the verdicts differ, the twin was typically 0.22 m/s
+from the limit. Some are not close calls: the largest distance was 4.2 m/s. Landings: 18 of 2,880 missed, 26 of 1,216 reported wrongly.</li>
+<li><strong>Propellant under disturbances.</strong> 19 of 497 cases of empty tanks were missed. The consumption is not to blame: in 17 of the 19 the twin's booster stopped 0.5 to 7 m above the height at which the network's touched down, and climbed
+again until a tank was empty; the network's touched down, mostly at 7 to 12 m/s.
+The total propellant at the end differs by 4 kg or less in half of the landings under the rule.</li>
+</ul>
+<p>Known faults:</p>
+<ul>
+<li><strong>Tumbling vehicles.</strong> Under random actions errors grow fast: with one random action held, 2.5 m/s and 7.8 m after 10 s (twin with half its step 0.18 m/s and 0.58 m). When the tanks run dry in a tumble at several g,
+one step can be off by 1.6 m/s.</li>
+<li><strong>The step at which the tanks run dry</strong> can come one step early or late. About 0.15 m/s of the difference there is the twin's own, which does not resolve the moment inside a substep of 0.02 s.</li>
+<li><strong>Slosh</strong> is the least exact quantity: with one random action held, 0.6 m after 10 s.</li>
+<li><strong>Vehicles twice as far from nominal as the prior</strong> were tried without being judged: after 10 s 0.33 m/s and 1.5 m; 11 of 437 landings missed and 12 of 587 reported wrongly.</li>
+<li><code>info[&quot;converged&quot;]</code> is True when the equations are met to better than half the natural size of each force at the end of the step; it does not say that the landing is right.
+<code class="long">env.<wbr>equation_<wbr>residual(<wbr>state, action, key, params)</code> gives the number.</li>
+</ul>
+<h2 id="tokamak">Tokamak <a class="anchor" href="#tokamak" aria-label="Link to this section">#</a></h2>
+<p>Purpose: training and planning, not scoring. Registered test: <strong>not passed</strong>. In 3 of 6 cases it missed or invented too many losses of the plasma, and the plasma in it is 21 % more unstable than it should be (allowed: 20 %). Details below.</p>
+<p><strong>When not to use it.</strong> Not for the diverted plasma: there is no network for <code>tokamak-lsn-v2</code> (<code>config=&quot;lsn&quot;</code> is refused), because the one we trained took the unstable plasma
+for a stable one. Not to certify a controller: count losses on <code>tokamak-v2</code> only. Not with strong exploration noise, and not for discharges outside the training range. Discharges
+longer than 50 ms (<code>episode=&quot;short&quot;</code>) were not tested.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Equations</td>
+<td>force balance of the plasma (Grad-Shafranov equation) with the linked flux of the coils and the vessel at every time step of 0.1 ms, in integral form as the twin solves it</td>
+</tr>
+<tr>
+<td>Loss</td>
+<td>the predicted flux goes through one sweep of the equation; the loss is how far it moves. The twin supplies the conditions, not the solutions</td>
+</tr>
+<tr>
+<td>Input</td>
+<td>29 numbers: currents in coils and vessel seen through 24 coil combinations, linked flux, three numbers of the current profile, vessel resistance</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>normalised flux on 1,897 grid cells inside the wall; branch 512 × 512 × 512, trunk 128 × 128, 128 functions</td>
+</tr>
+<tr>
+<td>Not learned</td>
+<td>circuit equations of coils and vessel, sensors, power supplies, reward, limits: the code of the twin</td>
+</tr>
+<tr>
+<td>Training</td>
+<td>60,000 iterations in 4 minutes on one GPU, one seed; conditions from 256 discharges of the twin under the rule controller with noise 0.15 on the action and initial kicks up to 400 times the nominal one (102,400 steps of the twin), and random variations of them that nobody solved</td>
+</tr>
+<tr>
+<td>Range</td>
+<td>conditions like these; nominal resistances and nominal drift of the current profile</td>
+</tr>
+<tr>
+<td>End of an episode</td>
+<td>the twin declares a plasma lost if its solver is left with more than 5 % of the current out of place; the network is held to the same number, so a poor prediction ends the discharge</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-registered-test-2">The registered test <a class="anchor" href="#the-registered-test-2" aria-label="Link to this section">#</a></h3>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Discharges of 50 ms, 1,024 per case</th>
+<th scope="col" class="n">Lost in truth</th>
+<th scope="col" class="n">Missed</th>
+<th scope="col">False losses</th>
+<th scope="col" class="n">Allowed: missed, false</th>
+<th scope="col" class="n">Gap error after 10 ms, RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>noise 0.15, kicks up to 400 times</td>
+<td class="n">198</td>
+<td class="n"><strong>6 (3.03 %)</strong></td>
+<td>0 (0.0 %)</td>
+<td class="n">3.01 %, 2.0 %</td>
+<td class="n">2.3 mm</td>
+</tr>
+<tr>
+<td>kicks 400 to 1,500 times</td>
+<td class="n">959</td>
+<td class="n">2 (0.2 %)</td>
+<td>0 (0.0 %)</td>
+<td class="n">2.0 %, 2.0 %</td>
+<td class="n">7.1 mm</td>
+</tr>
+<tr>
+<td>noise 0.5</td>
+<td class="n">611</td>
+<td class="n"><strong>39 (6.4 %)</strong></td>
+<td><strong>120 (29.1 %)</strong></td>
+<td class="n">5.3 %, 12.2 %</td>
+<td class="n">11.1 mm</td>
+</tr>
+<tr>
+<td>no feedback, random voltages</td>
+<td class="n">1007</td>
+<td class="n">1 (0.1 %)</td>
+<td>14 (82.4 %), too few to judge</td>
+<td class="n">2.0 %, 13.8 %</td>
+<td class="n">20.8 mm</td>
+</tr>
+<tr>
+<td>drift of the current profile doubled</td>
+<td class="n">191</td>
+<td class="n"><strong>8 (4.2 %)</strong></td>
+<td>0 (0.0 %)</td>
+<td class="n">3.0 %, 2.0 %</td>
+<td class="n">3.8 mm</td>
+</tr>
+<tr>
+<td>vessel and plasma resistance 1.6 times</td>
+<td class="n">221</td>
+<td class="n">8 (3.6 %)</td>
+<td>2 (0.2 %)</td>
+<td class="n">3.8 %, 2.0 %</td>
+<td class="n">4.7 mm</td>
+</tr>
+<tr>
+<td>rule alone, nothing disturbed (not judged)</td>
+<td class="n">0</td>
+<td class="n">0 (0.0 %)</td>
+<td>0 (0.0 %)</td>
+<td class="n"></td>
+<td class="n">0.3 mm</td>
+</tr>
+</tbody>
+</table></div>
+<p>One step from the same state: gaps 0.29 mm, plasma current 0.17 %, coil currents 2.5 A (RMS); for the twin's own solver 0.004 mm, 0.0003 % and 0.106 A. Growth rate of the vertical instability: 88 per second, 72 for the converged solver; outside the 20 % that the test allows.</p>
+<p>In bold: over the limit. At most 2 % of the losses may be missed and at most 2 % of the other discharges reported as lost, or the share of the twin's own solver stopped after five sweeps plus 2 percentage points. &quot;Truth&quot; is the same
+model with a solver that is run to convergence. The network, the cases, the seeds and the limits were written down before the test; it ran once, on an RTX 4090.</p>
+<ul>
+<li>
+<p><strong>What it leaves over in the equation.</strong> <code>info[&quot;picard_residual&quot;]</code> was 0.0012 in the median step under the rule (development discharges) and 0.0071 with noise of 0.5 on the action; <code>info[&quot;converged&quot;]</code>, which asks for less than 0.01 as in the twin, was
+True in every step of the first and in 68 % of the second.</p>
+</li>
+<li>
+<p><strong>Noise is the weak point.</strong> With noise of 0.5 on the action it ends three in ten of the discharges that the converged solver keeps. A learner that explores that widely sees many losses that are not real.</p>
+</li>
+<li>
+<p><strong>The first network failed, too.</strong> It had been trained in an earlier version of the environment, and in the same test with other seeds it declared 623 of 824 good discharges lost in the first case. We retrained in the present version and chose the best of
+four recipes on development seeds, where all four broke a limit, so we expected it to fail. Discharges with larger kicks, more noise and changed resistances in the training did not make it better there, nor did a million iterations.</p>
+</li>
+<li>
+<p><strong>Gradients.</strong> Over 8 steps the gradient of the return points roughly the same way as the twin's: median cosine 0.95, but below 0.69 in one case of ten, and it is 1.4 times too long (median). For the positions of the gaps the cosine is 0.997.</p>
+</li>
+</ul>
+<p>A second program, with 256 other discharges per case and up to 0.5 of noise, found no item over its limit: 12 of 21 were within, 9 had too few discharges to judge. The mean return under the rule was −535 in the network and −542 in the twin,
+with noise 0.5 it was −14,800 and −15,300. That does not undo the result above.</p>
+<h2 id="balloon">Balloon <a class="anchor" href="#balloon" aria-label="Link to this section">#</a></h2>
+<p>Purpose: training and planning, not scoring. Registered test: <strong>no limit broken, missed events too few to judge.</strong> It gave at most 1 false alarm in 1,009 flights
+(allowed 2 %). But a limit was crossed in at most 15 of the 1,024 flights of a judged case, too few to say how often the network misses one: of those 15 flights with an empty battery it missed 3.</p>
+<p><strong>When not to use it.</strong> Not to save time. Not to tell whether a balloon close to its burst limit survives: there one half hour can be wrong by up to 1.2 km of altitude. Not to count rare events such as an empty battery. Not for vehicles
+outside the range in the table. And not to reproduce the twin number for number: the network solves the same equations more exactly than the twin's steps of ten minutes do, and most of the difference
+between the two comes from those steps.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Equations</td>
+<td>half an hour of the vehicle: air in the ballonet (pump and valve behind the smoothed safety layers), heat balance of the gas, battery charge; the pressure follows from buoyancy</td>
+</tr>
+<tr>
+<td>Loss</td>
+<td>the derivative of the prediction in time, by automatic differentiation, minus the right-hand side of these equations. No step of the twin is used</td>
+</tr>
+<tr>
+<td>Input</td>
+<td>state at the start, target, sun at three moments, temperature profile, four constants of the vehicle, time; 3 × 256 hidden units</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>air, gas temperature and charge at any time of the half hour; the environment reads it after 10, 20 and 30 minutes</td>
+</tr>
+<tr>
+<td>Exact by construction</td>
+<td>the state at the start; kinks where the sun rises or sets and where the reserve for the night begins</td>
+</tr>
+<tr>
+<td>Code of the twin</td>
+<td>command of the pump and battery account at the predicted states, winds and drift, sensors, reward, limits. The same flight earns the same reward in both</td>
+</tr>
+<tr>
+<td>Training</td>
+<td>60,000 iterations of 4,096 starts, one seed; one setting of the loss chosen from two short trainings on other starts</td>
+</tr>
+<tr>
+<td>Range</td>
+<td>pressure 46 to 149 hPa, any charge, any target; vehicles drawn with 1.4 times the spread of the twin's prior; up to 2,000 km from the station</td>
+</tr>
+</tbody>
+</table></div>
+<p>The yardstick is the solution of the same equations of the vehicle with steps of a few seconds. Winds, battery account and reward are taken at three times per half hour, in the yardstick as in the network and the twin. The twin itself takes steps of 600 s and overshoots its target altitude with them.</p>
+<h3 id="the-registered-test-3">The registered test <a class="anchor" href="#the-registered-test-3" aria-label="Link to this section">#</a></h3>
+<p>1,024 flights of two days per case with new vehicles, winds and noise, network and twin from the same starts with the same actions and random numbers. The network, the cases, the seeds and the limits were
+written down before the test; it ran once. An event may be missed, or reported wrongly, in 2 % of the flights concerned, plus the share in which the twin with 60 steps differs from the twin. Fewer than 50 flights with an event
+count as too few. In brackets the same number for the twin with 60 steps in place of 3: that much is due to the time step of the twin.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Case</th>
+<th scope="col">Flights with an event</th>
+<th scope="col" class="n">Missed</th>
+<th scope="col" class="n">False alarms</th>
+<th scope="col" class="n">Pressure, Pa: 30 min</th>
+<th scope="col" class="n">48 h</th>
+<th scope="col" class="n">Position, km: 3 h</th>
+<th scope="col" class="n">12 h</th>
+<th scope="col" class="n">48 h</th>
+<th scope="col" class="n">Return, twin</th>
+<th scope="col" class="n">Return, network</th>
+<th scope="col" class="n">Mean difference per flight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the rule</td>
+<td>2 without superpressure</td>
+<td class="n">1 (0)</td>
+<td class="n">0</td>
+<td class="n">77 (77)</td>
+<td class="n">98 (98)</td>
+<td class="n">8.2 (8.5)</td>
+<td class="n">21 (21)</td>
+<td class="n">73 (75)</td>
+<td class="n">30.4</td>
+<td class="n">31.0</td>
+<td class="n">4.7 (5.0)</td>
+</tr>
+<tr>
+<td>the rule with noise of 0.5 on the action</td>
+<td>3 without superpressure</td>
+<td class="n">1 (1)</td>
+<td class="n">0</td>
+<td class="n">49 (48)</td>
+<td class="n">87 (98)</td>
+<td class="n">5.4 (5.7)</td>
+<td class="n">15 (14)</td>
+<td class="n">49 (50)</td>
+<td class="n">18.3</td>
+<td class="n">18.4</td>
+<td class="n">2.5 (2.7)</td>
+</tr>
+<tr>
+<td>random actions</td>
+<td>7 with an empty battery</td>
+<td class="n">1 (3)</td>
+<td class="n">0</td>
+<td class="n">39 (39)</td>
+<td class="n">97 (105)</td>
+<td class="n">5.3 (5.6)</td>
+<td class="n">16 (15)</td>
+<td class="n">50 (50)</td>
+<td class="n">8.8</td>
+<td class="n">8.9</td>
+<td class="n">0.43 (0.52)</td>
+</tr>
+<tr>
+<td>top and bottom of the band in turns</td>
+<td>7 with an empty battery, 1 without superpressure</td>
+<td class="n">1 (4), 0 (0)</td>
+<td class="n">0</td>
+<td class="n">27 (25)</td>
+<td class="n">120 (101)</td>
+<td class="n">5.6 (5.7)</td>
+<td class="n">17 (13)</td>
+<td class="n">48 (48)</td>
+<td class="n">9.1</td>
+<td class="n">9.1</td>
+<td class="n">0.34 (0.40)</td>
+</tr>
+<tr>
+<td>random actions, 4 to 7 % too much or too little helium</td>
+<td>15 with an empty battery, 1 without superpressure</td>
+<td class="n">3 (7), 0 (0)</td>
+<td class="n">1</td>
+<td class="n">39 (38)</td>
+<td class="n">140 (136)</td>
+<td class="n">6.0 (6.2)</td>
+<td class="n">24 (20)</td>
+<td class="n">76 (81)</td>
+<td class="n">8.7</td>
+<td class="n">8.7</td>
+<td class="n">0.57 (0.62)</td>
+</tr>
+<tr>
+<td>not judged: vehicles twice as far from nominal</td>
+<td>10 with an empty battery, 4 burst, 33 without superpressure</td>
+<td class="n">2 (2), 0 (0), 2 (1)</td>
+<td class="n">1</td>
+<td class="n">51 (47)</td>
+<td class="n">156 (151)</td>
+<td class="n">6.1 (6.1)</td>
+<td class="n">25 (22)</td>
+<td class="n">80 (71)</td>
+<td class="n">8.1</td>
+<td class="n">8.1</td>
+<td class="n">0.48 (0.53)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pressure and position: root mean square of the difference from the twin.</p>
+<h3 id="against-a-fine-solution-of-the-vehicle">Against a fine solution of the vehicle <a class="anchor" href="#against-a-fine-solution-of-the-vehicle" aria-label="Link to this section">#</a></h3>
+<p>16,384 half hours, new starts drawn as in the training. Error of the pressure at the end, and what it means in altitude:</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Half of the errors below</th>
+<th scope="col">90 %</th>
+<th scope="col">99 %</th>
+<th scope="col">Largest</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>network</td>
+<td>1.6 Pa (1 m)</td>
+<td>8.6 Pa (6 m)</td>
+<td>45 Pa (33 m)</td>
+<td>2,398 Pa (1,195 m)</td>
+</tr>
+<tr>
+<td>twin, 3 steps of 600 s</td>
+<td>29 Pa (19 m)</td>
+<td>134 Pa (88 m)</td>
+<td>265 Pa (165 m)</td>
+<td>1,255 Pa (670 m)</td>
+</tr>
+<tr>
+<td>fine solution, slightly different vehicle</td>
+<td>12 Pa</td>
+<td>113 Pa</td>
+<td>212 Pa</td>
+<td>1,210 Pa</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last row changes pump and valve by 10 % and the heat exchange with the air by 20 %: one standard deviation of the hidden errors of the device in <code>loon-balloon-v2</code>.</p>
+<p>1,024 flights with random targets, distance from the flight with the finely solved vehicle, half of the flights and 90 % below. This is the error of the vehicle alone: the three wind samples per half hour are the same in all rows, and
+what they cost is not in the table. The twin with 60 steps, winds included, is 12 km (median) from the yardstick after 48 h.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">12 h</th>
+<th scope="col">48 h</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>network</td>
+<td>1.3 and 4.6 km</td>
+<td>4.0 and 15 km</td>
+</tr>
+<tr>
+<td>twin</td>
+<td>10 and 25 km</td>
+<td>27 and 72 km</td>
+</tr>
+<tr>
+<td>slightly different vehicle</td>
+<td>14 and 44 km</td>
+<td>48 and 168 km</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Gradients.</strong> Return of 8 steps with respect to the actions, 512 starts. Against the gradient through the finely solved vehicle, with the same three wind samples, the cosine of the network is 0.998 in the median and 0.73 in the worst tenth; that of the twin is 0.57 and -1.00. Against each
+other network and twin agree poorly (median 0.43; in the registered test 0.15 for the return and 0.94 for the pressure). As a model of the vehicle the network has the better gradient of the two.</p>
+<p><strong>A twin with five steps is the better environment.</strong> Against a twin with 360 steps per half hour, winds and reward included; medians, position and gradient over 1,024 flights and 512 starts:</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col" class="n">Position after 48 h</th>
+<th scope="col" class="n">Cosine of the gradient, 8 steps</th>
+<th scope="col" class="n">Pressure of the vehicle after 30 min</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>twin, 3 steps (as released)</td>
+<td class="n">26.9 km</td>
+<td class="n">0.579</td>
+<td class="n">30 Pa</td>
+</tr>
+<tr>
+<td>twin, 5 steps</td>
+<td class="n">9.3 km</td>
+<td class="n">0.958</td>
+<td class="n">7.7 Pa</td>
+</tr>
+<tr>
+<td>twin, 10 steps</td>
+<td class="n">4.0 km</td>
+<td class="n">0.997</td>
+<td class="n">2.3 Pa</td>
+</tr>
+<tr>
+<td>twin, 20 steps</td>
+<td class="n">1.6 km</td>
+<td class="n">0.999</td>
+<td class="n">1.2 Pa</td>
+</tr>
+<tr>
+<td>network</td>
+<td class="n">14.7 km</td>
+<td class="n">0.911</td>
+<td class="n">1.6 Pa</td>
+</tr>
+</tbody>
+</table></div>
+<p>The network asks for the wind only three times per half hour, like the released twin, and that alone costs 13.3 km.</p>
+<ul>
+<li><strong>As an environment the network does not pay.</strong> Five steps of the twin are more accurate and about as fast.</li>
+</ul>
+<p>The number of steps is fixed in this release.</p>
+<p>What it gets wrong:</p>
+<ul>
+<li><strong>Balloons close to bursting.</strong> 21 of the 16,384 half hours were wrong by more than 200 Pa. In 18 of them the superpressure passed 2,130 Pa, where the pump is cut off and soon after the emergency valve opens; the balloons flew low, at 104 to 143 hPa, and most
+were told to go lower still. The twin is often wrong there too, by up to 1,160 Pa in the same half hours.</li>
+<li><strong>What a large error does afterwards.</strong> In 512 flights under the rule the worst 1 % of the steps were wrong by 21 Pa or 12 m in the median, 150 m in one of a hundred of these and 287 m at most. 94 % of them were descents. The next action of the
+rule was the same in nine cases of ten. Four hours later the balloon was 1.3 km from where it would have been, in one case of ten 17 km; the return over these four hours, 2.7 on average, changed by 0.004 in the median and by 0.16 or more in one of ten.</li>
+<li><strong>Vehicles outside the range.</strong> Drawn from twice the spread, 1 % of the half hours are wrong by more than 660 Pa.</li>
+<li><strong><code>info[&quot;converged&quot;]</code> is no alarm for the altitude.</strong> It is false in 5 % of the drawn half hours, and in flights 45 times of 46 because of the battery equation, which has little to do with the pressure error.
+<code class="long">env.<wbr>equation_<wbr>residual(<wbr>state, action)</code> gives the number behind it.</li>
+</ul>
+<h2 id="train-one-yourself">Train one yourself <a class="anchor" href="#train-one-yourself" aria-label="Link to this section">#</a></h2>
+<div class="code"><pre tabindex="0"><code><span class="k">python</span><span class="n"> -m</span> physical_gym.envs.pinn battery<span class="n"> --out</span> mine.npz
+<span class="k">python</span><span class="n"> -m</span> physical_gym.envs.pinn loon<span class="n"> --out</span> mine_loon.npz</code></pre></div><p><code>optics</code>, <code>rocket</code> or <code>tokamak</code> in place of <code>battery</code> trains the other networks (26 s, 12 minutes and 4 minutes on one GPU; <code>loon</code> takes 11). <code>--iterations 2000</code> gives a poor network quickly. Use the file with <code>weights=</code>; the same in Python:</p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
+<span class="k">from</span> physical_gym.envs <span class="k">import</span> pinn
+
+pinn.save(<span class="s">&quot;mine.npz&quot;</span>, <span class="s">&quot;battery&quot;</span>, *pinn.train_battery(iterations=<span class="n">2000</span>))
+env, params = pg.make(<span class="s">&quot;battery-fastcharge-pinn-v1&quot;</span>, weights=<span class="s">&quot;mine.npz&quot;</span>)
+<span class="c"># how it was trained</span>
+<span class="k">print</span>(env.core.network)</code></pre></div><p>The loss is in <code class="long">physical_<wbr>gym/<wbr>envs/<wbr>pinn/<wbr>battery.<wbr>py</code> (<code>residual</code>), the training in <code>battery_fit.py</code>, and <code>battery_fit.errors</code> compares a
+network with the twin. For the balloon both are in <code>loon.py</code>. A complete small example with the pendulum is <a href="https://github.com/kelvinfkr/physical_gym/blob/main/examples/physics_pendulum.py"><code class="long">examples/<wbr>physics_<wbr>pendulum.<wbr>py</code></a>.</p>
+<p><code class="long">pg.<wbr>mismatch(<wbr>&quot;battery-fastcharge-pinn-v1&quot;)</code> lists the differences between plant and twin, and the network as one more.</p>
+</main></div>
+<section class="devs" aria-labelledby="developers"><h2 id="developers">Developers</h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="../assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b>Kairui Feng</b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="../assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b>Zihao Yuan</b><span>@maskyuanzh</span></span></a></li></ul></section>
+<footer><div><p>Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</p><p>Code: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>. Data: CC BY 4.0, K. A. Severson et al., <a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>; CC BY 4.0, T. Gomes et al., <a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>; CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS), B. Rhodes et al., <a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>. <a href="licences.html">Data and third-party licences</a> · <a href="limitations.html">Limitations</a> · <a href="index.html#cite">Cite</a></p><p>Generated from the files of the repository, version 0.3.0: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/pinn.md">docs/envs/pinn.md</a>.</p></div></footer>
+<script type="module" src="../assets/site.718a1a3b.js"></script></body></html>

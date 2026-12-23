@@ -1,86 +1,170 @@
 <!doctype html>
 <html lang="en" data-lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Adaptive optics · Physical Gym</title><meta name="description" content="Hold the image of a star sharp: turbulent air bends the light, 60 electrodes behind a mirror bend it back, 500 times a second. The quantity you are paid for, the shape of the light wave, has no sensor."><meta name="color-scheme" content="light dark">
-<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/en/environments/adaptive_optics.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/environments/adaptive_optics.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/environments/adaptive_optics.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/environments/adaptive_optics.html"><meta property="og:title" content="Adaptive optics"><meta property="og:description" content="Hold the image of a star sharp: turbulent air bends the light, 60 electrodes behind a mirror bend it back, 500 times a second. The quantity you are paid for, the shape of the light wave, has no sensor."><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/en/environments/adaptive_optics.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="en_US">
+<title>Adaptive optics · Physical Gym</title><meta name="description" content="Keep the image of a star sharp. Turbulence distorts the wavefront. The policy uses measured slopes to drive a mirror with 60 electrodes at 500 Hz."><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://kelvinfkr.github.io/physical_gym/en/environments/adaptive_optics.html"><link rel="alternate" hreflang="en" href="https://kelvinfkr.github.io/physical_gym/en/environments/adaptive_optics.html"><link rel="alternate" hreflang="zh-CN" href="https://kelvinfkr.github.io/physical_gym/zh/environments/adaptive_optics.html"><link rel="alternate" hreflang="x-default" href="https://kelvinfkr.github.io/physical_gym/environments/adaptive_optics.html"><meta property="og:title" content="Adaptive optics"><meta property="og:description" content="Keep the image of a star sharp. Turbulence distorts the wavefront. The policy uses measured slopes to drive a mirror with 60 electrodes at 500 Hz."><meta property="og:type" content="website"><meta property="og:site_name" content="Physical Gym"><meta property="og:url" content="https://kelvinfkr.github.io/physical_gym/en/environments/adaptive_optics.html"><meta property="og:image" content="https://kelvinfkr.github.io/physical_gym/assets/card.85570595.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Physical Gym"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="en_US">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='6' cy='8' r='4.5' fill='none' stroke='%23b4531d' stroke-width='1.8'/%3E%3Ccircle cx='10' cy='8' r='4.5' fill='none' stroke='%232a63a5' stroke-width='1.8' stroke-dasharray='2 1.4'/%3E%3C/svg%3E">
-<link rel="preload" href="../../assets/source-serif-4-400-normal.02194deb.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-serif-4-600-normal.f2b7e1cf.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../assets/site.43e25280.css">
+<link rel="preload" href="../../assets/source-serif-4-400-normal.02194deb.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-serif-4-600-normal.f2b7e1cf.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-sans-3-400-normal.0f73f35e.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../assets/source-sans-3-600-normal.14527d19.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../../assets/site.44bcb920.css"><link rel="stylesheet" href="../../assets/katex.fb746130.css">
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'en';u.searchParams.delete('lang');if(w in S&&w!=='en')location.replace('../../'+S[w]+'environments/adaptive_optics.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
 <body class=""><a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="bar"><a class="brand" href="../index.html">Physical Gym</a><nav aria-label="Main"><a href="../index.html">Overview</a><a href="../environments/index.html" aria-current="page">Environments</a><a href="../algorithms.html">Algorithms</a><a href="../leaderboard.html">Leaderboard</a><a href="../protocol.html">Protocol</a><a href="../api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../../environments/adaptive_optics.html" data-l="both" lang="zh-CN">双语</a><a href="../../zh/environments/adaptive_optics.html" data-l="zh" lang="zh-CN">中文</a><a href="../../en/environments/adaptive_optics.html" data-l="en" lang="en" aria-current="true">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="Dark theme" title="Light or dark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
-<div class="layout has-toc"><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li class="l2"><a href="#task">Task</a></li><li class="l2"><a href="#action">Action</a></li><li class="l2"><a href="#observation">Observation</a></li><li class="l2"><a href="#reward-and-constraints">Reward and constraints</a></li><li class="l2"><a href="#physics">Physics</a></li><li class="l2"><a href="#validation-card">Validation card</a></li><li class="l2"><a href="#plant-and-twin">Plant and twin</a></li><li class="l2"><a href="#state-reconstruction">State reconstruction</a></li><li class="l2"><a href="#baselines">Baselines</a></li><li class="l2"><a href="#benchmark-results">Benchmark results</a></li><li class="l2"><a href="#known-limitations">Known limitations</a></li><li class="l2"><a href="#sources-and-licences">Sources and licences</a></li></ul></nav>
-<main id="main"><p class="crumb"><a href="index.html">Environments</a></p><h1>Adaptive optics</h1><p class="ids"><span class="plant">plant</span> <code>adaptive-optics-v1</code> <span class="plant">plant</span> <code>adaptive-optics-modal14-v1</code></p><p><em>Hold the image of a star sharp: turbulent air bends the light, 60 electrodes behind a mirror bend it back, 500 times a second. The quantity
-you are paid for, the shape of the light wave, has no sensor.</em></p>
-<p><button class="film doc" type="button" aria-pressed="false" style="aspect-ratio:704/312" aria-label="Play or pause: One episode: mirror held flat for 160 ms, then the baseline rule closes the loop"><video muted loop playsinline preload="none" width="704" height="312" poster="../../assets/adaptive_optics-doc.8ca7e7df.webp"><source src="../../assets/adaptive_optics-doc.81b59c1a.mp4" type="video/mp4"><source src="../../assets/adaptive_optics-doc.1c8a9169.webm" type="video/webm"></video><span class="tri" aria-hidden="true"></span></button></p>
-<p><em>One simulated telescope (seed 0), every third frame, about 12 times slower than real time. The mirror is held flat for 160 ms, then <code>rule</code> takes over. Every panel is computed from the
-simulated wave (<code class="long">scripts/<wbr>render_<wbr>adaptive_<wbr>optics.<wbr>py</code>), with tip and tilt removed; the image is at 2.2 µm, on a square-root scale of brightness. The policy sees none of
-these pictures, only the slopes. This telescope is a good one: its Strehl ratio is above the mean in the table below.</em></p>
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="On this page"><p>On this page</p><a class="toc-b" href="#toc">On this page</a><ul><li class="l2"><a href="#simulation">Numerical simulation</a><ul><li class="l3"><a href="#scene">One episode in three dimensions</a></li><li class="l3"><a href="#speed">Speed on one GPU</a></li><li class="l3"><a href="#physics">Physics</a></li><li class="l3"><a href="#validation-card">Validation card</a></li><li class="l3"><a href="#plant-and-twin">Plant and twin</a></li></ul></li><li class="l2"><a href="#observation">Observation</a><ul><li class="l3"><a href="#what-is-hard-to-observe">What is hard to observe</a></li><li class="l3"><a href="#readings">Readings</a></li></ul></li><li class="l2"><a href="#assimilation">Assimilation</a><ul><li class="l3"><a href="#estimator">Settings, priors and checks of the estimator</a></li></ul></li><li class="l2"><a href="#surrogate">Neural surrogate (PINN)</a></li><li class="l2"><a href="#decision">Decision</a><ul><li class="l3"><a href="#task">Task</a></li><li class="l3"><a href="#action">Action</a></li><li class="l3"><a href="#reward-and-constraints">Reward and constraints</a></li><li class="l3"><a href="#series">One episode over time</a></li><li class="l3"><a href="#benchmark-results">Benchmark results</a></li><li class="l3"><a href="#baselines">Baselines</a></li><li class="l3"><a href="#at-a-glance">At a glance</a></li></ul></li><li class="l2"><a href="#known-limitations">Known limitations</a></li><li class="l2"><a href="#sources-and-licences">Sources and licences</a></li></ul></nav>
+<main id="main"><p class="crumb"><a href="index.html">Environments</a></p><h1>Adaptive optics</h1><p class="ids"><span class="plant">plant</span> <code>adaptive-optics-v1</code> <span class="plant">plant</span> <code>adaptive-optics-modal14-v1</code></p><p>Keep the image of a star sharp. Turbulence distorts the wavefront. The policy uses measured slopes to drive a mirror with 60 electrodes at 500 Hz.</p>
+
+<figure class="wide-fig whole"><div class="pic whole" role="group" aria-label="Numerical simulation, observation, assimilation, neural surrogate and decision in one figure"><a href="../../assets/adaptive_optics-whole.75f5471f.webp" aria-label="Open the figure in full size"><picture><source media="(max-width:46rem)" srcset="../../assets/adaptive_optics-whole-1.a8d328e9.webp"><img class="all" src="../../assets/adaptive_optics-whole.75f5471f.webp" width="1800" height="2361" loading="lazy" decoding="async" alt=""></picture><img class="band" src="../../assets/adaptive_optics-whole-1.a8d328e9.webp" width="1400" height="523" loading="lazy" decoding="async" alt=""><img class="band" src="../../assets/adaptive_optics-whole-2.c10d79e7.webp" width="1400" height="275" loading="lazy" decoding="async" alt=""><img class="band" src="../../assets/adaptive_optics-whole-3.12d57d6a.webp" width="1400" height="306" loading="lazy" decoding="async" alt=""><img class="band" src="../../assets/adaptive_optics-whole-4.4ded0906.webp" width="1400" height="260" loading="lazy" decoding="async" alt=""><img class="band" src="../../assets/adaptive_optics-whole-5.a5400452.webp" width="1400" height="472" loading="lazy" decoding="async" alt=""></a></div><p class="swipe">Swipe sideways to see the rest</p><p class="zoom-hint">Click the figure to enlarge it.</p>
+<dialog class="zoom" aria-label="Open the figure in full size"><div class="zoom-bar"><a href="../../assets/adaptive_optics-whole.75f5471f.webp" target="_blank" rel="noopener">original file</a><button type="button" class="less" aria-label="Zoom out">−</button><button type="button" class="more" aria-label="Zoom in">+</button><button type="button" class="close" aria-label="Close the figure">×</button></div><div class="zoom-view" tabindex="0" autofocus></div></dialog><figcaption><b>Figure 1.</b> One episode, from the simulation to the decision, in five bands. Black: true values; blue: readings; orange: estimates; green: commands; purple: the neural network.</figcaption></figure><ol class="chain"><li><a href="#simulation">Numerical simulation</a></li><li><a href="#observation">Observation</a></li><li><a href="#assimilation">Assimilation</a></li><li><a href="#surrogate">Neural surrogate (PINN)</a></li><li><a href="#decision">Decision</a></li></ol>
+<h2 id="simulation">Numerical simulation <a class="anchor" href="#simulation" aria-label="Link to this section">#</a></h2><h3 id="scene">One episode in three dimensions <a class="anchor" href="#scene" aria-label="Link to this section">#</a></h3><figure class="wide-fig viz"><div class="s3d" data-scene="../../assets/scene-adaptive_optics.91950ddf.js" data-css="../../assets/view3d.09bfc122.css" data-replay="../../assets/adaptive_optics.a20a0872.bin" data-en="../../assets/adaptive_optics-3d-words-en.1585480b.json" data-zh="../../assets/adaptive_optics-3d-words-zh.5535a385.json" data-both="../../assets/adaptive_optics-3d-words-both.60b9918e.json" data-say="{&quot;en&quot;:{&quot;open&quot;:&quot;Open the 3-D view&quot;,&quot;calm&quot;:&quot;Open the 3-D view (no automatic motion)&quot;,&quot;loading&quot;:&quot;Loading&quot;,&quot;unable&quot;:&quot;This browser cannot show the 3-D view. The picture shows one moment of it.&quot;,&quot;failed&quot;:&quot;The 3-D view could not be loaded. The picture shows one moment of it.&quot;,&quot;lost&quot;:&quot;The 3-D view was closed by the browser. Reload the page to open it again.&quot;,&quot;status&quot;:&quot;&quot;,&quot;alt&quot;:&quot;Light through a telescope, twice, from top to bottom: a crumpled wavefront, a mirror, the wavefront behind it and the star image. On the left the mirror is flat and the image is a faint smear. On the right the mirror takes the opposite shape, the wavefront behind it is nearly flat and the image is a sharp spike.&quot;,&quot;still&quot;:[&quot;../../assets/adaptive_optics-3d-en-light.722bedcb.webp&quot;,&quot;../../assets/adaptive_optics-3d-en-dark.f96e3cd2.webp&quot;]}}"><img class="lt" src="../../assets/adaptive_optics-3d-en-light.722bedcb.webp" width="1400" height="785" loading="lazy" alt="Light through a telescope, twice, from top to bottom: a crumpled wavefront, a mirror, the wavefront behind it and the star image. On the left the mirror is flat and the image is a faint smear. On the right the mirror takes the opposite shape, the wavefront behind it is nearly flat and the image is a sharp spike."><img class="dk" src="../../assets/adaptive_optics-3d-en-dark.f96e3cd2.webp" width="1400" height="785" loading="lazy" alt="Light through a telescope, twice, from top to bottom: a crumpled wavefront, a mirror, the wavefront behind it and the star image. On the left the mirror is flat and the image is a faint smear. On the right the mirror takes the opposite shape, the wavefront behind it is nearly flat and the image is a sharp spike."><p class="s3d-open"><button type="button" hidden>Open the 3-D view</button> <span class="s3d-msg" role="status"></span></p></div><style>.s3d{overflow-anchor:none}.s3d img{display:block;width:100%;height:auto}.s3d .dk,[data-theme=dark] .s3d .lt{display:none}[data-theme=dark] .s3d .dk{display:block}@media(prefers-color-scheme:dark){:root:where(:not([data-theme=light])) .s3d .lt{display:none}:root:where(:not([data-theme=light])) .s3d .dk{display:block}}.s3d.open>img,.s3d.open>.s3d-open button{display:none!important}.s3d-open{margin:.6rem 0 0;font:400 .95rem var(--sans);color:var(--soft)}.s3d-open button{font:600 .95rem var(--sans);min-height:2.4rem;padding:0 1rem;color:var(--bg);background:var(--ink);border:0;border-radius:4px;cursor:pointer}.s3d-status{font:600 .95rem var(--sans);color:var(--badink);margin:0 0 .5rem}</style><script type="module" src="../../assets/view3d-load.4c8b46ea.js"></script><figcaption><b>Figure 2.</b> The first 200 ms of one episode in slow motion, from top to bottom: the wavefront that arrives, the mirror, what is left of the wavefront, the image of the star. Colour is height, from purple (low) to orange (high). The Strehl ratio, 1 for a perfect telescope, never exceeds 0.05 with a flat mirror; under control it passes 0.5 within 6 ms.</figcaption></figure><details class="about3d"><summary>About the recording and what is drawn</summary><div>The first <span data-replay3d="adaptive_optics#geometry/duration/value">200</span> ms of one episode in slow motion, from top to bottom along the light: the wavefront that arrives, the shape of the mirror, what is left of the wavefront, and the image of the star. Every value comes from the plant, adaptive-optics-v1, one sample per sensor frame at <span data-replay3d="adaptive_optics#geometry/frame_rate/value">500</span> frames per second. These are development episodes, the first that seed <span data-replay3d="adaptive_optics#seed">0</span> draws. Policies in the menu meet the same telescope, turbulence and noise, and start from a flat mirror; “Mirror held flat” never moves it, is shown for reference only, and is not a method in the benchmark. The height of the image is its brightness against the peak of a perfect telescope at <span data-replay3d="adaptive_optics#geometry/wavelength/value">2.2</span> µm. <b>No policy can read the wavefronts, the Strehl ratio or the image;</b> they are shown to the reader alone. A policy sees only the slopes measured by <span data-replay3d="adaptive_optics#geometry/lenslets/value">68</span> lenslets, with noise, and its own last commands. The three sheets share one exaggeration of height; the finer colour scale of the third one is its own, and values beyond a scale take its end colour. Overall tilt is removed, as everywhere in this environment. The largest electrode command is shown as a share of its limit: at the limit the full stroke is in use, which is not a violation. The environment clips larger requests and counts them separately as violations, which are not part of the reward; none occurred in this recording. The limit was set from the largest command in public telemetry, not by the manufacturer. <b>What is a drawing:</b> the stack itself, the body of the mirror, and the place of the wind arrows, which show the speeds of three turbulent layers. Mirror response from an interaction matrix of the CIAO instruments (Gomes and others, CC BY 4.0).</div></details><figure class="film wide-fig"><button type="button" aria-pressed="false" style="aspect-ratio:1280/720" aria-label="Play or pause the film: Adaptive optics"><video muted loop playsinline preload="none" width="1280" height="720" poster="../../assets/adaptive_optics-large.d4240b17.webp"><source src="../../assets/adaptive_optics-large.c0b28e54.mp4" type="video/mp4"><source src="../../assets/adaptive_optics-large.f7c11f63.webm" type="video/webm"></video><span class="tri" aria-hidden="true"></span></button><figcaption>The tuned rule at work: the first episode that seed <span data-src="site:media/adaptive_optics.json#seed" data-fmt="int">0</span> draws. Point at the picture or tap it to play. The wave that arrives through turbulent air, minus the mirror, is what is left. Below: the image of the star without and with the mirror and, between them, all that the policy sees, the slope of the wave at each lenslet.</figcaption></figure><h3 id="speed">Speed on one GPU <a class="anchor" href="#speed" aria-label="Link to this section">#</a></h3><figure class="wide-fig viz"><svg class="chart fast" viewBox="0 0 640 230" aria-hidden="true"><path class="grid" d="M64 200H616"/><text class="tick y" x="54" y="205">10<tspan dy="-5" class="sup">5</tspan></text><path class="grid" d="M64 109H616"/><text class="tick y" x="54" y="114">10<tspan dy="-5" class="sup">6</tspan></text><path class="grid" d="M64 18H616"/><text class="tick y" x="54" y="23">10<tspan dy="-5" class="sup">7</tspan></text><text class="tick" x="64" y="224" data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/0/runs/0/envs" data-fmt="int">64</text><text class="tick" x="334" y="224" data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/0/runs/1/envs" data-fmt="int">1,024</text><text class="tick" x="469" y="224" data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/0/runs/2/envs" data-fmt="int">4,096</text><text class="tick" x="604" y="224" data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/0/runs/3/envs" data-fmt="int">16,384</text><path class="line1" d="M64 136.4L334 93.5L469 100.3L604 98.8"/><path class="node" d="M59 131.4h10v10h-10z"/><path class="node" d="M329 88.5h10v10h-10z"/><path class="node" d="M464 95.3h10v10h-10z"/><path class="node" d="M599 93.8h10v10h-10z"/><path class="line0" d="M64 139.9L334 98.6L469 110.2L604 109.2"/><circle class="dot" cx="64" cy="139.9" r="6"/><circle class="dot" cx="334" cy="98.6" r="6"/><circle class="dot" cx="469" cy="110.2" r="6"/><circle class="dot" cx="604" cy="109.2" r="6"/></svg><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table class="fast"><thead><tr><th scope="col">Environments in parallel</th><th scope="col" class="n"><span data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/0/runs/0/envs" data-fmt="int">64</span></th><th scope="col" class="n"><span data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/0/runs/1/envs" data-fmt="int">1,024</span></th><th scope="col" class="n"><span data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/0/runs/2/envs" data-fmt="int">4,096</span></th><th scope="col" class="n"><span data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/0/runs/3/envs" data-fmt="int">16,384</span></th></tr></thead><tbody><tr><th scope="row"><svg viewBox="0 0 16 16" aria-hidden="true"><circle class="dot" cx="8" cy="8" r="6"/></svg> NVIDIA L40S</th><td class="n"><span data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/0/runs/0/rate" data-fmt="rate">458 k</span></td><td class="n"><span data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/0/runs/1/rate" data-fmt="rate">1.30 M</span></td><td class="n"><span data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/0/runs/2/rate" data-fmt="rate">969 k</span></td><td class="n"><span data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/0/runs/3/rate" data-fmt="rate">994 k</span></td></tr><tr><th scope="row"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="node" d="M3 3h10v10h-10z"/></svg> NVIDIA RTX 4090</th><td class="n"><span data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/1/runs/0/rate" data-fmt="rate">500 k</span></td><td class="n"><span data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/1/runs/1/rate" data-fmt="rate">1.48 M</span></td><td class="n"><span data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/1/runs/2/rate" data-fmt="rate">1.25 M</span></td><td class="n"><span data-src="site:data/gpu_speed.json#environments/adaptive-optics-v1/cards/1/runs/3/rate" data-fmt="rate">1.29 M</span></td></tr></tbody></table></div><figcaption><b>Figure 3.</b> Rate against the number of environments that run in parallel, in plant steps per second. Random actions, all readings computed, 32 bit.</figcaption></figure><h3 id="physics">Physics <a class="anchor" href="#physics" aria-label="Link to this section">#</a></h3><ul>
+<li><strong>Turbulence</strong>: three layers of von Karman turbulence that drift with their own winds. Plant: periodic phase screens of 115 m, moved with bicubic
+interpolation.</li>
+<li><strong>Sensor</strong>: mean gradient of the wave over each lenslet plus read noise.</li>
+<li><strong>Mirror</strong>: 60 shapes recovered from the interaction matrix that was measured on telescope UT1 of the VLT, times the command.</li>
+<li><strong>Image</strong>: Strehl ratio at 2.2 µm from the phase over the pupil.</li>
+</ul>
+<p>Equations, their sources and what has none: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/sources.md">sources</a>. In short: Jolissaint 2010 (arXiv:1009.1581) and Tokovinin 2007 (arXiv:0704.0470) for the spectrum, Doelman 2019 (arXiv:1906.03128) for the
+drift, Ono et al. 2018 (arXiv:1806.07938) for slopes and minimum-variance reconstruction, Gilles 2005 for pseudo-open-loop control. The shapes of the mirror
+are our own reconstruction from the interaction matrix; no source gives them.</p>
+<p>The simulator steps use float32. Setup also uses NumPy double precision. Simulator matrix products request full precision.
+The estimator follows JAX's setting: with the default, in a batch on a GPU, it states the standard deviation of the wavefront up to 0.6 % too low, and returns change by less than 0.01 %.
+The scores in the tables were made at full precision. To request this precision set <code class="long">jax.<wbr>config.<wbr>update(<wbr>&quot;jax_<wbr>default_<wbr>matmul_<wbr>precision&quot;, &quot;float32&quot;)</code>. The default was
+used for choosing the numbers inside the estimator.</p>
+<details class="fold"><summary><h3 id="validation-card">Validation card <a class="anchor" href="#validation-card" aria-label="Link to this section">#</a></h3></summary><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Compared with</th>
+<th scope="col">Quantity</th>
+<th scope="col">Error</th>
+<th scope="col">Tolerance set beforehand</th>
+<th scope="col">Result file</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HCIPy 0.7.1 (independent program) with its own turbulence, mirror and loop and a geometric sensor, 3 closed loops</td>
+<td>Strehl ratio; residual and uncorrected wavefront; slope spectra to 100 Hz</td>
+<td><strong>14 of 15 pass</strong>; the uncorrected wavefront is 14 % too small in one case</td>
+<td>Strehl 0.04, wavefront 10 %, spectra x1.5</td>
+<td><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/v2_hcipy_r2.json"><code>v2_hcipy_r2.json</code></a></td>
+</tr>
+<tr>
+<td>HCIPy with a diffractive sensor (first round)</td>
+<td>the same</td>
+<td><strong>failed, 9 of 15</strong>: slope power above 10 Hz is too low, down to a few percent above 100 Hz</td>
+<td>the same</td>
+<td><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/v2_hcipy.json"><code>v2_hcipy.json</code></a></td>
+</tr>
+<tr>
+<td>Slopes recorded on three VLT telescopes, at lenslets hidden from the twin</td>
+<td>error of the reconstructed slope</td>
+<td>0.163 px, best baseline 0.177 px (difference 0.0134 [0.0109, 0.0158]); the 90 % interval covers 90.0 %</td>
+<td>difference above 0</td>
+<td><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/twin_eval.json"><code>twin_eval.json</code></a></td>
+</tr>
+<tr>
+<td>The original double-precision simulator, 6 telescopes, 3 controllers</td>
+<td>residual wavefront; Strehl ratio</td>
+<td>below 0.5 nm of 190 to 240 nm; below 0.001</td>
+<td>none</td>
+<td><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_vs_plant.json"><code>env_vs_plant.json</code></a></td>
+</tr>
+<tr>
+<td>Central differences, return of 20 steps, 32 bit</td>
+<td>action gradient</td>
+<td>Best relative error across the tested step sizes in each case was below 1e-6 for wavefront, 2e-6 for slopes and 2e-4 for Strehl</td>
+<td>none</td>
+<td><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_gradient.json"><code>env_gradient.json</code></a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The second round against HCIPy, case by case:</p>
 <div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
 <thead>
 <tr>
-<th scope="col"></th>
-<th scope="col"></th>
+<th scope="col">Case</th>
+<th scope="col" class="n">Strehl ratio, here / HCIPy</th>
+<th scope="col" class="n">Residual wavefront, nm</th>
+<th scope="col" class="n">Uncorrected wavefront, nm</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Control interval, episode length</td>
-<td>2 ms; 1000 steps (2 s), always the full length</td>
+<td>like UT1</td>
+<td class="n">0.600 / 0.597</td>
+<td class="n">252 / 253</td>
+<td class="n">720 / 840</td>
 </tr>
 <tr>
-<td>Observation, action dimension</td>
-<td>256, 60 (<code>adaptive-optics-v1</code>); 42, 14 (<code>adaptive-optics-modal14-v1</code>, the small version)</td>
+<td>fast jet</td>
+<td class="n">0.441 / 0.438</td>
+<td class="n">319 / 322</td>
+<td class="n">851 / 875</td>
 </tr>
 <tr>
-<td>Differentiable</td>
-<td>yes, plant and twin</td>
-</tr>
-<tr>
-<td>Validation level</td>
-<td>V2 for the telescope simulator; the twin was compared with slopes recorded on the sky. No controller here has run on a telescope</td>
+<td>calm good</td>
+<td class="n">0.744 / 0.749</td>
+<td class="n">191 / 189</td>
+<td class="n">560 / 591</td>
 </tr>
 </tbody>
 </table></div>
-<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
-
-<span class="c"># also &quot;random&quot;, &quot;integrator&quot;, &quot;lqg&quot;, &quot;twin_mpc&quot;</span>
-rule = pg.baselines(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>)[<span class="s">&quot;rule&quot;</span>]
-s = pg.evaluate(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>, rule, episodes=<span class="n">16</span>)
-<span class="k">print</span>(s[<span class="s">&quot;return_mean&quot;</span>])</code></pre></div><p><strong>The task to report is <code>adaptive-optics-v1</code></strong>, the full mirror. The version with 14 mirror modes is for debugging a learner: it is small and quick, but most of the remaining error lies in modes the
-mirror is not asked to correct, so little can be gained over the rule. The result files named below are in
-<a href="https://github.com/kelvinfkr/physical_gym/tree/main/docs/envs/adaptive_optics"><code>docs/envs/adaptive_optics/</code></a>.</p>
-
-<h2 id="task">Task <a class="anchor" href="#task" aria-label="Link to this section">#</a></h2><p>An 8 m telescope looks at a star. Behind it, 68 lenslets measure the slope of the arriving light wave once per frame. The policy reads them and moves
-the mirror; the new command acts one frame later, plus a hidden extra delay. In every episode the winds, the strength of the turbulence, the
-noise and the small errors of the mirror are different. A good policy keeps the residual wavefront small, and for that it has to look ahead:
-the pattern has moved on by the time the mirror does.</p>
-<figure class="wide-fig viz"><div class="s3d" data-scene="../../assets/scene-adaptive_optics.e927021b.js" data-css="../../assets/view3d.5ceeed81.css" data-replay="../../assets/adaptive_optics.84f8dd6c.bin" data-en="../../assets/adaptive_optics-3d-words-en.1585480b.json" data-zh="../../assets/adaptive_optics-3d-words-zh.2cc3e5e7.json" data-both="../../assets/adaptive_optics-3d-words-both.4aa6d139.json" data-say="{&quot;en&quot;:{&quot;open&quot;:&quot;Open the 3-D view&quot;,&quot;calm&quot;:&quot;Open the 3-D view (no automatic motion)&quot;,&quot;loading&quot;:&quot;Loading&quot;,&quot;unable&quot;:&quot;This browser cannot show the 3-D view. The picture shows one moment of it.&quot;,&quot;failed&quot;:&quot;The 3-D view could not be loaded. The picture shows one moment of it.&quot;,&quot;lost&quot;:&quot;The 3-D view was closed by the browser. Reload the page to open it again.&quot;,&quot;status&quot;:&quot;&quot;,&quot;alt&quot;:&quot;Light through a telescope, twice, from top to bottom: a crumpled wavefront, a mirror, the wavefront behind it and the star image. On the left the mirror is flat and the image is a faint smear. On the right the mirror takes the opposite shape, the wavefront behind it is nearly flat and the image is a sharp spike.&quot;,&quot;still&quot;:[&quot;../../assets/adaptive_optics-3d-en-light.28e0370d.webp&quot;,&quot;../../assets/adaptive_optics-3d-en-dark.617de9e7.webp&quot;]}}"><img class="lt" src="../../assets/adaptive_optics-3d-en-light.28e0370d.webp" width="1400" height="785" loading="lazy" alt="Light through a telescope, twice, from top to bottom: a crumpled wavefront, a mirror, the wavefront behind it and the star image. On the left the mirror is flat and the image is a faint smear. On the right the mirror takes the opposite shape, the wavefront behind it is nearly flat and the image is a sharp spike."><img class="dk" src="../../assets/adaptive_optics-3d-en-dark.617de9e7.webp" width="1400" height="785" loading="lazy" alt="Light through a telescope, twice, from top to bottom: a crumpled wavefront, a mirror, the wavefront behind it and the star image. On the left the mirror is flat and the image is a faint smear. On the right the mirror takes the opposite shape, the wavefront behind it is nearly flat and the image is a sharp spike."><p class="s3d-open"><button type="button" hidden>Open the 3-D view</button> <span class="s3d-msg" role="status"></span></p></div><style>.s3d img{display:block;width:100%;height:auto}.s3d .dk,[data-theme=dark] .s3d .lt{display:none}[data-theme=dark] .s3d .dk{display:block}@media(prefers-color-scheme:dark){:root:where(:not([data-theme=light])) .s3d .lt{display:none}:root:where(:not([data-theme=light])) .s3d .dk{display:block}}.s3d.open>img,.s3d.open>.s3d-open button{display:none!important}.s3d-open{margin:.6rem 0 0;font:400 .95rem var(--sans);color:var(--soft)}.s3d-open button{font:600 .95rem var(--sans);min-height:2.4rem;padding:0 1rem;color:var(--bg);background:var(--ink);border:0;border-radius:4px;cursor:pointer}.s3d-status{font:600 .95rem var(--sans);color:var(--badink);margin:0 0 .5rem}</style><script type="module" src="../../assets/view3d-load.f901bb02.js"></script><figcaption><b>Figure 1.</b> The first <span>200</span> ms of one episode in slow motion, from top to bottom along the light: the wavefront that arrives, the shape of the mirror, what is left of the wavefront, and the image of the star. Every value comes from the plant, adaptive-optics-v1, one sample per sensor frame at <span>500</span> frames per second. <b>These are replays of development episodes, not evaluation results:</b> the first ones that seed <span>0</span> draws, not selected ones. Policies in the menu meet the same telescope, turbulence and noise, and start from a flat mirror; “Mirror held flat” never moves it, is shown for reference only, and is not a method in the benchmark. The height of the image is its brightness against the peak of a perfect telescope at <span>2.2</span> µm. <b>No policy can read the wavefronts, the Strehl ratio or the image;</b> they are shown to the reader alone. A policy sees only the slopes measured by <span>68</span> lenslets, with noise, and its own last commands. The three sheets share one exaggeration of height; the finer colour scale of the third one is its own, and values beyond a scale take its end colour. Overall tilt is removed, as everywhere in this environment. The largest electrode command is shown as a share of its limit: at the limit the full stroke is in use, which is not a violation. The environment clips larger requests and counts them separately as violations, which are not part of the reward; none occurred in this recording. The limit was set from the largest command in public telemetry, not by the manufacturer. <b>What is a drawing:</b> the stack itself, the body of the mirror, and the place of the wind arrows, which show the speeds of three turbulent layers. Mirror response from an interaction matrix of the CIAO instruments (Gomes and others, CC BY 4.0).</figcaption></figure>
-<h2 id="action">Action <a class="anchor" href="#action" aria-label="Link to this section">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<p>The V2 comparison passed 14 of 15 checks with a geometric sensor and 9 of 15 with a diffractive sensor.
+The geometric case missed the tolerance for the uncorrected wavefront in the UT1 case.</p>
+<p>Not validated: any wavefront of a real telescope (none was recorded), and control of a real telescope.</p>
+<p class="flag">What failed is listed under <a href="#known-limitations">Known limitations</a>.</p></details><details class="fold"><summary><h3 id="plant-and-twin">Plant and twin <a class="anchor" href="#plant-and-twin" aria-label="Link to this section">#</a></h3></summary><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
 <thead>
 <tr>
-<th scope="col">Name</th>
-<th scope="col">Range</th>
-<th scope="col">Unit</th>
-<th scope="col">Meaning</th>
+<th scope="col">What differs</th>
+<th scope="col">Plant</th>
+<th scope="col">Twin</th>
+<th scope="col">Source</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>electrode_0</code> to <code>electrode_59</code></td>
-<td>-1 to 1</td>
-<td class="n">1</td>
-<td>increment of the command of one electrode, 1 = 0.2 of its stroke per frame</td>
+<td>Turbulence (structural)</td>
+<td>drifting phase screens, frozen flow</td>
+<td>348 plane waves per layer that also lose memory while they drift</td>
+<td>fixed before the original control experiment</td>
 </tr>
 <tr>
-<td><code>mode_0</code> to <code>mode_13</code> (small version)</td>
-<td>-1 to 1</td>
-<td class="n">1</td>
-<td>increment along one mirror mode, 1 = half the turbulent rms of that mode</td>
+<td>Wind</td>
+<td>speed oscillates by 2.4 to 8 %</td>
+<td>constant</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>Electrode gains</td>
+<td>1 + 0.05 N(0, 1)</td>
+<td>nominal</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>Delay of a command</td>
+<td>1 to 2 frames</td>
+<td>1 frame</td>
+<td>size assumed; Nousiainen et al. 2024 (arXiv:2401.00242) report about 1.3 frames on a laboratory bench</td>
+</tr>
+<tr>
+<td>Position of the mirror</td>
+<td>shifted by N(0, 0.05) lenslet per axis, at most 0.15</td>
+<td>aligned</td>
+<td>size assumed; shifts up to 0.22 are treated in arXiv:2406.15336</td>
+</tr>
+<tr>
+<td>Error of the sensor</td>
+<td>white noise</td>
+<td>white noise plus a slow error of every lenslet</td>
+<td>twin: fitted to the telemetry of UT1</td>
+</tr>
+<tr>
+<td>Turbulence strength, scale and speed</td>
+<td>r0 0.10 to 0.20 m, outer scales at bin centres between 15 and 30 m, winds 0.5 to 38 m/s</td>
+<td>prior around r0 0.14 m and 22 m</td>
+<td>chosen values</td>
 </tr>
 </tbody>
 </table></div>
-<p><code class="long">command = clip(<wbr>0.99 command + scale * action, -1, 1)</code>. The factor 0.99 is a leak, as in the mirror computers of telescopes.</p>
-
-<h2 id="observation">Observation <a class="anchor" href="#observation" aria-label="Link to this section">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<p>The full list is <code class="long">pg.<wbr>mismatch(<wbr>&quot;adaptive-optics-v1&quot;)</code>. <code class="long">pg.<wbr>make(<wbr>&quot;adaptive-optics-v1&quot;, mismatch=&quot;registered&quot;)</code> removes the two assumed rows.</p>
+</details>
+<h2 id="observation">Observation <a class="anchor" href="#observation" aria-label="Link to this section">#</a></h2><h3 id="what-is-hard-to-observe">What is hard to observe <a class="anchor" href="#what-is-hard-to-observe" aria-label="Link to this section">#</a></h3><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table class="hard"><thead><tr><th scope="col">Hidden quantity</th><th scope="col">Available readings</th><th scope="col">Why it is hard to estimate</th></tr></thead><tbody><tr><th scope="row">The wavefront that is left behind the mirror</th><td>Its slope at 68 lenslets, once per frame, with noise</td><td>A slope is not a height: shapes between the lenslets leave no trace, and they fold into the shapes that are read</td></tr><tr><th scope="row">The wave at the moment the mirror moves</th><td>Readings of a frame that has passed</td><td>The new command acts one frame later, plus an extra delay that is hidden. By then the wind has carried the pattern on</td></tr><tr><th scope="row">Strength and winds of the turbulence</th><td>Nothing directly</td><td>They change with every episode and have to be read out of the slopes themselves</td></tr></tbody></table></div><figure class="wide-fig seen"><div class="pic seen"><img class="lt" src="../../assets/adaptive_optics-seen-light.5b01cbaf.webp" width="780" height="665" loading="lazy" decoding="async" alt="What the instruments read, and what they do not"><img class="dk" src="../../assets/adaptive_optics-seen-dark.7c3172e2.webp" width="780" height="665" loading="lazy" decoding="async" alt="What the instruments read, and what they do not"></div><figcaption><b>Figure 4.</b> The true wavefront, the slopes that the sensor reads behind the mirror, and the wavefront reconstructed from them.</figcaption></figure><details class="fold"><summary><h3 id="readings">Readings <a class="anchor" href="#readings" aria-label="Link to this section">#</a></h3></summary><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
 <thead>
 <tr>
 <th scope="col">Name</th>
@@ -110,212 +194,73 @@ the pattern has moved on by the time the mirror does.</p>
 </tr>
 </tbody>
 </table></div>
-<p>In the small version all three are given as amplitudes of the 14 modes, in um.</p>
+<p>The observation is a vector. It lists x slopes, y slopes, the last command and the previous command in that order.
+The smaller task uses 14 amplitudes in µm per group. The groups are <code>residual_mode_</code>, <code>command_mode_</code> and <code>previous_command_mode_</code>.
+Inspect <code class="long">env.<wbr>observation_<wbr>space(<wbr>params).<wbr>names</code> for the full order.</p>
 <p>Hidden from the policy: the wavefront itself, the turbulence strength r0 and outer scale, three winds with gusts, the read noise, the extra delay, the
-gain error of every electrode and a shift of the mirror. <code>obs=&quot;full&quot;</code> adds the true wavefront now and when the next command acts, r0, wind, noise and
-delay, as a reference (sees the true state) only.</p>
-
-<h2 id="reward-and-constraints">Reward and constraints <a class="anchor" href="#reward-and-constraints" aria-label="Link to this section">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
-<thead>
-<tr>
-<th scope="col">Term</th>
-<th scope="col">Weight</th>
-<th scope="col">Unit</th>
-<th scope="col">Source of the weight</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>wavefront_rad2</code></td>
-<td class="n">1</td>
-<td>rad²</td>
-<td>mean square residual wavefront over the pupil at 2.2 um, tip and tilt removed; the quantity that sets the sharpness of the image</td>
-</tr>
-</tbody>
-</table></div>
-<p>The reward is minus this term. <strong>No instrument measures it</strong>: it exists because the plant is simulated. Two other rewards can be chosen:
-<code class="long">pg.<wbr>make(<wbr>.<wbr>.<wbr>.<wbr>, reward=&quot;strehl&quot;)</code>, the peak brightness against a perfect telescope, and <code>reward=&quot;slopes&quot;</code>, minus the mean square measured slope,
-which a real telescope can compute. <code>info[&quot;costs&quot;]</code> always holds all three quantities (<code>wavefront_rad2</code>, <code>strehl_loss</code>, <code>slope_px2</code>); only the chosen one
-is in the reward.</p>
-<p>Constraints in <code>info[&quot;violations&quot;]</code>: <code>stroke</code> (an electrode was asked beyond its limit; the command is clipped) and <code>sensor_range</code> (a slope beyond
-2 px, where the spot leaves its field). They are reported and not part of the reward.</p>
-<p>Episodes end only by the time limit (<code>truncated</code>), so failing early cannot pay. The score is undiscounted; learners use <code>env.gamma</code> = 0.99, which is
-the memory of the leaky command (100 frames). <code>env.gamma_alternative</code> = 0.97.</p>
-
-<h2 id="physics">Physics <a class="anchor" href="#physics" aria-label="Link to this section">#</a></h2><ul>
-<li><strong>Turbulence</strong>: three layers of von Karman turbulence that drift with their own winds. Plant: periodic phase screens of 115 m, moved with bicubic
-interpolation.</li>
-<li><strong>Sensor</strong>: mean gradient of the wave over each lenslet plus read noise.</li>
-<li><strong>Mirror</strong>: 60 shapes recovered from the interaction matrix that was measured on telescope UT1 of the VLT, times the command.</li>
-<li><strong>Image</strong>: Strehl ratio at 2.2 um from the phase over the pupil.</li>
-</ul>
-<p>Equations, their sources and what has none: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/sources.md">sources</a>. In short: Jolissaint 2010 (arXiv:1009.1581) and Tokovinin 2007 (arXiv:0704.0470) for the spectrum, Doelman 2019 (arXiv:1906.03128) for the
-drift, Ono et al. 2018 (arXiv:1806.07938) for slopes and minimum-variance reconstruction, Gilles 2005 for pseudo-open-loop control. The shapes of the mirror
-are our own reconstruction from the interaction matrix; no source gives them.</p>
-<p>Everything runs in 32 bit, and no global JAX flag is changed. The matrix products of the simulator are at full 32-bit precision (GPUs shorten them by default). The
-estimator follows JAX's setting: with the default, in a batch on a GPU, it states the standard deviation of the wavefront up to 0.6 % too low, and returns change by less than 0.01 %.
-The scores in the tables were made at full precision. For the same numbers on every device set <code class="long">jax.<wbr>config.<wbr>update(<wbr>&quot;jax_<wbr>default_<wbr>matmul_<wbr>precision&quot;, &quot;float32&quot;)</code>. The default was
-used for choosing the numbers inside the estimator.</p>
-
-<h2 id="validation-card">Validation card <a class="anchor" href="#validation-card" aria-label="Link to this section">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
-<thead>
-<tr>
-<th scope="col">Compared with</th>
-<th scope="col">Quantity</th>
-<th scope="col">Error</th>
-<th scope="col">Tolerance set beforehand</th>
-<th scope="col">Result file</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>HCIPy 0.7.1 (independent program) with its own turbulence, mirror and loop and a geometric sensor, 3 closed loops</td>
-<td>Strehl ratio; residual and uncorrected wavefront; slope spectra to 100 Hz</td>
-<td><strong>14 of 15 pass</strong>; the uncorrected wavefront is 14 % too small in one case</td>
-<td>Strehl 0.04, wavefront 10 %, spectra x1.5</td>
-<td><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/v2_hcipy_r2.json"><code>v2_hcipy_r2.json</code></a></td>
-</tr>
-<tr>
-<td>HCIPy with a diffractive sensor (first round)</td>
-<td>the same</td>
-<td><strong>failed, 9 of 15</strong>: slope power above 10 Hz is too low, down to a few percent above 100 Hz</td>
-<td>the same</td>
-<td><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/v2_hcipy.json"><code>v2_hcipy.json</code></a></td>
-</tr>
-<tr>
-<td>Slopes recorded on three VLT telescopes, at lenslets hidden from the twin</td>
-<td>error of the reconstructed slope</td>
-<td>0.163 px, best baseline 0.177 px (difference 0.0134 [0.0109, 0.0158]); the 90 % interval covers 90.0 %</td>
-<td>difference above 0</td>
-<td><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/twin_eval.json"><code>twin_eval.json</code></a></td>
-</tr>
-<tr>
-<td>The original double-precision simulator, 6 telescopes, 3 controllers</td>
-<td>residual wavefront; Strehl ratio</td>
-<td>below 0.5 nm of 190 to 240 nm; below 0.001</td>
-<td>none</td>
-<td><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_vs_plant.json"><code>env_vs_plant.json</code></a></td>
-</tr>
-<tr>
-<td>Central differences, return of 20 steps, 32 bit</td>
-<td>action gradient</td>
-<td>below 1e-6 for the wavefront and slope rewards, 2e-4 for the Strehl ratio</td>
-<td>none</td>
-<td><a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_gradient.json"><code>env_gradient.json</code></a></td>
-</tr>
-</tbody>
-</table></div>
-<p>The second round against HCIPy, case by case:</p>
+gain error of every electrode and a shift of the mirror. <code>obs=&quot;sensors_ideal&quot;</code> removes read noise. The twin keeps its slow random slope error when enabled.
+<code>obs=&quot;full&quot;</code> also adds r0, wind, read noise level, delay and current modal amplitudes.
+The plant includes the amplitudes when the next command acts. The twin gives their conditional mean one frame ahead.</p>
+</details>
+<h2 id="assimilation">Assimilation <a class="anchor" href="#assimilation" aria-label="Link to this section">#</a></h2><p>The estimator combines the readings, the commands and the twin into an estimate of the state with its uncertainty. A policy receives it with <code>obs="belief"</code>.</p><p>From the slopes that have arrived and the commands that were sent, the estimator reconstructs the wavefront now and at the moment the next command acts. It is closer to the truth than the last frame alone, and its intervals cover about as much as they claim, or more. Do not use its read noise; with 14 modes the wind and r0 are in effect not estimated either.</p>
 <div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
 <thead>
 <tr>
-<th scope="col">Case</th>
-<th scope="col">Strehl ratio, here / HCIPy</th>
-<th scope="col">Residual wavefront, nm</th>
-<th scope="col">Uncorrected wavefront, nm</th>
+<th scope="col">Wavefront along the mirror modes, rms error in nm</th>
+<th scope="col" class="n">This estimator</th>
+<th scope="col" class="n">Last frame alone, no twin</th>
+<th scope="col" class="n">90 % interval covers</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>like UT1</td>
-<td>0.600 / 0.597</td>
-<td>252 / 253</td>
-<td>720 / 840</td>
+<td>60 electrodes, now</td>
+<td class="n">96</td>
+<td class="n">125</td>
+<td class="n">89 %</td>
 </tr>
 <tr>
-<td>fast jet</td>
-<td>0.441 / 0.438</td>
-<td>319 / 322</td>
-<td>851 / 875</td>
+<td>60 electrodes, when the next command acts</td>
+<td class="n">101</td>
+<td class="n">125</td>
+<td class="n">89 %</td>
 </tr>
 <tr>
-<td>calm good</td>
-<td>0.744 / 0.749</td>
-<td>191 / 189</td>
-<td>560 / 591</td>
+<td>14 modes, now</td>
+<td class="n">60</td>
+<td class="n">81</td>
+<td class="n">97 %</td>
+</tr>
+<tr>
+<td>14 modes, when the next command acts</td>
+<td class="n">65</td>
+<td class="n">81</td>
+<td class="n">96 %</td>
 </tr>
 </tbody>
 </table></div>
-<p>Validation level: <strong>V2</strong> (agrees with an independent program within a tolerance set beforehand, with one registered check missed and with the
-geometric sensor only).</p>
-<p>Not validated: any wavefront of a real telescope (none was recorded), and control of a real telescope.</p>
-<p class="flag">What failed is listed under <a href="#known-limitations">Known limitations</a>.</p>
-<h2 id="plant-and-twin">Plant and twin <a class="anchor" href="#plant-and-twin" aria-label="Link to this section">#</a></h2><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
-<thead>
-<tr>
-<th scope="col">What differs</th>
-<th scope="col">Plant</th>
-<th scope="col">Twin</th>
-<th scope="col">Source</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Turbulence (structural)</td>
-<td>drifting phase screens, frozen flow</td>
-<td>348 plane waves per layer that also lose memory while they drift</td>
-<td>fixed before the original control experiment</td>
-</tr>
-<tr>
-<td>Wind</td>
-<td>speed oscillates by 2.4 to 8 %</td>
-<td>constant</td>
-<td>the same</td>
-</tr>
-<tr>
-<td>Electrode gains</td>
-<td>1 + 0.05 N(0, 1)</td>
-<td>nominal</td>
-<td>the same</td>
-</tr>
-<tr>
-<td>Delay of a command</td>
-<td>1 to 2 frames</td>
-<td>1 frame</td>
-<td>size assumed; Nousiainen et al. 2024 (arXiv:2401.00242) report about 1.3 frames on a laboratory bench</td>
-</tr>
-<tr>
-<td>Position of the mirror</td>
-<td>shifted by N(0, 0.05) lenslet per axis, at most 0.15</td>
-<td>aligned</td>
-<td>size assumed; shifts up to 0.22 are treated in arXiv:2406.15336</td>
-</tr>
-<tr>
-<td>Error of the sensor</td>
-<td>white noise</td>
-<td>white noise plus a slow error of every lenslet</td>
-<td>twin: fitted to the telemetry of UT1</td>
-</tr>
-<tr>
-<td>Strength, scale and speed of the turbulence</td>
-<td>r0 0.10 to 0.20 m, outer scale 15 to 30 m, winds 0.5 to 38 m/s</td>
-<td>wider prior around r0 0.14 m and 22 m</td>
-<td>chosen values</td>
-</tr>
-</tbody>
-</table></div>
-<p>The full list is <code class="long">pg.<wbr>mismatch(<wbr>&quot;adaptive-optics-v1&quot;)</code>. <code class="long">pg.<wbr>make(<wbr>&quot;adaptive-optics-v1&quot;, mismatch=&quot;registered&quot;)</code> removes the two assumed rows.</p>
-
-<h2 id="state-reconstruction">State reconstruction <a class="anchor" href="#state-reconstruction" aria-label="Link to this section">#</a></h2><div class="code"><pre tabindex="0"><code><span class="k">import</span> jax, physical_gym <span class="k">as</span> pg
+<span id="state-reconstruction"></span><details class="fold"><summary><h3 id="estimator">Settings, priors and checks of the estimator <a class="anchor" href="#estimator" aria-label="Link to this section">#</a></h3></summary><div class="code"><pre tabindex="0"><code><span class="k">import</span> jax, physical_gym <span class="k">as</span> pg
 
 env, params = pg.make(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>, obs=<span class="s">&quot;belief&quot;</span>)
 obs, state = env.reset(jax.random.PRNGKey(<span class="n">0</span>), params)
-<span class="c"># mode amplitudes now and one step ahead, then r0, wind, noise, delay</span>
-<span class="k">print</span>(obs[<span class="s">&quot;belief_mean&quot;</span>].shape, obs[<span class="s">&quot;belief_std&quot;</span>].shape)</code></pre></div><p>From the slopes that have arrived and the commands that were sent, the estimator reconstructs the wavefront along the mirror modes now and at the moment
-the next command acts, r0, the mean wind, the read noise and the extra delay, each with a standard deviation. It never sees the plant: scrambling the
-hidden state under an unchanged record leaves its output bit-identical (<code class="long">tests/<wbr>test_<wbr>adaptive_<wbr>optics.<wbr>py</code>). It fits the atmosphere again after 50, 100, 200, 400 and
-700 frames. The outer scale is not estimated.</p>
+<span class="c"># (28,) each, now and ahead</span>
+<span class="k">print</span>(obs[<span class="s">&quot;belief_mean&quot;</span>].shape, obs[<span class="s">&quot;belief_std&quot;</span>].shape)
+<span class="c"># (6,) each, r0, wind x/y/speed, read noise, latency</span>
+<span class="k">print</span>(obs[<span class="s">&quot;belief_param_mean&quot;</span>].shape, obs[<span class="s">&quot;belief_param_std&quot;</span>].shape)</code></pre></div><p>The filter estimates modal amplitudes now and when the next command acts. It also reports r0, wind, read noise and delay.
+The 14-mode fit keeps most atmospheric parameters close to the prior. Delay updates separately.
+The filter refits on readings 50, 100, 200, 400 and 700. Reset counts as reading 1. Outer scale stays fixed.
+<a href="https://github.com/kelvinfkr/physical_gym/blob/main/tests/test_adaptive_optics.py">Isolation tests</a> replay the same readings with different hidden data.</p>
 <p>Its settings (length of the memory, weight of the prior) were chosen on episodes of the twin by a rule written down before the run
 (<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_estimator_choice.json"><code>env_estimator_choice.json</code></a>). Repeating that choice with every plant sealed gave the same numbers. One
 choice did look at the plant: the first way of estimating the delay was replaced after its bias had been seen on plant episodes; no number was fitted to them.
-The centres of the prior, r0 0.14 m, outer scale 22 m and read noise 0.03 px, are chosen values.
+The twin uses nominal r0 0.14 m, outer scale 22 m and read noise 0.03 px. The estimator converts prior weights to initial physical estimates. See <code>prior_centre</code> in <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_estimator.json"><code>env_estimator.json</code></a>.
 How much such choices matter, on twin episodes (<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_estimator_sensitivity.json"><code class="long">env_<wbr>estimator_<wbr>sensitivity.<wbr>json</code></a>):</p>
 <div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
 <thead>
 <tr>
 <th scope="col">One assumption changed, the rest as chosen</th>
-<th scope="col">Error of the predicted wavefront on the twin, nm: 60 electrodes</th>
-<th scope="col">14 modes</th>
+<th scope="col" class="n">Error of the predicted wavefront on the twin, nm: 60 electrodes</th>
+<th scope="col" class="n">14 modes</th>
 </tr>
 </thead>
 <tbody>
@@ -325,12 +270,12 @@ How much such choices matter, on twin episodes (<a href="https://github.com/kelv
 <td class="n">81.3</td>
 </tr>
 <tr>
-<td>r0 of the prior 20 % smaller</td>
+<td>r0 of the prior 20 % smaller</td>
 <td class="n">109.8</td>
 <td class="n">81.4</td>
 </tr>
 <tr>
-<td>r0 of the prior 20 % larger</td>
+<td>r0 of the prior 20 % larger</td>
 <td class="n">109.8</td>
 <td class="n">81.5</td>
 </tr>
@@ -416,205 +361,230 @@ How much such choices matter, on twin episodes (<a href="https://github.com/kelv
 </tr>
 </tbody>
 </table></div>
-<p>Errors on 128 plant episodes of a development key with the loop closed by <code>rule</code>, frames 700 to 1000 (<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_estimator.json"><code>env_estimator.json</code></a>). Bold: the interval covers less than
-80 %, so do not trust it.</p>
-<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
-<thead>
-<tr>
-<th scope="col">Wavefront along the mirror modes, rms error in nm</th>
-<th scope="col">This estimator</th>
-<th scope="col">Last frame alone, no twin</th>
-<th scope="col">90 % interval covers</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>60 electrodes, now</td>
-<td class="n">100</td>
-<td class="n">127</td>
-<td class="n">89 %</td>
-</tr>
-<tr>
-<td>60 electrodes, when the next command acts</td>
-<td class="n">105</td>
-<td class="n">128</td>
-<td class="n">89 %</td>
-</tr>
-<tr>
-<td>14 modes, now</td>
-<td class="n">60</td>
-<td class="n">81</td>
-<td class="n">97 %</td>
-</tr>
-<tr>
-<td>14 modes, when the next command acts</td>
-<td class="n">65</td>
-<td class="n">81</td>
-<td class="n">96 %</td>
-</tr>
-</tbody>
-</table></div>
+<p>Errors on 128 plant episodes of a development key with the loop closed by <code>rule</code>, frames 700 to 1000 (<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_estimator.json"><code>env_estimator.json</code></a>). Bold: the 90 % interval covers less than 80 %. The prior centre is what the estimator says before its first fit.</p>
 <div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
 <thead>
 <tr>
 <th scope="col">Parameter</th>
-<th scope="col">60 electrodes: rms error (bias)</th>
-<th scope="col">90 % interval covers</th>
-<th scope="col">14 modes: rms error (bias)</th>
-<th scope="col">covers</th>
-<th scope="col">Error of the prior centre</th>
+<th scope="col" class="n">60 electrodes: rms error (bias)</th>
+<th scope="col" class="n">90 % interval covers</th>
+<th scope="col" class="n">14 modes: rms error (bias)</th>
+<th scope="col" class="n">covers</th>
+<th scope="col" class="n">Error of the prior centre</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>r0, m</td>
-<td>0.0092 (−0.00089)</td>
-<td class="n">92 %</td>
-<td>0.034 (−0.018)</td>
-<td class="n"><strong>79 %</strong></td>
-<td class="n">0.032</td>
+<td class="n">0.0092 (−0.00063)</td>
+<td class="n">92 %</td>
+<td class="n">0.034 (−0.018)</td>
+<td class="n"><strong>79 %</strong></td>
+<td class="n">0.034</td>
 </tr>
 <tr>
 <td>mean wind x, m/s</td>
-<td>1.1 (+0.05)</td>
-<td class="n">84 %</td>
-<td>7 (+0.4)</td>
-<td class="n"><strong>63 %</strong></td>
+<td class="n">1.1 (+0.049)</td>
+<td class="n">84 %</td>
+<td class="n">7 (+0.4)</td>
+<td class="n"><strong>63 %</strong></td>
 <td class="n">7</td>
 </tr>
 <tr>
 <td>mean wind y, m/s</td>
-<td>0.99 (+0.15)</td>
-<td class="n">92 %</td>
-<td>6.7 (+0.27)</td>
-<td class="n"><strong>70 %</strong></td>
+<td class="n">0.99 (+0.15)</td>
+<td class="n">93 %</td>
+<td class="n">6.7 (+0.27)</td>
+<td class="n"><strong>70 %</strong></td>
 <td class="n">6.7</td>
 </tr>
 <tr>
 <td>mean wind speed, m/s</td>
-<td>2.8 (+2.4)</td>
-<td class="n"><strong>79 %</strong></td>
-<td>3.7 (−0.68)</td>
-<td class="n"><strong>77 %</strong></td>
+<td class="n">2.8 (+2.4)</td>
+<td class="n"><strong>79 %</strong></td>
+<td class="n">3.7 (−0.68)</td>
+<td class="n"><strong>77 %</strong></td>
 <td class="n">3.7</td>
 </tr>
 <tr>
 <td>read noise, px</td>
-<td>0.02 (−0.02)</td>
-<td class="n"><strong>0 %</strong></td>
-<td>0.025 (−0.019)</td>
-<td class="n"><strong>56 %</strong></td>
-<td class="n">0.029</td>
+<td class="n">0.02 (−0.02)</td>
+<td class="n"><strong>0 %</strong></td>
+<td class="n">0.025 (−0.019)</td>
+<td class="n"><strong>56 %</strong></td>
+<td class="n">0.025</td>
 </tr>
 <tr>
 <td>extra delay, frames</td>
-<td>0.11 (−0.1)</td>
-<td class="n">97 %</td>
-<td>0.15 (−0.14)</td>
-<td class="n">99 %</td>
+<td class="n">0.096 (−0.09)</td>
+<td class="n">100 %</td>
+<td class="n">0.14 (−0.13)</td>
+<td class="n">99 %</td>
 <td class="n">0.59</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>The wavefront is what the estimator is for, and its intervals are close to what they claim.</li>
-<li><strong>Do not use the read noise.</strong> It comes out too low and its interval misses the true value. The likely reason is that the twin explains part of the noise
-as a slow error of the lenslets, which the plant does not have.</li>
-<li>The wind speed comes out too high and the delay too short, by the biases in the table.</li>
-<li><strong>With 14 modes r0, wind and read noise are not estimated</strong>: on the twin the best choice is to stay at the prior, so these entries are in effect constants. Use the
-full mirror if you need them. The same warnings are in the code: <code class="long">[(<wbr>f.<wbr>name, f.<wbr>description) for f in pg.<wbr>core.<wbr>make(<wbr>&quot;adaptive-optics-v1&quot;).<wbr>estimator(<wbr>).<wbr>fields]</code>.</li>
+<li>The 90% wavefront intervals cover 89% of full-mirror cases and 96% to 97% in the small task.</li>
+<li>The read noise estimate is low. Its interval misses every full-mirror case in this sample.</li>
+<li>Wind speed is biased high on the full mirror and low on the small task. Both delay estimates are low.</li>
+<li>The 14-mode fit strongly favours the prior for r0, wind and read noise.
+Inspect field descriptions with <code class="long">[(f.name, f.description) for f in pg.<wbr>core.<wbr>make(<wbr>&quot;adaptive-optics-v1&quot;).<wbr>estimator(<wbr>).<wbr>fields]</code>.</li>
 <li>In one of 640 fits on the twin the 32-bit factorisation failed. The estimator then keeps its previous fit and does not return NaN.</li>
 </ul>
+<p>On a GPU the reconstruction differs by rounding from the version behind the scores: 99 % of the values by less than 5 % of the stated error, the largest by a third of it.
+Plant, twin, the rules and LQG give the same bits. The actions of <code>twin_mpc</code> differ slightly from frame 50 on, after the first refit of the estimator: by at most about 0.006 in the 60 frames compared.</p>
 <p>How estimators plug in: <a href="../state-reconstruction.html">state_reconstruction.md</a>.</p>
-
-<h2 id="baselines">Baselines <a class="anchor" href="#baselines" aria-label="Link to this section">#</a></h2><p>The same 512 plant episodes for every policy, from a development key on which nothing was tuned (<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_baselines.json"><code>env_baselines.json</code></a>); <strong>not a benchmark score</strong>. Returns are
-negative, closer to 0 is better. Every controller was allowed 36 settings from a list written before the run, 4,608,000 steps in all (<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_tuning36.json"><code>env_tuning36.json</code></a>); ‡ marks the
-one row above that cap (180 settings, <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_baseline_tuning.json"><code>env_baseline_tuning.json</code></a>).</p>
+</details>
+<h2 id="surrogate">Neural surrogate (PINN) <a class="anchor" href="#surrogate" aria-label="Link to this section">#</a></h2><p><code>adaptive-optics-pinn-v1</code> is the twin with a neural network in place of one of its solvers. Its training loss is the residual of the equations of the twin.
+Sensors, noise, reward, limits and the end of an episode are the code of the twin, so the call is the same and controllers, estimators and learners run on it unchanged.</p>
+<div class="code"><pre tabindex="0"><code>env, params = pg.make(<span class="s">&quot;adaptive-optics-pinn-v1&quot;</span>)</code></pre></div><p>Its registered test in full: <a href="../network-environments.html">network environments</a>.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table class="pinn"><tbody><tr><th scope="row">The network computes</th><td>how each wave of the turbulence moves and fades from frame to frame</td></tr><tr><th scope="row">Trained on</th><td>transport of three layers of air by their winds, with fading memory</td></tr><tr><th scope="row">Stands in for</th><td>the moving turbulence</td></tr><tr><th scope="row">Registered test</th><td><b>no limit exceeded</b><br>limits kept in <span data-src="site:data/surrogates.json#adaptive_optics/passed" data-fmt="int">3</span> of <span data-src="site:data/surrogates.json#adaptive_optics/cases" data-fmt="int">3</span> cases; <span data-src="site:data/surrogates.json#adaptive_optics/not_judged" data-fmt="int">9</span> of <span data-src="site:data/surrogates.json#adaptive_optics/items" data-fmt="int">21</span> items have too little data to judge</td></tr><tr><th scope="row">Missed limit violations, worst case</th><td><span data-src="site:data/surrogates.json#adaptive_optics/missed" data-fmt="int">0</span> of <span data-src="site:data/surrogates.json#adaptive_optics/true" data-fmt="int">256</span> (<span data-src="site:data/surrogates.json#adaptive_optics/missed_share" data-fmt="p1">0.0</span>%) under random actions; allowed <span data-src="site:data/surrogates.json#adaptive_optics/allowed_share" data-fmt="x100">2</span>%</td></tr><tr><th scope="row">Error after 100 steps</th><td>wavefront of the turbulence: 95% within <span data-src="site:data/surrogates.json#adaptive_optics/p95" data-fmt="g2">0.27</span> nm</td></tr></tbody></table></div>
+<h2 id="decision">Decision <a class="anchor" href="#decision" aria-label="Link to this section">#</a></h2><h3 id="task">Task <a class="anchor" href="#task" aria-label="Link to this section">#</a></h3><p>An 8 m telescope looks at a star. Behind it, 68 lenslets measure the slope of the wave that the mirror has left over, once per frame. The policy reads them and moves
+the mirror; the new command acts one frame later, plus a hidden extra delay. In every episode the winds, the strength of the turbulence, the
+noise and the small errors of the mirror are different. A good policy keeps the residual wavefront small, and for that it has to look ahead:
+the pattern has moved on by the time the mirror does.</p>
+<h3 id="action">Action <a class="anchor" href="#action" aria-label="Link to this section">#</a></h3><p>Pass a flat action vector in the order below. The names are space metadata.</p>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Name</th>
+<th scope="col" class="n">Range</th>
+<th scope="col" class="n">Unit</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>electrode_0</code> to <code>electrode_59</code></td>
+<td class="n">-1 to 1</td>
+<td class="n">1</td>
+<td>increment of the command of one electrode, 1 = 0.2 of its stroke per frame</td>
+</tr>
+<tr>
+<td><code>mode_0</code> to <code>mode_13</code> (small version)</td>
+<td class="n">-1 to 1</td>
+<td class="n">1</td>
+<td>increment along one mirror mode, 1 = half the turbulent rms of that mode</td>
+</tr>
+</tbody>
+</table></div>
+<p><m-x><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">p</mi></mrow><mo stretchy="false">(</mo><mn>0.99</mn><mtext> </mtext><msub><mi>c</mi><mi>t</mi></msub><mo>+</mo><mi mathvariant="normal">Δ</mi><msub><mi>c</mi><mi>t</mi></msub><mo separator="true">,</mo><mtext> </mtext><mo>−</mo><mn>1</mn><mo separator="true">,</mo><mtext> </mtext><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">c_{t+1} = \mathrm{clip}(0.99\,c_t + \Delta c_t,\,-1,\,1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6389em;vertical-align:-0.2083em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">clip</span></span><span class="mopen">(</span><span class="mord">0.99</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">Δ</span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">−</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span></m-x>. In the small task the scaled modal increments are mapped to 60 electrodes before clipping. The factor 0.99 is a leak, as in the mirror computers of telescopes.</p>
+<details class="fold"><summary><h3 id="reward-and-constraints">Reward and constraints <a class="anchor" href="#reward-and-constraints" aria-label="Link to this section">#</a></h3></summary><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<thead>
+<tr>
+<th scope="col">Term</th>
+<th scope="col" class="n">Weight</th>
+<th scope="col">Unit</th>
+<th scope="col">Source of the weight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wavefront_rad2</code></td>
+<td class="n">1</td>
+<td>rad²</td>
+<td>mean square residual wavefront over the pupil at 2.2 µm, tip and tilt removed; the quantity that sets the sharpness of the image</td>
+</tr>
+</tbody>
+</table></div>
+<p>The default reward is minus this term. It uses the simulated wavefront.
+With <code class="long">pg.make(..., reward=&quot;strehl&quot;)</code>, the reward is on-axis intensity relative to a perfect telescope.
+With <code>reward=&quot;slopes&quot;</code>, it is minus the mean square measured slope.
+<code>info[&quot;costs&quot;]</code> includes <code>wavefront_rad2</code>, <code>strehl_loss</code> and <code>slope_px2</code>. The Strehl reward equals <code>1 - strehl_loss</code>.
+Both <code>slope_px2</code> and <code>sensor_range</code> use the 136 slopes before modal projection, with read noise only on the sensor path (including belief).</p>
+<p>Constraints in <code>info[&quot;violations&quot;]</code>: <code>stroke</code> (an electrode was asked beyond its limit; the command is clipped) and <code>sensor_range</code> (a slope beyond
+2 px, where the spot leaves its field). They are reported and not part of the reward.</p>
+<p>Episodes truncate at the time limit. Scores sum undiscounted rewards. The pair discount is 0.99 (<code>env.core.gamma</code>).
+It matches the leaky command's 100-frame memory. The alternative is 0.97 (<code>env.core.gamma_alternative</code>).</p>
+</details><h3 id="series">One episode over time <a class="anchor" href="#series" aria-label="Link to this section">#</a></h3><figure class="wide-fig series"><div class="pic series"><img class="lt" src="../../assets/adaptive_optics-series-light.b825d79a.webp" width="780" height="915" loading="lazy" decoding="async" alt="One episode over time: the true state, the readings, the estimate and the action"><img class="dk" src="../../assets/adaptive_optics-series-dark.cc001f56.webp" width="780" height="915" loading="lazy" decoding="async" alt="One episode over time: the true state, the readings, the estimate and the action"></div><figcaption><b>Figure 5.</b> Top: error of the wavefront before and after the mirror. Middle: the first mirror mode of the turbulence, true, read from one frame, and estimated with its interval. Bottom: the command to one electrode.</figcaption></figure><h3 id="benchmark-results">Benchmark results <a class="anchor" href="#benchmark-results" aria-label="Link to this section">#</a></h3><h3 class="tier">100,000 plant steps per training run</h3><div class="tw" tabindex="0" role="region" aria-label="100,000 plant steps per training run, scrolls sideways"><table class="runs lined"><thead><tr><th scope="col">Method</th><th scope="col">Sees</th><th scope="col">Return [interval]</th><th scope="col">Against MPC on the twin</th><th scope="col">Episodes with a violation</th><th scope="col">Better than every tuned rule</th><th scope="col" class="w">Options</th><th scope="col" class="w">Seeds that finish fewer than half of the episodes</th><th scope="col">Worst 5% of episodes</th><th scope="col">Steps for tuning</th><th scope="col">Steps for training</th><th scope="col">Steps that tuned the rule it corrects</th><th scope="col">Steps that set its state filter</th></tr></thead><tbody><tr><th scope="row">MPC on the twin</th><td>readings</td><td class="n best"><span data-src="leaderboard/LEADERBOARD.json#cells/674/return/mean" data-fmt="g4">−377.5</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/674/return/ci/0" data-fmt="g4">−388.1</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/674/return/ci/1" data-fmt="g4">−367.0</span>]</span><sup class="mark" title="designed or tuned with the model of the plant">¶</sup></td><td class="n">baseline</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/674/violation_episode_rate/mean" data-fmt="pct1">0.0%</span></td><td>yes</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/674/worst_5pct_return/mean" data-fmt="g4">−645.6</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/674/plant_steps/tuning" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/674/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/674/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/674/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">Wiener predictor</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/678/return/mean" data-fmt="g4">−387.8</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/678/return/ci/0" data-fmt="g4">−398.6</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/678/return/ci/1" data-fmt="g4">−377.1</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/678/minus_baseline/mean" data-fmt="d4">−10.29</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/678/minus_baseline/ci/0" data-fmt="g4">−10.97</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/678/minus_baseline/ci/1" data-fmt="g4">−9.608</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/678/violation_episode_rate/mean" data-fmt="pct1">0.0%</span></td><td>yes</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/678/worst_5pct_return/mean" data-fmt="g4">−662.1</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/678/plant_steps/tuning" data-fmt="int">4,608,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/678/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/678/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/678/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">LQG on the twin</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/676/return/mean" data-fmt="g4">−398.1</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/676/return/ci/0" data-fmt="g4">−409.2</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/676/return/ci/1" data-fmt="g4">−387.3</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/676/minus_baseline/mean" data-fmt="d4">−20.68</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/676/minus_baseline/ci/0" data-fmt="g4">−21.83</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/676/minus_baseline/ci/1" data-fmt="g4">−19.52</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/676/violation_episode_rate/mean" data-fmt="pct1">0.0%</span></td><td>yes</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/676/worst_5pct_return/mean" data-fmt="g4">−683.0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/676/plant_steps/tuning" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/676/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/676/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/676/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">Rule, searched further</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/670/return/mean" data-fmt="g4">−404.7</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/670/return/ci/0" data-fmt="g4">−416.3</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/670/return/ci/1" data-fmt="g4">−393.3</span>]</span><sup class="mark" title="more episodes with a violation than the tuned rule">†</sup><sup class="mark" title="tuning beyond the published rule">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/670/minus_baseline/mean" data-fmt="d4">−27.21</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/670/minus_baseline/ci/0" data-fmt="g4">−28.34</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/670/minus_baseline/ci/1" data-fmt="g4">−26.11</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/670/violation_episode_rate/mean" data-fmt="pct1">14.3%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/670/worst_5pct_return/mean" data-fmt="g4">−694.3</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/670/plant_steps/tuning" data-fmt="int">23,040,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/670/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/670/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/670/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">MPPI correcting the rule</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/734/return/mean" data-fmt="g4">−408.3</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/734/return/ci/0" data-fmt="g4">−419.9</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/734/return/ci/1" data-fmt="g4">−397.0</span>]</span><sup class="mark" title="more episodes with a violation than the tuned rule">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/734/minus_baseline/mean" data-fmt="d4">−30.84</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/734/minus_baseline/ci/0" data-fmt="g4">−31.81</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/734/minus_baseline/ci/1" data-fmt="g4">−29.89</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/734/violation_episode_rate/mean" data-fmt="pct1">1.9%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/734/worst_5pct_return/mean" data-fmt="g4">−696.3</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/734/plant_steps/tuning" data-fmt="int">16,064,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/734/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/734/base_plant_steps" data-fmt="int">4,608,000</span></td><td class="n"><span class="none">not declared</span></td></tr><tr><th scope="row">iCEM correcting the rule</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/732/return/mean" data-fmt="g4">−408.4</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/732/return/ci/0" data-fmt="g4">−420.0</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/732/return/ci/1" data-fmt="g4">−397.1</span>]</span><sup class="mark" title="more episodes with a violation than the tuned rule">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/732/minus_baseline/mean" data-fmt="d4">−30.93</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/732/minus_baseline/ci/0" data-fmt="g4">−31.89</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/732/minus_baseline/ci/1" data-fmt="g4">−30.00</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/732/violation_episode_rate/mean" data-fmt="pct1">1.8%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/732/worst_5pct_return/mean" data-fmt="g4">−696.3</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/732/plant_steps/tuning" data-fmt="int">16,656,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/732/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/732/base_plant_steps" data-fmt="int">4,608,000</span></td><td class="n"><span class="none">not declared</span></td></tr><tr><th scope="row">SHAC correcting the rule, 20 million twin steps</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/714/return/mean" data-fmt="g4">−411.9</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/714/return/ci/0" data-fmt="g4">−423.6</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/714/return/ci/1" data-fmt="g4">−400.5</span>]</span><sup class="mark" title="tuning beyond the published rule">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/714/minus_baseline/mean" data-fmt="d4">−34.45</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/714/minus_baseline/ci/0" data-fmt="g4">−35.60</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/714/minus_baseline/ci/1" data-fmt="g4">−33.35</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/714/violation_episode_rate/mean" data-fmt="pct1">1.8%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/714/worst_5pct_return/mean" data-fmt="g4">−703.6</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/714/plant_steps/tuning" data-fmt="int">46,912,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/714/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/714/base_plant_steps" data-fmt="int">4,608,000</span></td><td class="n"><span class="none">not declared</span></td></tr><tr><th scope="row">SHAC correcting the rule, 4 million twin steps</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/712/return/mean" data-fmt="g4">−412.0</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/712/return/ci/0" data-fmt="g4">−423.7</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/712/return/ci/1" data-fmt="g4">−400.5</span>]</span><sup class="mark" title="tuning beyond the published rule">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/712/minus_baseline/mean" data-fmt="d4">−34.50</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/712/minus_baseline/ci/0" data-fmt="g4">−35.68</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/712/minus_baseline/ci/1" data-fmt="g4">−33.37</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/712/violation_episode_rate/mean" data-fmt="pct1">1.8%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/712/worst_5pct_return/mean" data-fmt="g4">−703.8</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/712/plant_steps/tuning" data-fmt="int">25,152,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/712/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/712/base_plant_steps" data-fmt="int">4,608,000</span></td><td class="n"><span class="none">not declared</span></td></tr><tr><th scope="row">Rule</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/666/return/mean" data-fmt="g4">−412.2</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/666/return/ci/0" data-fmt="g4">−424.0</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/666/return/ci/1" data-fmt="g4">−400.7</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/666/minus_baseline/mean" data-fmt="d4">−34.76</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/666/minus_baseline/ci/0" data-fmt="g4">−35.98</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/666/minus_baseline/ci/1" data-fmt="g4">−33.59</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/666/violation_episode_rate/mean" data-fmt="pct1">1.8%</span></td><td><span class="none">the rule</span></td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/666/worst_5pct_return/mean" data-fmt="g4">−704.5</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/666/plant_steps/tuning" data-fmt="int">4,608,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/666/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/666/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/666/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">Recurrent PPO correcting the rule</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/730/return/mean" data-fmt="g4">−412.2</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/730/return/ci/0" data-fmt="g4">−424.0</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/730/return/ci/1" data-fmt="g4">−400.7</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/730/minus_baseline/mean" data-fmt="d4">−34.76</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/730/minus_baseline/ci/0" data-fmt="g4">−35.98</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/730/minus_baseline/ci/1" data-fmt="g4">−33.59</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/730/violation_episode_rate/mean" data-fmt="pct1">1.8%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/730/worst_5pct_return/mean" data-fmt="g4">−704.5</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/730/plant_steps/tuning" data-fmt="int">63,839,744</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/730/plant_steps/training" data-fmt="int">99,328</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/730/base_plant_steps" data-fmt="int">4,608,000</span></td><td class="n"><span class="none">not declared</span></td></tr><tr><th scope="row">PPO correcting the rule</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/708/return/mean" data-fmt="g4">−412.2</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/708/return/ci/0" data-fmt="g4">−424.0</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/708/return/ci/1" data-fmt="g4">−400.7</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/708/minus_baseline/mean" data-fmt="d4">−34.76</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/708/minus_baseline/ci/0" data-fmt="g4">−35.98</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/708/minus_baseline/ci/1" data-fmt="g4">−33.59</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/708/violation_episode_rate/mean" data-fmt="pct1">1.8%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/708/worst_5pct_return/mean" data-fmt="g4">−704.5</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/708/plant_steps/tuning" data-fmt="int">57,399,808</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/708/plant_steps/training" data-fmt="int">99,328</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/708/base_plant_steps" data-fmt="int">4,608,000</span></td><td class="n"><span class="none">not declared</span></td></tr><tr><th scope="row">PPO in the randomised twin correcting the rule, 20 million twin steps</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/746/return/mean" data-fmt="g4">−412.2</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/746/return/ci/0" data-fmt="g4">−424.0</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/746/return/ci/1" data-fmt="g4">−400.7</span>]</span><sup class="mark" title="tuning beyond the published rule">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/746/minus_baseline/mean" data-fmt="d4">−34.76</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/746/minus_baseline/ci/0" data-fmt="g4">−35.99</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/746/minus_baseline/ci/1" data-fmt="g4">−33.59</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/746/violation_episode_rate/mean" data-fmt="pct1">1.8%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/746/worst_5pct_return/mean" data-fmt="g4">−704.5</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/746/plant_steps/tuning" data-fmt="int">26,688,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/746/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/746/base_plant_steps" data-fmt="int">4,608,000</span></td><td class="n"><span class="none">not declared</span></td></tr><tr><th scope="row">PPO in the randomised twin correcting the rule, 4 million twin steps</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/744/return/mean" data-fmt="g4">−412.2</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/744/return/ci/0" data-fmt="g4">−424.0</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/744/return/ci/1" data-fmt="g4">−400.7</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/744/minus_baseline/mean" data-fmt="d4">−34.76</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/744/minus_baseline/ci/0" data-fmt="g4">−35.99</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/744/minus_baseline/ci/1" data-fmt="g4">−33.59</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/744/violation_episode_rate/mean" data-fmt="pct1">1.8%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/744/worst_5pct_return/mean" data-fmt="g4">−704.5</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/744/plant_steps/tuning" data-fmt="int">25,152,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/744/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/744/base_plant_steps" data-fmt="int">4,608,000</span></td><td class="n"><span class="none">not declared</span></td></tr><tr><th scope="row">MBPO correcting the rule</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/716/return/mean" data-fmt="g4">−422.0</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/716/return/ci/0" data-fmt="g4">−434.1</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/716/return/ci/1" data-fmt="g4">−410.1</span>]</span><sup class="mark" title="tuning beyond the published rule">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/716/minus_baseline/mean" data-fmt="d4">−44.50</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/716/minus_baseline/ci/0" data-fmt="g4">−47.77</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/716/minus_baseline/ci/1" data-fmt="g4">−41.47</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/716/violation_episode_rate/mean" data-fmt="pct1">1.8%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/716/worst_5pct_return/mean" data-fmt="g4">−716.4</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/716/plant_steps/tuning" data-fmt="int">81,448,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/716/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/716/base_plant_steps" data-fmt="int">4,608,000</span></td><td class="n"><span class="none">not declared</span></td></tr><tr><th scope="row">DreamerV3 correcting the rule</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/740/return/mean" data-fmt="g4">−425.4</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/740/return/ci/0" data-fmt="g4">−437.7</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/740/return/ci/1" data-fmt="g4">−413.4</span>]</span><sup class="mark" title="more episodes with a violation than the tuned rule">†</sup><sup class="mark" title="tuning beyond the published rule">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/740/minus_baseline/mean" data-fmt="d4">−47.95</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/740/minus_baseline/ci/0" data-fmt="g4">−52.07</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/740/minus_baseline/ci/1" data-fmt="g4">−44.39</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/740/violation_episode_rate/mean" data-fmt="pct1">1.8%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/740/worst_5pct_return/mean" data-fmt="g4">−717.7</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/740/plant_steps/tuning" data-fmt="int">39,304,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/740/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/740/base_plant_steps" data-fmt="int">4,608,000</span></td><td class="n"><span class="none">not declared</span></td></tr><tr><th scope="row">SAC correcting the rule</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/710/return/mean" data-fmt="g4">−429.5</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/710/return/ci/0" data-fmt="g4">−441.5</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/710/return/ci/1" data-fmt="g4">−417.8</span>]</span><sup class="mark" title="more episodes with a violation than the tuned rule">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/710/minus_baseline/mean" data-fmt="d4">−52.03</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/710/minus_baseline/ci/0" data-fmt="g4">−53.42</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/710/minus_baseline/ci/1" data-fmt="g4">−50.67</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/710/violation_episode_rate/mean" data-fmt="pct1">1.8%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/710/worst_5pct_return/mean" data-fmt="g4">−724.4</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/710/plant_steps/tuning" data-fmt="int">51,716,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/710/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/710/base_plant_steps" data-fmt="int">4,608,000</span></td><td class="n"><span class="none">not declared</span></td></tr><tr><th scope="row">TD3 correcting the rule</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/706/return/mean" data-fmt="g4">−434.2</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/706/return/ci/0" data-fmt="g4">−447.1</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/706/return/ci/1" data-fmt="g4">−421.7</span>]</span><sup class="mark" title="more episodes with a violation than the tuned rule">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/706/minus_baseline/mean" data-fmt="d4">−56.70</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/706/minus_baseline/ci/0" data-fmt="g4">−62.42</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/706/minus_baseline/ci/1" data-fmt="g4">−51.84</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/706/violation_episode_rate/mean" data-fmt="pct1">1.9%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/706/worst_5pct_return/mean" data-fmt="g4">−726.7</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/706/plant_steps/tuning" data-fmt="int">66,144,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/706/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/706/base_plant_steps" data-fmt="int">4,608,000</span></td><td class="n"><span class="none">not declared</span></td></tr><tr><th scope="row">Integrator</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/672/return/mean" data-fmt="g4">−450.0</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/672/return/ci/0" data-fmt="g4">−463.1</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/672/return/ci/1" data-fmt="g4">−437.3</span>]</span><sup class="mark" title="more episodes with a violation than the tuned rule">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/672/minus_baseline/mean" data-fmt="d4">−72.57</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/672/minus_baseline/ci/0" data-fmt="g4">−75.01</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/672/minus_baseline/ci/1" data-fmt="g4">−70.19</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/672/violation_episode_rate/mean" data-fmt="pct1">23.6%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/672/worst_5pct_return/mean" data-fmt="g4">−775.4</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/672/plant_steps/tuning" data-fmt="int">4,608,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/672/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/672/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/672/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">SHAC in the twin, 20 million twin steps</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/754/return/mean" data-fmt="g4">−450.8</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/754/return/ci/0" data-fmt="g4">−463.5</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/754/return/ci/1" data-fmt="g4">−438.3</span>]</span><sup class="mark" title="more episodes with a violation than the tuned rule">†</sup><sup class="mark" title="tuning beyond the published rule">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/754/minus_baseline/mean" data-fmt="d4">−73.29</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/754/minus_baseline/ci/0" data-fmt="g4">−75.86</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/754/minus_baseline/ci/1" data-fmt="g4">−70.74</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/754/violation_episode_rate/mean" data-fmt="pct1">4.6%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/754/worst_5pct_return/mean" data-fmt="g4">−775.0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/754/plant_steps/tuning" data-fmt="int">30,656,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/754/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/754/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/754/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">SHAC in the twin, 4 million twin steps</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/752/return/mean" data-fmt="g4">−471.1</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/752/return/ci/0" data-fmt="g4">−484.9</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/752/return/ci/1" data-fmt="g4">−457.6</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/752/minus_baseline/mean" data-fmt="d4">−93.61</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/752/minus_baseline/ci/0" data-fmt="g4">−97.22</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/752/minus_baseline/ci/1" data-fmt="g4">−90.10</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/752/violation_episode_rate/mean" data-fmt="pct1">0.5%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/752/worst_5pct_return/mean" data-fmt="g4">−822.7</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/752/plant_steps/tuning" data-fmt="int">25,152,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/752/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/752/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/752/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">PPO in the randomised twin, 20 million twin steps</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/704/return/mean" data-fmt="g4">−586.7</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/704/return/ci/0" data-fmt="g4">−603.3</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/704/return/ci/1" data-fmt="g4">−570.4</span>]</span><sup class="mark" title="more episodes with a violation than the tuned rule">†</sup><sup class="mark" title="tuning beyond the published rule">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/704/minus_baseline/mean" data-fmt="d4">−209.2</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/704/minus_baseline/ci/0" data-fmt="g4">−216.0</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/704/minus_baseline/ci/1" data-fmt="g4">−202.5</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/704/violation_episode_rate/mean" data-fmt="pct1">54.9%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/704/worst_5pct_return/mean" data-fmt="g4">−1,002</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/704/plant_steps/tuning" data-fmt="int">54,848,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/704/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/704/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/704/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">PPO in the randomised twin, 4 million twin steps</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/702/return/mean" data-fmt="g4">−925.2</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/702/return/ci/0" data-fmt="g4">−947.9</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/702/return/ci/1" data-fmt="g4">−903.1</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/702/minus_baseline/mean" data-fmt="d4">−547.7</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/702/minus_baseline/ci/0" data-fmt="g4">−562.6</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/702/minus_baseline/ci/1" data-fmt="g4">−532.9</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/702/violation_episode_rate/mean" data-fmt="pct1">0.2%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/702/worst_5pct_return/mean" data-fmt="g4">−1,514</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/702/plant_steps/tuning" data-fmt="int">25,152,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/702/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/702/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/702/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">Recurrent PPO</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/692/return/mean" data-fmt="g4">−2,211</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/692/return/ci/0" data-fmt="g4">−2,286</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/692/return/ci/1" data-fmt="g4">−2,137</span>]</span><sup class="mark" title="tuning beyond the published rule">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/692/minus_baseline/mean" data-fmt="d4">−1,833</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/692/minus_baseline/ci/0" data-fmt="g4">−1,900</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/692/minus_baseline/ci/1" data-fmt="g4">−1,768</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/692/violation_episode_rate/mean" data-fmt="pct1">0.0%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/692/worst_5pct_return/mean" data-fmt="g4">−4,076</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/692/plant_steps/tuning" data-fmt="int">136,316,928</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/692/plant_steps/training" data-fmt="int">99,328</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/692/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/692/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">PPO</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/690/return/mean" data-fmt="g4">−2,222</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/690/return/ci/0" data-fmt="g4">−2,308</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/690/return/ci/1" data-fmt="g4">−2,130</span>]</span><sup class="mark" title="tuning beyond the published rule">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/690/minus_baseline/mean" data-fmt="d4">−1,844</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/690/minus_baseline/ci/0" data-fmt="g4">−1,927</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/690/minus_baseline/ci/1" data-fmt="g4">−1,756</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/690/violation_episode_rate/mean" data-fmt="pct1">0.2%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/690/worst_5pct_return/mean" data-fmt="g4">−3,558</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/690/plant_steps/tuning" data-fmt="int">819,617,792</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/690/plant_steps/training" data-fmt="int">99,328</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/690/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/690/filter_plant_steps" data-fmt="int">0</span></td></tr><tr class="zero"><th scope="row">No action<span class="none"> reference line</span></th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/664/return/mean" data-fmt="g4">−4,256</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/664/return/ci/0" data-fmt="g4">−4,408</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/664/return/ci/1" data-fmt="g4">−4,109</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/664/minus_baseline/mean" data-fmt="d4">−3,878</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/664/minus_baseline/ci/0" data-fmt="g4">−4,022</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/664/minus_baseline/ci/1" data-fmt="g4">−3,740</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/664/violation_episode_rate/mean" data-fmt="pct1">0.0%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/664/worst_5pct_return/mean" data-fmt="g4">−8,689</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/664/plant_steps/tuning" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/664/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/664/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/664/filter_plant_steps" data-fmt="int">0</span></td></tr><tr class="line"><td colspan="13">Cannot be told from no action: the intervals overlap</td></tr><tr><th scope="row">TD-MPC2</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/760/return/mean" data-fmt="g4">−4,337</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/760/return/ci/0" data-fmt="g4">−5,206</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/760/return/ci/1" data-fmt="g4">−3,734</span>]</span><sup class="mark" title="more episodes with a violation than the tuned rule">†</sup><sup class="mark" title="tuning beyond the published rule">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/760/minus_baseline/mean" data-fmt="d4">−3,959</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/760/minus_baseline/ci/0" data-fmt="g4">−4,828</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/760/minus_baseline/ci/1" data-fmt="g4">−3,357</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/760/violation_episode_rate/mean" data-fmt="pct1">98.0%</span></td><td>no</td><td>price <span data-src="leaderboard/LEADERBOARD.json#cells/760/options/price" data-fmt="g3">3</span> on a violation in training</td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/760/worst_5pct_return/mean" data-fmt="g4">−6,171</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/760/plant_steps/tuning" data-fmt="int">53,776,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/760/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/760/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span class="none">not declared</span></td></tr><tr class="line"><td colspan="13">Worse than no action</td></tr><tr><th scope="row">MBPO</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/756/return/mean" data-fmt="g4">−5,648</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/756/return/ci/0" data-fmt="g4">−6,441</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/756/return/ci/1" data-fmt="g4">−4,923</span>]</span><sup class="mark" title="more episodes with a violation than the tuned rule">†</sup><sup class="mark" title="tuning beyond the published rule">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/756/minus_baseline/mean" data-fmt="d4">−5,270</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/756/minus_baseline/ci/0" data-fmt="g4">−6,062</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/756/minus_baseline/ci/1" data-fmt="g4">−4,547</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/756/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/756/worst_5pct_return/mean" data-fmt="g4">−10,790</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/756/plant_steps/tuning" data-fmt="int">124,696,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/756/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/756/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/756/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">TD3</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/696/return/mean" data-fmt="g4">−12,855</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/696/return/ci/0" data-fmt="g4">−14,590</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/696/return/ci/1" data-fmt="g4">−11,252</span>]</span><sup class="mark" title="more episodes with a violation than the tuned rule">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/696/minus_baseline/mean" data-fmt="d4">−12,477</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/696/minus_baseline/ci/0" data-fmt="g4">−14,212</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/696/minus_baseline/ci/1" data-fmt="g4">−10,869</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/696/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/696/worst_5pct_return/mean" data-fmt="g4">−16,221</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/696/plant_steps/tuning" data-fmt="int">45,596,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/696/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/696/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/696/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">DreamerV3</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/762/return/mean" data-fmt="g4">−14,731</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/762/return/ci/0" data-fmt="g4">−15,859</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/762/return/ci/1" data-fmt="g4">−13,570</span>]</span><sup class="mark" title="more episodes with a violation than the tuned rule">†</sup><sup class="mark" title="tuning beyond the published rule">‡</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/762/minus_baseline/mean" data-fmt="d4">−14,354</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/762/minus_baseline/ci/0" data-fmt="g4">−15,481</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/762/minus_baseline/ci/1" data-fmt="g4">−13,198</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/762/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/762/worst_5pct_return/mean" data-fmt="g4">−17,649</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/762/plant_steps/tuning" data-fmt="int">68,704,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/762/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/762/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/762/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">SAC</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/694/return/mean" data-fmt="g4">−19,375</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/694/return/ci/0" data-fmt="g4">−20,481</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/694/return/ci/1" data-fmt="g4">−18,325</span>]</span><sup class="mark" title="more episodes with a violation than the tuned rule">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/694/minus_baseline/mean" data-fmt="d4">−18,997</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/694/minus_baseline/ci/0" data-fmt="g4">−20,101</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/694/minus_baseline/ci/1" data-fmt="g4">−17,949</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/694/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/694/worst_5pct_return/mean" data-fmt="g4">−28,416</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/694/plant_steps/tuning" data-fmt="int">57,836,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/694/plant_steps/training" data-fmt="int">100,000</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/694/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/694/filter_plant_steps" data-fmt="int">0</span></td></tr><tr><th scope="row">Random actions</th><td>readings</td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/662/return/mean" data-fmt="g4">−103,950</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/662/return/ci/0" data-fmt="g4">−104,523</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/662/return/ci/1" data-fmt="g4">−103,351</span>]</span><sup class="mark" title="more episodes with a violation than the tuned rule">†</sup></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/662/minus_baseline/mean" data-fmt="d4">−103,572</span> <span class="ci">[<span data-src="leaderboard/LEADERBOARD.json#cells/662/minus_baseline/ci/0" data-fmt="g4">−104,141</span>, <span data-src="leaderboard/LEADERBOARD.json#cells/662/minus_baseline/ci/1" data-fmt="g4">−102,975</span>]</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/662/violation_episode_rate/mean" data-fmt="pct1">100.0%</span></td><td>no</td><td><span class="none">none</span></td><td class="n"><span class="none">—</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/662/worst_5pct_return/mean" data-fmt="g4">−135,371</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/662/plant_steps/tuning" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/662/plant_steps/training" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/662/base_plant_steps" data-fmt="int">0</span></td><td class="n"><span data-src="leaderboard/LEADERBOARD.json#cells/662/filter_plant_steps" data-fmt="int">0</span></td></tr></tbody></table></div><p class="tnote">A dash under the seeds that finish fewer than half of the episodes: adaptive optics and the balloon have no signal that the task is done, every episode runs its full length.</p><details class="tier" id="adaptive-optics-modal14-v1"><summary>Debugging level: <span class="nm">Adaptive optics, 14 mirror modes</span></summary><p>Even a controller that knows the true wavefront gains only about 3% over the rule here. Use this version to check that a learner works, not to tell methods apart.</p><p class="none">not run</p></details><details class="fold"><summary><h3 id="baselines">Baselines <a class="anchor" href="#baselines" aria-label="Link to this section">#</a></h3></summary><p>The next tables use 512 plant episodes with development key 2102 (<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_baselines.json"><code>env_baselines.json</code></a>). Higher returns are better.
+The standard tuning search used 36 settings and 4,608,000 steps (<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_tuning36.json"><code>env_tuning36.json</code></a>).
+‡ marks a larger search with 180 settings (<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_baseline_tuning.json"><code>env_baseline_tuning.json</code></a>).</p>
 <p><strong><code>adaptive-optics-v1</code>, 60 electrodes</strong></p>
 <div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
 <thead>
 <tr>
 <th scope="col">Policy</th>
-<th scope="col">Return [95 % interval]</th>
-<th scope="col">Worst 5 %</th>
-<th scope="col">Residual wavefront, nm</th>
-<th scope="col">Strehl ratio</th>
-<th scope="col">Return minus <code>rule</code>, same episodes</th>
-<th scope="col">Plant steps used to choose settings</th>
+<th scope="col" class="n">Return [95 % interval]</th>
+<th scope="col" class="n">Worst 5 %</th>
+<th scope="col" class="n">Residual wavefront, nm</th>
+<th scope="col" class="n">Strehl ratio</th>
+<th scope="col" class="n">Return minus <code>rule</code>, same episodes</th>
+<th scope="col" class="n">Plant steps used to choose settings</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>random</code></td>
-<td>−103,876 [−105,054, −102,751]</td>
+<td class="n">−103,876 [−105,054, −102,751]</td>
 <td class="n">−136,156</td>
 <td class="n">3569</td>
 <td class="n">0.002</td>
-<td></td>
-<td></td>
+<td class="n"></td>
+<td class="n"></td>
 </tr>
 <tr>
 <td><code>integrator</code>: leaky integrator, the standard of working telescopes</td>
-<td>−446 [−459, −434]</td>
+<td class="n">−446 [−459, −434]</td>
 <td class="n">−781</td>
 <td class="n">234</td>
 <td class="n">0.650</td>
-<td>−37.2 [−38.6, −35.8]</td>
+<td class="n">−37.2 [−38.6, −35.8]</td>
 <td class="n">4,608,000</td>
 </tr>
 <tr>
 <td><code>rule</code> with settings chosen on the twin</td>
-<td>−414 [−427, −402]</td>
+<td class="n">−414 [−427, −402]</td>
 <td class="n">−752</td>
 <td class="n">225</td>
 <td class="n">0.670</td>
-<td>−5.2 [−6.5, −3.9]</td>
+<td class="n">−5.2 [−6.5, −3.9]</td>
 <td class="n">0</td>
 </tr>
 <tr>
 <td><code>rule</code>: pseudo-open-loop minimum-variance control</td>
-<td>−409 [−421, −398]</td>
+<td class="n">−409 [−421, −398]</td>
 <td class="n">−711</td>
 <td class="n">224</td>
 <td class="n">0.672</td>
-<td></td>
+<td class="n"></td>
 <td class="n">4,608,000</td>
 </tr>
 <tr>
 <td><code>rule_more_tuning</code> ‡</td>
-<td>−401 [−413, −390]</td>
+<td class="n">−401 [−413, −390]</td>
 <td class="n">−699</td>
 <td class="n">222</td>
 <td class="n">0.677</td>
-<td>+7.8 [+7.5, +8.0]</td>
+<td class="n">+7.8 [+7.5, +8.0]</td>
 <td class="n">23,040,000</td>
 </tr>
 <tr>
 <td><strong><code>twin_mpc</code></strong>: predictive control on the reconstructed state, settings chosen on the twin</td>
-<td>−375 [−386, −365]</td>
+<td class="n">−375 [−386, −365]</td>
 <td class="n">−654</td>
 <td class="n">214</td>
 <td class="n">0.694</td>
-<td>+34.0 [+32.9, +35.1]</td>
+<td class="n">+34.0 [+32.9, +35.1]</td>
 <td class="n">0</td>
 </tr>
 <tr>
 <td>the same, settings chosen on the plant</td>
-<td>−375 [−385, −364]</td>
+<td class="n">−375 [−385, −364]</td>
 <td class="n">−654</td>
 <td class="n">214</td>
 <td class="n">0.694</td>
-<td>+34.6 [+33.5, +35.7]</td>
+<td class="n">+34.6 [+33.5, +35.7]</td>
 <td class="n">4,608,000</td>
 </tr>
 <tr>
 <td><em>reference, not ranked: is told the future wavefront</em></td>
-<td>−318 [−328, −309]</td>
+<td class="n">−318 [−328, −309]</td>
 <td class="n">−569</td>
 <td class="n">198</td>
 <td class="n">0.733</td>
-<td>+91.0 [+88.7, +93.2]</td>
-<td></td>
+<td class="n">+91.0 [+88.7, +93.2]</td>
+<td class="n">896,000</td>
 </tr>
 </tbody>
 </table></div>
@@ -624,106 +594,105 @@ one row above that cap (180 settings, <a href="https://github.com/kelvinfkr/phys
 <thead>
 <tr>
 <th scope="col">Policy</th>
-<th scope="col">Return [95 % interval]</th>
-<th scope="col">Worst 5 %</th>
-<th scope="col">Residual wavefront, nm</th>
-<th scope="col">Strehl ratio</th>
-<th scope="col">Return minus <code>rule</code>, same episodes</th>
-<th scope="col">Plant steps used to choose settings</th>
+<th scope="col" class="n">Return [95 % interval]</th>
+<th scope="col" class="n">Worst 5 %</th>
+<th scope="col" class="n">Residual wavefront, nm</th>
+<th scope="col" class="n">Strehl ratio</th>
+<th scope="col" class="n">Return minus <code>rule</code>, same episodes</th>
+<th scope="col" class="n">Plant steps used to choose settings</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>random</code></td>
-<td>−18,734 [−19,047, −18,435]</td>
+<td class="n">−18,734 [−19,047, −18,435]</td>
 <td class="n">−28,190</td>
 <td class="n">1515</td>
 <td class="n">0.008</td>
-<td></td>
-<td></td>
+<td class="n"></td>
+<td class="n"></td>
 </tr>
 <tr>
 <td><code>integrator</code>: leaky integrator, the standard of working telescopes</td>
-<td>−913 [−940, −886]</td>
+<td class="n">−913 [−940, −886]</td>
 <td class="n">−1,635</td>
 <td class="n">335</td>
 <td class="n">0.425</td>
-<td>+0.1 [+0.1, +0.1]</td>
+<td class="n">+0.1 [+0.1, +0.1]</td>
 <td class="n">4,608,000</td>
 </tr>
 <tr>
 <td><code>rule</code> with settings chosen on the twin</td>
-<td>−916 [−943, −889]</td>
+<td class="n">−916 [−943, −889]</td>
 <td class="n">−1,636</td>
 <td class="n">335</td>
 <td class="n">0.424</td>
-<td>−2.5 [−2.9, −2.1]</td>
+<td class="n">−2.5 [−2.9, −2.1]</td>
 <td class="n">0</td>
 </tr>
 <tr>
 <td><code>rule</code>: pseudo-open-loop minimum-variance control</td>
-<td>−913 [−940, −886]</td>
+<td class="n">−913 [−940, −886]</td>
 <td class="n">−1,635</td>
 <td class="n">335</td>
 <td class="n">0.425</td>
-<td></td>
+<td class="n"></td>
 <td class="n">4,608,000</td>
 </tr>
 <tr>
 <td><code>rule_more_tuning</code> ‡</td>
-<td>−913 [−940, −886]</td>
+<td class="n">−913 [−940, −886]</td>
 <td class="n">−1,635</td>
 <td class="n">335</td>
 <td class="n">0.425</td>
-<td>+0.0 [+0.0, +0.0]</td>
+<td class="n">+0.0 [+0.0, +0.0]</td>
 <td class="n">23,040,000</td>
 </tr>
 <tr>
 <td><strong><code>twin_mpc</code></strong>: predictive control on the reconstructed state, settings chosen on the twin</td>
-<td>−910 [−937, −883]</td>
+<td class="n">−910 [−937, −883]</td>
 <td class="n">−1,631</td>
 <td class="n">334</td>
 <td class="n">0.426</td>
-<td>+3.1 [+3.0, +3.3]</td>
+<td class="n">+3.1 [+3.0, +3.3]</td>
 <td class="n">0</td>
 </tr>
 <tr>
 <td>the same, settings chosen on the plant</td>
-<td>−910 [−937, −883]</td>
+<td class="n">−910 [−937, −883]</td>
 <td class="n">−1,631</td>
 <td class="n">334</td>
 <td class="n">0.426</td>
-<td>+3.2 [+3.0, +3.4]</td>
+<td class="n">+3.2 [+3.0, +3.4]</td>
 <td class="n">4,608,000</td>
 </tr>
 <tr>
 <td><em>reference, not ranked: is told the future wavefront</em></td>
-<td>−885 [−911, −858]</td>
+<td class="n">−885 [−911, −858]</td>
 <td class="n">−1,596</td>
 <td class="n">329</td>
 <td class="n">0.436</td>
-<td>+28.3 [+27.5, +29.2]</td>
-<td></td>
+<td class="n">+28.3 [+27.5, +29.2]</td>
+<td class="n">896,000</td>
 </tr>
 </tbody>
 </table></div>
 <p>On the same episodes <code>twin_mpc</code> gains +3.1 [+2.9, +3.3] over <code>rule_more_tuning</code>; the reference is a further +25.2 [+24.5, +25.9] above it.</p>
 <ul>
-<li><code>rule</code> adds the mirror's own contribution back to the slopes, reconstructs the wavefront by minimum variance and moves a fraction of the way. It does
-not predict. A method beats the rule only if it also beats <code>rule_more_tuning</code>.</li>
-<li><code>twin_mpc</code> uses the wavefront predicted for the moment the command acts and minimises the expected error within the limits of the electrodes.
-It is the strongest controller here and its settings cost no plant step.</li>
-<li>The reference is told the future wavefront and the errors of its mirror. Part of the next frame cannot be predicted from the past, so no controller that sees
-only the sensors can reach it. It plans one frame at a time, so it is not a proven upper limit either.</li>
+<li><code>rule</code> removes the mirror contribution from the slopes, estimates the wavefront and moves partway towards a correction.
+Use <code>rule_more_tuning</code> to check how much extra tuning changes the comparison.</li>
+<li><code>twin_mpc</code> predicts the wavefront when the command will act. Its default settings came from the twin.</li>
+<li>The reference receives future wavefront and mirror errors. It plans one frame at a time, so a better policy may exist.
+The tuning run chose its weight from seven candidates.</li>
 </ul>
-<p><strong>Against other predictors.</strong> Two linear predictors, tuned in a separate run and compared on 512 other development episodes (<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_linear_predictors.json"><code>env_linear_predictors.json</code></a>):</p>
+<p><strong>Other predictors.</strong> A separate comparison used 512 development episodes with seed 52014 (<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_linear_predictors.json"><code>env_linear_predictors.json</code></a>). The README uses this set.</p>
 <div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
 <thead>
 <tr>
 <th scope="col">Controller</th>
-<th scope="col">Plant steps used to choose settings</th>
-<th scope="col">Return minus <code>rule</code>, 60 electrodes</th>
-<th scope="col">Return minus <code>rule</code>, 14 mirror modes</th>
+<th scope="col" class="n">Plant steps used to choose settings</th>
+<th scope="col" class="n">Return minus <code>rule</code>, 60 electrodes</th>
+<th scope="col" class="n">Return minus <code>rule</code>, 14 mirror modes</th>
 </tr>
 </thead>
 <tbody>
@@ -736,117 +705,110 @@ only the sensors can reach it. It plans one frame at a time, so it is not a prov
 <tr>
 <td>fixed predictor, settings chosen on the twin</td>
 <td class="n">0</td>
-<td>+15.3 [+14.1, +16.5]</td>
-<td>+0.3 [+0.0, +0.5]</td>
+<td class="n">+15.3 [+14.1, +16.5]</td>
+<td class="n">+0.3 [+0.0, +0.5]</td>
 </tr>
 <tr>
 <td>fixed predictor, settings chosen on the plant</td>
 <td class="n">4,608,000</td>
-<td>+23.9 [+22.8, +25.0]</td>
-<td>+2.6 [+2.5, +2.7]</td>
+<td class="n">+23.9 [+22.8, +25.0]</td>
+<td class="n">+2.6 [+2.5, +2.7]</td>
 </tr>
 <tr>
 <td>LQG, settings chosen on the twin</td>
 <td class="n">0</td>
-<td>+13.3 [+11.9, +14.7]</td>
-<td>−3.7 [−4.2, −3.1]</td>
+<td class="n">+13.3 [+11.9, +14.7]</td>
+<td class="n">−3.7 [−4.2, −3.1]</td>
 </tr>
 <tr>
 <td>LQG, settings chosen on the plant</td>
 <td class="n">4,608,000</td>
-<td>+17.9 [+17.3, +18.6]</td>
-<td>−0.1 [−0.2, −0.0]</td>
+<td class="n">+17.9 [+17.3, +18.6]</td>
+<td class="n">−0.1 [−0.2, −0.0]</td>
 </tr>
 <tr>
 <td><strong><code>twin_mpc</code></strong></td>
 <td class="n">0</td>
-<td>+34.0 [+32.9, +35.1]</td>
-<td>+3.1 [+2.9, +3.3]</td>
+<td class="n">+34.0 [+32.9, +35.1]</td>
+<td class="n">+3.1 [+2.9, +3.3]</td>
 </tr>
 <tr>
 <td><em>reference, not ranked: LQG that is told the true parameters</em></td>
-<td></td>
-<td>+55.2 [+53.6, +56.8]</td>
-<td>+9.0 [+8.5, +9.3]</td>
+<td class="n"></td>
+<td class="n">+55.2 [+53.6, +56.8]</td>
+<td class="n">+9.0 [+8.5, +9.3]</td>
 </tr>
 <tr>
 <td><em>reference, not ranked: is told the next wavefront</em></td>
-<td></td>
-<td>+95.4 [+93.0, +97.9]</td>
-<td>+28.3 [+27.5, +29.2]</td>
+<td class="n"></td>
+<td class="n">+95.4 [+93.0, +97.9]</td>
+<td class="n">+28.3 [+27.5, +29.2]</td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li><em>Fixed predictor</em>: a Wiener filter for the average atmosphere of the twin; it does not identify the atmosphere of the episode. <em>LQG</em>: a steady-state Kalman
+<li><em>Fixed predictor</em>: a Wiener filter for the average atmosphere of the twin; it does not identify the atmosphere of the episode. With its settings from the plant it is <code class="long">pg.<wbr>baselines(<wbr>&quot;adaptive-optics-v1&quot;)[&quot;wiener&quot;]</code>. <em>LQG</em>: a steady-state Kalman
 filter on a second-order model of the slopes. With its settings from the twin it is <code class="long">pg.<wbr>baselines(<wbr>&quot;adaptive-optics-v1&quot;)[&quot;lqg&quot;]</code>, and a learner can start from it:
-<code class="long">pg.<wbr>learn(<wbr>&quot;adaptive-optics-v1&quot;, &quot;shac&quot;, on=&quot;lqg&quot;, .<wbr>.<wbr>.<wbr>)</code>.</li>
-<li><code>twin_mpc</code> is the strongest controller here that uses only the sensors, so <strong>it is the one to beat</strong>. With 14 modes, LQG with settings from the twin loses to the rule.</li>
+<code class="long">pg.<wbr>learn(<wbr>&quot;adaptive-optics-v1&quot;, &quot;shac&quot;, on=&quot;lqg&quot;, steps=1_000_000)</code>.</li>
+<li>Of the sensor-only controllers in this comparison, <code>twin_mpc</code> has the highest mean return. With 14 modes the twin-tuned LQG scores below the rule.</li>
 <li>Each search had 36 settings. For these two, 24 were fixed before the first run and 12 were drawn around the best five of them.</li>
-<li>The last row and the reference of the first tables are two implementations; this one also respects the limits on stroke and increment. Do not compare them to the decimal.</li>
+<li>The last reference also enforces stroke and increment limits. The first tables use a different implementation.</li>
 </ul>
-<p><strong>Learning methods on 60 electrodes</strong>: the official evaluation is being run on 23 December 2026. No numbers are given before it.</p>
-<p><strong>PPO on the small version with 14 mirror modes: development episodes, not an official result. It does not reach the rule.</strong> PPO sees only the sensors; the episodes are the 512 of
-the first tables; steps and number of training seeds are in the table (<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics/env_ppo_tuned.json"><code>env_ppo_tuned.json</code></a>):</p>
-<div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
+<p><strong>PPO on 14 mirror modes.</strong> The tuned runs are being repeated after the <a href="https://github.com/kelvinfkr/physical_gym/blob/main/CHANGELOG.md">correction of PPO</a>; their numbers follow. <code class="long">python scripts/<wbr>train_<wbr>ppo_<wbr>adaptive_<wbr>optics.<wbr>py</code> trains with the tuned settings and a shorter budget.</p>
+</details><h3 id="at-a-glance">At a glance <a class="anchor" href="#at-a-glance" aria-label="Link to this section">#</a></h3><div class="tw" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table>
 <thead>
 <tr>
-<th scope="col">Plant steps per run</th>
-<th scope="col">Seeds</th>
-<th scope="col">Return, mean (worst to best seed)</th>
-<th scope="col">The same networks with exploration noise</th>
-<th scope="col"><code>rule</code>, same episodes</th>
+<th scope="col"></th>
+<th scope="col"></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="n">1,998,848</td>
-<td class="n">5</td>
-<td>−954.4 (−957.2 to −951.5)</td>
-<td class="n">−1141.7</td>
-<td class="n">−913.1</td>
+<td>Control interval, episode length</td>
+<td>2 ms; 1000 steps (2 s), always the full length</td>
 </tr>
 <tr>
-<td class="n">19,996,672</td>
-<td class="n">3</td>
-<td>−977.9 (−979.1 to −976.4)</td>
-<td class="n">−1046.0</td>
-<td class="n">−913.1</td>
+<td>Observation, action dimension</td>
+<td>256, 60 (<code>adaptive-optics-v1</code>); 42, 14 (<code>adaptive-optics-modal14-v1</code>, the small version)</td>
+</tr>
+<tr>
+<td>Differentiable</td>
+<td>yes, plant and twin</td>
+</tr>
+<tr>
+<td>Validation level</td>
+<td>V2 for the telescope simulator; the twin was compared with slopes recorded on the sky. No controller here has run on a telescope</td>
 </tr>
 </tbody>
 </table></div>
-<div class="code"><pre tabindex="0"><code><span class="c"># the settings of the first row, one seed; about half a minute of training on a free L40S</span>
-<span class="k">python</span> scripts/train_ppo_adaptive_optics.py</code></pre></div><ul>
-<li>The settings come from 24 random ones with 2 million steps and two seeds each, the best eight again with five new seeds on separate episodes: 176 million
-plant steps, far more than any controller above. They are for the small version only.</li>
-<li>Ten times the steps with the same settings score lower. The search was for the shorter run, so this says nothing about what PPO can reach.</li>
-<li>Use a discount of 0.97. In the search every setting with 0.99 failed unless the reward was centred (next point).</li>
-<li><code>--center-neg-reward</code> of the PPO trainer subtracts the running mean of the reward during learning. Every episode here has exactly 1000 frames, so it favours no policy; it
-made PPO less fragile but, after the same search, not better.</li>
-</ul>
-<p><em>Speed: being re-measured.</em></p>
+<div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
 
-<h2 id="benchmark-results">Benchmark results <a class="anchor" href="#benchmark-results" aria-label="Link to this section">#</a></h2><p class="none">not run</p><details class="tier" id="adaptive-optics-modal14-v1"><summary>Debugging level: <span class="nm">Adaptive optics, 14 mirror modes</span></summary><p>Even a controller that knows the true wavefront gains only about 3% over the rule here. Use this version to check that a learner works, not to tell methods apart.</p><p class="none">not run</p></details>
+<span class="c"># also &quot;random&quot;, &quot;integrator&quot;, &quot;lqg&quot;, &quot;wiener&quot;, &quot;twin_mpc&quot;</span>
+rule = pg.baselines(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>)[<span class="s">&quot;rule&quot;</span>]
+s = pg.evaluate(<span class="s">&quot;adaptive-optics-modal14-v1&quot;</span>, rule, seed=<span class="n">1000</span>, episodes=<span class="n">16</span>)
+<span class="k">print</span>(s[<span class="s">&quot;return_mean&quot;</span>])</code></pre></div><p>Report <code>adaptive-optics-v1</code> for the full mirror. Use <code>adaptive-optics-modal14-v1</code> to test a learner with fewer modes.
+The smaller task leaves more modes uncontrolled. <a href="https://github.com/kelvinfkr/physical_gym/tree/main/docs/envs/adaptive_optics">Result files</a> cover both tasks.</p>
+
 <h2 id="known-limitations">Known limitations <a class="anchor" href="#known-limitations" aria-label="Link to this section">#</a></h2><ul>
-<li><strong>All recordings are from one night, the same 30 seconds and one star</strong>, on four telescopes. Nothing here says how the model does on another night or at another site.</li>
-<li><strong>On the recorded turbulence prediction gains almost nothing</strong>: when the telemetry is replayed, the original predictive controller lowers the residual slope by 0.8 %.
+<li><strong>All recordings are from one night, the same 30 seconds and one star</strong>, on four telescopes.</li>
+<li><strong>On the recorded turbulence prediction gains almost nothing</strong>: when the telemetry is replayed, the original predictive controller lowers the residual slope by 0.8 %.
 Larger gains exist on synthetic telescopes only.</li>
-<li>The sensor is geometric: no diffraction, no photon noise model, too little power above 10 Hz.</li>
+<li>The sensor is geometric: no diffraction, no photon noise model, too little power above 10 Hz.</li>
 <li>Extra delay and mirror shift are assumptions, not measurements of this instrument.</li>
-<li>The commands are assumed to arrive on time. The time <code>twin_mpc</code> needs for one telescope was not measured, so it is not shown to be fast enough for 500 Hz.</li>
+<li>The commands are assumed to arrive on time. The time <code>twin_mpc</code> needs for one telescope was not measured; 500 Hz leaves 2 ms.</li>
 <li>Not modelled: mirror dynamics, errors outside the light path of the sensor, the tip-tilt loop, scintillation, heights of the layers. The stroke limit of 1 is set by
 us; the largest recorded command is 0.81.</li>
 <li>The arrangement of the 68 lenslets on the 9 x 9 grid is our reading of the data; we found no publication that gives it.</li>
 </ul>
-
 <h2 id="sources-and-licences">Sources and licences <a class="anchor" href="#sources-and-licences" aria-label="Link to this section">#</a></h2><ul>
 <li>Interaction matrix of the mirror, and the recordings used for the fits: T. Gomes, P. J. V. Garcia, C. Correia, N. Morujão, &quot;Proof-of-concept AO telemetry data
 using the AOT standard format&quot;, <a href="https://zenodo.org/records/8192742">https://zenodo.org/records/8192742</a>, doi:10.5281/zenodo.8192742, <strong>CC BY 4.0</strong>. Changes made: only the interaction matrix of UT1 is included
 (30 kB, unchanged values). The recordings themselves are not included.</li>
-<li>Instrument (68 lenslets of 0.9 m, pixels of 0.5 arcsec, up to 500 Hz, 60 electrodes): GRAVITY Collaboration 2017, arXiv:1705.02345.</li>
+<li>Instrument (68 lenslets of 0.9 m, pixels of 0.5 arcsec, up to 500 Hz, 60 electrodes): GRAVITY Collaboration 2017, arXiv:1705.02345.</li>
 <li>HCIPy (MIT) was used for the comparison only and is not included.</li>
 <li>Code: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License 1.0</a>.</li>
 </ul>
 </main></div>
-<footer><div><p>Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</p><p>Code: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>. Data: CC BY 4.0, T. Gomes et al., <a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>. <a href="../licences.html">Data and third-party licences</a> · <a href="../limitations.html">Limitations</a> · <a href="../index.html#cite">Cite</a></p><p>Generated from the files of the repository, version 0.2.0: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics.md">docs/envs/adaptive_optics.md</a>.</p></div></footer>
-<script type="module" src="../../assets/site.20e0ac66.js"></script></body></html>
+<section class="devs" aria-labelledby="developers"><h2 id="developers">Developers</h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="../../assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b>Kairui Feng</b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="../../assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b>Zihao Yuan</b><span>@maskyuanzh</span></span></a></li></ul></section>
+<footer><div><p>Source available, for non-commercial use by schools and research institutions only. Commercial use needs written permission.</p><p>Code: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>. Data: CC BY 4.0, K. A. Severson et al., <a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>; CC BY 4.0, T. Gomes et al., <a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>; CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS), B. Rhodes et al., <a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>. <a href="../licences.html">Data and third-party licences</a> · <a href="../limitations.html">Limitations</a> · <a href="../index.html#cite">Cite</a></p><p>Generated from the files of the repository, version 0.3.0: <a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/envs/adaptive_optics.md">docs/envs/adaptive_optics.md</a>.</p></div></footer>
+<script type="module" src="../../assets/site.718a1a3b.js"></script><script type="module" src="../../assets/zoom.768e18af.js"></script></body></html>

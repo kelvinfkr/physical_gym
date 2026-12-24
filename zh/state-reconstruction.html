@@ -7,7 +7,7 @@
 <script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t;const S={'both':'','zh':'zh/','en':'en/'},u=new URL(location),q=u.searchParams.get('lang');if(q in S)sessionStorage.lang=q;const w=q in S?q:'zh';u.searchParams.delete('lang');if(w in S&&w!=='zh')location.replace('../'+S[w]+'state-reconstruction.html'+u.search+u.hash);else if(q)history.replaceState(null,'',u)}catch{}</script></head>
 <body class=""><a class="skip" href="#main">跳到正文</a>
 <header class="top"><div class="bar"><a class="brand" href="index.html">Physical Gym</a><nav aria-label="主导航"><a href="index.html">概览</a><a href="environments/index.html">环境</a><a href="algorithms.html">算法</a><a href="leaderboard.html">成绩榜</a><a href="protocol.html">评测规程</a><a href="api.html">API</a></nav><div class="tools"><span class="lang" role="group" aria-label="语言 / Language"><a href="../state-reconstruction.html" data-l="both" lang="zh-CN">双语</a><a href="../zh/state-reconstruction.html" data-l="zh" lang="zh-CN" aria-current="true">中文</a><a href="../en/state-reconstruction.html" data-l="en" lang="en">EN</a></span><a class="gh" href="https://github.com/kelvinfkr/physical_gym">GitHub</a><button id="theme" type="button" aria-label="深色主题" title="浅色或深色"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z"/></svg></button></div></div></header>
-<div class="layout has-toc"><nav class="toc" id="toc" aria-label="本页内容"><p>本页内容</p><a class="toc-b" href="#toc">本页内容</a><ul><li class="l2"><a href="#learning-from-the-estimates-alone">只用估计值学习</a></li><li class="l2"><a href="#starting-a-planner">启动规划器</a></li><li class="l2"><a href="#attaching-an-estimator-to-an-environment">给环境接上估计器</a></li><li class="l2"><a href="#rules">规则</a></li><li class="l3"><a href="#tuning-without-the-plant-s-truth">不用被控系统真值调参</a></li><li class="l2"><a href="#generic-estimators">通用估计器</a></li><li class="l2"><a href="#scoring-and-isolation-one-call-each">评分与隔离检查，各一次调用</a></li><li class="l2"><a href="#checking-a-new-estimator-in-order">检查新估计器的顺序</a></li></ul></nav>
+<div class="layout has-toc"><nav class="toc" id="toc" aria-label="本页内容"><p>本页内容</p><a class="toc-b" href="#toc">本页内容</a><ul><li class="l2"><a href="#learning-from-the-estimates-alone">只用估计值学习</a></li><li class="l3"><a href="#what-reaches-the-network-on-the-rocket-and-the-balloon">火箭和气球上，网络得到什么</a></li><li class="l3"><a href="#a-loop-of-your-own">自己写循环</a></li><li class="l2"><a href="#starting-a-planner">启动规划器</a></li><li class="l2"><a href="#attaching-an-estimator-to-an-environment">给环境接上估计器</a></li><li class="l2"><a href="#rules">规则</a></li><li class="l3"><a href="#tuning-without-the-plant-s-truth">不用被控系统真值调参</a></li><li class="l2"><a href="#generic-estimators">通用估计器</a></li><li class="l2"><a href="#scoring-and-isolation-one-call-each">评分与隔离检查，各一次调用</a></li><li class="l2"><a href="#checking-a-new-estimator-in-order">检查新估计器的顺序</a></li></ul></nav>
 <main id="main"><h1 id="observation-state-reconstruction-and-assimilation">观测、状态重建与同化 <a class="anchor" href="#observation-state-reconstruction-and-assimilation" aria-label="本节链接">#</a></h1>
 <p>在物理任务上，<code>obs=&quot;belief&quot;</code> 给传感器通路加一个滤波器。它结合已到达的读数、过去的动作和模型，估计隐藏的量并给出不确定度。</p>
 <div class="code"><pre tabindex="0"><code><span class="k">import</span> jax
@@ -80,13 +80,66 @@ state, obs = env.reset(key, env.default_params())
 </tr>
 </tbody>
 </table></div>
-<p>训练时，请给视图起一个名字。成对任务中，<code>pg.learn</code>、<code>pg.evaluate</code> 和 <code>assim.make</code> 都用这个名字。用 <code>pg.make</code> 时直接传入选项。</p>
+<p>训练时，请给视图起一个名字。火箭和气球<a href="#what-reaches-the-network-on-the-rocket-and-the-balloon">只接受 <code>obs=&quot;belief&quot;</code></a>。成对任务中，<code>pg.learn</code>、<code>pg.evaluate</code> 和 <code>assim.make</code> 都用这个名字。用 <code>pg.make</code> 时直接传入选项。</p>
 <div class="code"><pre tabindex="0"><code><span class="k">import</span> physical_gym <span class="k">as</span> pg
 <span class="k">from</span> physical_gym <span class="k">import</span> assim
 
 assim.register_view(<span class="s">&quot;toy-tank-v1&quot;</span>, <span class="s">&quot;two estimates&quot;</span>, (<span class="s">&quot;level&quot;</span>, <span class="s">&quot;inflow&quot;</span>), scale=(<span class="n">1.0</span>, <span class="n">0.01</span>), keep_sensors=<span class="k">False</span>)
 policy, log = pg.learn(<span class="s">&quot;toy-tank-v1&quot;</span>, <span class="s">&quot;ppo&quot;</span>, steps=<span class="n">10_000</span>, obs=<span class="s">&quot;two estimates&quot;</span>)
 <span class="k">print</span>(pg.evaluate(<span class="s">&quot;toy-tank-v1&quot;</span>, policy, obs=<span class="s">&quot;two estimates&quot;</span>)[<span class="s">&quot;return_mean&quot;</span>])</code></pre></div><p>训练和评分要用同一个名字。<a href="https://github.com/kelvinfkr/physical_gym/blob/main/examples/estimates_only.py"><code>examples/estimates_only.py</code></a> 比较 PPO 只用读数、两者都用、只用两个估计量的结果。字段和尺度请由孪生模型回合确定。名字在 Python 进程结束后失效。</p>
+<h3 id="what-reaches-the-network-on-the-rocket-and-the-balloon">火箭和气球上，网络得到什么 <a class="anchor" href="#what-reaches-the-network-on-the-rocket-and-the-balloon" aria-label="本节链接">#</a></h3>
+<p>这两个环境自己规定网络的输入（<code>learner_view</code>）：读取仪器读数和一组固定的估计值。它们不知道你用 <code>register_view</code> 做的选择，所以 <code>pg.learn</code> 和 <code>pg.compare</code> 会在训练前报错停止。在电池、自适应光学和托卡马克上，选中的每个估计值都会传给网络。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">环境</th>
+<th scope="col"><code>pg.learn</code> 里的 <code>obs=&quot;belief&quot;</code>：网络得到</th>
+<th scope="col">得不到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rocket-landing-v1</code></td>
+<td>推进剂、<code>ln_axial</code>、<code>ln_normal</code>、<code>ln_thrust</code>、风（2）、晃动位移（2）和晃动速率（2）的均值；前六个量的标准差</td>
+<td>四个晃动量的标准差；位置（3）和速度（3）的均值与标准差。这些均值重复了 <code>nav_pos</code> 和 <code>nav_vel</code> 的读数。网络从读数里得到水平位置、高度和速度。</td>
+</tr>
+<tr>
+<td><code>loon-balloon-v2</code></td>
+<td>重建的风，代替预报，包括当前以及 6 和 12 小时之后；当前和 12 小时之后的不确定度</td>
+<td>3 和 24 小时之后的风和风梯度，与 <code>&quot;sensors&quot;</code> 相同；<code>vehicle</code> 和 <code>vehicle_std</code>，即气球六个量的均值和标准差</td>
+</tr>
+</tbody>
+</table></div>
+<p><code class="long">pg.make(name, obs=&quot;belief&quot;)</code> 返回全部内容，供你自己写训练循环。</p>
+<p><strong>0.3.0 版在这里有错。</strong>在这两个环境上，它没有检查用 <code>register_view</code> 做的选择。</p>
+<div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
+<thead>
+<tr>
+<th scope="col">0.3.0 里的选择</th>
+<th scope="col">当时的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>气球，保留读数；火箭，保留读数并给出 <code>scale=</code></td>
+<td>没有提示；策略只用读数训练</td>
+</tr>
+<tr>
+<td>火箭，保留读数，没有 <code>scale=</code>，十个或更多估计值</td>
+<td>没有提示；网络按完整列表里的位置读取估计值，可能把一个量当成另一个</td>
+</tr>
+<tr>
+<td>火箭，保留读数，没有 <code>scale=</code>，少数几个估计值</td>
+<td><code>TypeError</code>，没有说明原因</td>
+</tr>
+<tr>
+<td>两者都是，<code>keep_sensors=False</code></td>
+<td><code>KeyError</code>，没有说明原因</td>
+</tr>
+</tbody>
+</table></div>
+<p>请舍弃火箭和气球上这类视图之间的比较。用 <code>obs=&quot;sensors&quot;</code> 或 <code>obs=&quot;belief&quot;</code> 训练的策略不受影响。正式成绩不受影响：学习方法的各行都用 <code>obs=&quot;sensors&quot;</code>。</p>
+<h3 id="a-loop-of-your-own">自己写循环 <a class="anchor" href="#a-loop-of-your-own" aria-label="本节链接">#</a></h3>
 <p>自己写循环时，把选项传给 <code>make</code>。两个工厂函数返回同样的数值，顺序不同：</p>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
 <thead>
@@ -130,7 +183,7 @@ est, start, params = twin_start(make_pair(<span class="s">&quot;toy-tank-v1&quot
 <li><code class="long">samples = est.ensemble(belief, key, n)</code> 抽取 <code>n</code> 个可能的状态，形式由估计器决定。</li>
 <li><code class="long">state, p = start(sample, params)</code> 把一个样本变成孪生模型的状态和对应的参数。之后调用孪生模型的 <code>step</code>。</li>
 </ol>
-<p><a href="https://github.com/kelvinfkr/physical_gym/blob/main/examples/own_planner.py"><code>examples/own_planner.py</code></a> 是一个 40 行的完整规划器，在每个有估计器的任务上都能运行。<code>params</code> 取孪生模型先验的中位数；被控系统的参数拿不到。回合结束后不要再累加奖励。</p>
+<p><a href="https://github.com/kelvinfkr/physical_gym/blob/main/examples/own_planner.py"><code>examples/own_planner.py</code></a> 是一个 40 行的完整规划器。它需要 <code>ensemble</code>，储罐、电池、气球、自适应光学和托卡马克的估计器都提供。火箭的滤波器自己没有 <code>ensemble</code> 方法，请用专门的 <code>twin_mpc</code>。<code>params</code> 取孪生模型先验的中位数；被控系统的参数拿不到。回合结束后不要再累加奖励。</p>
 <p>用在自己的环境上时，状态可完全观测的孪生模型需实现 <code class="long">state_from_obs(obs, params)</code>；否则给它一个带 <code>ensemble</code> 的估计器，样本不是孪生模型状态时再加 <code class="long">belief_start(sample, params)</code>。</p>
 <p>在自己写的循环里，被控系统和估计器要用各自的随机键。共用一个随机键时，估计器的抽样可能与被控系统的噪声重复：</p>
 <div class="code"><pre tabindex="0"><code>env = assim.make(<span class="s">&quot;toy-tank-v1&quot;</span>, obs=<span class="s">&quot;sensors&quot;</span>)
@@ -143,7 +196,7 @@ action = env.action_space(params).sample(jax.random.PRNGKey(<span class="n">1</s
     state, obs, reward, done, info = env.step(state, action, jax.random.fold_in(k_plant, t), params)
     belief, _ = est.advance(belief, action, obs, t, jax.random.fold_in(k_est, t))
 <span class="k">print</span>(est.summary(belief)[<span class="s">&quot;mean&quot;</span>])</code></pre></div><h2 id="attaching-an-estimator-to-an-environment">给环境接上估计器 <a class="anchor" href="#attaching-an-estimator-to-an-environment" aria-label="本节链接">#</a></h2>
-<p>在被控系统和孪生模型上都定义这个方法。支持时传入孪生模型参数。光学估计器只接受 <code>params=None</code>。</p>
+<p>在被控系统和孪生模型上都定义这个方法。支持时传入孪生模型参数。光学估计器只接受 <code>params=None</code>。电池和托卡马克的滤波器用固定先验，建立它们的估计视图时不要传 <code>twin_params</code>。</p>
 <div class="code"><pre tabindex="0"><code><span class="k">def</span> estimator(self, params=<span class="k">None</span>, **options) -&gt; assim.BeliefEstimator: ...</code></pre></div><p>请使用单独的孪生模型。只有公开的标定和采样安排可以取自环境，回合状态和被控系统参数不得传入。也可以为两边分别调用 <code class="long">assim.<wbr>register_<wbr>estimator(<wbr>name, factory)</code>，工厂函数的参数为 <code>(env, params, **options)</code>；环境自带的方法优先。见<a href="https://github.com/kelvinfkr/physical_gym/blob/main/physical_gym/assim/__init__.py">水箱的注册</a>。</p>
 <p><strong>1. 描述孪生模型，用通用估计器。</strong>填写 <code>assim.TwinModel</code>：</p>
 <div class="tw" tabindex="0" role="region" aria-label="表格，可左右滚动"><table>
@@ -299,6 +352,6 @@ assim.assert_isolated(plant, params, est)</code></pre></div><p>示例用默认�
 </ol>
 </main></div>
 <section class="devs" aria-labelledby="developers"><h2 id="developers">开发者</h2><ul><li><a href="https://kelvinfkr.github.io/"><img src="../assets/kelvinfkr.d040c343.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">冯恺睿</span></b><span>@kelvinfkr</span></span></a></li><li><a href="https://github.com/maskyuanzh"><img src="../assets/maskyuanzh.ea28368d.webp" width="48" height="48" alt="" loading="lazy"><span><b><span lang="zh-CN">袁梓豪</span></b><span>@maskyuanzh</span></span></a></li></ul></section>
-<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，K. A. Severson et al.，<a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>；CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>；CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS)，B. Rhodes et al.，<a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>。 <a href="licences.html">数据与第三方许可</a> · <a href="limitations.html">局限</a> · <a href="index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.3.0：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/state_reconstruction.md">docs/state_reconstruction.md</a>。</p></div></footer>
+<footer><div><p>源码公开，仅限学校和研究机构的非商业使用，商业使用需书面许可。</p><p>代码：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/LICENSE">Physical Gym Academic and Research License</a>。 数据：CC BY 4.0，K. A. Severson et al.，<a href="https://doi.org/10.1038/s41560-019-0356-8">doi:10.1038/s41560-019-0356-8</a>；CC BY 4.0，T. Gomes et al.，<a href="https://doi.org/10.5281/zenodo.8192742">doi:10.5281/zenodo.8192742</a>；CC BY 4.0 (Loon, ERA5); US government, public domain (GEFS)，B. Rhodes et al.，<a href="https://doi.org/10.5281/zenodo.5119968">doi:10.5281/zenodo.5119968</a>。 <a href="licences.html">数据与第三方许可</a> · <a href="limitations.html">局限</a> · <a href="index.html#cite">引用</a></p><p>网页由仓库里的文件生成，版本 0.3.1（<a href="https://github.com/kelvinfkr/physical_gym/blob/main/CHANGELOG.md">更新说明</a>）：<a href="https://github.com/kelvinfkr/physical_gym/blob/main/docs/state_reconstruction.md">docs/state_reconstruction.md</a>。</p></div></footer>
 <script type="application/json" id="zh">{"Copy":"复制","Copied":"已复制"}</script>
 <script type="module" src="../assets/site.718a1a3b.js"></script></body></html>

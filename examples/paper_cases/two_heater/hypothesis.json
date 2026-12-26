@@ -1,0 +1,8 @@
+{
+  "evidence": "Park et al. (2020), author's manuscript, page 5, Fig. 2(a), using the text on p. 4 for component functions",
+  "method": "Multimodal reading recorded in this session. Channel order refers to an upright PCB layout viewed from the front.",
+  "top_row_left_to_right": ["Q2", "Q1"],
+  "lower_row_left_to_right": ["T2", "T1"],
+  "component_family": "dual_thermal",
+  "uncertain": ["effective powers", "exchange coefficient", "thermal lag", "ambient temperature"]
+}

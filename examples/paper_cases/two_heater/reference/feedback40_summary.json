@@ -1,0 +1,40 @@
+{
+  "target_C": 40.0,
+  "tolerance_C": 0.2,
+  "horizon_s": 60,
+  "switch_s": 20,
+  "first_probe_pct": 80,
+  "Q1_pct": 5,
+  "open_plan_count": 601859,
+  "feasible_open_plans": 0,
+  "noise_radius_strict_C": 0.12683363920473312,
+  "switches_certified_for_0p1_C_and_target_s": [
+    18,
+    19,
+    20,
+    21,
+    22
+  ],
+  "policies": {
+    "constant": {
+      "worst_error_C": 1.4376499058971035,
+      "in_band_models": 0
+    },
+    "same_probe": {
+      "worst_error_C": 1.4493954959158941,
+      "in_band_models": 0
+    },
+    "open": {
+      "worst_error_C": 1.434282312395112,
+      "in_band_models": 0
+    },
+    "open_all_times": {
+      "worst_error_C": 1.4282059422969269,
+      "in_band_models": 0
+    },
+    "feedback": {
+      "worst_error_C": 0.13804601648706694,
+      "in_band_models": 3
+    }
+  }
+}

@@ -1,0 +1,8 @@
+Read the board layout on page 5, Fig. 2(a), of the upright Park et al. author manuscript. Use the component descriptions on page 4 when available. Name each heater with Q and its printed index, and each temperature sensor with T and its printed index. List each row from physical left to physical right. Do not rearrange entries into numerical order. Distinguish cues visible on the page from the values that must be estimated from a temperature record. Do not use any time series to assign the labels. When either the row order or device family is unclear, return {"review_required":true,"reason":"what is missing"}.
+Otherwise return one plain JSON object with these fields:
+component_family: "dual_thermal" if two heaters and two sensors are visible
+top_row_left_to_right: two heater tags
+lower_row_left_to_right: two temperature sensor tags
+evidence: source panel and a short account of visible features
+uncertain: list of physical properties not resolved by the figure
+No Markdown fences. Do not emit code or numerical estimates of thermal parameters.

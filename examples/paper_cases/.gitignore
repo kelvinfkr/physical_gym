@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+two_heater/data/*.csv
+two_heater/run-output/
+two_heater/refit/
+two_heater/run-01/
+*.blend1
+paired_runs/

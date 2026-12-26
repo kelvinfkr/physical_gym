@@ -2,6 +2,8 @@
 
 Physical Gym 是 GPU 原生的控制训练场：状态看不全，孪生也不准。五个物理环境都用 JAX 写成，供有模型和无模型强化学习使用。[English](README.md)
 
+[论文实验与渲染图](examples/paper_cases/) · [双加热器读图、校准与一次测温](examples/paper_cases/two_heater/) · [五项物理实验](examples/paper_cases/FIVE.md)
+
 **装置**是用来计分的仿真器。`pg.learn` 封装了装置的内部状态。要查看状态，用 `pg.make`。
 **孪生**是第二个仿真器，物理或参数和装置不同，可以用来估计状态、做规划或训练策略。
 

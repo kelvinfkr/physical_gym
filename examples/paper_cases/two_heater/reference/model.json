@@ -1,0 +1,156 @@
+{
+  "input_mode": {
+    "tags": "cache",
+    "geometry": "cache"
+  },
+  "source": {
+    "source_sha256": "1f1c6268d6dffd038658cd7cdc294a0c3e8b3b100ba284bb5ca6e12125b03246",
+    "normalized_page_px": [
+      1224,
+      1584
+    ],
+    "pitch_px": [
+      12.6875,
+      12.583333333333334
+    ],
+    "header_counts": [
+      18,
+      14
+    ],
+    "heater_centres_px": [
+      [
+        394.5,
+        379.5
+      ],
+      [
+        470.5,
+        379.5
+      ]
+    ],
+    "sensor_centres_px": [
+      [
+        394.5,
+        405.0
+      ],
+      [
+        470.5,
+        405.0
+      ]
+    ]
+  },
+  "reading": {
+    "evidence": "Park et al. (2020), author's manuscript, page 5, Fig. 2(a), using the text on p. 4 for component functions",
+    "method": "Multimodal reading recorded in this session. Channel order refers to an upright PCB layout viewed from the front.",
+    "top_row_left_to_right": [
+      "Q2",
+      "Q1"
+    ],
+    "lower_row_left_to_right": [
+      "T2",
+      "T1"
+    ],
+    "component_family": "dual_thermal",
+    "uncertain": [
+      "effective powers",
+      "exchange coefficient",
+      "thermal lag",
+      "ambient temperature"
+    ]
+  },
+  "graph": {
+    "pairs": {
+      "Q2": "T2",
+      "Q1": "T1"
+    },
+    "mm_per_pixel": 0.2010222588623248,
+    "spacing_mm": 15.277691673536685,
+    "offset_mm": [
+      5.126067600989282,
+      5.126067600989282
+    ],
+    "candidate_edges": [
+      [],
+      [
+        [
+          "Q1",
+          "Q2"
+        ]
+      ]
+    ],
+    "assumptions": "2.54 mm header pitch; nearest sensor; 25 mm neighbourhood is a proposal rule only"
+  },
+  "candidates": [
+    {
+      "edges": [],
+      "parameters": [
+        6.198042779764769,
+        4.665929999357741,
+        11.159803710714277
+      ],
+      "active_bounds": [
+        0,
+        0,
+        0
+      ],
+      "validation": {
+        "n": 179,
+        "rmse_C": [
+          0.7548673791292821,
+          4.731462833902869
+        ],
+        "pooled_C": 3.3879614304680095,
+        "range_pct": [
+          4.91130370285805,
+          105.6130096853318
+        ]
+      }
+    },
+    {
+      "edges": [
+        [
+          "Q1",
+          "Q2"
+        ]
+      ],
+      "parameters": [
+        6.694079636964441,
+        4.107237333657287,
+        15.97122809459376,
+        3.528161000093021
+      ],
+      "active_bounds": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "validation": {
+        "n": 179,
+        "rmse_C": [
+          0.47194431627230754,
+          2.718937167961997
+        ],
+        "pooled_C": 1.951326569412068,
+        "range_pct": [
+          3.0705550830989434,
+          60.690561784865956
+        ]
+      }
+    }
+  ],
+  "selected": 1,
+  "locked_parameters": [
+    6.956747875211568,
+    3.560653502804993,
+    17.746968950471317,
+    9.250447183386795
+  ],
+  "parameter_order": [
+    "gain1_mW_pct",
+    "gain2_mW_pct",
+    "lag_s",
+    "exchange_W_m2K"
+  ],
+  "training_sha256": "10278caee2b095cca028e19acd9146157a75cdd8426e0490231de7a9def8ebdc",
+  "purpose": "offline replay only"
+}

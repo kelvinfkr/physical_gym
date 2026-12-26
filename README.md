@@ -2,6 +2,8 @@
 
 Physical Gym is a GPU-native training ground for control with hidden state and an imperfect twin: five physical environments in pure JAX, for model-based and model-free reinforcement learning. [简体中文](README.zh.md)
 
+[Paper experiments](examples/paper_cases/) · [Two heaters and one temperature reading](examples/paper_cases/two_heater/) · [Five plant–twin examples](examples/paper_cases/FIVE.md)
+
 The **plant** is the simulator used for scoring. `pg.learn` seals the plant state. Use `pg.make` to inspect it.
 The **twin** is a second simulator with different physics or parameters. You can use it to estimate the state, plan actions or train a policy.
 
